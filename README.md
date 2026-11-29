@@ -50,6 +50,8 @@ With the .NET 10 SDK, install the template from NuGet and create your applicatio
 ```sh
 dotnet new install NGB.Platform.Templates
 dotnet new ngb -n FieldService
+cd FieldService
+node infrastructure/configure.mjs administrator@example.com
 ```
 
 Open the generated `FieldService` folder in your coding agent. It contains a
