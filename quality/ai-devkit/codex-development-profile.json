@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "codex-terminal-development-macos-arm64-v4",
+  "id": "codex-terminal-development-macos-arm64-v5",
   "clientVersion": "0.166.0-alpha.5.1",
   "model": "gpt-6.1-sol",
   "reasoningEffort": "low",
@@ -18,14 +18,7 @@
     "computer_use",
     "image_generation"
   ],
-  "disabledPersonalSkills": [
-    "create-statusline",
-    "review-agent",
-    "skill-creator",
-    "skill-installer",
-    "openai-docs",
-    "imagegen"
-  ],
+  "bundledSkillsEnabled": false,
   "authentication": "Existing ChatGPT subscription through the client's own login; API keys are not inherited or copied.",
   "personalInstructionsSha256": "47cd305f489a74b44bff3f9acd325091ccef874667c19caac7ecf76665e37239",
   "isolation": "Ignore personal configuration and execution rules; retain managed policy and the declared global formatting/PostgreSQL instructions. Native filesystem restrictions allow the fresh application, prepared public dependencies, pinned tools and private scratch paths. SDK checkout, sibling fixtures, credentials, shell network, approval escalation, MCP, plugins and delegation are unavailable. Official/custom guidance is read-only for these four development tasks.",

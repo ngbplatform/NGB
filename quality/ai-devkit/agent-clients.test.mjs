@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } f
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { discoverAgentClients, verifyClaudePersonalGuidance, verifyCodexSystemSkills } from './agent-clients.mjs'
+import { codexSkillSetting, discoverAgentClients, verifyClaudePersonalGuidance } from './agent-clients.mjs'
 
 test('agent preflight requires pinned, authenticated clients and strips API credentials', async t => {
   const root = await mkdtemp(join(tmpdir(), 'ngb-agent-clients-'))
@@ -12,11 +12,9 @@ test('agent preflight requires pinned, authenticated clients and strips API cred
   const profiles = Object.fromEntries(matrix.clients.map(client => [client, {
     discovery: { clientVersion: '1.2.3' }, development: { clientVersion: '1.2.3' }, upgrade: { clientVersion: '1.2.3' },
   }]))
-  const systemRoot = join(root, '.codex/skills/.system')
-  await mkdir(systemRoot, { recursive: true })
   for (const [family, profile] of Object.entries(profiles.codex)) {
     profile.id = family
-    profile.disabledPersonalSkills = []
+    profile.bundledSkillsEnabled = false
   }
   for (const profile of Object.values(profiles.claude)) {
     profile.settingSources = ['project']
@@ -41,10 +39,10 @@ else console.log(${JSON.stringify(client === 'codex' ? loggedIn ? 'Logged in usi
   const clients = await discoverAgentClients(root, matrix, profiles, source)
   assert.deepEqual(Object.keys(clients), matrix.clients)
   assert.match(clients.codex.sha256, /^[a-f0-9]{64}$/)
-  await mkdir(join(systemRoot, 'new-system-skill'))
-  for (const family of ['discovery', 'development', 'upgrade']) {
-    await assert.rejects(discoverAgentClients(root, matrix, profiles, source), new RegExp('disabled skills in ' + family))
-    profiles.codex[family].disabledPersonalSkills.push('new-system-skill')
+  for (const profile of Object.values(profiles.codex)) {
+    profile.bundledSkillsEnabled = true
+    await assert.rejects(discoverAgentClients(root, matrix, profiles, source), new RegExp('Disable bundled Codex skills in ' + profile.id))
+    profile.bundledSkillsEnabled = false
   }
   const commands = join(root, '.claude', 'commands')
   await mkdir(commands, { recursive: true })
@@ -64,17 +62,32 @@ else console.log(${JSON.stringify(client === 'codex' ? loggedIn ? 'Logged in usi
   await assert.rejects(discoverAgentClients(root, matrix, profiles, source), { code: 'ENOENT' })
 })
 
-test('all current Codex profiles disable the installed statusline skill alongside the other system skills', async t => {
+test('Codex profiles keep bundled skills disabled when the CLI refreshes its cache between attempts', async t => {
   const root = await mkdtemp(join(tmpdir(), 'ngb-codex-skills-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const profiles = []
   for (const family of ['discovery', 'development', 'upgrade']) {
     profiles.push(JSON.parse(await readFile(new URL(`./codex-${family}-profile.json`, import.meta.url), 'utf8')))
   }
-  const skills = ['create-statusline', 'imagegen', 'openai-docs', 'review-agent', 'skill-creator', 'skill-installer']
-  for (const name of skills) await mkdir(join(root, name))
-  await writeFile(join(root, '.codex-system-skills.marker'), 'fixture')
-  assert.deepEqual(await verifyCodexSystemSkills(root, ...profiles), skills)
+  const system = join(root, '.system')
+  const runtime = join(root, 'codex-primary-runtime')
+  await mkdir(runtime)
+  await mkdir(join(system, 'imagegen'), { recursive: true })
+  const statusline = join(system, 'create-statusline')
+  await mkdir(statusline)
+  assert.equal(await codexSkillSetting(root, ...profiles), 'skills.bundled.enabled=false')
+  await rm(statusline, { recursive: true })
+  for (const profile of profiles) {
+    assert.equal(await codexSkillSetting(root, profile), 'skills.bundled.enabled=false')
+  }
+  await mkdir(join(system, 'new-bundled-skill'))
+  assert.equal(await codexSkillSetting(root, ...profiles), 'skills.bundled.enabled=false')
+
+  await mkdir(join(runtime, 'personal'))
+  await assert.rejects(codexSkillSetting(root, ...profiles), /Unexpected personal Codex runtime skills/)
+  await rm(runtime, { recursive: true })
+  await mkdir(join(root, 'custom'))
+  await assert.rejects(codexSkillSetting(root, ...profiles), /Unexpected personal Codex skill source/)
 })
 
 test('Claude profiles exclude account-synced caches and reject personal guidance', async t => {

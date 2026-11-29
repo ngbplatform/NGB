@@ -13,7 +13,7 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
 import { requiresFrontendAcceptance } from './development-evidence.mjs'
 import { codexFinalAnswer, createAgentOutputRedactor, redactAgentOutput } from './agent-output.mjs'
-import { verifyCodexSystemSkills } from './agent-clients.mjs'
+import { codexSkillSetting } from './agent-clients.mjs'
 
 assert.ok(process.argv.length === 8 || (process.argv.length === 9 && process.argv[8] === '--preflight-only'),
   'Usage: node evaluate-codex-development.mjs <task> <root|subdirectory> <candidate> <prepared-fixture> <new-output> <codex-binary> [--preflight-only]')
@@ -196,10 +196,7 @@ try {
       if (error.code !== 'ENOENT') throw error
     }
   }
-  const systemRoot = join(homedir(), '.codex/skills/.system')
-  const skillNames = await verifyCodexSystemSkills(systemRoot, profile)
-  assert.deepEqual((await readdir(join(homedir(), '.codex/skills'))).sort(), ['.system', 'codex-primary-runtime'])
-  assert.deepEqual(await readdir(join(homedir(), '.codex/skills/codex-primary-runtime')), [])
+  const skillSetting = await codexSkillSetting(join(homedir(), '.codex/skills'), profile)
   for (let parent = fixture; ; parent = dirname(parent)) {
     for (const name of ['AGENTS.md', 'AGENTS.override.md']) {
       await assert.rejects(lstat(join(parent, name)), { code: 'ENOENT' }, 'Unexpected ancestor instructions.')
@@ -286,7 +283,7 @@ console.log('Native sandbox boundary and pinned toolchains passed.')
       .filter(([name]) => !['HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'TERM'].includes(name))
       .map(([name, value]) => `${JSON.stringify(name)}=${JSON.stringify(value)}`).join(',')}}`,
     'analytics.enabled=false', 'otel.metrics_exporter="none"',
-    `skills.config=[${skillNames.map(name => `{path=${JSON.stringify(join(systemRoot, name))},enabled=false}`).join(',')}]`,
+    skillSetting,
   ]
   const cwd = workingDirectory === 'root' ? application : join(application, 'EquipmentInspection.Api')
   const preflightArgs = ['sandbox', '--include-managed-config', '-P', 'development', '-C', cwd,

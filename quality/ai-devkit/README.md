@@ -168,9 +168,10 @@ a different version is installed, preflight installs the profile's exact native
 macOS arm64 package from the official npm registry under `artifacts/certification-tools/`.
 Later runs reuse that binary. `NGB_AI_CODEX_BINARY` and `NGB_AI_CLAUDE_BINARY`
 take precedence and must point to the required versions. Both clients use the
-existing subscription login. Preflight also compares the installed Codex system
-skills with the disabled skills in each evaluation profile. A mismatch identifies
-the affected profile before the Linux quality, Compose and application checks begin.
+existing subscription login. Each Codex evaluation disables bundled skills with
+`skills.bundled.enabled=false`. Project skills stay available when the pinned CLI
+refreshes its system cache between scenarios. Preflight checks for additional
+personal skill sources before the Linux quality, Compose and application checks.
 The Claude preflight rejects personal instructions, commands, agents and local
 skills. The evaluation profiles use project settings and disable account-synced
 skills, so Claude's sync cache can stay in the user's home directory.

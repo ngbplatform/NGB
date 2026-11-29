@@ -15,7 +15,7 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation } from '../external-consumer/contracts.mjs'
 import { responseSchema, verifySkillDiscovery } from './evaluation-oracles/skill-discovery.mjs'
 import { codexFinalAnswer, redactAgentOutput } from './agent-output.mjs'
-import { verifyCodexSystemSkills } from './agent-clients.mjs'
+import { codexSkillSetting } from './agent-clients.mjs'
 
 assert.ok([5, 6].includes(process.argv.length),
   'Usage: node evaluate-codex-discovery.mjs <sealed-candidate> <new-evidence-directory> <installed-codex-binary> [root|subdirectory]')
@@ -102,11 +102,7 @@ try {
       if (error.code !== 'ENOENT') throw error
     }
   }
-  const skillsRoot = join(homedir(), '.codex/skills')
-  assert.deepEqual((await readdir(skillsRoot)).sort(), ['.system', 'codex-primary-runtime'], 'Unexpected personal skill sources.')
-  assert.deepEqual(await readdir(join(skillsRoot, 'codex-primary-runtime')), [], 'Unexpected personal runtime skills.')
-  const systemRoot = join(skillsRoot, '.system')
-  const skillNames = await verifyCodexSystemSkills(systemRoot, profile)
+  const skillSetting = await codexSkillSetting(join(homedir(), '.codex/skills'), profile)
   const options = { cwd: stage, env: agentEnvironment, encoding: 'utf8', signal: abort.signal,
     timeout: 15000, maxBuffer: 1024 * 1024 }
   const version = (await exec(executable, ['--version'], options)).stdout.trim()
@@ -147,7 +143,7 @@ try {
       'allow_login_shell=false', 'shell_environment_policy.inherit="core"',
       'shell_environment_policy.ignore_default_excludes=false',
       'analytics.enabled=false', 'otel.metrics_exporter="none"',
-      `skills.config=[${skillNames.map(name => `{path=${JSON.stringify(join(systemRoot, name))},enabled=false}`).join(',')}]`,
+      skillSetting,
     ]
     const prefix = `attempts/codex/${workingDirectory}/${task.id}`
     const args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check',

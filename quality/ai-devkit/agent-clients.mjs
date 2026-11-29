@@ -8,14 +8,23 @@ import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit
 
 const exec = promisify(execFile)
 
-export async function verifyCodexSystemSkills(systemRoot, ...profiles) {
-  const entries = await readdir(systemRoot, { withFileTypes: true })
-  const installed = entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
+export async function codexSkillSetting(skillsRoot, ...profiles) {
   for (const profile of profiles) {
-    assert.deepEqual(installed, [...profile.disabledPersonalSkills].sort(),
-      `Codex system skills differ from the disabled skills in ${profile.id}.`)
+    assert.equal(profile.bundledSkillsEnabled, false, `Disable bundled Codex skills in ${profile.id}.`)
   }
-  return installed
+
+  const entries = await readdir(skillsRoot, { withFileTypes: true }).catch(error => {
+    if (error.code !== 'ENOENT') throw error
+    return []
+  })
+  for (const entry of entries) {
+    // The pinned CLI manages .system and may refresh it between attempts.
+    if (entry.name === '.system' && entry.isDirectory()) continue
+    assert.ok(entry.name === 'codex-primary-runtime' && entry.isDirectory(),
+      `Unexpected personal Codex skill source: ${entry.name}.`)
+    assert.deepEqual(await readdir(join(skillsRoot, entry.name)), [], 'Unexpected personal Codex runtime skills.')
+  }
+  return 'skills.bundled.enabled=false'
 }
 
 export async function verifyClaudePersonalGuidance(claudeRoot, ...profiles) {
@@ -76,7 +85,7 @@ export async function discoverAgentClients(repository, matrix, profiles, source 
     const version = profiles[client].discovery.clientVersion
     for (const profile of Object.values(profiles[client])) assert.equal(profile.clientVersion, version)
     if (client === 'codex') {
-      await verifyCodexSystemSkills(join(home, '.codex/skills/.system'), ...Object.values(profiles.codex))
+      await codexSkillSetting(join(home, '.codex/skills'), ...Object.values(profiles.codex))
     } else if (client === 'claude') {
       await verifyClaudePersonalGuidance(join(home, '.claude'), ...Object.values(profiles.claude))
     }
