@@ -16,13 +16,20 @@ test.describe('pm-web accounting policy mobile layout', () => {
 
     const settingsPage = page.getByTestId('accounting-policy-page')
     const settingsForm = page.getByTestId('accounting-policy-form')
+    const fieldLabels = settingsForm.locator('label[for]')
 
     await expect(settingsPage).toBeVisible()
     await expect(settingsPage.getByText('Accounting Policy', { exact: true })).toBeVisible()
     await expect(settingsForm).toBeVisible()
-    await expect(settingsForm.getByText('Default Cash Control Account', { exact: true })).toBeVisible()
-    await expect(settingsForm.getByText('Tenant Receivables (A/R) Account', { exact: true })).toBeVisible()
-    await expect(settingsForm.getByText('Vendor Payables (A/P) Account', { exact: true })).toBeVisible()
+
+    for (const name of [
+      'Default Cash Control Account',
+      'Tenant Receivables (A/R) Account',
+      'Vendor Payables (A/P) Account',
+    ]) {
+      await expect(fieldLabels.and(settingsForm.getByText(name, { exact: true }))).toBeVisible()
+      await expect(settingsForm.getByRole('combobox', { name, exact: true })).toBeVisible()
+    }
 
     await expectNoHorizontalPageOverflow(page)
   })

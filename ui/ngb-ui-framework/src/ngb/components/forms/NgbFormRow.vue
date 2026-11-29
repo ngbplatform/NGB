@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 items-start gap-3" :class="dense ? 'sm:grid-cols-[180px_minmax(0,1fr)]' : 'sm:grid-cols-[220px_minmax(0,1fr)]'">
     <div class="pt-0 sm:pt-2">
-      <component :is="controlId ? 'label' : 'div'" :for="controlId" class="text-sm font-medium text-ngb-text">
+      <component :is="controlId ? 'label' : 'div'" :for="controlId" class="block text-sm font-medium text-ngb-text">
         {{ label }}
       </component>
       <div v-if="hint" class="text-xs text-ngb-muted mt-1">{{ hint }}</div>
