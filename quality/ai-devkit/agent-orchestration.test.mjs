@@ -436,7 +436,7 @@ test('a provider quota stop retains its attempt and resumes only on the next inv
   const { run, runRoot, events } = await fixture(t)
   const stopped = run({ NGB_TEST_QUOTA: '1' })
   assert.notEqual(stopped.status, 0)
-  assert.match(stopped.stderr, /Resume certify after access returns/)
+  assert.match(stopped.stderr, /Resume certify-ai-kit after access returns/)
   const state = await readJson(join(runRoot, 'state.json'))
   const history = state.steps['codex/root/skill-discovery/inference']
   assert.equal(history.length, 1)

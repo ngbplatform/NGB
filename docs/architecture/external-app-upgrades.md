@@ -331,12 +331,13 @@ These product regressions also remain outside the generic AI Development Kit. Th
 gate builds the generated starter. It does not build the existing vertical Docker images, including CRM;
 those have a separate container-build gate after package publication.
 
-`quality/external-consumer/matrix.json` binds 24 candidate gates and two
+`quality/external-consumer/matrix.json` binds 23 candidate gates and two
 post-publication gates to commands and assertions. `quality-inventory.json`
 classifies measured executable helpers, generated code, static content and process
 orchestration. Certification retains helper tests and
-performance-tooling contracts. Five additional Kit profiles verify artifacts,
-contracts, the independent application, coordinated upgrades and real agent results.
+performance-tooling contracts. Four Kit profiles verify artifacts, contracts,
+the independent application and coordinated upgrades. AI Kit Certification
+separately verifies real agent results for the sealed candidate.
 Manual backend/frontend coverage thresholds remain 100%. Certification validates
 its own candidate-bound tooling/performance and consumer reports without claiming
 full platform regression or coverage.
@@ -349,7 +350,7 @@ fixture and the upgrade matrix. Registry verification checks published NuGet
 signatures and canonical payloads and npm integrity. The optional local registry
 certification also starts a clean consumer restoring only from registries.
 
-The maintainer runs FULL Certification, Backend/Frontend tests and full coverage
+The maintainer runs FULL Certification, AI Kit Certification, Backend/Frontend tests and full coverage
 locally before release. GitHub builds NuGet/npm packages from the release commit,
 publishes that build's archives and verifies their registry identities. It does not
 repeat certification or import local packages/reports. Its build manifest records

@@ -103,7 +103,7 @@ const worker = async (directory, name, script, args) => {
     if (abort.signal.aborted) error.code = 'ABORT_ERR'
     else if (await unavailable(directory)) {
       error.code = 'NGB_AGENT_UNAVAILABLE'
-      error.message = `The provider reported unavailable usage/quota. Resume certify after access returns. Evidence: ${directory}`
+      error.message = `The provider reported unavailable usage/quota. Resume certify-ai-kit after access returns. Evidence: ${directory}`
     }
     throw error
   }

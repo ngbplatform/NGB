@@ -296,7 +296,8 @@ function record(name) {
   if (process.env.NGB_TEST_FAIL === name) throw new Error('Test failure: ' + name)
 }
 export async function prepareToolchain() {
-  return { node: process.execPath, env: process.env }
+  const node = process.env.NGB_TEST_PREPARED_NODE ?? process.execPath
+  return { node, env: process.env }
 }
 export async function verifyHostEnvironment() {
   record('host')
@@ -313,9 +314,13 @@ const { appendFileSync, mkdirSync, readFileSync, writeFileSync } = require('node
 const { createHash } = require('node:crypto')
 const { dirname, join } = require('node:path')
 const [script, ...args] = process.argv.slice(2)
+if (script === 'quality/ai-devkit/prepare-contracts.mjs') {
+  assert.equal(args[0], '--feed')
+  process.exit(0)
+}
 const kit = ${kit}
 const workspace = 'certification-quality'
-const candidate = process.env.NGB_TEST_CANDIDATE
+const candidate = process.env.NGB_TEST_CANDIDATE || (args[1] === '--check' ? args[0] : args[1])
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const manifestBytes = readFileSync(join(candidate, 'release-manifest.json'))
 const manifest = JSON.parse(manifestBytes)
@@ -383,19 +388,20 @@ if (name === 'quality-preflight') {
     cwd: root, encoding: 'utf8',
   })
   assert.equal(sealed.status, 0, sealed.stderr)
-  const run = fail => spawnSync(process.execPath, [
-    'quality/external-consumer/release.mjs', 'certify', candidate, '--prepared-toolchain',
+  const run = (fail, action = 'certify', candidateArgs = [candidate]) => spawnSync(process.execPath, [
+    'quality/external-consumer/release.mjs', action, ...candidateArgs, ...(action === 'certify' ? ['--prepared-toolchain'] : []),
   ], {
     cwd: root, encoding: 'utf8',
     env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`,
-      NGB_TEST_CALLS: calls, NGB_TEST_CANDIDATE: candidate, NGB_TEST_FAIL: fail },
+      NGB_TEST_PREPARED_NODE: join(root, 'bin/node'),
+      NGB_TEST_CALLS: calls, NGB_TEST_CANDIDATE: candidateArgs[0] ?? '', NGB_TEST_FAIL: fail },
   })
   const readCalls = async () => (await readFile(calls, 'utf8')).trim().split('\n')
   return { root, candidate, calls, run, readCalls }
 }
 
 test('release rejects failed host, fixture and Kit checks before preparing containers or running suites', async t => {
-  const preflight = ['host', 'source-fixture', 'ai-kit-artifacts', 'ai-kit-contracts', 'ai-kit-agent-access']
+  const preflight = ['host', 'source-fixture', 'ai-kit-artifacts', 'ai-kit-contracts']
   for (const [index, failed] of preflight.entries()) {
     const { candidate, run, readCalls } = await certificationOrderFixture(t)
     const result = run(failed)
@@ -409,12 +415,12 @@ test('release rejects failed host, fixture and Kit checks before preparing conta
 test('release runs quality and compatibility checks before integrations, then resumes expensive stages', async t => {
   for (const kit of [true, false]) {
     const { candidate, calls, run, readCalls } = await certificationOrderFixture(t, kit)
-    const quick = ['host', 'source-fixture', ...kit ? ['ai-kit-artifacts', 'ai-kit-contracts', 'ai-kit-agent-access'] : []]
-    const slow = kit ? 'ai-kit-agents' : 'certification-quality'
+    const quick = ['host', 'source-fixture', ...kit ? ['ai-kit-artifacts', 'ai-kit-contracts'] : []]
+    const slow = kit ? 'ai-kit-upgrade' : 'certification-quality'
     const expected = [...quick, 'environment', 'quality-preflight', 'template', 'nuget-compatibility', 'npm-compatibility',
       'compose', ...kit ? ['mcp-external'] : [],
       'clean-starter', 'generated-extension', 'core-upgrade', 'notes-upgrade', 'attachments-upgrade',
-      ...kit ? ['ai-kit-application', 'ai-kit-upgrade'] : [], slow]
+      ...kit ? ['ai-kit-application'] : [], slow]
     // Stop at the final expensive suite and prove that incomplete evidence cannot pass.
     const first = run(slow)
     assert.notEqual(first.status, 0)
@@ -430,19 +436,19 @@ test('release runs quality and compatibility checks before integrations, then re
   }
 })
 
-test('failed Linux quality preflight blocks compatibility, integrations and agent evaluations', async t => {
+test('failed Linux quality preflight blocks compatibility and integrations', async t => {
   const { candidate, run, readCalls } = await certificationOrderFixture(t)
   const result = run('quality-preflight')
   assert.notEqual(result.status, 0)
   assert.deepEqual(await readCalls(), [
-    'host', 'source-fixture', 'ai-kit-artifacts', 'ai-kit-contracts', 'ai-kit-agent-access', 'environment', 'quality-preflight',
+    'host', 'source-fixture', 'ai-kit-artifacts', 'ai-kit-contracts', 'environment', 'quality-preflight',
   ])
   const state = JSON.parse(await readFile(join(candidate, 'run-state.json'), 'utf8'))
   assert.equal(state.stages['quality-preflight'].status, 'failed')
   assert.deepEqual(Object.keys(state.stages), ['quality-preflight'])
 })
 
-test('current certification completes and verifies without platform tests or manual coverage evidence', async t => {
+test('FULL Certification completes and verifies without platform regression or AI Kit agent results', async t => {
   const { root, candidate, run, readCalls } = await certificationOrderFixture(t)
   const certified = run('none')
   assert.equal(certified.status, 0, certified.stderr)
@@ -453,13 +459,15 @@ test('current certification completes and verifies without platform tests or man
   assert.equal(verified.status, 0, verified.stderr)
   const calls = await readCalls()
   for (const stage of ['mcp-contract', 'mcp-verticals', 'full-quality', 'certification-quality',
-    'cross-browser', 'backend', 'frontend']) assert.ok(!calls.includes(stage), stage)
+    'cross-browser', 'backend', 'frontend', 'ai-kit-agent-access', 'ai-kit-agents']) assert.ok(!calls.includes(stage), stage)
+  await assert.rejects(readFile(join(candidate, 'certification/ai-kit/agents.json')), { code: 'ENOENT' })
   for (const path of ['coverage', 'cross-browser.json', 'full-quality.json', 'mcp-contract', 'mcp-verticals']) {
     await assert.rejects(readdir(join(candidate, 'certification', path)), { code: 'ENOENT' })
   }
   const evidence = JSON.parse(await readFile(join(candidate, 'candidate-evidence.json'), 'utf8'))
-  assert.equal(Object.keys(evidence.results).length, 24)
-  for (const gate of ['mcp-external', 'tooling-quality', 'performance-tooling', 'ai-kit-agents']) {
+  assert.equal(Object.keys(evidence.results).length, 23)
+  assert.ok(!Object.hasOwn(evidence.results, 'ai-kit-agents'))
+  for (const gate of ['mcp-external', 'tooling-quality', 'performance-tooling', 'ai-kit-upgrade']) {
     assert.equal(evidence.results[gate].status, 'passed')
   }
 
@@ -479,6 +487,42 @@ test('current certification completes and verifies without platform tests or man
   }
   await writeFile(path, original)
   assert.equal(verify().status, 0)
+})
+
+test('AI Kit Certification runs just the agents on a sealed candidate and propagates failures', async t => {
+  const { candidate, calls, run, readCalls } = await certificationOrderFixture(t)
+  for (const fail of ['ai-kit-agent-access', 'ai-kit-agents', 'none']) {
+    await writeFile(calls, '')
+    const result = run(fail, 'certify-ai-kit')
+    const expected = fail === 'ai-kit-agent-access' ? ['ai-kit-agent-access'] : ['ai-kit-agent-access', 'ai-kit-agents']
+    assert.deepEqual(await readCalls(), expected)
+    if (fail === 'none') {
+      assert.equal(result.status, 0, result.stderr)
+      const report = JSON.parse(await readFile(join(candidate, 'certification/ai-kit/agents.json')))
+      assert.equal(report.artifactManifestSha256, digest(await readFile(join(candidate, 'release-manifest.json'))))
+    } else {
+      assert.notEqual(result.status, 0)
+    }
+    await assert.rejects(readFile(join(candidate, 'candidate-evidence.json')), { code: 'ENOENT' })
+    await assert.rejects(readFile(join(candidate, 'run-state.json')), { code: 'ENOENT' })
+  }
+})
+
+test('AI Kit Certification without arguments seals the built packages and preserves their identity on rerun', async t => {
+  const { root, candidate, run } = await certificationOrderFixture(t)
+  const expected = digest(await readFile(join(candidate, 'release-manifest.json')))
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = run('none', 'certify-ai-kit', [])
+    assert.equal(result.status, 0, result.stderr)
+    const directories = (await readdir(join(root, 'artifacts'))).filter(name => name.startsWith('ai-kit-certification-'))
+    assert.equal(directories.length, attempt + 1)
+    for (const directory of directories) {
+      const path = join(root, 'artifacts', directory)
+      const report = JSON.parse(await readFile(join(path, 'certification/ai-kit/agents.json')))
+      assert.equal(digest(await readFile(join(path, 'release-manifest.json'))), expected)
+      assert.equal(report.artifactManifestSha256, expected)
+    }
+  }
 })
 
 test('direct full quality refuses a missing k6 before starting expensive stages', async t => {

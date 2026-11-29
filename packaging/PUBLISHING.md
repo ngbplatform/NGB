@@ -9,11 +9,11 @@ This maintainer runbook covers release approval, trusted publishing, container
 deployment and retries.
 The normal configured sequence is:
 
-**Local tests + full coverage + FULL Certification → PR → package build → merge →
+**Local tests + full coverage + FULL Certification + AI Kit Certification → PR → package build → merge →
 GitHub package build on main → approval → publication and registry identity
 verification → container builds → infrastructure deployment PR.**
 
-Backend/Frontend suites, full coverage, FULL Certification and Codex/Claude checks
+Backend/Frontend suites, full coverage, FULL Certification and AI Kit Certification
 run locally before release. GitHub does not repeat them or import their reports.
 It builds NuGet/npm packages from the release commit; no local packages or reports
 need to be uploaded. Local certification is the maintainer's release prerequisite,
@@ -235,13 +235,16 @@ and pass that path to subsequent commands. Source changes after sealing, includi
 documentation changes, invalidate source identity for certification.
 `seal` checks the package-derived Kit references before creating the candidate.
 
-Certification checks host settings, the frozen fixture, Kit artifacts/contracts and
-agent availability/evidence before preparing containers. Linux tooling and offline
-metric checks precede compatibility and integration scenarios; missing agent evaluations
-run automatically and save resumable results. Final evidence validation remains last.
-Backend/Frontend regression and full coverage are separate manual checks. See the
-[execution order](../quality/external-consumer/README.md#execution-order) for phases,
-saved agent evidence and checkpoint reuse.
+FULL Certification checks host settings, the frozen fixture and Kit artifacts/contracts
+before preparing containers. Linux tooling and offline metric checks precede
+compatibility and integration scenarios. The final step verifies the candidate evidence.
+
+Run AI Kit Certification separately with
+`node quality/external-consumer/release.mjs certify-ai-kit`.
+The command seals the current package build automatically.
+It checks Codex/Claude access and verifies all 24 scenarios, including source review
+and independent acceptance. See the [certification runbook](../quality/external-consumer/README.md#ai-kit-certification)
+for the report and resume command.
 
 For a transient certification failure, retain that directory and rerun
 `node quality/external-consumer/release.mjs certify artifacts/release-candidate`.
@@ -317,7 +320,7 @@ manual aggregate. FULL Certification does not run it, platform/application Backe
 tests, `npm run test:all`, framework browser suites or either full-coverage script.
 The maintainer runs regression and coverage independently; certification does not
 require or import those reports. It runs the five external-consumer profiles,
-compatibility, package-only MCP, tooling checks and five AI Development Kit profiles.
+compatibility, package-only MCP, tooling checks and four AI Development Kit profiles.
 
 Application developers run their own application's tests. Platform contributors can
 run the aggregate before opening a PR to catch failures sooner. Use prepared local

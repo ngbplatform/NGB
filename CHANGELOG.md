@@ -21,9 +21,10 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 ### Changed
 
 - Coordinated SDK, UI, template, CLI, Kit and private workspace versions at 3.4.0.
-- Release verification binds Kit checks and real-agent evaluations to the exact
-  release candidate. The maintainer runs full Backend/Frontend tests and coverage
-  separately; FULL Certification and GitHub Actions do not repeat those suites.
+- FULL Certification verifies Kit artifacts, contracts, the independent application
+  and upgrades. A separate AI Kit Certification runs the 24 Codex/Claude scenarios
+  against the sealed candidate. The maintainer runs Backend/Frontend tests and full
+  coverage independently.
 - Ledger Analysis and Cash Flow reuse existing aggregates for eligible complete
   decimal-sum pivots, retaining the original SQL calculation when completeness or
   exact decimal arithmetic cannot be established. Public APIs, report results,

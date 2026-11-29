@@ -391,17 +391,6 @@
         "customization-preservation",
         "rollback-and-recovery"
       ]
-    },
-    {
-      "id": "ai-kit-agents",
-      "blocks": "candidate",
-      "command": "node quality/ai-devkit/certify.mjs agents <candidate>",
-      "assertions": [
-        "codex-and-claude",
-        "versioned-compatibility-matrix",
-        "frozen-task-evaluations",
-        "independent-acceptance"
-      ]
     }
   ]
 }

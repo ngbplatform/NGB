@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertGateResults } from './contracts.mjs'
 import {
-  artifactIdentity, assertArtifactIdentity, assertArtifactInventory, assertTemplatePackage, digest, includesAiKit, validateMatrix,
+  artifactIdentity, assertArtifactIdentity, assertArtifactInventory, assertTemplatePackage,
+  candidateKitProfiles, digest, includesAiKit, validateMatrix,
 } from './release-contracts.mjs'
 import { atomicJson, checkpointRunner, lockRun } from './checkpoints.mjs'
 import { command } from './execution.mjs'
@@ -16,7 +18,9 @@ import { sourceFiles } from './source-files.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const action = process.argv[2]
-const root = resolve(process.argv[3] ?? join(repository, 'artifacts/release-candidate'))
+const sealForAgents = action === 'certify-ai-kit' && process.argv[3] === undefined
+const defaultDirectory = sealForAgents ? `ai-kit-certification-${randomUUID()}` : 'release-candidate'
+const root = resolve(process.argv[3] ?? join(repository, 'artifacts', defaultDirectory))
 const matrix = JSON.parse(await readFile(new URL('./matrix.json', import.meta.url), 'utf8'))
 const inventory = JSON.parse(await readFile(join(repository, matrix.baselines), 'utf8'))
 validateMatrix(matrix)
@@ -53,6 +57,14 @@ async function verify() {
   return { manifest, sha256: digest(await readFile(manifestPath)) }
 }
 
+async function verifyKitReport(profile, candidateSha256) {
+  const path = join(root, `certification/ai-kit/${profile}.json`)
+  const report = validateCertification(await readJson(path), profile, candidateSha256)
+  for (const [file, hash] of Object.entries(report.files)) {
+    assert.equal(digest(await readBytes(root, file, 16 * 1024 * 1024)), hash, `Kit child evidence changed: ${file}`)
+  }
+}
+
 async function verifyCandidate() {
   const sealed = await verify()
   const evidence = await readJson(join(root, 'candidate-evidence.json'))
@@ -61,11 +73,8 @@ async function verifyCandidate() {
     assert.equal(digest(await readFile(join(root, result.path))), result.evidenceSha256, `Evidence changed: ${result.path}`)
   }
   if (includesAiKit(matrix.target)) {
-    for (const profile of ['artifacts', 'contracts', 'application', 'upgrade', 'agents']) {
-      const report = validateCertification(await readJson(join(root, `certification/ai-kit/${profile}.json`)), profile, sealed.sha256)
-      for (const [path, hash] of Object.entries(report.files)) {
-        assert.equal(digest(await readBytes(root, path, 16 * 1024 * 1024)), hash, `Kit child evidence changed: ${path}`)
-      }
+    for (const profile of Object.values(candidateKitProfiles)) {
+      await verifyKitReport(profile, sealed.sha256)
     }
     await verifyToolingQuality(sealed.sha256)
   }
@@ -88,16 +97,7 @@ async function verifyToolingQuality(candidateSha256) {
   }
 }
 
-if (action === 'certify' && !process.argv.includes('--prepared-toolchain')) {
-  await verify()
-  const prepared = await prepareToolchain()
-  await command(prepared.node, [fileURLToPath(import.meta.url), 'certify', root, '--prepared-toolchain'], {
-    cwd: repository, env: prepared.env, timeout: 24 * 60 * 60_000,
-  })
-  process.exit(0)
-}
-
-if (action === 'seal') {
+async function seal() {
   if (includesAiKit(matrix.target)) {
     const prepared = await prepareToolchain()
     await command(prepared.node, ['quality/ai-devkit/prepare-contracts.mjs', '--feed', join(repository, 'artifacts/nuget-release')], {
@@ -140,9 +140,31 @@ if (action === 'seal') {
     sourceFixtureSha256: digest(await readFile(join(repository, matrix.sourceManifest))),
     artifacts,
   })
+  return verify()
+}
+
+if (action === 'certify' && !process.argv.includes('--prepared-toolchain')) {
   await verify()
+  const prepared = await prepareToolchain()
+  await command(prepared.node, [fileURLToPath(import.meta.url), 'certify', root, '--prepared-toolchain'], {
+    cwd: repository, env: prepared.env, timeout: 24 * 60 * 60_000,
+  })
+  process.exit(0)
+}
+
+if (action === 'seal') {
+  await seal()
 } else if (action === 'verify') {
   await verify()
+} else if (action === 'certify-ai-kit') {
+  assert.ok(includesAiKit(matrix.target), 'AI Kit Certification requires an AI Development Kit candidate.')
+  const sealed = sealForAgents ? await seal() : await verify()
+  console.log(`AI Kit Certification candidate: ${root}`)
+  const { node, env } = await prepareToolchain()
+  const options = { cwd: repository, env, timeout: 24 * 60 * 60_000 }
+  await command(node, ['quality/ai-devkit/run-agent-evaluations.mjs', root, '--check'], options)
+  await command(node, ['quality/ai-devkit/certify.mjs', 'agents', root], options)
+  await verifyKitReport('agents', sealed.sha256)
 } else if (action === 'certify') {
   const unlock = await lockRun(join(repository, 'artifacts/certification-run.lock'))
   try {
@@ -178,7 +200,6 @@ if (action === 'seal') {
       for (const profile of ['artifacts', 'contracts']) {
         await preflight(`ai-kit-${profile}`, () => execute('quality/ai-devkit/certify.mjs', [profile, root]))
       }
-      await preflight('ai-kit-agent-access', () => execute('quality/ai-devkit/run-agent-evaluations.mjs', [root, '--check']))
     }
     console.log('[prepare] Checking browser and every required container image after preflight.')
     const preparationStarted = performance.now()
@@ -226,10 +247,6 @@ if (action === 'seal') {
         'certification/certification-quality-stages.json',
       ])
     }
-    if (kit) {
-      await stage('ai-kit-agents', checked(() => execute('quality/ai-devkit/certify.mjs', ['agents', root])),
-        ['certification/ai-kit/agents.json'])
-    }
     const results = {}
     const bind = async (gates, path) => {
       const evidenceSha256 = digest(await readFile(join(root, path)))
@@ -257,8 +274,7 @@ if (action === 'seal') {
     if (hasGate('browser-quality')) await bind(['browser-quality'], 'certification/cross-browser.json')
     await bind(['performance-tooling'], 'certification/performance.json')
     if (kit) {
-      for (const [gate, profile] of Object.entries({ 'ai-kit-artifacts': 'artifacts', 'ai-kit-contracts': 'contracts',
-        'ai-kit-independent-app': 'application', 'ai-kit-upgrade': 'upgrade', 'ai-kit-agents': 'agents' })) {
+      for (const [gate, profile] of Object.entries(candidateKitProfiles)) {
         validateCertification(await readJson(join(root, `certification/ai-kit/${profile}.json`)), profile, sealed.sha256)
         await bind([gate], `certification/ai-kit/${profile}.json`)
       }
@@ -288,6 +304,6 @@ if (action === 'seal') {
   const result = publication.results[action === 'verify-promotion' ? 'registry-verification' : 'publish-identity']
   assert.equal(digest(await readFile(join(root, result.path))), result.evidenceSha256)
 } else {
-  throw new Error('Usage: node quality/external-consumer/release.mjs seal|verify|certify|verify-candidate|verify-publication|verify-promotion [candidate-directory]')
+  throw new Error('Usage: node quality/external-consumer/release.mjs seal|verify|certify|certify-ai-kit|verify-candidate|verify-publication|verify-promotion [candidate-directory]')
 }
 console.log(`Release ${action}: passed (${root})`)

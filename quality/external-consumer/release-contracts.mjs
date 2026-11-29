@@ -17,8 +17,12 @@ export const requiredGates = [
 ]
 
 export const mcpGates = ['mcp-contract', 'mcp-external', 'mcp-verticals']
-export const aiKitGates = ['ai-kit-artifacts', 'ai-kit-contracts', 'ai-kit-independent-app', 'ai-kit-upgrade',
-  'ai-kit-agents']
+export const candidateKitProfiles = {
+  'ai-kit-artifacts': 'artifacts',
+  'ai-kit-contracts': 'contracts',
+  'ai-kit-independent-app': 'application',
+  'ai-kit-upgrade': 'upgrade',
+}
 
 const manualRegressionGates = ['browser-quality', 'mcp-contract', 'mcp-verticals']
 
@@ -41,7 +45,7 @@ export function validateMatrix(matrix) {
   assert.notEqual(matrix.source, matrix.target)
   assert.deepEqual(Object.keys(matrix.profiles).sort(), [...requiredProfiles].sort())
   assert.deepEqual(matrix.gates.map(gate => gate.id).sort(),
-    [...requiredGates, ...(matrix.schemaVersion >= 2 ? mcpGates : []), ...(matrix.schemaVersion === 4 ? aiKitGates : [])]
+    [...requiredGates, ...(matrix.schemaVersion >= 2 ? mcpGates : []), ...(matrix.schemaVersion === 4 ? Object.keys(candidateKitProfiles) : [])]
       .filter(id => matrix.schemaVersion !== 4 || !manualRegressionGates.includes(id)).sort())
   if (matrix.schemaVersion === 4) {
     assert.deepEqual(matrix.scope.manualRegressionOnly, ['platform-backend-tests', 'platform-frontend-tests',

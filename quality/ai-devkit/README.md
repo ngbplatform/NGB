@@ -152,13 +152,18 @@ test definition ID. Require unique execution IDs and case names, complete counte
 and passing outcomes. Retain frozen source artifacts as their original bytes so
 the recorded source hashes match the files consumed by the evidence verifier.
 
-`release.mjs certify <candidate>` now orchestrates the complete matrix automatically.
-Its early preflight checks the pinned installed Codex/Claude versions, subscription
-authentication and saved checkpoint integrity. After deterministic certification it
-runs the 24 client/context/task combinations, reviews generated source, executes
-independent acceptance and calls `verify-agents.mjs`. No manual inventory assembly
-or model command loop is needed. The internal live-agent stand remains macOS arm64;
-this restriction does not apply to applications using the Kit.
+Run **AI Kit Certification** from the repository root after building the local
+NuGet/npm packages. The command seals the packages and prints the candidate directory.
+
+```sh
+node quality/external-consumer/release.mjs certify-ai-kit
+```
+
+The command checks pinned Codex/Claude versions, subscription authentication and
+saved checkpoints. It runs all 24 client/context/task combinations, reviews generated
+source, executes independent acceptance and verifies the resulting evidence. The
+report is `certification/ai-kit/agents.json` inside the printed directory.
+The live-agent evaluation environment uses macOS arm64.
 
 You can launch certification with Node 26 on your PATH. The runner selects its
 pinned Node runtime for the certification process. Preflight looks for the exact
@@ -171,7 +176,7 @@ take precedence and must point to the required versions. Both clients use the
 existing subscription login. Each Codex evaluation disables bundled skills with
 `skills.bundled.enabled=false`. Project skills stay available when the pinned CLI
 refreshes its system cache between scenarios. Preflight checks for additional
-personal skill sources before the Linux quality, Compose and application checks.
+personal skill sources before the first model call.
 The Claude preflight rejects personal instructions, commands, agents and local
 skills. The evaluation profiles use project settings and disable account-synced
 skills, so Claude's sync cache can stay in the user's home directory.
@@ -218,14 +223,14 @@ evaluation, not a subscription quota error or a successful verdict.
 
 Durable state and immutable attempt directories live under
 `artifacts/ai-devkit/evaluation-runs/<candidate-manifest-sha256>/`. Each scenario has
-separate inference, review and acceptance checkpoints. Restarting `certify` reuses
+separate inference, review and acceptance checkpoints. Restarting `certify-ai-kit` reuses
 successful stages only after checking their hashes. Completed native receipts
 are recovered even if the parent stopped before checkpointing. Interrupted stages
 retain their previous output; an unfinished inference starts with a fresh fixture
 and no previous feedback. Failed tests, negative reviews and time/token-budget
 failures are retained and stop the run, rather than triggering model retries.
 Native provider quota/rate-limit errors instead save `waiting-for-access` and end
-the invocation. After access returns, the next `certify` resumes with a fresh
+the invocation. After access returns, the next `certify-ai-kit` resumes with a fresh
 attempt while retaining the unavailable attempt. Model-written claims about limits
 and shell output cannot activate this path; no polling or repeated model calls
 occur within the failed invocation.

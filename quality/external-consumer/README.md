@@ -5,7 +5,7 @@ Use the [platform publishing runbook](../../packaging/PUBLISHING.md) for operato
 external account configuration and release requirements. Application users
 start with [External applications and upgrades](../../docs/architecture/external-app-upgrades.md).
 The executable matrix is [matrix.json](matrix.json); it contains exact versions,
-five external-consumer profiles, five Kit profiles, 24 candidate gates and two
+five external-consumer profiles, four Kit profiles, 23 candidate gates and two
 post-publication gates, infrastructure images and subsystem scope.
 
 The approved [v3.4.0 release requirements](v3.4.0-release-requirements.md) retain
@@ -81,7 +81,7 @@ the candidate, so stale hashes are reported before infrastructure and test runs.
 FULL Certification stops at the first failure and runs the following phases:
 
 1. Host tool/settings checks, frozen upgrade-fixture integrity, Kit package parity,
-   public references, Kit tooling tests and Codex/Claude access/checkpoint checks. These
+   public references and Kit tooling tests. These
    checks run before container downloads/builds or integration scenarios.
 2. Container/browser preparation, followed by Linux quality preflight: tooling and
    generated-helper tests, performance-tool type checking and metric tests. These
@@ -89,19 +89,7 @@ FULL Certification stops at the first failure and runs the following phases:
 3. Template build and NuGet/npm API compatibility checks.
 4. Compose, package-only MCP, independent-application and upgrade scenarios, including the Kit
    reference application and its capability acceptance.
-5. Automatic Codex/Claude matrix, source review and independent acceptance.
-6. Final evidence completeness, candidate identity and integrity verification.
-
-The normal `seal` → `certify` → `verify-candidate` block needs no extra agent commands.
-`certify` discovers authenticated pinned clients and automatically creates the full
-24-scenario evidence inventory. Client access is checked in phase 1; model calls
-run after deterministic checks. Their separate inference/review/test checkpoints
-live in `artifacts/ai-devkit/evaluation-runs/<manifest-sha256>/`. Completed calls are
-reused across stops and across candidate directory names with identical contents.
-Source review is a bounded independent Claude call without tools; behavioral
-acceptance remains mandatory. See [agent execution and resume](../ai-devkit/README.md#real-agents-and-independent-acceptance).
-To reuse previously exported local evidence, explicitly set
-`NGB_AI_EVALUATION_EVIDENCE`; it is verified in phase 1 instead of starting models.
+5. Final evidence completeness, candidate identity and integrity verification.
 
 The internal `--certification --preflight` quality mode writes
 `quality-preflight.json` with hashes of tooling/performance reports for this candidate.
@@ -109,6 +97,24 @@ There is no later platform regression stage. Successful preflight checkpoints ca
 be reused after their identities and output hashes are verified. The standalone
 `run-full-quality.sh` utility still runs tooling, offline performance, browser and
 full coverage suites when explicitly invoked; FULL Certification never calls it.
+
+## AI Kit Certification
+
+From the repository root, run the 24 Codex/Claude scenarios against the current
+local NuGet/npm package build with one command.
+
+```sh
+node quality/external-consumer/release.mjs certify-ai-kit
+```
+
+The command seals the packages in a new directory under `artifacts/` and prints its
+path. To use a particular sealed candidate, pass its directory as the final argument.
+The runner prepares the pinned toolchain, checks subscription access, runs the
+scenarios, reviews the generated source and verifies independent acceptance.
+The report is `certification/ai-kit/agents.json` inside the printed directory. Repeat
+the same command to resume an interrupted evaluation with identical inputs. The
+runner verifies checkpoints and any supplied evidence before reuse.
+See [agent execution and resume](../ai-devkit/README.md#real-agents-and-independent-acceptance).
 
 ## Resume after a failure
 
@@ -125,9 +131,8 @@ For a different candidate, pass a new, nonexistent directory as the final argume
 Do not edit an old candidate or re-seal it under the same identity. After a transient
 failure during certification, keep `ngb_candidate` set to that existing directory
 and run the following. In a new terminal, set it to the path printed by the failed
-run first. This reuses all successful certification checkpoints. Repeating the
-original sealing block also works and reuses agent results for identical contents,
-but other candidate-local certification stages may run again:
+run first. Reusing the same directory preserves successful FULL Certification
+checkpoints:
 
 ```sh
 (
@@ -175,7 +180,7 @@ local package acquisition is part of the public app tool. Upgrade profiles use t
 public `ngb.mjs upgrade --apply` command against the frozen consumer copy.
 
 `release.mjs certify` runs compatibility, all five external-consumer profiles,
-performance-tooling contracts, the package-only MCP consumer and five Kit profiles.
+performance-tooling contracts, the package-only MCP consumer and four Kit profiles.
 `test-tooling.mjs` adds measured 100% coverage
 for the explicit helper inventory plus negative process tests. A numeric result
 for process launching is never manufactured.
@@ -215,7 +220,7 @@ GitHub runs `platform-packages` to build NuGet/npm packages from the release com
 waits for the existing `platform-release` environment approval, then publishes
 those saved archives. PR builds cannot authorize publication. Manual dispatch
 matches the dispatch commit and needs no operator-supplied run/artifact IDs.
-Backend/Frontend suites, coverage, FULL Certification and real agent evaluations
+Backend/Frontend suites, coverage, FULL Certification and AI Kit Certification
 remain local prerequisites. GitHub does not receive local packages or reports.
 
 The build manifest has scope `github-package-build` and binds the commit, Git tree,
