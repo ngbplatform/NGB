@@ -501,6 +501,20 @@ test('a create-only actor can save the initial draft without submitting protecte
   expect(gjeEditMocks.replaceLines).not.toHaveBeenCalled()
 })
 
+test('rechecks create permission when Save is clicked before the button updates', async () => {
+  const { pinia, router, view } = await renderPage('/accounting/general-journal-entries/new')
+  const save = view.getByTitle('Save')
+  await expect.element(save).toBeEnabled()
+
+  const access = useAccessStore(pinia)
+  access.current!.isBootstrapAdmin = false
+  clickButtonByTitle('Save')
+
+  await expect.element(save).toBeDisabled()
+  expect(gjeEditMocks.createDraft).not.toHaveBeenCalled()
+  expect(router.currentRoute.value.path).toBe('/accounting/general-journal-entries/new')
+})
+
 test('creates a new draft, saves header and lines, and replaces the route with the new entry id', async () => {
   await page.viewport(1280, 900)
 

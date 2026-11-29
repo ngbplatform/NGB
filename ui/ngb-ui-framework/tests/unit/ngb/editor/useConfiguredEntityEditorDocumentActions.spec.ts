@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DocumentEditorStateDto } from '../../../../src/ngb/api/contracts'
+import type { DocumentEditorStateDto, ExecuteDocumentActionResultDto } from '../../../../src/ngb/api/contracts'
 import { configureNgbEditor } from '../../../../src/ngb/editor/config'
 import { useConfiguredEntityEditorDocumentActions } from '../../../../src/ngb/editor/useConfiguredEntityEditorDocumentActions'
 
@@ -310,6 +310,58 @@ describe('configured entity editor document actions', () => {
     readyActions.requestDocumentAction('approve')
     await flushAsyncWork()
     expect(executeDocumentActionMock).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['pm.invoice', 'doc-2'],
+    ['pm.receipt', 'doc-1'],
+  ])('ignores a pending command result after switching to %s/%s', async (typeCode, documentId) => {
+    const state: DocumentEditorStateDto = {
+      ...emptyState,
+      actions: [{
+        code: 'approve',
+        label: 'Approve',
+        kind: 'Primary',
+        executionKind: 'Command',
+        order: 1,
+        isAllowed: true,
+        disabledReasons: [],
+      }],
+    }
+    const values = createArgs(state)
+    const onCommandCompleted = vi.fn()
+    const actions = useConfiguredEntityEditorDocumentActions({ ...values.args, onCommandCompleted })
+    const execution = Promise.withResolvers<ExecuteDocumentActionResultDto>()
+    executeDocumentActionMock.mockReturnValueOnce(execution.promise)
+    await flushAsyncWork()
+
+    actions.requestDocumentAction('approve')
+    await flushAsyncWork()
+    expect(executeDocumentActionMock).toHaveBeenCalledOnce()
+    expect(actions.executingDocumentAction.value).toBe(true)
+
+    values.loadEditorState.mockResolvedValue({
+      ...emptyState,
+      document: { ...emptyState.document, id: documentId },
+    })
+    values.typeCode.value = typeCode
+    values.currentId.value = documentId
+    await flushAsyncWork()
+    expect(values.loadEditorState).toHaveBeenLastCalledWith(typeCode, documentId)
+
+    execution.resolve({
+      ...state,
+      documentVersion: 8,
+      executionId: 'execution',
+      actionCode: 'approve',
+      workCenterMayChange: false,
+    })
+    await flushAsyncWork()
+
+    expect(actions.executingDocumentAction.value).toBe(false)
+    expect(actions.isDocumentActionAllowed('approve')).toBe(false)
+    expect(values.applyActionDocument).not.toHaveBeenCalled()
+    expect(onCommandCompleted).not.toHaveBeenCalled()
   })
 
   it('executes a derivation with optimistic concurrency, applies the returned document, and navigates', async () => {

@@ -109,6 +109,7 @@ async function renderPage(initialUrl: string, props: Record<string, unknown> = {
   await flushUi()
 
   return {
+    pinia,
     router,
     view,
   }
@@ -265,6 +266,19 @@ test('navigates to the creation route from the list header', async () => {
   await flushUi()
 
   expect(router.currentRoute.value.fullPath).toBe('/accounting/general-journal-entries/new')
+})
+
+test('stays on the journal list when the header requests creation without permission', async () => {
+  const listPath = '/accounting/general-journal-entries'
+  const { pinia, router, view } = await renderPage(listPath)
+  const access = useAccessStore(pinia)
+  access.current!.isBootstrapAdmin = false
+  const push = vi.spyOn(router, 'push')
+
+  await view.getByRole('button', { name: 'Header create' }).click()
+
+  expect(push).not.toHaveBeenCalled()
+  expect(router.currentRoute.value.path).toBe(listPath)
 })
 
 test('ignores stale journal-entry pages when overlapping route changes resolve out of order', async () => {

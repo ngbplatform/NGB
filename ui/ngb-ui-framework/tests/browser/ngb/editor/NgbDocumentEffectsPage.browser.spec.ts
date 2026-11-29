@@ -435,6 +435,45 @@ describe('NgbDocumentEffectsPage', () => {
     await expect.element(row).toHaveTextContent('Memo: 2026-10-12T00:00:00Z')
   })
 
+  it('uses matching document field labels before dimension labels and preserves dates with a time', async () => {
+    const propertyId = 'aaaaaaaa-1111-4111-8111-111111111111'
+    const otherId = 'bbbbbbbb-2222-4222-8222-222222222222'
+    mocks.editorConfig.loadDocumentById.mockResolvedValueOnce({
+      id: 'doc-1',
+      payload: {
+        fields: {
+          property: { id: propertyId.toUpperCase(), display: 'Riverfront Tower' },
+          previous_property: { id: otherId, display: 'Old address' },
+          billing_property: { id: propertyId, display: ' ' },
+        },
+      },
+    })
+    mocks.editorConfig.loadDocumentEffects.mockResolvedValueOnce({
+      accountingEntries: [],
+      operationalRegisterMovements: [],
+      referenceRegisterWrites: [{
+        recordId: 'lease',
+        registerCode: 'lease_terms',
+        dimensions: [{ dimensionId: 'property', valueId: propertyId, display: 'Property A' }],
+        fields: {
+          property: propertyId,
+          previous_property: propertyId,
+          billing_property: propertyId,
+          start_date: '2026-10-12T15:30:00Z',
+        },
+      }],
+    })
+
+    const view = await render(NgbDocumentEffectsPage)
+    await view.getByRole('button', { name: 'Reference Registers (1)' }).click()
+    const row = view.getByTestId('register-row-lease')
+
+    await expect.element(row).toHaveTextContent('Property: Riverfront Tower')
+    await expect.element(row).toHaveTextContent('Previous Property: Property A')
+    await expect.element(row).toHaveTextContent('Billing Property: Property A')
+    await expect.element(row).toHaveTextContent('Start Date: 2026-10-12T15:30:00Z')
+  })
+
   it('renders resolved reference-register document fields via the effects behavior hook', async () => {
     await page.viewport(1280, 900)
 

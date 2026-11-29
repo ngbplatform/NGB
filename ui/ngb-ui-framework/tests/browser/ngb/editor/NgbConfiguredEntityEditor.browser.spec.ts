@@ -419,15 +419,25 @@ test('orchestrates document state, actions, extensions, navigation, and persiste
   expect(onSaved).toHaveBeenCalledOnce()
   expect(mocks.routerReplace).toHaveBeenCalledWith('/documents/demo.invoice/new-document-id')
 
+  const parts = { lines: { rows: [{ amount: 125 }] } }
   mocks.configuredArgs!.applyActionDocument({
     id: 'document-id',
     status: 2,
     isMarkedForDeletion: false,
-    payload: { fields: { memo: 'posted' } },
+    payload: { fields: { memo: 'posted' }, parts },
   })
   await nextTick()
+  parts.lines.rows[0].amount = 250
+  expect(mocks.persistenceContext!.partsModel.value).toEqual({ lines: { rows: [{ amount: 125 }] } })
   expect(onChanged).toHaveBeenCalled()
   expect(mocks.refreshDocumentActions).toHaveBeenCalled()
+
+  mocks.configuredArgs!.onCommandCompleted('Approve invoice')
+  expect(mocks.toastPush).toHaveBeenCalledWith({
+    title: 'Approve invoice',
+    message: 'Action completed.',
+    tone: 'success',
+  })
 
   mocks.persistenceContext!.docMeta.value = {
     documentType: 'demo.invoice',
