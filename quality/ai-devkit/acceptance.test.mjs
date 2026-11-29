@@ -16,6 +16,7 @@ function fixture() {
     projectName: entry.project, expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed', attachments: [{
       name: 'ngb-acceptance', contentType: 'application/json', body: Buffer.from(JSON.stringify({
         schemaVersion: 1, ...context, caseId: entry.id, role: entry.role, subject: entry.role,
+        actorHistory: [{ subject: entry.role, role: entry.role }],
         url: `${context.origin}/documents/example.order/new`, interactions: 3, assertions: 2,
       })).toString('base64'),
     }] }],

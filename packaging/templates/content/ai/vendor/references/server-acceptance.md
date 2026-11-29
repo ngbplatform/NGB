@@ -115,15 +115,25 @@ Where concurrent writes are possible, enforce the rule inside the transaction.
 
 ## Business workload budgets
 
-For a scale or latency requirement bind a `capacity` check to the actual
-document, catalog, report or navigation workload. Set `budget.populations`
-by meaningful entity, plus `samples`, `p95Milliseconds` and `maxQueries`
-from the requirement before the run. Seed and read back the persisted population.
-Measure each authenticated request through the response body, including at
-least one database read. Count database commands in that request's trace.
-Emit actual `populations` and the array of `{status, milliseconds, queries}`
-on the passing integration test. The CLI computes the percentile and checks
-each query count. The starter's role/menu load profile covers only those reads.
+For a scale or latency requirement, put the same `capacity` budget in the source
+proof and in its plan entry. Freeze the public `operation`, allowed `roles`,
+minimum persisted `populations`, simultaneous distinct subjects (`concurrency`),
+separate `repetitions`, minimum `samples` per repetition, `p95Milliseconds`,
+`maxQueries` and any `maxWorkingSetBytes`. Use one for concurrency or repetitions
+when the brief calls for a single actor or run. For example, ten simultaneous
+staff and three repetitions require at least thirty authenticated requests.
+
+Seed and reopen the required population. Start requests from separately
+authenticated identities together. For each request record its unique `requestId`,
+authenticated subject in `actor`, business `role`, `operation`, one-based
+`repetition`, `startedMilliseconds` on one shared monotonic clock, elapsed
+`milliseconds` through the response body, HTTP `status`, traced database
+`queries` and any required `workingSetBytes`. Emit these as `samples` along with
+the actual `populations`. Finish one repetition before starting the next. The CLI
+checks overlap between distinct subjects, the roles, query count, memory and
+the nearest-rank p95 for each repetition. If the brief measures time until a
+screen is usable, also time the user action through the rendered business result
+in the browser. The starter's role/menu load profile covers only those reads.
 
 For a batching or per-row query requirement, bind a `query-growth` check to each
 ordinary operation in scope, including line pricing, dependent lookups and editor
@@ -176,8 +186,51 @@ Markdown and text files, including referenced appendices. Save their project-rel
 paths as a JSON array in `ai/brief-sources.json` before extracting any obligations.
 A one-file brief uses an array with one path, for example `["requirements.md"]`.
 A multi-file brief might use `["requirements.md","appendices/limits.txt"]`.
-Read this inventory independently of the acceptance-plan generator. Split compound
-requirements when their rules can fail independently. Identify the operation, business
+Have the reviewer work from these original sources in a separate context. Before
+generating the implementation obligations or consulting existing tests, record
+one row per substantive clause in `ai/brief-review.json`. Each row has a stable
+`id`, `source`, an exact `quote` and a nonempty `requires` array. For example:
+
+```json
+[
+  {"id":"line-order","source":"requirements.md","quote":"Use the first matching line and retain later lines separately.",
+   "requires":[{"kind":"ordered-lines","target":"document:example.order","expect":{"keyField":"item"}}]},
+  {"id":"collect","source":"requirements.md","quote":"The cashier can reopen the invoice and see the balance.",
+   "requires":[{"scenario":"settlement","target":"document:example.invoice","role":"example.cashier","outcome":"reopened-balance"}]},
+  {"id":"load","source":"requirements.md","quote":"Ten staff read the activity report concurrently in three runs.",
+   "requires":[{"kind":"capacity","target":"report:example.activity","budget":{"concurrency":10,"repetitions":3}}]}
+]
+```
+
+Name the target and check for each required business result. Include each specified
+expected value, role, operation and numeric limit. Use `expect.operation` for a
+`state-invariant` and specify both concurrency and repetitions for `capacity`.
+For behavior outside the structured checks, bind a named test and its expected
+business values in the source review, for example
+`{"integrationTest":"Example.Rename","expect":{"updated":"New label","other":"Original label"}}`.
+The passing test must emit one `NGB-REQUIREMENT` JSON record with the clause's
+`id` and an `observed` object populated from the actual response or persisted
+readback. Include the reviewed test name in the implementation proof and trace.
+The CLI reads the record from that test's own output in the current TRX. A single
+test covering several clauses emits separate results for their respective IDs. Review headings and other context in
+`ai/brief-context.json`.
+
+Run `node infrastructure/ngb.mjs ai review-brief` to preview this source-only review,
+then add `--apply` to record `ai/brief-review.lock.json`. Store the returned
+`review.sha256` with the reviewer or in independently controlled CI configuration.
+Supply it as `NGB_BRIEF_REVIEW_SHA256` for capture and verification. Application
+certification requires an externally supplied review digest or an independently
+pinned full `NGB_OBLIGATIONS_SHA256` that includes the source review. The CLI checks
+both pins when both are supplied. Read the digest from the reviewer's handoff in CI.
+Computing it from the candidate checkout during that job defeats the independent check.
+
+The implementation pass reads the reviewed clauses and creates the proof bindings.
+`ai capture` checks every required binding on its own clause and preserves the
+source-review lock. For an existing schema 2 application, review the original brief
+before migrating the bindings. Re-run the source review when the brief, context
+decisions or reviewed expectations change, then capture the new obligations.
+
+Split compound requirements when their rules can fail independently. Identify the operation, business
 key, effective date, prerequisite, consumer and permitted correction. Include creation,
 edits and changes of state. For an interval, specify endpoint inclusion and check both
 open and completed intervals. When the end must follow the start, try closing at
@@ -186,7 +239,7 @@ nonblank value, try spaces, tabs and line breaks, then read the saved value.
 Record a valid neighboring example for every prohibited operation. Derive any
 expected amounts, groups and dates directly from the brief.
 
-Store these project-owned inputs in `ai/business-obligations.json`. For example:
+Store the implementation bindings in `ai/business-obligations.json`. For example:
 
 ```json
 [
@@ -195,6 +248,11 @@ Store these project-owned inputs in `ai/business-obligations.json`. For example:
     "source": "requirements.md",
     "quote": "A release requires an effective approval.",
     "effect": "write",
+    "workflowReview": {
+      "actors": {"reason":"This clause specifies an API prerequisite."},
+      "settlements": {"reason":"Approval grants eligibility."},
+      "orderedLines": {"reason":"The release refers to a single approval."}
+    },
     "proofs": [
       { "kind": "effective-prerequisite", "target": "document:example.release", "key": "approval",
         "expect": { "refusalStatus": 409, "source": "document:example.approval",
@@ -419,8 +477,8 @@ export a count of three, the obligation proof is
 `{"kind":"report-export","target":"report:example.activity","key":"filtered-count","expect":{"expectedCells":[3]}}`.
 Derive them from the original fixture and rule before calling the implementation.
 For other observations, use `expect` when the brief specifies a concrete value.
-A named behavioral integration test can use `{"integrationTest":"..."}`.
-A UI obligation uses `{"scenario":"navigation","target":"navigation:example.home","outcome":"dashboard-home"}`.
+A supplementary named test can use `{"integrationTest":"..."}`. A named test required by the independent source review must also emit its clause result.
+A UI obligation uses `{"scenario":"navigation","target":"navigation:example.home","outcome":"dashboard-home","role":"example.operator"}`.
 Write, identity, financial and final-state rules need a write and a fresh read of
 persisted effects. A label or search check covers only its own presentation rule.
 Classify each obligation as `write`, `read`, `presentation`, `recovery` or
@@ -432,6 +490,45 @@ opening and closing values belong to its read fixture. A clause that also specif
 which postings must succeed or be refused needs a separate write proof. Preview
 the map with `ai capture` and resolve its diagnostics against the source before
 recording the baseline.
+
+### Review actors, settlements and repeated lines
+
+For each write obligation, add a `workflowReview` object before capture. Also
+include it on read or presentation obligations that cover a settlement. Read the
+original clause and its role definitions, including installment payments, credits,
+refunds and allocations that change the balance of an issued record. Each field
+contains its applicable bindings or an object with a specific `reason` for exclusion.
+
+```json
+{
+  "actors": [
+    {"role":"example.cashier","target":"document:example.invoice","scenario":"settlement","outcome":"reopened-balance"}
+  ],
+  "settlements": ["document:example.invoice"],
+  "orderedLines": {"reason":"Each installment applies a single amount to the issued invoice."}
+}
+```
+
+Repeat each actor binding in the obligation's browser proofs. Use the role for
+the particular action on the target, including drafting, validation, posting and
+each handoff in an end-to-end workflow. Add `adminReason` to the actor review
+when the brief assigns that action to the bootstrap administrator. Explain
+server-only roles and workflows at clause level. The CLI reconciles the locked
+bindings with the requirement's own cases and its settlement classification.
+
+When the brief requires distinct effects for ordered lines with a repeated key,
+list the document in `orderedLines` and bind an `ordered-lines` check. Freeze
+`expect.operation`, `keyField`, `inputLines`, `expectedLines` and `expectedEffect`.
+Use one document with at least two distinguishable lines sharing the key. Choose
+values that make reordering, merging or deduplication change the expected
+business result. Record the input sent to the API, `recordId`, `reopenedId`,
+`writeStatus`, `readStatus`, `effectStatus`, reopened `lines` in their returned
+order and the downstream `effect` from a fresh read. Keep generated IDs out of
+the frozen expected values by comparing stable business keys.
+
+For existing schema 2 baselines, review affected clauses and budgets against the
+original brief, migrate the evidence producers and recapture the reviewed inputs.
+Refresh any independently pinned digest through the original review process.
 
 ### Exercise the business timeline
 
@@ -455,8 +552,10 @@ filter when applicable, checking the empty report and downloaded worksheet.
   from a terminal state, where specified. Try the normal action again after the
   alleged reactivation. Distinguish correction of a mistaken original entry from a
   new business operation. Read both the accepted control and the state after refusal.
-  Emit `operation`, `persistedControlId`, both HTTP statuses, the expected and actual
-  business reason, and `beforeRefusal` / `afterRefusal`.
+  Freeze `operation`, `controlInput`, `expectedControl` and `expectedReason` in the
+  source proof. Emit those fields, `persistedControlId`, `readStatus`, the actual
+  `afterControl` business values from reopening the accepted record, both write
+  statuses, the refusal reason and `beforeRefusal` / `afterRefusal`.
 * Give each right and each source of funds its own `effective-prerequisite` key.
   Check availability as of the consuming operation, including when a later posting
   has already settled the balance. For `dated-withdrawal`, recalculate all dependent

@@ -23,7 +23,9 @@ public sealed class EquipmentCatalogTests(ITestOutputHelper output)
         var path = $"{CatalogPath}/{item.Id}";
         using var control = await admin.PutAsJsonAsync(path, Payload(("display", "Calibrated meter")));
         await EnsureSuccessAsync(control);
-        var before = (await admin.GetFromJsonAsync<CatalogItemDto>(path, Json))!;
+        using var reopened = await admin.GetAsync(path);
+        await EnsureSuccessAsync(reopened);
+        var before = (await reopened.Content.ReadFromJsonAsync<CatalogItemDto>(Json))!;
         Assert.Equal("Calibrated meter", before.Display);
         using var refused = await admin.PutAsJsonAsync(path, Payload(("display", "  ")));
         const string expectedReason = "ngb.validation.invalid_argument";
@@ -34,6 +36,8 @@ public sealed class EquipmentCatalogTests(ITestOutputHelper output)
         {
             kind = "state-invariant", target = "catalog:example.equipment", key = "required-name",
             operation = "update", persistedControlId = before.Id, controlStatus = (int)control.StatusCode,
+            readStatus = (int)reopened.StatusCode, controlInput = new { display = "Calibrated meter" },
+            expectedControl = new { display = "Calibrated meter" }, afterControl = new { display = before.Display },
             refusalStatus = (int)refused.StatusCode, expectedReason, reason,
             beforeRefusal = new { before.Id, before.Display }, afterRefusal = new { after.Id, after.Display }
         }));
@@ -72,6 +76,11 @@ public sealed class EquipmentCatalogTests(ITestOutputHelper output)
         Assert.Equal(HttpStatusCode.Forbidden, deniedUpdate.StatusCode);
         saved = await admin.GetFromJsonAsync<CatalogItemDto>(path, Json);
         Assert.Equal("Calibrated kit A", saved!.Display);
+        output.WriteLine("NGB-REQUIREMENT " + JsonSerializer.Serialize(new
+        {
+            id = "independent-equipment",
+            observed = new { updated = saved.Display, other = unchanged!.Display }
+        }));
     }
 
     [Fact]

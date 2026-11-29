@@ -10,9 +10,12 @@ using Microsoft.Extensions.DependencyInjection;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Documents;
 using NGB.Contracts.Reporting;
+using NGB.Contracts.Security;
 using NGB.Contracts.Services;
+using NGB.Core.Security;
 using NGB.Persistence.Documents;
 using NGB.Persistence.Reporting;
+using NGB.Persistence.Security;
 using NGB.Runtime.Documents;
 using Xunit;
 using Xunit.Abstractions;
@@ -119,7 +122,10 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
     [Fact]
     public async Task Grand_total_includes_more_groups_than_the_maximum_page_and_is_emitted_only_on_the_final_page()
     {
-        await using var host = new InspectionHost();
+        var usernames = Enumerable.Range(1, 10).Select(index => $"workload-reader-{index}").ToArray();
+        await using var identity = new TestIdentity(additionalUsers: usernames);
+        await identity.StartAsync();
+        await using var host = new InspectionHost(activeIdentity: identity);
         await host.StartAsync();
         using var admin = await host.CreateClientAsync("administrator");
         var equipment = await PostAsync<CatalogItemDto>(admin, "/api/catalogs/example.equipment",
@@ -186,8 +192,43 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
             lastId = $"Result {count - 1:D4}"
         }));
 
+        const string roleCode = "example.report-reader";
+        foreach (var username in usernames)
+        {
+            await host.LinkUserAsync(username, true, roleCode, "Report readers");
+        }
+        await using var scope = host.Services.CreateAsyncScope();
+        var role = await scope.ServiceProvider.GetRequiredService<IPlatformRoleRepository>().GetByCodeAsync(roleCode);
+        using var grant = await admin.PutAsJsonAsync($"/api/security/roles/{role!.RoleId}/permissions",
+            new ReplaceRolePermissionsRequestDto([new PermissionAssignmentDto(NgbResourceKinds.Report, InspectionReports.Summary, NgbPermissionActions.Execute)]));
+        await EnsureSuccessAsync(grant);
+        var readers = new List<(HttpClient Client, string Subject)>();
+        var clock = Stopwatch.StartNew();
         var samples = new List<object>();
-        for (var index = 0; index < 6; index++)
+        try
+        {
+            foreach (var username in usernames)
+            {
+                var client = await host.CreateClientAsync(username);
+                var access = (await client.GetFromJsonAsync<CurrentAccessDto>("/api/security/me/access", Json))!;
+                Assert.True(access.IsAuthenticated && access.IsActive && !access.IsBootstrapAdmin);
+                Assert.Equal(roleCode, Assert.Single(access.Roles).Code);
+                readers.Add((client, access.AuthSubject!));
+            }
+            for (var repetition = 1; repetition <= 3; repetition++)
+            {
+                samples.AddRange(await Task.WhenAll(readers.Select(reader => MeasureAsync(reader.Client, reader.Subject, repetition))));
+            }
+        }
+        finally
+        {
+            foreach (var reader in readers)
+            {
+                reader.Client.Dispose();
+            }
+        }
+
+        async Task<object> MeasureAsync(HttpClient client, string actor, int repetition)
         {
             using var trace = new Activity("paged-summary").SetIdFormat(ActivityIdFormat.W3C).Start();
             var queries = 0;
@@ -205,22 +246,28 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
                 }
             };
             ActivitySource.AddActivityListener(listener);
-            var timer = Stopwatch.StartNew();
-            using var response = await admin.PostAsJsonAsync(ExecutePath, request);
-            timer.Stop();
+            var startedMilliseconds = clock.Elapsed.TotalMilliseconds;
+            using var response = await client.PostAsJsonAsync(ExecutePath, request);
+            var milliseconds = clock.Elapsed.TotalMilliseconds - startedMilliseconds;
             await EnsureSuccessAsync(response);
             var page = await response.Content.ReadFromJsonAsync<ReportExecutionResponseDto>(Json);
             Assert.Equal(500, Groups(page!.Sheet.Rows).Length);
             Assert.InRange(queries, 1, 24);
             var workingSetBytes = Environment.WorkingSet;
             Assert.True(workingSetBytes > 0);
-            samples.Add(new
+            return new
             {
+                actor,
+                role = roleCode,
+                repetition,
+                requestId = trace.TraceId.ToString(),
+                operation = "POST " + ExecutePath,
+                startedMilliseconds,
                 status = (int)response.StatusCode,
-                milliseconds = timer.Elapsed.TotalMilliseconds,
+                milliseconds,
                 queries,
                 workingSetBytes
-            });
+            };
         }
 
         output.WriteLine("NGB-CHECK " + JsonSerializer.Serialize(new

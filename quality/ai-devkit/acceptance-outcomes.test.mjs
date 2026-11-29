@@ -150,7 +150,8 @@ test('schema 2 binds the named outcomes to each successful current-run browser c
     ok: true, file: entry.file, title: entry.title, tests: [{ projectName: '', status: 'expected', expectedStatus: 'passed',
       results: [{ status: 'passed', retry: 0, attachments: [{ name: 'ngb-acceptance', contentType: 'application/json',
         body: Buffer.from(JSON.stringify({ schemaVersion: 2, ...context, caseId: entry.id, role: entry.role,
-          subject: 'subject', url: context.origin, interactions: 2, assertions: entry.outcomes.length,
+          subject: 'subject', actorHistory: [{ subject: 'subject', role: entry.role }],
+          url: context.origin, interactions: 2, assertions: entry.outcomes.length,
           outcomes: entry.outcomes, evidence: { figures: ['figure'], 'source-target': ['record'],
             'opened-target': ['record'], 'printed-sheet': ['document-print:' + entry.target] } })).toString('base64') }] }] }],
   })) }], stats: { expected: plan.cases.length, unexpected: 0, flaky: 0, skipped: 0 } }
@@ -165,6 +166,12 @@ test('schema 2 binds the named outcomes to each successful current-run browser c
   assert.equal(browserAcceptance(plan, inventory, report, context).cases.length, plan.cases.length)
   const attachment = report.suites[0].specs[3].tests[0].results[0].attachments[0]
   const proof = JSON.parse(Buffer.from(attachment.body, 'base64'))
+  const [actor] = proof.actorHistory
+  for (const history of [undefined, [], [{ ...actor, subject: 'another-subject' }, actor],
+    [{ ...actor, role: 'another-role' }, actor]]) {
+    attachment.body = Buffer.from(JSON.stringify({ ...proof, actorHistory: history })).toString('base64')
+    assert.throws(() => browserAcceptance(plan, inventory, report, context), /one authenticated actor/)
+  }
   proof.outcomes = ['reason']
   attachment.body = Buffer.from(JSON.stringify(proof)).toString('base64')
   assert.throws(() => browserAcceptance(plan, inventory, report, context), /every expected outcome/)
@@ -420,4 +427,32 @@ test('retrying a calculated draft requires a save and readback for that document
   assert.throws(() => verifyOutcomeProof(entry, { outcomes: [proof], evidence: { [proof]: ['current-retry'] } }), /persisted-retry/)
   assert.throws(() => verifyOutcomeProof(entry, { outcomes: [proof], evidence: { [proof]: [proof] } }), /failed calculation/)
   verifyOutcomeProof(entry, { outcomes: [proof], evidence: { [proof]: ['current-retry', proof] } })
+})
+
+test('settlement evidence binds the linked target and every balance to the same issued record', () => {
+  const entry = { id: 'cashier-settles', scenario: 'settlement', outcomes: scenarioOutcomes.settlement, target: 'document:example.invoice' }
+  const source = 'settlement-source:/documents/example.invoice/01234567-1234-1234-1234-123456789abc'
+  const evidence = { 'issued-amount': ['figure', source], 'settlement-target': ['record', 'settlement-link'], 'remaining-balance': ['figure', source],
+    'reopened-balance': ['figure', 'record', 'reopened-balance', source] }
+  const settlementLink = { source: source.slice('settlement-source:'.length),
+    target: '/documents/example.payment/11111111-1111-1111-1111-111111111111', referencedSourceId: '01234567-1234-1234-1234-123456789abc' }
+  const proof = { outcomes: entry.outcomes, evidence, settlementLink }
+  for (const name of ['issued-amount', 'remaining-balance', 'reopened-balance']) {
+    for (const replacement of [[], [source, source], [source.replace('abc', 'def')], [source.replace('invoice', 'order')], [source.slice(0, -1)]]) {
+      const changed = { ...evidence, [name]: [...evidence[name].filter(value => value !== source), ...replacement] }
+      assert.throws(() => verifyOutcomeProof(entry, { ...proof, evidence: changed }))
+    }
+  }
+  for (const target of ['report:example.invoice', 'document:']) {
+    assert.throws(() => verifyOutcomeProof({ ...entry, target }, proof))
+  }
+  verifyOutcomeProof(entry, proof)
+  for (const link of [undefined, { ...settlementLink, source: settlementLink.target }, { ...settlementLink, target: '/documents' },
+    { ...settlementLink, target: settlementLink.source }, { ...settlementLink, referencedSourceId: 'another-invoice' }]) {
+    assert.throws(() => verifyOutcomeProof(entry, { ...proof, settlementLink: link }))
+  }
+  assert.throws(() => verifyOutcomeProof(entry, { ...proof, evidence: { ...evidence, 'settlement-target': ['record'] } }),
+    /Use the settlement-link check/)
+  assert.throws(() => verifyOutcomeProof(entry, { ...proof, evidence: { ...evidence, 'reopened-balance': ['figure', 'record'] } }),
+    /Use the reopened-balance check/)
 })

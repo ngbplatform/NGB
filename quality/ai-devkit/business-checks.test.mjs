@@ -22,7 +22,8 @@ function check(kind, changes = {}, options = {}) {
     'report-export': { target: report, key: 'totals', downloadStatus: 200,
       contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       expectedCells: [12], screenCells: [12], worksheetCells: [12] },
-    'state-invariant': { target, key: 'terminal', operation: 'confirm', persistedControlId: 'open',
+    'state-invariant': { target, key: 'terminal', operation: 'confirm', persistedControlId: 'open', readStatus: 200,
+      controlInput: { active: true }, expectedControl: { state: 'Confirmed' }, afterControl: { state: 'Confirmed' },
       controlStatus: 200, refusalStatus: 409, ...refusal },
     'dated-withdrawal': { target, key: 'authorization', sourceId: 'first', consumerId: 'second',
       sourceAt: '2026-04-01', consumerAt: '2026-04-02', replacementAt: '2026-04-03', persistedControlId: 'first',
@@ -45,7 +46,8 @@ function check(kind, changes = {}, options = {}) {
     'history-conflict': { target, key: 'schedule', pageLimit: 2, newerIds: ['b', 'c'], conflictId: 'a',
       controlStatus: 201, refusalStatus: 409, ...refusal },
     capacity: { target: report, key: 'position', populations: { items: 1100 },
-      samples: [{ status: 200, milliseconds: 30, queries: 3 }, { status: 200, milliseconds: 45, queries: 4 }] },
+      samples: ['user-a', 'user-b'].map((actor, index) => ({ actor, requestId: actor + '-read', role: 'reader',
+        operation: 'read position', repetition: 1, startedMilliseconds: 10 + index, status: 200, milliseconds: 30, queries: 3 })) },
     'query-growth': { target, key: lookup.operation, valueFields: ['number'], small: lookup, large: largePage },
     'source-membership': { target, key: 'source', sourceType: 'request', otherType: 'request', sourceState: 'Posted',
       otherState: 'Posted', correctSource: 'a', otherSource: 'b', otherStatus: 422, correctStatus: 200, ...refusal },
@@ -59,7 +61,8 @@ function check(kind, changes = {}, options = {}) {
   }
   const proof = { kind, ...samples[kind], ...changes }
   const entry = { kind, target: proof.target, key: proof.key, test: 'Example.Tests.ReadBack', ...options }
-  if (kind === 'capacity') entry.budget = { populations: { items: 1000 }, samples: 2, p95Milliseconds: 100, maxQueries: 4 }
+  if (kind === 'capacity') entry.budget = { operation: 'read position', roles: ['reader'], concurrency: 2, repetitions: 1,
+    populations: { items: 1000 }, samples: 2, p95Milliseconds: 100, maxQueries: 4 }
   if (kind === 'query-growth') entry.budget = growthBudget
   const plan = { businessChecks: [entry], surfaces: [target, report, 'navigation:example.operations'], cases: [] }
   const observations = [{ test: entry.test, proof }]
@@ -326,4 +329,58 @@ test('inclusive day bookings and half-open timestamps honor their different endp
   assert.throws(() => verifyBusinessObservations(plan, observations), /nonoverlapping/)
   const touching = check('interval-overlap', { attemptStart: '2026-04-05', attemptEnd: '2026-04-08' })
   assert.throws(() => verifyBusinessObservations(touching.plan, touching.observations), /overlap a completed interval/)
+})
+
+test('ordered effects require distinct repeated lines on the same reopened record', () => {
+  const lines = [{ item: 1, value: 7 }, { item: 'B', value: 5 }, { item: 1, value: 2 }]
+  const effects = { first: 7, remainder: 2 }
+  const entry = { kind: 'ordered-lines', target, key: 'allocation', test: 'Example.Post' }
+  const proof = { ...entry, operation: 'post', keyField: 'item', inputLines: lines, expectedLines: lines, lines,
+    expectedEffect: effects, effect: effects, recordId: 'one', reopenedId: 'one', writeStatus: 201, readStatus: 200, effectStatus: 200 }
+  const plan = { businessChecks: [entry], surfaces: [target], cases: [] }
+  const verify = changes => verifyBusinessObservations(plan, [{ test: entry.test, proof: { ...proof, ...changes } }])
+  verify({})
+  for (const change of [
+    { operation: '' }, { keyField: '' }, { inputLines: {} }, { inputLines: [] }, { expectedLines: null }, { expectedLines: [] },
+    { expectedEffect: {} }, { expectedEffect: [] }, { expectedEffect: 'ok' }, { expectedEffect: null },
+    { inputLines: [null, ...lines.slice(1)] }, { expectedLines: [null, ...lines.slice(1)] }, { keyField: 'unknown' },
+    { inputLines: [lines[0], lines[0]], expectedLines: [lines[0], lines[0]] },
+    { expectedLines: [lines[0], lines[1], lines[0]] }, { lines: lines.toReversed() }, { lines: lines.slice(1) },
+    { recordId: '' }, { reopenedId: 'two' }, { writeStatus: 409 }, { readStatus: 404 }, { effectStatus: 403 },
+    { effect: { first: 2, remainder: 7 } },
+  ]) assert.throws(() => verify(change))
+})
+
+test('capacity requires separate concurrent runs, identifiable requests and a p95 within each run', () => {
+  const { plan, observations } = check('capacity')
+  const budget = plan.businessChecks[0].budget
+  budget.repetitions = 2
+  const [a, b] = observations[0].proof.samples
+  const second = [a, b].map(sample => ({ ...sample, repetition: 2, requestId: sample.requestId + '-2',
+    startedMilliseconds: sample.startedMilliseconds + 100 }))
+  const verify = (samples, changes = {}) => verifyBusinessObservations({
+    ...plan, businessChecks: [{ ...plan.businessChecks[0], budget: { ...budget, ...changes } }],
+  }, [{ ...observations[0], proof: { ...observations[0].proof, samples } }])
+  const valid = [a, b, ...second]
+  verify(valid)
+  for (const change of [
+    { operation: '' }, { roles: null }, { roles: [] }, { roles: [''] }, { roles: ['reader', 'reader'] },
+    { populations: {} }, { populations: { devices: 0 } }, { populations: { '': 10 } }, { samples: 0 },
+    { concurrency: 0 }, { repetitions: 0 }, { p95Milliseconds: 0 }, { maxQueries: 0 }, { maxWorkingSetBytes: 0 },
+  ]) assert.throws(() => verify(valid, change))
+  for (const change of [
+    { actor: '' }, { requestId: '' }, { requestId: a.requestId }, { operation: 'health' }, { role: 'admin' },
+    { repetition: 0 }, { repetition: 3 }, { repetition: 1.5 }, { startedMilliseconds: NaN }, { startedMilliseconds: -1 },
+    { actor: a.actor }, { startedMilliseconds: a.startedMilliseconds + a.milliseconds },
+    { status: 403 }, { milliseconds: NaN }, { milliseconds: 0 }, { queries: -1 }, { queries: 1.5 }, { queries: 5 },
+  ]) assert.throws(() => verify([a, { ...b, ...change }, ...second]))
+  assert.throws(() => verify([a, b]), /every declared repetition/)
+  assert.throws(() => verify([a, b, second[0]]), /sample count/)
+  assert.throws(() => verify([a, b, { ...second[0], startedMilliseconds: 1 }, second[1]]), /separate repetition/)
+  assert.throws(() => verify(valid, { roles: ['reader', 'clerk'] }), /reviewed roles/)
+  assert.throws(() => verify(valid.map(sample => ({ ...sample, queries: 0 }))), /instrumented database read/)
+  const fast = Array.from({ length: 40 }, (_, index) => ({ ...a, requestId: 'fast-' + index }))
+  assert.throws(() => verify([...valid, ...fast].map(sample => sample.repetition === 2 ? { ...sample, milliseconds: 101 } : sample)),
+    /latency budget in repetition 2/)
+  verify([a, { ...a, requestId: 'same-actor' }, b, ...second])
 })

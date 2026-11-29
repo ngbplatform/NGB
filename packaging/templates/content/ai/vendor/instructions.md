@@ -69,12 +69,22 @@ tested or for a release whose required evidence is incomplete.
 
 Complete the [executed browser acceptance matrix](references/browser-acceptance.md) before declaring generation complete.
 Before implementing a business brief, inventory every supplied requirements file and authoritative appendix in
-`ai/brief-sources.json`. Retain these files and extract their individual rules into
+`ai/brief-sources.json`. In a separate review of those sources, record each clause's required
+server observations, business roles, browser outcomes and specified load in `ai/brief-review.json`.
+Give the reviewer the brief and appendices before it sees generated obligations, code or tests.
+Run `node infrastructure/ngb.mjs ai review-brief --apply` and retain its digest in the
+reviewer's CI configuration or handoff. Then extract the implementation obligations into
 `ai/business-obligations.json` and record the reviewed baseline with
 `node infrastructure/ngb.mjs ai capture --apply`. Keep this input independent of the
 code that generates tests, `ai/acceptance.json` and `ai/requirement-trace.json`.
 Review every source and substantive clause a second time against the original text.
-Record the actor, operation, date, expected result and a positive control. Write
+Record the actor, operation, date, expected result and a positive control. For each
+write clause, review the roles that carry out its business actions, the records
+whose balances are settled, and the effects of repeated keys within one ordered
+document. Freeze these decisions in `workflowReview`. Keep expected inputs,
+persisted values and workload budgets in the source obligations. Exercise each
+named staff role and measure the specified number of simultaneous identities
+and repetitions on the business operation. Write
 the inventory of operations derived from the brief to `ai/operation-review.json`.
 For each consumed right identify its owner, effective date and source. Follow each
 historical fact from capture to its last required use. Review contention, editable

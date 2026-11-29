@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { isDeepStrictEqual } from 'node:util'
 import { objectKeys } from './kit-contracts.mjs'
 import { readTestXml } from './project-data.mjs'
 
@@ -19,6 +20,7 @@ const kinds = {
   'effective-prerequisite': 'document',
   'dated-withdrawal': 'document',
   'state-invariant': null,
+  'ordered-lines': 'document',
   'business-day-cutoff': 'report',
   'report-export': 'report',
   'history-conflict': 'document',
@@ -61,13 +63,7 @@ export function validateBusinessChecks(plan) {
     if (entry.kind !== 'worker-backlog') assert.ok(plan.surfaces.includes(entry.target), 'Unknown server acceptance surface.')
     assert.ok(nonempty(entry.key) && nonempty(entry.test), 'Bind each server check to a business key and integration test.')
     if (entry.kind === 'capacity') {
-      objectKeys(entry.budget, ['populations', 'samples', 'p95Milliseconds', 'maxQueries'], ['maxWorkingSetBytes'])
-      assert.ok(entry.budget.populations && Object.keys(entry.budget.populations).length > 0
-        && Object.entries(entry.budget.populations).every(([key, size]) => nonempty(key) && Number.isSafeInteger(size) && size > 0),
-      'Declare minimum persisted populations for the business workload.')
-      for (const key of Object.keys(entry.budget).filter(key => key !== 'populations')) {
-        assert.ok(Number.isSafeInteger(entry.budget[key]) && entry.budget[key] > 0, 'Declare positive workload budgets.')
-      }
+      validateCapacityBudget(entry.budget)
     } else if (entry.kind === 'query-growth') {
       validateGrowthBudget(entry.budget)
     } else assert.ok(entry.budget === undefined, 'Workload budgets apply only to capacity and query-growth checks.')
@@ -127,6 +123,93 @@ export function integrationObservations(xml, passedTests, prefix = 'NGB-CHECK ')
 
 function successful(status) {
   return Number.isInteger(status) && status >= 200 && status < 300
+}
+
+const businessValues = value => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0
+
+export function validateControl(expected) {
+  assert.ok(nonempty(expected.operation) && nonempty(expected.expectedReason)
+    && businessValues(expected.controlInput) && businessValues(expected.expectedControl),
+  'Freeze the operation, refusal reason, valid input and persisted business values of its positive control.')
+}
+
+export function validateOrderedLines(expected) {
+  const { operation, keyField, inputLines, expectedLines, expectedEffect } = expected
+  assert.ok(nonempty(operation) && nonempty(keyField) && Array.isArray(inputLines) && inputLines.length >= 2
+    && Array.isArray(expectedLines) && expectedLines.length === inputLines.length && businessValues(expectedEffect),
+  'Freeze the ordered input, persisted lines and downstream business effect.')
+  let distinguishable = false
+  for (const [index, line] of inputLines.entries()) {
+    const key = line?.[keyField]
+    assert.ok((nonempty(key) || Number.isFinite(key)) && expectedLines[index]?.[keyField] === key,
+      'Retain each business key in its original position.')
+    for (let prior = 0; prior < index; prior++) {
+      if (inputLines[prior][keyField] !== key) continue
+      if (!isDeepStrictEqual(inputLines[prior], line) && !isDeepStrictEqual(expectedLines[prior], expectedLines[index])) distinguishable = true
+    }
+  }
+  assert.ok(distinguishable, 'Exercise distinguishable lines with the same business key in one document.')
+}
+
+export function validateCapacityBudget(budget) {
+  objectKeys(budget, ['operation', 'roles', 'populations', 'concurrency', 'repetitions', 'samples', 'p95Milliseconds', 'maxQueries'], ['maxWorkingSetBytes'])
+  const positive = value => Number.isSafeInteger(value) && value > 0
+  assert.ok(nonempty(budget.operation) && Array.isArray(budget.roles) && budget.roles.length
+    && budget.roles.every(nonempty) && new Set(budget.roles).size === budget.roles.length,
+  'Identify the public operation and distinct workload roles.')
+  assert.ok(businessValues(budget.populations) && Object.entries(budget.populations).every(([key, size]) => nonempty(key) && positive(size)),
+    'Declare minimum persisted populations for the business workload.')
+  for (const key of ['concurrency', 'repetitions', 'samples', 'p95Milliseconds', 'maxQueries']) {
+    assert.ok(positive(budget[key]), 'Declare a positive workload budget for ' + key)
+  }
+  if ('maxWorkingSetBytes' in budget) assert.ok(positive(budget.maxWorkingSetBytes), 'Declare a positive working-set budget.')
+}
+
+function verifyCapacitySamples(budget, samples) {
+  assert.ok(Array.isArray(samples) && samples.length, 'Run the declared business workload.')
+  const repetitions = new Map()
+  const requests = new Set()
+  for (const sample of samples) {
+    assert.ok(nonempty(sample.actor) && nonempty(sample.requestId) && !requests.has(sample.requestId)
+      && sample.operation === budget.operation && budget.roles.includes(sample.role),
+    'Measure distinct authenticated requests to the reviewed operation under its workload roles.')
+    requests.add(sample.requestId)
+    assert.ok(Number.isInteger(sample.repetition) && sample.repetition >= 1 && sample.repetition <= budget.repetitions
+      && Number.isFinite(sample.startedMilliseconds) && sample.startedMilliseconds >= 0,
+    'Record the repetition and the request start on a shared monotonic clock.')
+    if (!repetitions.has(sample.repetition)) repetitions.set(sample.repetition, [])
+    repetitions.get(sample.repetition).push(sample)
+    assert.ok(successful(sample.status) && Number.isFinite(sample.milliseconds) && sample.milliseconds > 0
+      && Number.isSafeInteger(sample.queries) && sample.queries >= 0 && sample.queries <= budget.maxQueries,
+    'Business request failed or exceeded its query budget.')
+    if (budget.maxWorkingSetBytes !== undefined) {
+      assert.ok(Number.isSafeInteger(sample.workingSetBytes) && sample.workingSetBytes > 0
+        && sample.workingSetBytes <= budget.maxWorkingSetBytes, 'Missing or excessive server working set during the workload.')
+    }
+  }
+  assert.equal(repetitions.size, budget.repetitions, 'Measure every declared repetition.')
+  let previousEnd = 0
+  for (let index = 1; index <= budget.repetitions; index++) {
+    const run = repetitions.get(index).sort((a, b) => a.startedMilliseconds - b.startedMilliseconds)
+    assert.ok(run.length >= budget.samples && run[0].startedMilliseconds >= previousEnd,
+      'Measure the minimum sample count in each separate repetition.')
+    const ends = new Map()
+    let peak = 0
+    for (const sample of run) {
+      for (const [actor, end] of ends) {
+        if (end <= sample.startedMilliseconds) ends.delete(actor)
+      }
+      const end = sample.startedMilliseconds + sample.milliseconds
+      ends.set(sample.actor, Math.max(end, ends.get(sample.actor) ?? 0))
+      peak = Math.max(peak, ends.size)
+      previousEnd = Math.max(previousEnd, end)
+    }
+    assert.ok(peak >= budget.concurrency, 'Exercise simultaneous requests from distinct actors in each repetition.')
+    assert.ok(budget.roles.every(role => run.some(sample => sample.role === role)) && run.some(sample => sample.queries > 0),
+      'Exercise the reviewed roles and an instrumented database read in each repetition.')
+    const times = run.map(sample => sample.milliseconds).sort((a, b) => a - b)
+    assert.ok(times[Math.ceil(times.length * 0.95) - 1] <= budget.p95Milliseconds, 'Business workload exceeded its latency budget in repetition ' + index)
+  }
 }
 
 export function validateGrowthBudget(budget) {
@@ -454,6 +537,12 @@ function verifyObservation(entry, proof) {
       && refused.reason === proof.expectedReason, 'Read back the winning document and the distinct refused draft for the same source.')
   } else if (entry.kind === 'paged-total') {
     verifyPagedTotal(proof)
+  } else if (entry.kind === 'ordered-lines') {
+    validateOrderedLines(proof)
+    assert.ok(nonempty(proof.recordId) && proof.reopenedId === proof.recordId && successful(proof.writeStatus)
+      && successful(proof.readStatus) && successful(proof.effectStatus), 'Save and reopen the same document and read its downstream effect.')
+    assert.deepEqual(proof.lines, proof.expectedLines, 'Persist each line separately in the reviewed order.')
+    assert.deepEqual(proof.effect, proof.expectedEffect, 'Verify the downstream effect of the ordered lines.')
   } else if (['owner-change', 'boundary-withdrawal', 'state-invariant', 'dated-withdrawal', 'effective-prerequisite', 'history-conflict', 'interval-overlap'].includes(entry.kind)) {
     assert.ok(successful(proof.controlStatus), 'The authorized positive control must succeed.')
     assert.ok([400, 409, 422].includes(proof.refusalStatus) && nonempty(proof.expectedReason)
@@ -477,7 +566,9 @@ function verifyObservation(entry, proof) {
       else assert.ok(proof.boundary === 'inclusive' && release < successor
         && [400, 409, 422].includes(proof.sameInstantStatus), 'Verify the refused shared endpoint and the permitted successor.')
     } else if (entry.kind === 'state-invariant') {
-      assert.ok(nonempty(proof.persistedControlId) && nonempty(proof.operation),
+      validateControl(proof)
+      assert.deepEqual(proof.afterControl, proof.expectedControl, 'Read back the reviewed positive control values.')
+      assert.ok(nonempty(proof.persistedControlId) && successful(proof.readStatus),
         'Exercise the prohibited write and read back the authorized positive control.')
     } else if (entry.kind === 'dated-withdrawal') {
       assert.ok(nonempty(proof.sourceId) && nonempty(proof.consumerId) && proof.sourceId !== proof.consumerId
@@ -614,19 +705,7 @@ function verifyObservation(entry, proof) {
       assert.ok(Number.isSafeInteger(proof.populations?.[key]) && proof.populations[key] >= minimum,
         `Insufficient persisted population for ${key}.`)
     }
-    assert.ok(Array.isArray(proof.samples) && proof.samples.length >= budget.samples, 'Run the declared business workload.')
-    for (const sample of proof.samples) {
-      assert.ok(successful(sample.status) && Number.isFinite(sample.milliseconds) && sample.milliseconds > 0
-        && Number.isSafeInteger(sample.queries) && sample.queries >= 0 && sample.queries <= budget.maxQueries,
-      'Business request failed or exceeded its query budget.')
-      if (budget.maxWorkingSetBytes !== undefined) {
-        assert.ok(Number.isSafeInteger(sample.workingSetBytes) && sample.workingSetBytes > 0
-          && sample.workingSetBytes <= budget.maxWorkingSetBytes, 'Missing or excessive server working set during the workload.')
-      }
-    }
-    assert.ok(proof.samples.some(sample => sample.queries > 0), 'Include an instrumented database read in the measured workload.')
-    const times = proof.samples.map(sample => sample.milliseconds).sort((a, b) => a - b)
-    assert.ok(times[Math.ceil(times.length * 0.95) - 1] <= budget.p95Milliseconds, 'Business workload exceeded its latency budget.')
+    verifyCapacitySamples(budget, proof.samples)
   } else if (entry.kind === 'withdrawal-cycle') {
     const events = [proof.prerequisite, proof.laterUse, proof.laterRelease]
     assert.ok(events.every(nonempty) && new Set(events).size === events.length, 'Exercise a distinct, completed later cycle.')

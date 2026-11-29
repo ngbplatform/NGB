@@ -38,7 +38,7 @@ internal sealed class TestIdentity : IAsyncDisposable
     private string IdentityOrigin => ServerOrigin ?? _infrastructure?.IdentityOrigin
         ?? throw new InvalidOperationException("Start the test identity first.");
 
-    public TestIdentity(string? browserOrigin = null)
+    public TestIdentity(string? browserOrigin = null, IEnumerable<string>? additionalUsers = null)
     {
         _realmDefinition = new
         {
@@ -105,7 +105,7 @@ internal sealed class TestIdentity : IAsyncDisposable
                         ["realm-management"] = ["manage-users", "query-users", "view-users"]
                     }
                 }
-            }
+            }.Concat((additionalUsers ?? []).Select(username => User(username, []))).ToArray()
         };
     }
 

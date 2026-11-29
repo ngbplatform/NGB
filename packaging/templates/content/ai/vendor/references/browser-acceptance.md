@@ -85,7 +85,20 @@ array means that the application has no such business workflow. Review classific
 against the brief before coding. Populate this section when upgrading an existing
 schema 2 plan and collect fresh evidence. Bind each metric, replayable operation and
 competing write independently. For dashboard access, cover every runtime role using
-its own identity. An invalid plan fails before Playwright starts and retains its reason.
+its own identity. For each source-reviewed staff action, bind the role, target,
+scenario and outcome on the obligation and run the case with that role's own
+authenticated session. Include every reviewed settlement requirement in
+`workflows.settlements`. Measure `issued-amount` first. Use that same record for
+`remaining-balance` and `reopenedBalance(path, id, balance, expected, showBalance?)`.
+The latter reloads the source, verifies its ID and checks the visible balance.
+Supply `showBalance` when the history is behind a tab.
+
+For `settlement-target`, call `checks.settlementTarget(link, targetPath, sourceReference)`
+while the issued record is open. Pass its actual settlement row control, the expected
+destination path including its UUID, and the path within the destination's persisted
+`payload` to the source reference. For example, `['fields', 'invoice_id']` selects
+a reference stored as a UUID or an object with an `id`. The helper clicks the control,
+reads the destination loaded by that click and compares its stored reference with the issued record.
 
 - `access` for **each document × role**, including expected denial for roles without
   permission. Exercise direct navigation as well as visible controls; do not merely
@@ -229,9 +242,12 @@ check and cannot be repeated. The attached outcome set must exactly match the
 case plan; a plain assertion or another scenario's outcome cannot fill a gap.
 `text`, `value` and `disabled` require visible real locators; `count` proves presence
 or absence, and `url` verifies exact navigation. The probe observes trusted browser
-input and the real `/api/security/me/access` response. It rejects inactive,
-anonymous and wrong-role actors; business-role evidence cannot run with a bootstrap
-administrator. Use one actor and one matrix case per test. `file` is relative to
+input and the real `/api/security/me/access` responses from sign-in through completion.
+Every observed identity must be active and have the same subject and planned role.
+Keep setup for other roles outside the tested page. Use one actor and one matrix case
+per test. When updating an application's existing tests, refresh `web/tests/e2e/acceptance.ts`
+from the Kit's bundled example, migrate settlement checks to `settlementTarget` and
+collect fresh evidence for both acceptance schemas. `file` is relative to
 Playwright's `testDir`; `project` matches its report project name (empty for the
 starter's unnamed project); `title` matches the test title exactly.
 

@@ -65,8 +65,8 @@ export function argumentsFor(args) {
   }
   if (command === 'upgrade') exactVersion(values.to ?? '')
   if (command === 'ai') {
-    assert.ok(['status', 'sync', 'capture'].includes(positionals[1]), 'Use ai status, ai sync or ai capture.')
-    if (positionals[1] === 'capture') assert.ok(!values.to && !values.resolutions, 'ai capture accepts --apply to record the reviewed baseline.')
+    assert.ok(['status', 'sync', 'capture', 'review-brief'].includes(positionals[1]), 'Use ai status, ai sync, ai review-brief or ai capture.')
+    if (['capture', 'review-brief'].includes(positionals[1])) assert.ok(!values.to && !values.resolutions, 'Use --apply to record the reviewed baseline.')
     if (positionals[1] === 'status') {
       assert.ok(!values.to && !values.apply && !values.resolutions, 'ai status is inspection-only.')
     }

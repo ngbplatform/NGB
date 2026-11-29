@@ -218,6 +218,27 @@ export function verifyOutcomeProof(entry, proof) {
       }
     }
   }
+  if (entry.scenario === 'settlement') {
+    const [kind, type] = entry.target.split(':')
+    assert.ok(['document', 'catalog'].includes(kind) && type, 'Identify the source record of the settlement.')
+    const prefix = `settlement-source:/${kind}s/${encodeURIComponent(type)}/`
+    let issued
+    for (const name of ['issued-amount', 'remaining-balance', 'reopened-balance']) {
+      const sources = proof.evidence[name].filter(check => check.startsWith('settlement-source:'))
+      assert.equal(sources.length, 1, 'Identify exactly one settlement source for ' + name)
+      const [source] = sources
+      assert.ok(source.startsWith(prefix) && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(source.slice(prefix.length)),
+        'Observe the settlement on its declared record type for ' + name)
+      issued ??= source
+      assert.equal(source, issued, 'Verify all balances on the same issued record.')
+    }
+    const link = proof.settlementLink
+    assert.ok(link, 'Missing the observed link from the issued record to its settlement.')
+    assert.equal('settlement-source:' + link.source, issued, 'Follow the settlement link from the issued record.')
+    assert.match(link.target, /^\/(?:documents|catalogs)\/[^/?#]+\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i)
+    assert.notEqual(link.target, link.source, 'Open the related settlement record.')
+    assert.equal(link.referencedSourceId, link.source.split('/').at(-1), 'The opened settlement must reference the issued record.')
+  }
 }
 
 const requiredChecks = {
@@ -231,13 +252,13 @@ const requiredChecks = {
   'linked-chain': 'chain',
   'linked-target': 'record',
   'opened-target': 'record',
-  'settlement-target': 'record',
+  'settlement-target': 'settlement-link',
   'reversal-target': 'record',
   'source-target': 'record',
   figures: 'figure',
   'issued-amount': 'figure',
   'remaining-balance': 'figure',
-  'reopened-balance': 'figure',
+  'reopened-balance': 'reopened-balance',
   'partial-amount': 'figure',
   'final-residual': 'figure',
   'net-effects': 'figure',

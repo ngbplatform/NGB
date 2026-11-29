@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.4.0"
   },
-  "payloadSha256": "7c30057075a2779441fb3797d12a10b08fea32f6f12bfefea772010d48eb3d1c",
+  "payloadSha256": "dd2b8dd84f0e70682a75ac8e78e515ca2ae108072f481503cc47ef67db08a9b4",
   "capabilitySha256": "750c59faeeff60ea7b174935bb61dd7f5f87d0a65dbd7cdbe676160f77c41e28",
   "files": [
     {
@@ -473,7 +473,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentCatalogTests.cs",
       "role": "file",
-      "sha256": "73144692b31dbc8cc4eedcda3e00d5b96c556be91a2a0d94a4812a1cc42e79b7"
+      "sha256": "a114a4d1f01d8236277ad9e82ddc162017b802d217fa31edbe340011e3b37ff6"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentConditionHttpTests.cs",
@@ -558,7 +558,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs",
       "role": "file",
-      "sha256": "34382323ef4a014649d92f54a8958bd3a2d020f0a44a72a7e23e8b0e697df634"
+      "sha256": "45a68eca9bfc66c53f48be080fe14e6faa842e7efd02cda1712731ea5ba0c520"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionRequests.cs",
@@ -583,7 +583,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/LedgerReportsHttpTests.cs",
       "role": "file",
-      "sha256": "d6e8db71fd6ac5af15cf6a9f1ba8675aa953b1495a675f905e10682485e32744"
+      "sha256": "36f387829d77a754d3261ff5f23041ea9ded8445d10755048fd870b8d4adda2b"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/MainMenuHttpTests.cs",
@@ -723,7 +723,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestIdentity.cs",
       "role": "file",
-      "sha256": "67f5723841685006a3f369689eb8565dfdf85d0e4efeae8f607bbd63efb48fde"
+      "sha256": "e4c658970cc35293ac6edc4282bd1dea43d86e47b72883cbcf9984c949f56211"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestInfrastructure.cs",
@@ -1338,7 +1338,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/acceptance.ts",
       "role": "file",
-      "sha256": "d670d1ec86adf8aecc5228e83d4a8dcd10ff216c417a830c97bd10df0e73cbde"
+      "sha256": "dfcbd01b9925dee3b728450d12f0415b7e113b277120385fea380259e0fb8a3e"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/browser.ts",
@@ -1443,7 +1443,7 @@
     {
       "path": "ai/vendor/instructions.md",
       "role": "file",
-      "sha256": "2c07786cd5603359669a7bdc784a59bae712679ff51f56f8dfdeef503da40fef"
+      "sha256": "b1b9647309c16beff2b31204c6af72c3efa02abff9443d3315390edc3023b4c2"
     },
     {
       "path": "ai/vendor/known-limitations.json",
@@ -1473,7 +1473,7 @@
     {
       "path": "ai/vendor/references/browser-acceptance.md",
       "role": "file",
-      "sha256": "60073da1a2daac7a47883dff0dd19a49f82a6bc117d4e5d081a750904fb66f16"
+      "sha256": "142bd97d16b187e1c9e4b154b65264a5627a142e38ab9e5b93463880887597d8"
     },
     {
       "path": "ai/vendor/references/business-outcome-checks.md",
@@ -1733,7 +1733,7 @@
     {
       "path": "ai/vendor/references/server-acceptance.md",
       "role": "file",
-      "sha256": "57880cb6231a3733e3e1170393c40c9361e0d18e8e6421548b8973ea36056045"
+      "sha256": "d9b82990a3dbb07e087be06824e22abcdf28809a258521899e7a11f6fd092648"
     },
     {
       "path": "ai/vendor/references/testing.md",

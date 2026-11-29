@@ -52,6 +52,8 @@ interface OutcomeChecks {
   url(expected: string | RegExp): Promise<void>
   accessibleFields(editor: Locator, fields: { label: string, control: Locator }[]): Promise<void>
   figure(locator: Locator, expected: string): Promise<void>
+  settlementTarget(link: Locator, path: string, sourceReference: (string | number)[]): Promise<void>
+  reopenedBalance(path: string, id: string, balance: Locator, expected: string, showBalance?: () => Promise<void>): Promise<void>
   record(path: string, id: string): Promise<void>
   reportScope(response: Response, code: string, parameters: object, filters: object | null): Promise<void>
   metricReport(trigger: Locator, code: string, parameters: object, filters: object | null): Promise<void>
@@ -85,15 +87,20 @@ export async function acceptanceProbe(page: Page, info: TestInfo) {
   const outcomes = new Set<string>()
   const evidence: Record<string, string[]> = Object.create(null)
   let activeChecks: Set<string> | undefined
+  let activeOutcome: string | undefined
+  let settlementSource: string | undefined
+  let settlementLink: { source: string, target: string, referencedSourceId: string } | undefined
   let lastReplay: { key: string, url: string } | undefined
-  let access: Promise<Access> | undefined
+  const accessReads: Promise<Access | null>[] = []
   let mainMenu: Response | undefined
   const isMainMenu = (response: Response) =>
     response.url() === `${origin}/api/main-menu` && response.request().method() === 'GET'
   const missingApiPaths: string[] = []
   page.on('response', response => {
     if (isMainMenu(response)) mainMenu = response
-    if (response.url() === `${origin}/api/security/me/access` && response.status() === 200) access = response.json()
+    if (response.url() === `${origin}/api/security/me/access` && response.request().method() === 'GET' && response.status() === 200) {
+      accessReads.push(response.json().catch(() => null))
+    }
     if (response.status() === 404 && response.url().startsWith(origin + '/api/')) {
       missingApiPaths.push(new URL(response.url()).pathname)
     }
@@ -111,6 +118,22 @@ export async function acceptanceProbe(page: Page, info: TestInfo) {
       }, true)
     }
   })
+  const recordPath = /^\/(?:documents|catalogs)\/[^/?#]+\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i
+  async function readRecord(path: string, id: string, navigate: () => Promise<unknown>) {
+    const endpoint = origin + '/api' + path
+    const [request] = await Promise.all([
+      page.waitForRequest(request => request.method() === 'GET'
+        && [endpoint, endpoint + '/editor-state'].includes(request.url().split('?')[0])),
+      navigate(),
+    ])
+    const response = await request.response()
+    expect(response?.ok()).toBe(true)
+    const state = await response!.json()
+    const record = state.document ?? state
+    expect(record.id).toBe(id)
+    await probe.record(path, id)
+    return record
+  }
   const probe = {
     async outcome(name: string, verify: (checks: OutcomeChecks) => Promise<void>) {
       expect(name.trim()).toBeTruthy()
@@ -119,12 +142,17 @@ export async function acceptanceProbe(page: Page, info: TestInfo) {
       expect(activeChecks).toBeUndefined()
       const checks = new Set<string>()
       activeChecks = checks
+      activeOutcome = name
       try {
         await verify(probe)
       } finally {
         activeChecks = undefined
+        activeOutcome = undefined
       }
       expect(assertions).toBeGreaterThan(before)
+      if (name === 'settlement-target') {
+        expect(checks.has('settlement-link'), 'Use settlementTarget to verify the linked record from its source').toBe(true)
+      }
       outcomes.add(name)
       evidence[name] = [...checks]
     },
@@ -211,8 +239,45 @@ export async function acceptanceProbe(page: Page, info: TestInfo) {
     async figure(locator: Locator, expected: string) {
       expect(typeof expected).toBe('string')
       expect(expected.trim()).toMatch(/^\(?[+−-]?\s*(?:\p{Sc}|[A-Z]{3})?\s*\p{Nd}[\p{Nd}.,'’\s]*(?:%|\p{Sc}|[A-Z]{3})?\)?$/u)
+      const location = page.url()
       await probe.text(locator, expected)
+      if (activeOutcome === 'issued-amount' || activeOutcome === 'remaining-balance') {
+        expect(page.url()).toBe(location)
+        const url = new URL(location)
+        expect(url.origin).toBe(origin)
+        expect(url.pathname).toMatch(recordPath)
+        if (activeOutcome === 'issued-amount') settlementSource ??= url.pathname
+        expect(url.pathname, 'Use the record whose issued amount was observed').toBe(settlementSource)
+        activeChecks?.add('settlement-source:' + url.pathname)
+      }
       activeChecks?.add('figure')
+    },
+    async settlementTarget(link: Locator, path: string, sourceReference: (string | number)[]) {
+      expect(activeOutcome).toBe('settlement-target')
+      expect(settlementLink).toBeUndefined()
+      const source = new URL(page.url()).pathname
+      expect(new URL(page.url()).origin).toBe(origin)
+      expect(source, 'Follow the settlement link from the issued record').toBe(settlementSource)
+      expect(path).toMatch(recordPath)
+      expect(path).not.toBe(source)
+      expect(sourceReference.length).toBeGreaterThan(0)
+      const record = await readRecord(path, path.split('/').at(-1)!, () => link.click())
+      const reference = sourceReference.reduce((value, key) => value?.[key], record.payload)
+      const referencedSourceId = reference?.id ?? reference
+      expect(referencedSourceId, 'The opened settlement must reference the issued record').toBe(source.split('/').at(-1))
+      settlementLink = { source, target: path, referencedSourceId }
+      activeChecks?.add('settlement-link')
+    },
+    async reopenedBalance(path: string, id: string, balance: Locator, expected: string, showBalance?: () => Promise<void>) {
+      expect(path, 'Reopen the record whose issued amount was observed').toBe(settlementSource)
+      await probe.record(path, id)
+      await readRecord(path, id, () => page.reload())
+      if (showBalance) await showBalance()
+      await probe.record(path, id)
+      await probe.figure(balance, expected)
+      await probe.record(path, id)
+      activeChecks?.add('settlement-source:' + path)
+      activeChecks?.add('reopened-balance')
     },
     async record(path: string, id: string) {
       expect(id).toMatch(/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i)
@@ -761,23 +826,28 @@ export async function acceptanceProbe(page: Page, info: TestInfo) {
       activeChecks?.add('conflicting-replay')
     },
     async finish(caseId: string, role: string) {
-      const actor = await access
-      expect(actor?.isAuthenticated).toBe(true)
-      expect(actor?.isActive).toBe(true)
-      expect(actor?.authSubject).toBeTruthy()
-      if (role === 'ngb-admin') {
-        expect(actor?.isBootstrapAdmin).toBe(true)
-      } else {
-        expect(actor?.isBootstrapAdmin).toBe(false)
-        expect(actor?.roles.filter(item => item.isActive).map(item => item.code)).toEqual([role])
-      }
       await expect.poll(() => interactions).toBeGreaterThan(0)
       expect(assertions).toBeGreaterThan(0)
       expect(new URL(page.url()).origin).toBe(origin)
+      const actorHistory: { subject: string, role: string }[] = []
+      for (const actor of await Promise.all(accessReads)) {
+        if (!actor?.isAuthenticated || !actor.isActive || !actor.authSubject) {
+          throw new Error('Every observed access response must identify an active authenticated actor.')
+        }
+        const roles = actor.isBootstrapAdmin ? ['ngb-admin'] : actor.roles.filter(item => item.isActive).map(item => item.code)
+        expect(roles).toHaveLength(1)
+        expect(actor.isBootstrapAdmin).toBe(roles[0] === 'ngb-admin')
+        const previous = actorHistory.at(-1)
+        if (previous?.subject !== actor.authSubject || previous.role !== roles[0]) {
+          actorHistory.push({ subject: actor.authSubject, role: roles[0] })
+        }
+      }
+      const subject = actorHistory[0]?.subject
+      expect(actorHistory, 'Use one authenticated actor with the planned role throughout the case').toEqual([{ subject, role }])
       await info.attach('ngb-acceptance', {
         contentType: 'application/json',
         body: Buffer.from(JSON.stringify({ schemaVersion: outcomes.size ? 2 : 1, outcomes: [...outcomes], evidence, caseId, runId, origin,
-          role, subject: actor!.authSubject, url: page.url(), interactions, assertions })),
+          role, subject, actorHistory, settlementLink, url: page.url(), interactions, assertions })),
       })
     },
   }

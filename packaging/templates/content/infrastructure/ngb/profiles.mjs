@@ -12,7 +12,7 @@ import { layerViolations, readTestXml } from './project-data.mjs'
 import { integrationObservations, verifyBusinessObservations } from './business-checks.mjs'
 import { browserTestCounts, frontendCoverage, frontendTestCounts, uniqueCoverageReport } from './evidence.mjs'
 import { applicationFiles, managedPackageFiles } from './application.mjs'
-import { verifyApplicationUpgrade, verifyPresentationInventory, verifyRequirementTrace } from './requirement-trace.mjs'
+import { verifyApplicationUpgrade, verifyCertificationReview, verifyPresentationInventory, verifyRequirementTrace } from './requirement-trace.mjs'
 import { assemblyMetadata, resolvedProject } from './resolved-data.mjs'
 import { classifyCoverageExclusion, evaluateCoverage, mergeCoverage, parseCobertura } from './coverage.mjs'
 import { startTestEnvironment } from './environment.mjs'
@@ -89,6 +89,7 @@ export async function executeProfile(root, options) {
   const backendAssemblies = new Set()
   const backendReports = []
   const businessObservations = []
+  const clauseResults = []
   const upgradeObservations = []
   const passedIntegrationTests = new Set()
   const abort = new AbortController()
@@ -204,6 +205,11 @@ export async function executeProfile(root, options) {
     }
   }
   try {
+    if (options.command === 'certify') {
+      await inspectEvidence('certification.source-review', 'ai/acceptance.json',
+        text => verifyCertificationReview(root, acceptancePlan(JSON.parse(text))),
+        () => 'Verified the source review before executing application code.')
+    }
     const blocking = checks.filter(check => check.state === 'failed' && !['packages.locked'].includes(check.id))
     if (blocking.length === 0) {
       const packages = await managedPackageFiles(root)
@@ -319,6 +325,7 @@ export async function executeProfile(root, options) {
                   const counts = testCounts(text)
                   if (suite === 'integration') {
                     businessObservations.push(...integrationObservations(text, passedIntegrationTests))
+                    clauseResults.push(...integrationObservations(text, undefined, 'NGB-REQUIREMENT '))
                     upgradeObservations.push(...integrationObservations(text, undefined, 'NGB-UPGRADE '))
                   }
                   return counts
@@ -340,7 +347,7 @@ export async function executeProfile(root, options) {
             if (suite === 'integration') {
               await inspectEvidence('test.integration.business-checks', 'ai/acceptance.json', async text => {
                 const plan = acceptancePlan(JSON.parse(text))
-                await verifyRequirementTrace(root, plan, passedIntegrationTests, businessObservations)
+                await verifyRequirementTrace(root, plan, passedIntegrationTests, businessObservations, undefined, clauseResults)
                 const bindings = plan.schemaVersion === 1 ? { surfaces: [], businessChecks: [] } : plan
                 return verifyBusinessObservations(bindings, businessObservations, config.projects.some(project => project.role === 'worker'))
               })

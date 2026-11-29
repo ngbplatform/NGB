@@ -7,11 +7,12 @@ using NGB.Contracts.Reporting;
 using NGB.Core.Documents.GeneralJournalEntry;
 using NGB.Core.Reporting;
 using Xunit;
+using Xunit.Abstractions;
 using static EquipmentInspection.IntegrationTests.InspectionRequests;
 
 namespace EquipmentInspection.IntegrationTests;
 
-public sealed class LedgerReportsHttpTests
+public sealed class LedgerReportsHttpTests(ITestOutputHelper output)
 {
     private static readonly string[] Reports =
     [
@@ -20,6 +21,62 @@ public sealed class LedgerReportsHttpTests
         AccountingReportCodes.AccountCard,
         AccountingReportCodes.GeneralLedgerAggregated
     ];
+
+    [Fact]
+    public async Task Repeated_accounts_keep_their_line_order_and_determine_posted_allocations()
+    {
+        await using var host = new InspectionHost();
+        await host.StartAsync();
+        using var admin = await host.CreateClientAsync("administrator");
+        var debit = await PostAsync<ChartOfAccountsAccountDto>(admin, "/api/chart-of-accounts",
+            new ChartOfAccountsUpsertRequestDto("ledger.cash", "Cash", "Asset"));
+        var credit = await PostAsync<ChartOfAccountsAccountDto>(admin, "/api/chart-of-accounts",
+            new ChartOfAccountsUpsertRequestDto("ledger.payable", "Payable", "Liability"));
+        var draft = await PostAsync<GeneralJournalEntryDetailsDto>(admin, "/api/accounting/general-journal-entries",
+            new CreateGeneralJournalEntryDraftRequestDto(new DateTime(2026, 5, 17, 12, 0, 0, DateTimeKind.Utc)));
+        var path = "/api/accounting/general-journal-entries/" + draft.Document.Id;
+        using var header = await admin.PutAsJsonAsync(path + "/header",
+            new UpdateGeneralJournalEntryHeaderRequestDto("ledger-fixture", ReasonCode: "LEDGER", Memo: "Ordered allocations"));
+        await EnsureSuccessAsync(header);
+        GeneralJournalEntryLineInputDto[] input =
+        [
+            new((int)GeneralJournalEntryModels.LineSide.Debit, debit.AccountId, 25m, null),
+            new((int)GeneralJournalEntryModels.LineSide.Debit, debit.AccountId, 75m, null),
+            new((int)GeneralJournalEntryModels.LineSide.Credit, credit.AccountId, 60m, null),
+            new((int)GeneralJournalEntryModels.LineSide.Credit, credit.AccountId, 40m, null)
+        ];
+        using var saved = await admin.PutAsJsonAsync(path + "/lines", new ReplaceGeneralJournalEntryLinesRequestDto("ledger-fixture", input));
+        await EnsureSuccessAsync(saved);
+        foreach (var action in new[] { "submit", "approve" })
+        {
+            using var response = await admin.PostAsync(path + "/" + action, null);
+            await EnsureSuccessAsync(response);
+        }
+
+        using var posted = await admin.PostAsync(path + "/post", null);
+        await EnsureSuccessAsync(posted);
+        using var read = await admin.GetAsync(path);
+        await EnsureSuccessAsync(read);
+        var reopened = (await read.Content.ReadFromJsonAsync<GeneralJournalEntryDetailsDto>(Json))!;
+        var accounts = new Dictionary<Guid, string> { [debit.AccountId] = debit.Code, [credit.AccountId] = credit.Code };
+        var inputLines = input.Select(line => new { account = accounts[line.AccountId], amount = line.Amount }).ToArray();
+        var lines = reopened.Lines.Select(line => new { account = accounts[line.AccountId], amount = line.Amount }).ToArray();
+        Assert.Equal(inputLines, lines);
+        using var report = await admin.PostAsJsonAsync($"/api/reports/{AccountingReportCodes.GeneralJournal}/execute", Request() with { Limit = 10 });
+        await EnsureSuccessAsync(report);
+        var sheet = (await report.Content.ReadFromJsonAsync<ReportExecutionResponseDto>(Json))!.Sheet;
+        var amounts = sheet.Rows.Where(row => row.RowKind == ReportRowKind.Detail).Select(row => Number(sheet, row, "amount")).Order().ToArray();
+        decimal[] expectedAmounts = [25m, 35m, 40m];
+        Assert.Equal(expectedAmounts, amounts);
+        output.WriteLine("NGB-CHECK " + JsonSerializer.Serialize(new
+        {
+            kind = "ordered-lines", target = "document:general_journal_entry", key = "allocations",
+            operation = "post", keyField = "account", inputLines, expectedLines = inputLines, lines,
+            recordId = draft.Document.Id, reopenedId = reopened.Document.Id,
+            writeStatus = (int)posted.StatusCode, readStatus = (int)read.StatusCode, effectStatus = (int)report.StatusCode,
+            expectedEffect = new { amounts = expectedAmounts }, effect = new { amounts }
+        }));
+    }
 
     [Theory]
     [InlineData("administrator")]

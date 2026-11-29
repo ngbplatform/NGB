@@ -318,6 +318,8 @@ export function browserAcceptance(plan, inventory, report, { runId, origin }) {
             assert.equal(new URL(proof.url).origin, origin, 'Acceptance ended outside the application.')
             assert.equal(proof.role, entry.role, 'Acceptance actor has a different role.')
             assert.ok(typeof proof.subject === 'string' && proof.subject.length > 0, 'Missing authenticated actor.')
+            assert.deepEqual(proof.actorHistory, [{ subject: proof.subject, role: entry.role }],
+              'Use one authenticated actor with the planned role throughout the case. Refresh the browser acceptance helper and rerun.')
             assert.ok(Number.isSafeInteger(proof.interactions) && proof.interactions > 0,
               'Acceptance requires real browser input, not API-only setup.')
             assert.ok(Number.isSafeInteger(proof.assertions) && proof.assertions > 0,

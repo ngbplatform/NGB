@@ -6,7 +6,7 @@ import test from 'node:test'
 import { verifyBusinessObservations } from '../../packaging/templates/content/infrastructure/ngb/business-checks.mjs'
 import { verifyOutcomeProof } from '../../packaging/templates/content/infrastructure/ngb/acceptance-outcomes.mjs'
 import { verifyOperationReview, verifyRuntimeOperationReview } from '../../packaging/templates/content/infrastructure/ngb/operation-review.mjs'
-import { captureObligations } from '../../packaging/templates/content/infrastructure/ngb/requirement-trace.mjs'
+import { captureObligations, reviewBrief } from '../../packaging/templates/content/infrastructure/ngb/requirement-trace.mjs'
 
 const request = 'document:example.request'
 const credit = 'document:example.credit'
@@ -207,9 +207,13 @@ test('capture rejects mandatory evidence disguised as context and keeps the last
   await writeFile(join(root, source), quote + '\n' + background)
   await save('brief-sources.json', [source])
   await save('business-obligations.json', [{ id: 'submissions', quote, source, effect: 'operations',
-    proofs: [{ scenario: 'concurrent-operation', target: request, outcome: 'competing-requests' }] }])
+    proofs: [{ scenario: 'concurrent-operation', target: request, outcome: 'competing-requests', role: 'operator' }] }])
   await save('operation-review.json', [{ ...post, requirement: 'submissions', facts: [{ kind: 'contended', key: 'submit', scope: 'record' }] }])
   await save('brief-context.json', [{ quote: background, source, reason: 'Describes the audience.', category: 'background' }])
+  const submission = { id: 'submissions', quote, source,
+    requires: [{ scenario: 'concurrent-operation', target: request, outcome: 'competing-requests', role: 'operator' }] }
+  await save('brief-review.json', [submission])
+  await reviewBrief(root, true)
   await captureObligations(root, true)
   const lock = join(root, 'ai/business-obligations.lock.json')
   const previous = await readFile(lock, 'utf8')
@@ -225,6 +229,7 @@ test('capture rejects mandatory evidence disguised as context and keeps the last
   const excludedSection = { ...heading('## Out of scope'), category: 'out-of-scope', reason: 'Names the excluded features.' }
   await writeFile(join(root, source), [quote, '## Out of scope', item].join('\n'))
   await save('brief-context.json', [excludedSection, excluded])
+  await reviewBrief(root, true)
   await captureObligations(root, false)
   await writeFile(join(root, source), [quote, '## Out of scope', item, '## Verification', item].join('\n'))
   await save('brief-context.json', [excludedSection, heading('## Verification'), excluded])
@@ -234,6 +239,8 @@ test('capture rejects mandatory evidence disguised as context and keeps the last
   const existing = JSON.parse(await readFile(path, 'utf8'))
   await save('business-obligations.json', [...existing, { id: 'batch', quote: 'Batch review', source,
     effect: 'operations', proofs: [{ integrationTest: 'Example.BatchReview' }] }])
+  await save('brief-review.json', [submission, { id: 'batch', quote: 'Batch review', source, requires: [{ integrationTest: 'Example.BatchReview', expect: { processed: 3 } }] }])
+  await reviewBrief(root, true)
   await captureObligations(root, false)
 })
 
