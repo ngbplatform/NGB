@@ -41,10 +41,10 @@ This page is the complete navigation hub for the NGB Platform documentation site
 
 | Need | Best page |
 |---|---|
-| I am new to NGB and need the shortest onboarding path | [Reading Path](/start-here/reading-path) |
+| I am a .NET developer with a business application in mind | [Build your first vertical with the AI Development Kit](/guides/ai-development-kit) |
+| I want a reading path through the platform and its architecture | [Reading Path](/start-here/reading-path) |
 | I need local startup instructions | [Run Locally](/start-here/run-locally) |
 | I need to create or upgrade an independent application | [External Applications and Upgrades](/architecture/external-app-upgrades) |
-| I need to develop with Codex or Claude using installed SDK guidance | [AI Development Kit](/guides/ai-development-kit) |
 | I need to validate, test or certify my generated application | [AI Kit Application Verification](/guides/ai-development-kit-verification) |
 | I need to add application definitions, runtime behavior or PostgreSQL storage | [Extend an External Application](/guides/extend-external-application) |
 | I need a short architecture entry point | [NGB Platform Architecture Brief](/architecture/architecture-brief) |

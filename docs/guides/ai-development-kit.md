@@ -1,58 +1,70 @@
 # AI Development Kit
 
-The AI Development Kit helps developers and coding agents build independent NGB
-applications using the public SDK. It supplies development instructions, task
-skills, API references, a working example and an application CLI. The guidance
-ships with the application and matches its installed platform version.
+If you know .NET and have a business process in mind, you can start here with
+your first NGB application. This guide uses a field service company as an example.
+You will create the application, give Codex or Claude Code one inspection workflow
+to implement, and check the result with tests and in the browser.
 
-Use it to add catalogs, documents, actions, register effects, reports, permissions
-and frontend features while following the platform's composition rules. The same
-CLI checks work whether a developer or an agent writes the code. A published
-installation requires no NGB source checkout.
-
-The Kit supports development with Codex and Claude Code. The runtime
-[MCP Server](mcp-server.md) and [AI Assistant](ai-assistant.md) are separate
-application features with their own configuration and permissions.
+The Kit ships with the application template. It includes instructions, skills,
+public SDK references and a working example matched to the installed platform
+version. You own the application code and can run the same CLI checks yourself.
 
 ## Create an application
 
-Install Node.js 24.x, the .NET 10 SDK and Docker with Compose v2. Docker is needed
-for integration tests and running the application. The installed application's
-project files, package lockfiles and `doctor` output describe its tool requirements.
+Install the .NET 10 SDK, Node.js 24.19 or later in the 24.x line, and Docker
+with Compose v2. Docker runs the local application and its integration tests.
 
 The following commands install the latest stable template from NuGet, create an application
 and check its configuration.
 
 ```sh
 dotnet new install NGB.Platform.Templates
-dotnet new ngb -n ExampleApplication
-cd ExampleApplication
+dotnet new ngb -n FieldService
+cd FieldService
+node infrastructure/configure.mjs administrator@example.com
 node infrastructure/ngb.mjs doctor --format json
-node infrastructure/ngb.mjs validate
 ```
 
+Run `configure.mjs` once. It stores the generated credentials in a private `.env`.
 The starter includes API, Migrator and Background Jobs hosts, backend unit and
 integration tests, a Vue frontend with component and browser tests, and a metadata
 inspection helper. `ngb.config.json` declares the solution, project roles, frontend
 and test suites. Register new projects and their tests there as the application grows.
 
-To start the development stack, initialize its configuration once and then start it:
+## Work with a coding agent
+
+Open the generated `FieldService` directory in Codex or Claude Code. Describe
+who does the work, what they record and which rule the application must enforce.
+Here is a first request you can use as written or adapt to your business.
+
+> Our technicians inspect equipment. Add an equipment catalog and an inspection
+> form where a technician selects a machine and records the result. Let them save
+> an unfinished draft. Require both the machine and the result before posting.
+> Use the installed Kit examples and public SDK. Add tests for posting a complete
+> inspection and for each missing field, then run them.
+
+Review the form, migrations, posting rules, permissions and tests with the agent.
+If the installed SDK cannot express a business rule, settle that design question
+before proceeding. Run the checks and start the local stack from the application root.
 
 ```sh
-node infrastructure/configure.mjs administrator@example.com
+node infrastructure/ngb.mjs test --profile unit
+node infrastructure/ngb.mjs test --profile integration
 node infrastructure/ngb.mjs start
 ```
 
-Open `http://localhost:5182` and sign in with the configured email and the generated
-`BOOTSTRAP_PASSWORD` in the application's private `.env`. The initializer refuses
-to overwrite an existing `.env`. See
-[external applications](../architecture/external-app-upgrades.md#create-an-application)
-for service addresses and startup troubleshooting.
+Open `http://localhost:5182` and sign in with the email you configured and
+`BOOTSTRAP_PASSWORD` from `.env`. Save a draft inspection, select a machine and
+try posting with the result empty. The inspection should stay in draft. Enter a
+result and post again. It should now be posted. You can compare the implementation
+with the [equipment inspection example](#use-the-reference-application).
 
-## Work with a coding agent
+For service addresses and startup troubleshooting, see the
+[application setup guide](../architecture/external-app-upgrades.md#create-an-application).
 
-Open the generated application as the agent's workspace. The Kit provides these
-native discovery files:
+### How the agent finds the Kit
+
+Both clients discover the Kit from files in the application root.
 
 | Client | Instructions | Skills |
 | --- | --- | --- |
@@ -77,20 +89,8 @@ Check the installed versions from the application root:
 node -p 'JSON.stringify(require("./ai/kit.json").versions)'
 ```
 
-Give the agent a concrete business change, its rules and its expected results.
-For example:
-
-```text
-Add an Equipment Category catalog with a unique code and a required display name.
-Use the installed ngb-catalogs and ngb-testing skills and public SDK contracts.
-Register its storage, migration, permissions and navigation.
-Test create/read/update, duplicate codes and access denial.
-Run the applicable application checks and report their results.
-```
-
-Review the resulting definitions, migrations, permission rules and tests before
-accepting the change. When an installed public contract cannot express a requested
-behavior, resolve that design decision explicitly before implementing it.
+To add an assistant inside the running application, see the
+[MCP Server](mcp-server.md) and [AI Assistant](ai-assistant.md) guides.
 
 ### Skill catalog
 

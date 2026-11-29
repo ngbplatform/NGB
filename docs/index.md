@@ -1,10 +1,26 @@
 # NGB Platform Documentation
 
 <div class="doc-lead">
-This site is the consolidated platform documentation for <strong>NGB Platform</strong> — a reusable foundation for document-driven business applications on <strong>.NET</strong> and <strong>PostgreSQL</strong>.
+NGB Platform helps .NET developers build business applications on PostgreSQL. If you already know the process you want to automate, start with the <strong>AI Development Kit</strong>.
 </div>
 
-## Start here
+## Build your first vertical with the AI Development Kit {#ai-development-kit}
+
+What does someone in your business need to do, and what makes the work complete?
+For an equipment inspection, a technician can save a draft in the field, but needs
+to select a machine and record a result before posting it. With the AI Development
+Kit introduced in NGB 3.4.0, you can give that rule to Codex or Claude Code in
+your own application. The starter includes the API, Vue UI and sign-in. The Kit
+provides the SDK examples and test commands you need to check the result.
+
+**[Create your application and build your first workflow](/guides/ai-development-kit)**
+
+<!-- Place the AI Development Kit walkthrough here when the recording is available. -->
+
+Already have an NGB application? [Verify your application](/guides/ai-development-kit-verification)
+or [upgrade from 3.3.0 to 3.4.0](/architecture/external-app-upgrades#migrate-3-3-0-to-3-4-0).
+
+## Explore the platform {#start-here}
 
 - [Platform overview](/start-here/overview)
 - [Repository structure](/start-here/repository-structure)
@@ -14,16 +30,6 @@ This site is the consolidated platform documentation for <strong>NGB Platform</s
 - [Manual local runbook](/start-here/manual-local-runbook)
 - [Host composition](/start-here/host-composition)
 - [Reading path](/start-here/reading-path)
-
-## AI Development Kit
-
-The AI Development Kit supplies versioned Codex and Claude Code guidance, public
-SDK references, application tests and a shared CLI for independent applications.
-The Kit includes application-owned customization, update and recovery workflows.
-
-- [AI Development Kit guide](/guides/ai-development-kit)
-- [Verify an application](/guides/ai-development-kit-verification)
-- [Upgrade from 3.3.0 to 3.4.0](/architecture/external-app-upgrades#migrate-3-3-0-to-3-4-0)
 
 ## MCP Server and AI Assistant
 

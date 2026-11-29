@@ -5,7 +5,11 @@ description: Recommended reading routes through the NGB documentation site for o
 
 # Reading path
 
-Use this page when you want the shortest route through the docs instead of the full inventory in the documentation map.
+## Build your first business application
+
+If you are new to NGB and have a vertical in mind, start by building one workflow
+you know well. The [AI Development Kit guide](/guides/ai-development-kit) takes you
+from a published .NET template to a running application and a first change you can test.
 
 ## Fast path for architects and ecosystem readers
 
@@ -27,7 +31,7 @@ For architects, ERP/accounting software teams, ISV teams, consultants, and exter
 5. For an existing 2.x solution, follow [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0)
 6. For an older solution, first follow [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0)
 
-## Core onboarding path
+## Explore the platform repository {#core-onboarding-path}
 
 1. [Platform Overview](/start-here/overview)
 2. [Repository Structure](/start-here/repository-structure)

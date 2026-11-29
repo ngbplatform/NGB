@@ -48,7 +48,11 @@ export default defineConfig({
     logo: asset('images/ngb-logo-color.svg'),
     nav: [
       { text: 'Overview', link: '/' },
-      { text: 'Start Here', link: '/start-here/overview' },
+      {
+        text: 'Start Here',
+        link: '/guides/ai-development-kit',
+        activeMatch: '^/(start-here/|guides/ai-development-kit)'
+      },
       {
         text: 'Architecture',
         link: '/architecture/architecture-brief',
@@ -59,7 +63,7 @@ export default defineConfig({
       {
         text: 'Guides',
         link: '/guides/developer-workflows',
-        activeMatch: '^/guides/(?!(mcp-server|ai-assistant))'
+        activeMatch: '^/guides/(?!(mcp-server|ai-assistant|ai-development-kit))'
       },
       {
         text: 'MCP Server',
@@ -76,6 +80,7 @@ export default defineConfig({
       '/guides/ai-assistant': mcpSidebar,
       '/start-here/': [
         section('Start Here', [
+          page('AI Development Kit', '/guides/ai-development-kit'),
           page('Platform Overview', '/start-here/overview'),
           page('Reading Path', '/start-here/reading-path'),
           page('Run Locally', '/start-here/run-locally'),
@@ -201,11 +206,11 @@ export default defineConfig({
       ],
       '/guides/': [
         section('Core Workflows', [
+          page('AI Development Kit', '/guides/ai-development-kit'),
+          page('AI Kit Application Verification', '/guides/ai-development-kit-verification'),
           page('Developer Workflows', '/guides/developer-workflows'),
           page('Platform Extension Points', '/guides/platform-extension-points'),
           page('Extend an External Application', '/guides/extend-external-application'),
-          page('AI Development Kit', '/guides/ai-development-kit'),
-          page('AI Kit Application Verification', '/guides/ai-development-kit-verification'),
           page('MCP Server', '/guides/mcp-server'),
           page('AI Assistant', '/guides/ai-assistant'),
           page('Document Actions and Work Center', '/guides/document-actions-and-work-center'),
@@ -256,6 +261,7 @@ export default defineConfig({
       '/': [
         section('Documentation', [
           page('Documentation Home', '/'),
+          page('AI Development Kit', '/guides/ai-development-kit'),
           page('Platform Overview', '/start-here/overview'),
           page('Reading Path', '/start-here/reading-path'),
           page('Architecture Overview', '/architecture/overview'),
