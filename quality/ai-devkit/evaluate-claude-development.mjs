@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { closeSync, createReadStream, openSync, writeSync } from 'node:fs'
-import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +13,7 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
 import { requiresFrontendAcceptance } from './development-evidence.mjs'
 import { createAgentOutputRedactor, redactAgentOutput } from './agent-output.mjs'
+import { verifyClaudePersonalGuidance } from './agent-clients.mjs'
 
 assert.ok(process.argv.length === 8 || (process.argv.length === 9 && process.argv[8] === '--preflight-only'),
   'Usage: node evaluate-claude-development.mjs <task> <root|subdirectory> <candidate> <prepared-fixture> <new-output> <claude-binary> [--preflight-only]')
@@ -187,15 +188,7 @@ async function runAgent(args, cwd) {
 }
 
 try {
-  for (const name of ['CLAUDE.md', 'skills', 'commands', 'agents']) {
-    try {
-      const path = join(homedir(), '.claude', name)
-      const details = await lstat(path)
-      assert.ok(details.isDirectory() && (await readdir(path)).length === 0, 'Unexpected personal Claude guidance.')
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error
-    }
-  }
+  await verifyClaudePersonalGuidance(join(homedir(), '.claude'), profile)
   for (let parent = fixture; ; parent = dirname(parent)) {
     for (const name of ['CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md', '.claude']) {
       await assert.rejects(lstat(join(parent, name)), { code: 'ENOENT' }, 'Unexpected ancestor instructions.')

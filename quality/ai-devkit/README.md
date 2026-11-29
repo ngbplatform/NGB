@@ -160,11 +160,20 @@ independent acceptance and calls `verify-agents.mjs`. No manual inventory assemb
 or model command loop is needed. The internal live-agent stand remains macOS arm64;
 this restriction does not apply to applications using the Kit.
 
-Client discovery checks the pinned Codex cache, PATH, `~/.local/bin` and the matching
-Claude Desktop installation. `NGB_AI_CODEX_BINARY` and `NGB_AI_CLAUDE_BINARY` can
-select exact installed binaries. Authentication uses the existing subscription
-login; credentials are neither copied into fixtures nor exported. Frozen client
-versions, budgets, isolation and task prompts remain enforced.
+You can launch certification with Node 26 on your PATH. The runner selects its
+pinned Node runtime for the certification process. Preflight looks for the exact
+client versions in the project cache and installed clients, including versioned
+Claude Code and Claude Desktop installations. If Claude Code is missing or only
+a different version is installed, preflight installs the profile's exact native
+macOS arm64 package from the official npm registry under `artifacts/certification-tools/`.
+Later runs reuse that binary. `NGB_AI_CODEX_BINARY` and `NGB_AI_CLAUDE_BINARY`
+take precedence and must point to the required versions. Both clients use the
+existing subscription login. Preflight also compares the installed Codex system
+skills with the disabled skills in each evaluation profile. A mismatch identifies
+the affected profile before the Linux quality, Compose and application checks begin.
+The Claude preflight rejects personal instructions, commands, agents and local
+skills. The evaluation profiles use project settings and disable account-synced
+skills, so Claude's sync cache can stay in the user's home directory.
 
 The automatic source reviewer is a separate tool-free Claude invocation bounded
 by [source-review-profile.json](source-review-profile.json). Application code and

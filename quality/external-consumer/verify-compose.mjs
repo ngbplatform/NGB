@@ -78,7 +78,8 @@ try {
     assert.ok(healthy, `Container readiness failed: ${url}`)
   }
   browser = await chromium.launch({ headless: true })
-  const page = await browser.newPage()
+  const context = await browser.newContext()
+  const page = await context.newPage()
   await page.goto('http://localhost:5182/admin/security/roles/new')
   await page.locator('input[name="username"]').fill('administrator@compose.test')
   await page.locator('input[name="password"]').fill(secrets.BOOTSTRAP_PASSWORD)
@@ -92,6 +93,7 @@ try {
     },
     email: secrets.BOOTSTRAP_EMAIL, seqPassword: secrets.SEQ_PASSWORD, pgAdminPassword: secrets.PGADMIN_PASSWORD,
   })
+  await context.close()
   const runtime = execFileSync('docker', [...composeArguments, 'exec', '-T', 'api', 'id', '-u'], { cwd: application, encoding: 'utf8' }).trim()
   assert.notEqual(runtime, '0', 'The runtime image must use a non-root user.')
   await mkdir(join(artifacts, 'certification'), { recursive: true })

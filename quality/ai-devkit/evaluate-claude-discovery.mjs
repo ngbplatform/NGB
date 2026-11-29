@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +15,7 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation } from '../external-consumer/contracts.mjs'
 import { responseSchema, verifySkillDiscovery } from './evaluation-oracles/skill-discovery.mjs'
 import { redactAgentOutput } from './agent-output.mjs'
+import { verifyClaudePersonalGuidance } from './agent-clients.mjs'
 
 assert.ok([5, 6].includes(process.argv.length),
   'Usage: node evaluate-claude-discovery.mjs <sealed-candidate> <new-evidence-directory> <installed-claude-binary> [root|subdirectory]')
@@ -84,18 +85,7 @@ const dotnet = async (id, args) => {
   assert.equal(result.state, 'passed', `Fixture ${id} failed; see its saved log.`)
 }
 try {
-  // Personal instructions would contaminate this profile. Detect their presence
-  // without reading their contents or copying any credentials into the fixture.
-  for (const name of ['CLAUDE.md', 'skills', 'commands', 'agents']) {
-    const path = join(homedir(), '.claude', name)
-    try {
-      const details = await lstat(path)
-      assert.ok(details.isDirectory() && (await readdir(path)).length === 0,
-        `Personal .claude/${name} is present; define an isolated evaluation profile before proceeding.`)
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error
-    }
-  }
+  await verifyClaudePersonalGuidance(join(homedir(), '.claude'), profile)
   const options = { cwd: stage, env: agentEnvironment, encoding: 'utf8', signal: abort.signal,
     timeout: 15000, maxBuffer: 1024 * 1024 }
   const version = (await exec(executable, ['--version'], options)).stdout.trim()

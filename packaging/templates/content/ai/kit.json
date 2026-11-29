@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.4.0"
   },
-  "payloadSha256": "b0c05e6f01d864b7aca501b8191ee6a7493b893562da044decb6dc0123c850be",
+  "payloadSha256": "e109a7a848744cc7ed0ef21e5248343e2accccb02b697dfbb4c387b2756ec166",
   "capabilitySha256": "750c59faeeff60ea7b174935bb61dd7f5f87d0a65dbd7cdbe676160f77c41e28",
   "files": [
     {
@@ -558,7 +558,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs",
       "role": "file",
-      "sha256": "45a68eca9bfc66c53f48be080fe14e6faa842e7efd02cda1712731ea5ba0c520"
+      "sha256": "28cc70917162f3ec50c6c6c31b1c55c0b1e639e70abdeb861ed625b257a53d93"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionRequests.cs",
@@ -618,7 +618,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OperationalConsoleConfigurationTests.cs",
       "role": "file",
-      "sha256": "7134307fc6bffb15aafe022ff65b73176b77a759f7ba09abae96d97c1ffa0123"
+      "sha256": "55de4992924be90fc42387e39bf0b9c31007101bc2821139efde0db36851e1b2"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OperationalConsoleLoginTests.cs",
@@ -698,7 +698,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/SearchHttpTests.cs",
       "role": "file",
-      "sha256": "4847b7cab8e55f89da43228263f4a060c525b1d003afb9488ced5ec0bce79c7e"
+      "sha256": "b110980b46663692efc055ca0590696f149d09be0da1aea515ed998b08d734c1"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/SearchPipelineContractTests.cs",

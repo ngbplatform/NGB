@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "codex-terminal-development-macos-arm64-v3",
+  "id": "codex-terminal-development-macos-arm64-v4",
   "clientVersion": "0.166.0-alpha.5.1",
   "model": "gpt-6.1-sol",
   "reasoningEffort": "low",
@@ -19,6 +19,7 @@
     "image_generation"
   ],
   "disabledPersonalSkills": [
+    "create-statusline",
     "review-agent",
     "skill-creator",
     "skill-installer",

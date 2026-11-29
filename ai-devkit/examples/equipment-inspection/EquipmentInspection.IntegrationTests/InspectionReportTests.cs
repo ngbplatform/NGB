@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 using EquipmentInspection.Definitions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Documents;
 using NGB.Contracts.Reporting;
@@ -53,6 +54,22 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
         Assert.Equal(previous, empty.Parameters["to_utc"]);
         Assert.Equal(0, empty.Total);
         Assert.Equal(0, empty.FollowUp);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("page-2")]
+    public async Task Dashboard_rejects_a_missing_or_repeated_continuation_cursor(string? nextCursor)
+    {
+        var reports = new StalledReport(nextCursor);
+        await using var host = new InspectionHost(configureServices: services =>
+            services.Replace(ServiceDescriptor.Singleton<IAuthorizedReportReadService>(reports)));
+        await host.StartAsync();
+        using var admin = await host.CreateClientAsync("administrator");
+
+        using var response = await admin.GetAsync("/api/inspection-dashboard");
+        await AssertErrorAsync(response, HttpStatusCode.InternalServerError, "ngb.unexpected");
+        Assert.Equal(nextCursor is null ? new string?[] { null } : [null, nextCursor], reports.RequestedCursors);
     }
 
     [Fact]
@@ -614,6 +631,27 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
 
     private static decimal Total(IEnumerable<ReportSheetRowDto> rows)
         => rows.Single(row => row.RowKind == ReportRowKind.Total).Cells[^1].Value!.Value.GetDecimal();
+
+    private sealed class StalledReport(string? nextCursor) : IAuthorizedReportReadService
+    {
+        public List<string?> RequestedCursors { get; } = [];
+
+        public Task<ReportExecutionResponseDto> ExecuteAsync(
+            string reportCode, ReportExecutionRequestDto request, CancellationToken ct)
+        {
+            Assert.Equal(InspectionReports.Summary, reportCode);
+            RequestedCursors.Add(request.Cursor);
+            Assert.True(RequestedCursors.Count <= 2, "The dashboard requested another page after the cursor stalled.");
+            return Task.FromResult(new ReportExecutionResponseDto(new ReportSheetDto([], []),
+                Offset: 0, Limit: 50, Total: null, HasMore: true, NextCursor: nextCursor));
+        }
+
+        public Task<IReadOnlyList<ReportDefinitionDto>> GetAllDefinitionsAsync(CancellationToken ct)
+            => throw new NotSupportedException();
+
+        public Task<ReportDefinitionDto> GetDefinitionAsync(string reportCode, CancellationToken ct)
+            => throw new NotSupportedException();
+    }
 
     private static async Task<Guid> SeedAsync(HttpClient admin)
     {

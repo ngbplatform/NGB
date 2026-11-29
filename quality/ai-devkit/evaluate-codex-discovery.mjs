@@ -15,6 +15,7 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation } from '../external-consumer/contracts.mjs'
 import { responseSchema, verifySkillDiscovery } from './evaluation-oracles/skill-discovery.mjs'
 import { codexFinalAnswer, redactAgentOutput } from './agent-output.mjs'
+import { verifyCodexSystemSkills } from './agent-clients.mjs'
 
 assert.ok([5, 6].includes(process.argv.length),
   'Usage: node evaluate-codex-discovery.mjs <sealed-candidate> <new-evidence-directory> <installed-codex-binary> [root|subdirectory]')
@@ -105,11 +106,7 @@ try {
   assert.deepEqual((await readdir(skillsRoot)).sort(), ['.system', 'codex-primary-runtime'], 'Unexpected personal skill sources.')
   assert.deepEqual(await readdir(join(skillsRoot, 'codex-primary-runtime')), [], 'Unexpected personal runtime skills.')
   const systemRoot = join(skillsRoot, '.system')
-  const skillNames = []
-  for (const entry of await readdir(systemRoot, { withFileTypes: true })) {
-    if (entry.isDirectory()) skillNames.push(entry.name)
-  }
-  assert.deepEqual(skillNames.sort(), [...profile.disabledPersonalSkills].sort(), 'Personal skill inventory changed.')
+  const skillNames = await verifyCodexSystemSkills(systemRoot, profile)
   const options = { cwd: stage, env: agentEnvironment, encoding: 'utf8', signal: abort.signal,
     timeout: 15000, maxBuffer: 1024 * 1024 }
   const version = (await exec(executable, ['--version'], options)).stdout.trim()

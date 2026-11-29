@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "codex-terminal-upgrade-macos-arm64-v2",
+  "id": "codex-terminal-upgrade-macos-arm64-v3",
   "clientVersion": "0.166.0-alpha.5.1",
   "model": "gpt-6.1-sol",
   "reasoningEffort": "low",
@@ -18,6 +18,7 @@
     "image_generation"
   ],
   "disabledPersonalSkills": [
+    "create-statusline",
     "review-agent",
     "skill-creator",
     "skill-installer",

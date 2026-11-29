@@ -29,7 +29,9 @@
   ],
   "measuredGeneratedFrontend": [
     "packaging/templates/content/web/src/main.ts",
+    "packaging/templates/content/web/src/bootstrap.ts",
     "packaging/templates/content/web/src/router.ts",
+    "packaging/templates/content/web/src/search.ts",
     "packaging/templates/content/web/src/App.vue",
     "ui/ngb-ui-framework/tailwind-preset.js"
   ],

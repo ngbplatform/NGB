@@ -13,6 +13,7 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
 import { requiresFrontendAcceptance } from './development-evidence.mjs'
 import { codexFinalAnswer, createAgentOutputRedactor, redactAgentOutput } from './agent-output.mjs'
+import { verifyCodexSystemSkills } from './agent-clients.mjs'
 
 assert.ok(process.argv.length === 8 || (process.argv.length === 9 && process.argv[8] === '--preflight-only'),
   'Usage: node evaluate-codex-development.mjs <task> <root|subdirectory> <candidate> <prepared-fixture> <new-output> <codex-binary> [--preflight-only]')
@@ -196,9 +197,7 @@ try {
     }
   }
   const systemRoot = join(homedir(), '.codex/skills/.system')
-  const skillNames = (await readdir(systemRoot, { withFileTypes: true })).filter(entry => entry.isDirectory())
-    .map(entry => entry.name).sort()
-  assert.deepEqual(skillNames, [...profile.disabledPersonalSkills].sort(), 'Personal skill inventory changed.')
+  const skillNames = await verifyCodexSystemSkills(systemRoot, profile)
   assert.deepEqual((await readdir(join(homedir(), '.codex/skills'))).sort(), ['.system', 'codex-primary-runtime'])
   assert.deepEqual(await readdir(join(homedir(), '.codex/skills/codex-primary-runtime')), [])
   for (let parent = fixture; ; parent = dirname(parent)) {

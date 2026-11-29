@@ -9,6 +9,9 @@ using NGB.Contracts.Accounting;
 using NGB.Contracts.Reporting;
 using NGB.Contracts.Security;
 using NGB.Contracts.Services;
+using NGB.Persistence.Catalogs.Universal;
+using NGB.Persistence.Documents.Universal;
+using NGB.Runtime.Ui;
 using NGB.Tools.Exceptions;
 using Xunit;
 using static EquipmentInspection.IntegrationTests.InspectionRequests;
@@ -57,6 +60,22 @@ public sealed class SearchHttpTests
         {
             Assert.Empty((await SearchAsync(admin, "Inspection", "&kind=Catalog&typeCode=" + typeCode)).Items);
         }
+    }
+
+    [Fact]
+    public async Task Exact_catalog_code_search_uses_the_item_id_when_the_read_model_has_no_display()
+    {
+        await using var host = new InspectionHost(configureServices: services =>
+            services.Replace(ServiceDescriptor.Scoped<IReferencePayloadEnricher, MissingCatalogDisplay>()));
+        await host.StartAsync();
+        using var admin = await host.CreateClientAsync("administrator");
+        var item = await PostAsync<CatalogItemDto>(admin, "/api/catalogs/example.equipment",
+            Payload(("display", "Inspection bench"), ("equipment_code", "EQ-418")));
+
+        var result = await SearchAsync(admin, "EQ-418", "&kind=Catalog");
+        var hit = Assert.Single(result.Items);
+        Assert.Equal(item.Id, hit.Id);
+        Assert.Equal(item.Id.ToString(), hit.Title);
     }
 
     [Fact]
@@ -228,6 +247,17 @@ public sealed class SearchHttpTests
         using var response = await client.GetAsync(Path + "?query=" + Uri.EscapeDataString(query) + suffix);
         await EnsureSuccessAsync(response);
         return (await response.Content.ReadFromJsonAsync<NgbSearchResult>(Json))!;
+    }
+
+    private sealed class MissingCatalogDisplay : IReferencePayloadEnricher
+    {
+        public Task<IReadOnlyList<CatalogItemDto>> EnrichCatalogItemsAsync(
+            CatalogHeadDescriptor ownerHead, string ownerTypeCode, IReadOnlyList<CatalogItemDto> items, CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<CatalogItemDto>>(items.Select(item => item with { Display = null }).ToArray());
+
+        public Task<IReadOnlyList<DocumentDto>> EnrichDocumentItemsAsync(
+            DocumentHeadDescriptor ownerHead, string ownerTypeCode, IReadOnlyList<DocumentDto> items, CancellationToken ct)
+            => Task.FromResult(items);
     }
 
     private sealed class UnavailableReports : IAuthorizedReportReadService

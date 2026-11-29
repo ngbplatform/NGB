@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "claude-terminal-discovery-macos-arm64-v3",
+  "id": "claude-terminal-discovery-macos-arm64-v4",
   "clientVersion": "2.1.308",
   "modelSelection": "client-default",
   "maximumSecondsPerAttempt": 300,
@@ -12,6 +12,7 @@
   "settings": {
     "disableAllHooks": true,
     "disableSkillShellExecution": true,
+    "syncClaudeAiSkills": false,
     "permissions": {
       "blockReadsOutsideWorkingDirectories": true,
       "deny": ["Bash", "PowerShell", "Write", "Edit", "NotebookEdit", "WebFetch", "WebSearch", "Agent", "mcp__*"]

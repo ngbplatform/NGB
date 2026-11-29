@@ -73,6 +73,7 @@ public sealed class OperationalConsoleConfigurationTests
     [InlineData("https://example.test?origin=other")]
     [InlineData("https://example.test#fragment")]
     [InlineData("file:///tmp/dashboard")]
+    [InlineData("ftp://localhost")]
     [InlineData("not-an-origin")]
     public void Invalid_or_nonlocal_http_origins_fail_before_startup(string origin)
     {
