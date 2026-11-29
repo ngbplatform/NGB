@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.ReferenceRegisters",
   "version": "3.4.0",
-  "packageSha256": "db277cd5f36992be480eb92d569c76de95ed42e82ada05dcc7ad0a72722ee63d",
+  "packageSha256": "b1009fa5a0795fc27bebc4bbba24444aaf60aee9bb11be1e96af542a7730a29f",
   "assembly": {
     "name": "NGB.ReferenceRegisters",
     "version": "3.0.0.0",
-    "sha256": "bf5d5086bd17fc15a605c133f5c33dfc0da713f1f5b7c105062effafc640abf4"
+    "sha256": "2f213f7b0aa72f8da8815bc22ca07dae0c35c126be97e7e7c3a1cfc017a7bb03"
   },
   "contractSha256": "4e62f2f0a0926218af1cc8c58694dda7448ee7066fe0802322e833f6cbf432d9",
   "types": [
