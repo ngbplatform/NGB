@@ -9,6 +9,8 @@ The Kit ships with the application template. It includes instructions, skills,
 public SDK references and a working example matched to the installed platform
 version. You own the application code and can run the same CLI checks yourself.
 
+<YouTubeVideo video-id="fEMJHnQRSz8" title="From Business Requirements to a Real App" />
+
 ## Create an application
 
 Install the .NET 10 SDK, Node.js 24.19 or later in the 24.x line, and Docker

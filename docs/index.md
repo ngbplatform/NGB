@@ -15,7 +15,7 @@ provides the SDK examples and test commands you need to check the result.
 
 **[Create your application and build your first workflow](/guides/ai-development-kit)**
 
-<!-- Place the AI Development Kit walkthrough here when the recording is available. -->
+<YouTubeVideo video-id="fEMJHnQRSz8" title="From Business Requirements to a Real App" />
 
 Already have an NGB application? [Verify your application](/guides/ai-development-kit-verification)
 or [upgrade from 3.3.0 to 3.4.0](/architecture/external-app-upgrades#migrate-3-3-0-to-3-4-0).

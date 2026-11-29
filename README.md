@@ -58,13 +58,7 @@ Open the generated `FieldService` folder in your coding agent. It contains a
 working API, a Vue frontend with sign-in, and Kit guidance and examples matched
 to the installed SDK.
 
-<!-- Place the AI Development Kit walkthrough here when the recording is available. -->
-
----
-
-## NGB Platform Intro
-
-[![NGB Platform Intro](https://img.youtube.com/vi/jeZZZaD8OoM/maxresdefault.jpg)](https://youtu.be/jeZZZaD8OoM)
+[![Watch From Business Requirements to a Real App on YouTube](https://i.ytimg.com/vi/fEMJHnQRSz8/hqdefault.jpg)](https://youtu.be/fEMJHnQRSz8)
 
 ---
 
@@ -840,5 +834,6 @@ See:
 
 - **Website:** https://ngbplatform.com
 - **Docs:** https://docs.ngbplatform.com
+- [NGB Platform introduction on YouTube](https://youtu.be/jeZZZaD8OoM)
 - [Live demos](#live-demos)
 - [Contributing guide](CONTRIBUTING.md)
