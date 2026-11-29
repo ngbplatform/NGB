@@ -28,14 +28,35 @@
   ·
   <a href="https://docs.ngbplatform.com">Docs</a>
   ·
-  <a href="https://pm-demo.ngbplatform.com">Property Management (Live Demo)</a>
-  ·
-  <a href="https://trade-demo.ngbplatform.com">Trade (Live Demo)</a>
-  ·
-  <a href="https://ab-demo.ngbplatform.com">Agency Billing (Live Demo)</a>
-  ·
-  <a href="https://crm-demo.ngbplatform.com">CRM (Live Demo)</a>
+  <a href="#live-demos">Live demos</a>
 </p>
+
+---
+
+## Build your first vertical with the AI Development Kit
+
+If you know .NET and have a business process in mind, start with the
+**AI Development Kit** introduced in NGB 3.4.0. Give Codex or Claude Code
+one rule from that business to implement and test.
+
+> Our technicians inspect equipment. Let them save an unfinished inspection as a
+> draft. They can post it only after selecting the equipment and recording a result.
+> Add tests for both cases.
+
+**[Create your first vertical with the AI Development Kit](docs/guides/ai-development-kit.md)**
+
+With the .NET 10 SDK, install the template from NuGet and create your application.
+
+```sh
+dotnet new install NGB.Platform.Templates
+dotnet new ngb -n FieldService
+```
+
+Open the generated `FieldService` folder in your coding agent. It contains a
+working API, a Vue frontend with sign-in, and Kit guidance and examples matched
+to the installed SDK.
+
+<!-- Place the AI Development Kit walkthrough here when the recording is available. -->
 
 ---
 
@@ -43,12 +64,14 @@
 
 [![NGB Platform Intro](https://img.youtube.com/vi/jeZZZaD8OoM/maxresdefault.jpg)](https://youtu.be/jeZZZaD8OoM)
 
-▶️ [Watch the intro video on YouTube](https://youtu.be/jeZZZaD8OoM)
-
 ---
 
 ## Table of Contents
 
+<details>
+<summary>Browse the sections in this README</summary>
+
+- [Build your first vertical with the AI Development Kit](#build-your-first-vertical-with-the-ai-development-kit)
 - [What is NGB Platform](#what-is-ngb-platform)
 - [Why NGB exists](#why-ngb-exists)
 - [Who NGB is for](#who-ngb-is-for)
@@ -67,6 +90,8 @@
 - [Contributing](#contributing)
 - [License](#license)
 - [Links](#links)
+
+</details>
 
 ---
 
@@ -233,6 +258,7 @@ the [UI and API packages together](docs/guides/ai-assistant.md#update-ui-and-api
 The demo applications include a preconfigured administrator account for evaluation purposes.
 
 **Default demo user**
+
 - **Name:** Alex Carter
 - **Role:** Admin
 - **Email:** alex.carter@demo.ngbplatform.com
@@ -431,6 +457,9 @@ logical groups, not physical directories: backend `NGB.*` project directories
 live at the repository root. `NGB.sln` contains the backend library, host and test
 projects; frontend, packaging and verification tooling have their own entry points.
 
+<details>
+<summary>View the repository tree</summary>
+
 ```text
 NGB/
 │
@@ -529,6 +558,8 @@ NGB/
    └─ .github/workflows/
 ```
 
+</details>
+
 Each vertical has a definition project plus Runtime, PostgreSQL, API, Migrator,
 BackgroundJobs, Watchdog and test projects. PM, Trade and Agency Billing consume
 platform source projects and the shared UI workspace. CRM consumes the platform's
@@ -582,27 +613,12 @@ See:
 
 ### Create a new application
 
-Use the .NET 10 SDK, Node.js 24.19.x and Docker with Compose v2. Run these commands
-in the directory that should contain your new application. The install command
-selects the latest stable template from NuGet.
-
-```bash
-dotnet new install NGB.Platform.Templates
-dotnet new ngb -n MyApplication
-cd MyApplication
-node infrastructure/configure.mjs administrator@example.com
-node infrastructure/ngb.mjs start
-```
-
-The generated application includes the AI Development Kit. Once the local stack
-starts, open http://localhost:5182 and sign in with the configured email and
-`BOOTSTRAP_PASSWORD` from the generated `.env` file. Run `configure.mjs` only once.
-
-See the [application guide](docs/architecture/external-app-upgrades.md#create-an-application) for setup and next steps.
+Follow the [AI Development Kit quickstart](docs/guides/ai-development-kit.md) to create your application and build its first workflow.
+For service addresses and startup troubleshooting, see the [application setup guide](docs/architecture/external-app-upgrades.md#create-an-application).
 
 ### Upgrade an existing application
 
-Follow the [3.3.0 → 3.4.0 upgrade guide](docs/architecture/external-app-upgrades.md#migrate-3-3-0-to-3-4-0)
+Follow the [3.3.0 → 3.4.0 upgrade guide](docs/architecture/external-app-upgrades.md#migrate-330-to-340)
 for the current transition, preview/apply commands, application validation, backups
 and database migration. The guide also retains the registered 3.1.0 → 3.2.0 and
 3.2.0 → 3.3.0 paths; it does not define a direct 3.1.0 → 3.4.0 upgrade. Installing
@@ -621,17 +637,8 @@ and application-owned instructions, validation, testing and coordinated updates.
 
 The following sections cover the bundled demos and development in this repository.
 
-### 🔑 Demo access
-
-The demo applications include a preconfigured administrator account for evaluation purposes.
-
-**Default demo user**
-- **Name:** Alex Carter
-- **Role:** Admin
-- **Email:** alex.carter@demo.ngbplatform.com
-- **Password:** `DemoAdmin!2026`
-
-This account is intended for demo and evaluation use only.
+<details>
+<summary>Set up the repository and run a demo locally</summary>
 
 ### Prerequisites
 
@@ -648,6 +655,7 @@ You should have the following installed:
 git clone https://github.com/ngbplatform/NGB.git
 cd NGB
 ```
+
 ### 🔒 HTTPS certificates
 
 The Docker Compose setup mounts ASP.NET certificates from `${HOME}/.aspnet/https` and expects
@@ -697,6 +705,8 @@ docker compose -f docker-compose.ab.yml --env-file .env.ab up --build
 
 Follow the [CRM startup instructions](docs/start-here/run-locally.md#start-crm)
 to build the demo with NuGet.org and npm dependencies and start its services.
+
+</details>
 
 ### Build the .NET solution
 
@@ -828,9 +838,5 @@ See:
 
 - **Website:** https://ngbplatform.com
 - **Docs:** https://docs.ngbplatform.com
-- **Property Management (Live Demo):** https://pm-demo.ngbplatform.com
-- **Trade (Live Demo):** https://trade-demo.ngbplatform.com
-- **Agency Billing (Live Demo):** https://ab-demo.ngbplatform.com
-- **CRM (Live Demo):** https://crm-demo.ngbplatform.com
-
-If you are evaluating NGB, start with the live demos, then explore the monorepo structure and the platform architecture described above.
+- [Live demos](#live-demos)
+- [Contributing guide](CONTRIBUTING.md)
