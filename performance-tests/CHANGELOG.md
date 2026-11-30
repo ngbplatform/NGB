@@ -6,7 +6,7 @@ vertical scenario packages. Platform releases are documented in the
 
 ## [Unreleased]
 
-## [3.4.0]
+## [3.4.0] - 2026-11-29
 
 ### Changed
 
