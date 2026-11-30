@@ -7,6 +7,9 @@ const state = vi.hoisted(() => {
     app,
     auth: { initialize: vi.fn(), authenticated: true, login: vi.fn() },
     access: { load: vi.fn() },
+    menu: { groups: [{ label: 'Administration', items: [] }] },
+    configurePalette: vi.fn(),
+    httpGet: vi.fn(),
     router: { isReady: vi.fn() },
     createApp: vi.fn(() => app),
   }
@@ -15,10 +18,14 @@ const state = vi.hoisted(() => {
 vi.mock('vue', async importOriginal => ({ ...await importOriginal<typeof import('vue')>(), createApp: state.createApp }))
 vi.mock('pinia', () => ({ createPinia: vi.fn(), setActivePinia: vi.fn() }))
 vi.mock('@ngbplatform/ui', () => ({
+  configureNgbCommandPalette: state.configurePalette,
+  httpGet: state.httpGet,
   configureNgbEditor: vi.fn(), configureNgbNavigation: vi.fn(), configureNgbWorkCenter: vi.fn(),
   createDefaultNgbWorkCenterConfig: vi.fn(), executeDocumentAction: vi.fn(), getDocumentById: vi.fn(),
   getDocumentEditorState: vi.fn(), getDocumentEffects: vi.fn(), getDocumentGraph: vi.fn(), getEntityAuditLog: vi.fn(),
-  useAuthStore: () => state.auth, useAccessStore: () => state.access,
+  useAuthStore: () => state.auth,
+  useAccessStore: () => state.access,
+  useMainMenuStore: () => state.menu,
 }))
 vi.mock('../../../packaging/templates/content/web/src/router', () => ({ router: state.router }))
 vi.mock('../../../packaging/templates/content/web/src/App.vue', () => ({ default: {} }))
@@ -43,6 +50,13 @@ it('loads access before mounting protected pages and waits for the router', asyn
   release!()
   await vi.waitFor(() => expect(state.app.mount).toHaveBeenCalledWith('#app'))
   expect(state.router.isReady).toHaveBeenCalledOnce()
+
+  const [palette] = state.configurePalette.mock.calls[0]
+  expect(palette.router).toBe(state.router)
+  expect(palette.getMenuGroups()).toBe(state.menu.groups)
+  state.httpGet.mockResolvedValue({ items: [], unavailableSources: [] })
+  await expect(palette.searchRemote({ query: 'roles' })).resolves.toEqual({ groups: [] })
+  expect(state.httpGet).toHaveBeenCalledWith('/api/application-search?query=roles&limit=20', null, { signal: undefined })
 })
 
 it('redirects an unauthenticated user before creating application services', async () => {

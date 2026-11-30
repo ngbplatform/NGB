@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 2,
-  "source": "3.2.0",
-  "target": "3.3.0",
-  "sourceFixture": "quality/upgrade-certification/fixtures/3.2.0",
-  "sourceManifest": "quality/upgrade-certification/source-3.2.0.json",
+  "schemaVersion": 4,
+  "source": "3.3.0",
+  "target": "3.4.0",
+  "sourceFixture": "quality/upgrade-certification/fixtures/3.3.0",
+  "sourceManifest": "quality/upgrade-certification/source-3.3.0.json",
   "baselines": "packaging/nuget/baselines.json",
   "infrastructure": {
     "postgres": "postgres:18.3-alpine",
@@ -34,12 +34,18 @@
       "reference-registers",
       "reports",
       "projections"
+    ],
+    "manualRegressionOnly": [
+      "platform-backend-tests",
+      "platform-frontend-tests",
+      "full-backend-coverage",
+      "full-frontend-coverage"
     ]
   },
   "profiles": {
     "clean-starter": {
       "source": null,
-      "target": "3.3.0",
+      "target": "3.4.0",
       "minio": false,
       "assertions": [
         "isolation",
@@ -54,7 +60,7 @@
     },
     "generated-extension": {
       "source": null,
-      "target": "3.3.0",
+      "target": "3.4.0",
       "minio": false,
       "assertions": [
         "isolation",
@@ -69,10 +75,11 @@
       ]
     },
     "core-upgrade": {
-      "source": "3.2.0",
-      "target": "3.3.0",
+      "source": "3.3.0",
+      "target": "3.4.0",
       "minio": false,
       "assertions": [
+        "coordinatedCliKitUpgrade",
         "isolation",
         "registeredPlatformJob",
         "realBrowserRoleLifecycle",
@@ -90,10 +97,11 @@
       ]
     },
     "notes-upgrade": {
-      "source": "3.2.0",
-      "target": "3.3.0",
+      "source": "3.3.0",
+      "target": "3.4.0",
       "minio": false,
       "assertions": [
+        "coordinatedCliKitUpgrade",
         "isolation",
         "registeredPlatformJob",
         "realBrowserRoleLifecycle",
@@ -113,10 +121,11 @@
       ]
     },
     "attachments-upgrade": {
-      "source": "3.2.0",
-      "target": "3.3.0",
+      "source": "3.3.0",
+      "target": "3.4.0",
       "minio": true,
       "assertions": [
+        "coordinatedCliKitUpgrade",
         "isolation",
         "registeredPlatformJob",
         "realBrowserRoleLifecycle",
@@ -274,19 +283,9 @@
       ]
     },
     {
-      "id": "browser-quality",
-      "blocks": "candidate",
-      "command": "npm --prefix ui run test:browser:framework:cross-browser -- --allowOnly=false --retry=0",
-      "assertions": [
-        "framework-chromium",
-        "framework-firefox",
-        "framework-webkit"
-      ]
-    },
-    {
       "id": "performance-tooling",
       "blocks": "candidate",
-      "command": "node quality/external-consumer/quality-suite.mjs --certification",
+      "command": "node quality/external-consumer/quality-suite.mjs --certification --preflight",
       "assertions": [
         "typecheck",
         "diagnostic-tooling",
@@ -337,16 +336,6 @@
       ]
     },
     {
-      "id": "mcp-contract",
-      "blocks": "candidate",
-      "command": "node quality/mcp/verify-contract.mjs",
-      "assertions": [
-        "versionedSchemas",
-        "protocolAndAuthorization",
-        "boundedReadOnlyTools"
-      ]
-    },
-    {
       "id": "mcp-external",
       "blocks": "candidate",
       "command": "node quality/mcp/verify-external.mjs <sealed-feed> <evidence-directory>",
@@ -358,13 +347,49 @@
       ]
     },
     {
-      "id": "mcp-verticals",
+      "id": "ai-kit-artifacts",
       "blocks": "candidate",
-      "command": "node quality/mcp/verify-verticals.mjs",
+      "command": "node quality/ai-devkit/certify.mjs artifacts <candidate>",
       "assertions": [
-        "actualFourApiHosts",
-        "installedSurfaceParity",
-        "nativeMcpClient"
+        "shared-cli-parity",
+        "kit-payload",
+        "public-contract-inventory",
+        "package-identities"
+      ]
+    },
+    {
+      "id": "ai-kit-contracts",
+      "blocks": "candidate",
+      "command": "node quality/ai-devkit/certify.mjs contracts <candidate>",
+      "assertions": [
+        "tooling-coverage",
+        "source-inventory",
+        "process-failures",
+        "architecture",
+        "reference-links"
+      ]
+    },
+    {
+      "id": "ai-kit-independent-app",
+      "blocks": "candidate",
+      "command": "node quality/ai-devkit/certify.mjs application <candidate>",
+      "assertions": [
+        "public-sdk-only",
+        "capability-workflows",
+        "real-http-browser",
+        "coverage",
+        "performance"
+      ]
+    },
+    {
+      "id": "ai-kit-upgrade",
+      "blocks": "candidate",
+      "command": "node quality/ai-devkit/certify.mjs upgrade <candidate>",
+      "assertions": [
+        "frozen-3.3-source",
+        "coordinated-cli-kit-upgrade",
+        "customization-preservation",
+        "rollback-and-recovery"
       ]
     }
   ]

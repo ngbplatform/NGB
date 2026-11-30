@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '../auth'
@@ -57,6 +57,7 @@ import type {
   GeneralJournalEntryEditorLineModel,
   GeneralJournalEntryLineDto,
 } from './generalJournalEntryTypes'
+import { useGeneralJournalEntryPermissions } from './useGeneralJournalEntryPermissions'
 
 const props = withDefaults(defineProps<{
   listPath?: string | null
@@ -64,10 +65,12 @@ const props = withDefaults(defineProps<{
   listPath: null,
 })
 
+const formId = useId()
 const route = useRoute()
 const router = useRouter()
 const toasts = useToasts()
 const auth = useAuthStore()
+const allowed = useGeneralJournalEntryPermissions()
 
 const loading = ref(false)
 const contentRef = ref<InstanceType<typeof NgbObjectContent> | null>(null)
@@ -108,7 +111,8 @@ const tabs = [
 
 const currentId = computed(() => {
   const raw = route.params.id
-  return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim() : null
+  const id = typeof raw === 'string' ? raw.trim() : ''
+  return id && id !== 'new' ? id : null
 })
 
 const resolvedListPath = computed(() => {
@@ -130,15 +134,17 @@ const source = computed(() => normalizeGeneralJournalEntrySource(details.value?.
 const isManualSource = computed(() => source.value !== 2)
 const isMarkedForDeletion = computed(() => !!details.value?.document?.isMarkedForDeletion || documentStatus.value === 3)
 
-const canEditDraft = computed(() => !saving.value && (isNew.value || (isManualSource.value && documentStatus.value === 1 && approvalState.value === 1)))
-const canSave = computed(() => canEditDraft.value)
-const canSubmit = computed(() => !isNew.value && isManualSource.value && documentStatus.value === 1 && approvalState.value === 1 && !isMarkedForDeletion.value && !saving.value)
-const canApprove = computed(() => !isNew.value && documentStatus.value === 1 && approvalState.value === 2 && !saving.value)
+const canEditDraft = computed(() => !saving.value && allowed('edit_draft') && (
+  isNew.value ? allowed('create') : isManualSource.value && documentStatus.value === 1 && approvalState.value === 1
+))
+const canSave = computed(() => isNew.value ? allowed('create') && !saving.value : canEditDraft.value)
+const canSubmit = computed(() => allowed('edit_draft') && !isNew.value && isManualSource.value && documentStatus.value === 1 && approvalState.value === 1 && !isMarkedForDeletion.value && !saving.value)
+const canApprove = computed(() => allowed('post') && !isNew.value && documentStatus.value === 1 && approvalState.value === 2 && !saving.value)
 const canReject = computed(() => canApprove.value)
-const canPost = computed(() => !isNew.value && documentStatus.value === 1 && approvalState.value === 3 && !saving.value)
-const canReverse = computed(() => !isNew.value && documentStatus.value === 2 && !saving.value)
-const canMarkForDeletion = computed(() => !isNew.value && isManualSource.value && documentStatus.value === 1 && !isMarkedForDeletion.value && !saving.value)
-const canUnmarkForDeletion = computed(() => !isNew.value && isManualSource.value && isMarkedForDeletion.value && !saving.value)
+const canPost = computed(() => allowed('post') && !isNew.value && documentStatus.value === 1 && approvalState.value === 3 && !saving.value)
+const canReverse = computed(() => allowed('unpost') && !isNew.value && documentStatus.value === 2 && !saving.value)
+const canMarkForDeletion = computed(() => allowed('mark_for_deletion') && !isNew.value && isManualSource.value && documentStatus.value === 1 && !isMarkedForDeletion.value && !saving.value)
+const canUnmarkForDeletion = computed(() => allowed('unmark_for_deletion') && !isNew.value && isManualSource.value && isMarkedForDeletion.value && !saving.value)
 
 const showSubmit = computed(() => canSubmit.value)
 const showApprove = computed(() => !isNew.value && documentStatus.value === 1 && approvalState.value === 2)
@@ -345,6 +351,7 @@ function buildLinesRequest() {
 }
 
 async function saveDraft(): Promise<boolean> {
+  if (!canSave.value) return false
   saving.value = true
   errorMessages.value = []
   try {
@@ -359,6 +366,11 @@ async function saveDraft(): Promise<boolean> {
       })
       id = created.document.id
       await router.replace(buildGeneralJournalEntriesPath(id, { basePath: resolvedListPath.value }))
+      if (!allowed('edit_draft')) {
+        await applyDetails(created)
+        toasts.push({ title: 'Saved', message: 'Draft was saved.', tone: 'success' })
+        return true
+      }
     }
 
     await updateGeneralJournalEntryHeader(id!, headerRequest)
@@ -539,12 +551,14 @@ function extractErrorMessages(error: unknown): string[] {
 </script>
 
 <template>
-  <div data-testid="journal-entry-edit-page" class="flex h-full min-h-0 flex-col bg-ngb-bg">
+  <div data-testid="journal-entry-edit-page" data-ngb-editor-target="document:general_journal_entry" class="flex h-full min-h-0 flex-col bg-ngb-bg">
     <NgbPageHeader :title="pageTitle" can-back @back="navigateBack(router, route, resolvedListPath)">
       <template #secondary>
         <div class="min-w-0 flex flex-wrap items-center gap-2">
           <NgbBadge :tone="documentStatusBadgeTone">{{ documentStatusLabel(documentStatus) }}</NgbBadge>
-          <NgbBadge :tone="badgeToneForApproval()">{{ generalJournalEntryApprovalStateLabel(approvalState) }}</NgbBadge>
+          <NgbBadge v-if="generalJournalEntryApprovalStateLabel(approvalState) !== documentStatusLabel(documentStatus)" :tone="badgeToneForApproval()">
+            {{ generalJournalEntryApprovalStateLabel(approvalState) }}
+          </NgbBadge>
           <NgbBadge tone="neutral">{{ generalJournalEntrySourceLabel(source) }}</NgbBadge>
           <NgbBadge v-if="sourceDocumentLabel" tone="neutral">Reversal Of: {{ sourceDocumentLabel }}</NgbBadge>
         </div>
@@ -683,38 +697,39 @@ function extractErrorMessages(error: unknown): string[] {
 
         <div v-if="loading" class="text-sm text-ngb-muted">Loading…</div>
 
-        <template v-else>
+        <div v-else data-ngb-entity-form class="space-y-4">
           <NgbFormLayout>
             <NgbFormSection title="Header" description="General journal entry business fields and workflow state.">
-              <NgbFormRow label="Document Date" hint="Date is fixed when the draft is created.">
-                <NgbDatePicker v-model="draftDate" :disabled="!isNew || saving" />
+              <NgbFormRow label="Document Date" :control-id="`${formId}-document-date`" hint="Date is fixed when the draft is created.">
+                <NgbDatePicker :control-id="`${formId}-document-date`" v-model="draftDate" :disabled="!isNew || !canSave" />
               </NgbFormRow>
 
-              <NgbFormRow label="Initiated By">
-                <NgbInput :model-value="initiatedByDisplay" readonly />
+              <NgbFormRow label="Initiated By" :control-id="`${formId}-initiated-by`">
+                <NgbInput :control-id="`${formId}-initiated-by`" :model-value="initiatedByDisplay" readonly />
               </NgbFormRow>
 
-              <NgbFormRow label="Journal Type">
-                <NgbSelect v-model="journalType" :options="journalTypeOptions" :disabled="!canEditDraft" />
+              <NgbFormRow label="Journal Type" :control-id="`${formId}-journal-type`">
+                <NgbSelect :control-id="`${formId}-journal-type`" v-model="journalType" :options="journalTypeOptions" :disabled="!canEditDraft" />
               </NgbFormRow>
 
-              <NgbFormRow label="Reason Code">
-                <NgbInput v-model="reasonCode" :disabled="!canEditDraft" placeholder="Optional business reason code" />
+              <NgbFormRow label="Reason Code" :control-id="`${formId}-reason-code`">
+                <NgbInput :control-id="`${formId}-reason-code`" v-model="reasonCode" :disabled="!canEditDraft" placeholder="Optional business reason code" />
               </NgbFormRow>
 
-              <NgbFormRow label="Memo">
-                <NgbInput v-model="memo" :disabled="!canEditDraft" placeholder="Explain the journal entry" />
+              <NgbFormRow label="Memo" :control-id="`${formId}-memo`">
+                <NgbInput :control-id="`${formId}-memo`" v-model="memo" :disabled="!canEditDraft" placeholder="Explain the journal entry" />
               </NgbFormRow>
 
-              <NgbFormRow label="External Reference">
-                <NgbInput v-model="externalReference" :disabled="!canEditDraft" placeholder="External ticket, import id, or source ref" />
+              <NgbFormRow label="External Reference" :control-id="`${formId}-external-reference`">
+                <NgbInput :control-id="`${formId}-external-reference`" v-model="externalReference" :disabled="!canEditDraft" placeholder="External ticket, import id, or source ref" />
               </NgbFormRow>
 
-              <NgbFormRow label="Auto Reverse">
+              <NgbFormRow label="Auto Reverse" :control-id="`${formId}-auto-reverse`">
                 <div class="flex h-9 items-center gap-3">
-                  <NgbCheckbox v-model="autoReverse" :disabled="!canEditDraft" />
+                  <NgbCheckbox :control-id="`${formId}-auto-reverse`" v-model="autoReverse" :disabled="!canEditDraft" />
                   <div class="w-[12rem]">
-                    <NgbDatePicker v-model="autoReverseOnUtc" :disabled="!canEditDraft || !autoReverse" />
+                    <label :for="`${formId}-auto-reverse-date`" class="sr-only">Auto Reverse Date</label>
+                    <NgbDatePicker :control-id="`${formId}-auto-reverse-date`" v-model="autoReverseOnUtc" :disabled="!canEditDraft || !autoReverse" />
                   </div>
                 </div>
               </NgbFormRow>
@@ -766,38 +781,37 @@ function extractErrorMessages(error: unknown): string[] {
 
               <NgbFormLayout v-else class="pb-6">
                 <NgbFormSection title="Workflow" description="Workflow actors are captured automatically from the authenticated current user.">
-                  <NgbFormRow label="Submitted By">
-                    <NgbInput :model-value="submittedByDisplay" readonly />
+                  <NgbFormRow label="Submitted By" :control-id="`${formId}-submitted-by`">
+                    <NgbInput :control-id="`${formId}-submitted-by`" :model-value="submittedByDisplay" readonly />
                   </NgbFormRow>
 
-                  <NgbFormRow label="Approved By">
-                    <NgbInput :model-value="approvedByDisplay" readonly />
+                  <NgbFormRow label="Approved By" :control-id="`${formId}-approved-by`">
+                    <NgbInput :control-id="`${formId}-approved-by`" :model-value="approvedByDisplay" readonly />
                   </NgbFormRow>
 
-                  <NgbFormRow label="Rejected By">
-                    <NgbInput :model-value="rejectedByDisplay" readonly />
+                  <NgbFormRow label="Rejected By" :control-id="`${formId}-rejected-by`">
+                    <NgbInput :control-id="`${formId}-rejected-by`" :model-value="rejectedByDisplay" readonly />
                   </NgbFormRow>
 
-                  <NgbFormRow label="Reject Reason">
-                    <NgbInput v-model="rejectReason" :disabled="!canReject" placeholder="Required when rejecting" />
+                  <NgbFormRow label="Reject Reason" :control-id="`${formId}-reject-reason`">
+                    <NgbInput :control-id="`${formId}-reject-reason`" v-model="rejectReason" :disabled="!canReject" placeholder="Required when rejecting" />
                   </NgbFormRow>
 
-                  <NgbFormRow label="Posted By">
-                    <NgbInput :model-value="postedByDisplay" readonly />
+                  <NgbFormRow label="Posted By" :control-id="`${formId}-posted-by`">
+                    <NgbInput :control-id="`${formId}-posted-by`" :model-value="postedByDisplay" readonly />
                   </NgbFormRow>
 
-                  <NgbFormRow label="Reverse Initiated By">
-                    <NgbInput :model-value="reverseInitiatedByDisplay" readonly />
+                  <NgbFormRow label="Reverse Initiated By" :control-id="`${formId}-reverse-initiated-by`">
+                    <NgbInput :control-id="`${formId}-reverse-initiated-by`" :model-value="reverseInitiatedByDisplay" readonly />
                   </NgbFormRow>
 
-                  <NgbFormRow label="Reversal Date">
+                  <NgbFormRow label="Reversal Date" :control-id="`${formId}-reversal-date`">
                     <div class="flex items-center gap-3">
                       <div class="w-[12rem]">
-                        <NgbDatePicker v-model="reversalDate" :disabled="!canReverse" />
+                        <NgbDatePicker :control-id="`${formId}-reversal-date`" v-model="reversalDate" :disabled="!canReverse" />
                       </div>
                       <div class="flex h-9 items-center gap-2">
-                        <NgbCheckbox v-model="reversePostImmediately" :disabled="!canReverse" />
-                        <span class="text-sm text-ngb-muted">Post immediately</span>
+                        <NgbCheckbox v-model="reversePostImmediately" label="Post immediately" :disabled="!canReverse" />
                       </div>
                     </div>
                   </NgbFormRow>
@@ -805,7 +819,7 @@ function extractErrorMessages(error: unknown): string[] {
               </NgbFormLayout>
             </template>
           </NgbTabs>
-        </template>
+        </div>
       </div>
     </div>
 

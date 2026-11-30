@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.BackgroundJobs.PostgreSql",
+  "version": "3.4.0",
+  "packageSha256": "47a607061071820d52b9b9c9932e8217f55e2a1eb09cbb645c2992afa6c09f74",
+  "assembly": {
+    "name": "NGB.BackgroundJobs.PostgreSql",
+    "version": "3.0.0.0",
+    "sha256": "e74e94195f77b34ae782ca0e5f4103aa3f172527cc2cf8f1f5ca29c8072fcafe"
+  },
+  "contractSha256": "e535b16ae6c4bee4c5453d80d3d50fe3b97efb12763ec04e846bd6c0131ed270",
+  "types": [
+    {
+      "name": "NGB.BackgroundJobs.PostgreSql.DependencyInjection.PostgresBackgroundJobsServiceCollectionExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "04f9e08a779eff11fc796362fa90848c67f353e65cf47109d8966201626cc64f",
+      "methods": [
+        "AddNgbPostgresBackgroundJobsAdapter"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.BackgroundJobs.PostgreSql.PostgresBackgroundJobExecutionLockProvider",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b942d0cbe3e0443ab549d252637dbfadc460352e48fc5b004e0ea895651a3e32",
+      "methods": [
+        ".ctor",
+        "TryAcquireAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.BackgroundJobs.PostgreSql.PostgresHangfireJobStorageFactory",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "7a68fb06c7547d941accc27ca89f053a2291e5261ab5b594202d3719e57c56dd",
+      "methods": [
+        "Create"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.BackgroundJobs.PostgreSql.PostgresRecurringJobHashBatchReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9917526ac6244b9002259c0986d02b98a0204d539d9fac3b01d0a111d561b0ec",
+      "methods": [
+        ".ctor",
+        "GetManyAsync"
+      ],
+      "fields": []
+    }
+  ]
+}

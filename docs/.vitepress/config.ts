@@ -48,7 +48,11 @@ export default defineConfig({
     logo: asset('images/ngb-logo-color.svg'),
     nav: [
       { text: 'Overview', link: '/' },
-      { text: 'Start Here', link: '/start-here/overview' },
+      {
+        text: 'Start Here',
+        link: '/guides/ai-development-kit',
+        activeMatch: '^/(start-here/|guides/ai-development-kit)'
+      },
       {
         text: 'Architecture',
         link: '/architecture/architecture-brief',
@@ -59,7 +63,7 @@ export default defineConfig({
       {
         text: 'Guides',
         link: '/guides/developer-workflows',
-        activeMatch: '^/guides/(?!(mcp-server|ai-assistant))'
+        activeMatch: '^/guides/(?!(mcp-server|ai-assistant|ai-development-kit))'
       },
       {
         text: 'MCP Server',
@@ -76,6 +80,7 @@ export default defineConfig({
       '/guides/ai-assistant': mcpSidebar,
       '/start-here/': [
         section('Start Here', [
+          page('AI Development Kit', '/guides/ai-development-kit'),
           page('Platform Overview', '/start-here/overview'),
           page('Reading Path', '/start-here/reading-path'),
           page('Run Locally', '/start-here/run-locally'),
@@ -89,6 +94,8 @@ export default defineConfig({
           page('Architecture Brief', '/architecture/architecture-brief'),
           page('Architecture Overview', '/architecture/overview'),
           page('External Applications and Upgrades', '/architecture/external-app-upgrades'),
+          page('AI Development Kit', '/guides/ai-development-kit'),
+          page('AI Kit Application Verification', '/guides/ai-development-kit-verification'),
           page('Layering and Dependencies', '/architecture/layering-and-dependencies'),
           page('Definitions and Metadata', '/architecture/definitions-and-metadata'),
           page('Runtime Request Flow', '/architecture/runtime-request-flow'),
@@ -199,6 +206,8 @@ export default defineConfig({
       ],
       '/guides/': [
         section('Core Workflows', [
+          page('AI Development Kit', '/guides/ai-development-kit'),
+          page('AI Kit Application Verification', '/guides/ai-development-kit-verification'),
           page('Developer Workflows', '/guides/developer-workflows'),
           page('Platform Extension Points', '/guides/platform-extension-points'),
           page('Extend an External Application', '/guides/extend-external-application'),
@@ -252,6 +261,7 @@ export default defineConfig({
       '/': [
         section('Documentation', [
           page('Documentation Home', '/'),
+          page('AI Development Kit', '/guides/ai-development-kit'),
           page('Platform Overview', '/start-here/overview'),
           page('Reading Path', '/start-here/reading-path'),
           page('Architecture Overview', '/architecture/overview'),

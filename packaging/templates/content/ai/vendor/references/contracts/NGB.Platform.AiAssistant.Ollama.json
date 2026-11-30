@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.AiAssistant.Ollama",
+  "version": "3.4.0",
+  "packageSha256": "07162fa2837d1bc0de32c11d67a965e842710582a87fc2baefda176e0ecdccb5",
+  "assembly": {
+    "name": "NGB.AiAssistant.Ollama",
+    "version": "3.0.0.0",
+    "sha256": "4395168af22f5c03e4c9ecdf6c4087d950cd3906e6e2934c39815ced0fd89203"
+  },
+  "contractSha256": "750b704314434bd368f9a31aa45efade72f6bb661195aaf5773fe2a111b97f7a",
+  "types": [
+    {
+      "name": "NGB.AiAssistant.Ollama.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "6cbbf6e5dcfff26877e550f1b8edcc3d2a19ae6bfa76d020560b4d1f921a2a0f",
+      "methods": [
+        "AddNgbOllamaChatClient"
+      ],
+      "fields": [
+        "HttpClientName"
+      ]
+    },
+    {
+      "name": "NGB.AiAssistant.Ollama.OllamaAssistantOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c32cd71832b3457645be225ca582e3bacf0bdb946726c249c6341399b738fd4a",
+      "methods": [
+        ".ctor",
+        "get_AllowInsecureHttp",
+        "get_ContextLength",
+        "get_Endpoint",
+        "get_Model",
+        "set_AllowInsecureHttp",
+        "set_ContextLength",
+        "set_Endpoint",
+        "set_Model"
+      ],
+      "fields": [
+        "MaximumContextLength",
+        "SectionName"
+      ]
+    }
+  ]
+}

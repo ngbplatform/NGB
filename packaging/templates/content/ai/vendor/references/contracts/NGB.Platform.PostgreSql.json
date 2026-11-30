@@ -1,0 +1,3120 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.PostgreSql",
+  "version": "3.4.0",
+  "packageSha256": "679cb4b2944f782fa59aacd4c2b531f898864df83356e9484caddae4f973b3f3",
+  "assembly": {
+    "name": "NGB.PostgreSql",
+    "version": "3.0.0.0",
+    "sha256": "1efa3f7e5e0230f052384702cdd3ee527ff7e7e3b0afc919f339539d04878d90"
+  },
+  "contractSha256": "44b5c50fa78c6e6305ed4a4dd9788f31af3cfe71aee800a601907a5ad18bc4a2",
+  "types": [
+    {
+      "name": "NGB.PostgreSql.Accounts.PostgresCashFlowLineRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e0d705af5fe86a9d5ee182b694bdd8e47f0cdbd6a6ca6838b8f0846195fb3597",
+      "methods": [
+        ".ctor",
+        "GetAllAsync",
+        "GetByCodeAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Accounts.PostgresChartOfAccountsRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f9b3e88729893fab2100c6caf76cdb38b4b5a0e3b11fef36f719922840c7e793",
+      "methods": [
+        ".ctor",
+        "CreateAsync",
+        "GetAdminByIdAsync",
+        "GetAdminByIdsAsync",
+        "GetAdminPageAsync",
+        "GetAllAsync",
+        "GetCodeByIdAsync",
+        "GetForAdminAsync",
+        "HasMovementsAsync",
+        "LockForUpdateAsync",
+        "MarkForDeletionAsync",
+        "SetActiveAsync",
+        "UnmarkForDeletionAsync",
+        "UpdateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.AuditLog.PostgresAuditEventReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "1e59c7aa8557b183f8537139bb1874d17a0da022c8f0ecb7477e17074e60b853",
+      "methods": [
+        ".ctor",
+        "QueryAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.AuditLog.PostgresAuditEventWriter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "183d24e3d6cd0d584dfe649b52ccc27cf65e3c76a3cf547b18d01d32df8aacbc",
+      "methods": [
+        ".ctor",
+        "WriteAsync",
+        "WriteBatchAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.AuditLog.PostgresAuditHealthReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ce5c7f63bfe9f69b8230f5e661113d1f6c3a2b2a17a81e6722a251f6bd76c30b",
+      "methods": [
+        ".ctor",
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.AuditLog.PostgresPlatformUserRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "30bc6dc9b2853e5aca185eb26cc4e86e494f6d6c0895e3aae2b45f7e9b5d4b00",
+      "methods": [
+        ".ctor",
+        "GetByAuthSubjectAsync",
+        "GetByEmailsAsync",
+        "GetByIdAsync",
+        "GetByIdsAsync",
+        "GetCursorPageAsync",
+        "GetPageAsync",
+        "SetActiveAsync",
+        "UpsertAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Bootstrap.DatabaseBootstrapper",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "389a6adf00566ac6e34ee2ac7b5ac3d109449d89cfbc8e65cc586eba4b327e70",
+      "methods": [
+        "InitializeAsync",
+        "RepairAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Bootstrap.PostgresDatabaseProvisioner",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "faa470288fc1b7718040bd62ab082f8adfeae07c8858732d95572c544bf4ceb7",
+      "methods": [
+        ".ctor",
+        "EnsureDatabaseExistsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Bootstrap.SchemaInitMode",
+      "attributes": "Public, Sealed",
+      "contractSha256": "a8d5c8c34517c072621d6662de18fdd425bb60ee9c21aea1c9bd6895587146f9",
+      "methods": [],
+      "fields": [
+        "Migrate",
+        "MigrateAndRepair",
+        "None",
+        "Repair",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.PostgreSql.Bootstrap.SchemaInitRunner",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "7da4557b17c1aa46de40a99a05fb0d0d7944c7da9fd539170baa0f1b82167f07",
+      "methods": [
+        "RunAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Catalogs.PostgresCatalogEnrichmentReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "cd9ae27f9c2cb79764792475ea7a84a86754b3215194b8b06fb2723cc04d8046",
+      "methods": [
+        ".ctor",
+        "ResolveAsync",
+        "ResolveManyAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Catalogs.PostgresCatalogRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a773c4db734a05758108d946e5da1ea7386131cf67c80e2b8fc33fb40db51f4d",
+      "methods": [
+        ".ctor",
+        "CreateAsync",
+        "CreateManyAsync",
+        "GetAsync",
+        "GetByIdsAsync",
+        "GetForUpdateAsync",
+        "MarkForDeletionAsync",
+        "TouchAsync",
+        "UnmarkForDeletionAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Catalogs.PostgresHeadCatalogTypeStorage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7f37ddd7ed0c06af6e415c6b68d58027ebab0be709ae9e81cf63c6ed6d4f4428",
+      "methods": [
+        ".ctor",
+        "DeleteAsync",
+        "EnsureCreatedAsync",
+        "get_CatalogCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Catalogs.PostgresHeadCatalogTypeStorage+Column",
+      "attributes": "NestedPublic, Sealed, BeforeFieldInit",
+      "contractSha256": "ca6fe95fc0989019948e97ced1c49b985eb569ec83997c4623e54d71d87db389",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "DraftString",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ColumnName",
+        "get_ParameterName",
+        "get_ValueFactory",
+        "op_Equality",
+        "op_Inequality",
+        "set_ColumnName",
+        "set_ParameterName",
+        "set_ValueFactory"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Checkers.PostgresAccountingIntegrityChecker",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "def515559468fe007db55a2e8d4034d094540bc1d0bc0d0e0126c38e68e23af4",
+      "methods": [
+        ".ctor",
+        "AssertPeriodIsBalancedAsync",
+        "GetTurnoversVsRegisterDiffCountAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Dapper.DapperTypeHandlers",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "60381e006da141c84333ec0267371db93736ed5c950322437be42df63de180ea",
+      "methods": [
+        "Register"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Dapper.DateOnlyTypeHandler",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ea750ef6ef42f53c0fdf1e90820f22483ca880e6fcd9c67e88aea4515f112c75",
+      "methods": [
+        ".ctor",
+        "Parse",
+        "SetValue"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.DependencyInjection.PostgresOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f6a48bf354f574b0e2e3fc4be30718b6858febefac9feb3169144d4eed7d6fe6",
+      "methods": [
+        ".ctor",
+        "get_AdvisoryLockWaitTimeoutSeconds",
+        "get_CommandTimeout",
+        "get_ConnectionString",
+        "get_EnableDetailedErrors",
+        "get_OperationalRegisterPublicationTimeoutSeconds",
+        "set_AdvisoryLockWaitTimeoutSeconds",
+        "set_CommandTimeout",
+        "set_ConnectionString",
+        "set_EnableDetailedErrors",
+        "set_OperationalRegisterPublicationTimeoutSeconds"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.DependencyInjection.PostgresServiceCollectionExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "ecd3e3b10279cc7432bc9d1739a67b85f9c78aa45ed91541781c93ee27c21753",
+      "methods": [
+        "AddNgbPostgres",
+        "AddPostgres"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Dimensions.PostgresDimensionDefinitionReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f636304faaf1afe4e0f8c0eb6c0a678f33a9d0ad81f51aa88eadd6a22a0b2b7d",
+      "methods": [
+        ".ctor",
+        "GetDimensionIdsByCodesAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Dimensions.PostgresDimensionSetReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f7ebd0ce4f06f4ad26ec30883a6a882c2f1f389dda290e8cf41e175c3aac0d24",
+      "methods": [
+        ".ctor",
+        "GetBagsByIdsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Dimensions.PostgresDimensionSetWriter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7c116336420b73a131ae347f9fca285edf6aba086968cd5820342ce685a02e3f",
+      "methods": [
+        ".ctor",
+        "EnsureExistsAsync",
+        "EnsureExistsBatchAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Dimensions.PostgresDimensionValueEnrichmentReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "77b4d265394cf02ae3b9778b4ab13a9804e4040275e9669ce504e0c80bd2275a",
+      "methods": [
+        ".ctor",
+        "ResolveAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.Actions.PostgresDocumentActionExecutionRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "44ca3edec026d028201f1f2d5481344629a8a9c9c89925ded44248a57ceca60b",
+      "methods": [
+        ".ctor",
+        "MarkCompletedAsync",
+        "TryBeginAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.GeneralJournalEntry.PostgresGeneralJournalEntryRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "eec03475ca4cc61680cbcf20d6d66bd1d5a2d98c6d212fa59c0f404a6bd8547d",
+      "methods": [
+        ".ctor",
+        "GetAllocationsAsync",
+        "GetDueSystemReversalCandidatesAsync",
+        "GetDueSystemReversalsAsync",
+        "GetHeaderAsync",
+        "GetHeaderForUpdateAsync",
+        "GetLinesAsync",
+        "ReplaceAllocationsAsync",
+        "ReplaceLinesAsync",
+        "TouchUpdatedAtAsync",
+        "TryGetSystemReversalByOriginalAsync",
+        "UpsertHeaderAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.GeneralJournalEntry.PostgresGeneralJournalEntryTypeStorage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b830fc6092bf8e4c8aaa2ecf26f0a1770187b711db2114c9ed2cf590d3296c86",
+      "methods": [
+        ".ctor",
+        "CreateDraftAsync",
+        "DeleteDraftAsync",
+        "UpdateDraftAsync",
+        "get_TypeCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.GeneralJournalEntry.PostgresGeneralJournalEntryUiQueryRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "6f5f95eb02d57ea96f62cf2a8029d1da6aec33c8873a08c1bc896dfd4e68c816",
+      "methods": [
+        ".ctor",
+        "GetCursorPageAsync",
+        "GetPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.IPostgresDocumentListFilterSqlContributor",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "de150f5534044d314629fbe4f6389c8e2cef21dfaea5c3475e75bb281b88cffa",
+      "methods": [
+        "TryBuildClause"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.Numbering.PostgresDocumentNumberSequenceRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "17454dd3c3a1ffee7f067f43384d0ce7537249500584d0ef1b8025d9b0b3d42b",
+      "methods": [
+        ".ctor",
+        "NextAsync",
+        "ReserveAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.PostgresDocumentFilterSql",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "6652f8d740e85347cac3b9a76e82689ab8d509bb5ff6356f20208a26d36cdd88",
+      "methods": [
+        "BuildPredicate",
+        "Qualify",
+        "QuoteIdentifier"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.PostgresDocumentOperationStateRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2c30aca7ebff8cbabf53792d0442008151e5d8edc1bd118820b33618793176f2",
+      "methods": [
+        ".ctor",
+        "ClearCompletedStateAsync",
+        "ClearInProgressStateAsync",
+        "MarkCompletedAsync",
+        "TryBeginAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.PostgresDocumentRelationshipRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "783b9674b1efa54767f912c140412e5d706f4391e7354b4fae9401186791e464",
+      "methods": [
+        ".ctor",
+        "ExistsPathAsync",
+        "FindCycleCreatingRequestIndexesAsync",
+        "FindTargetsWithPathToAsync",
+        "GetAsync",
+        "GetCardinalityConflictsAsync",
+        "GetSingleIncomingByCodeNormAsync",
+        "GetSingleOutgoingByCodeNormAsync",
+        "ListIncomingAsync",
+        "ListOutgoingAsync",
+        "TryCreateAsync",
+        "TryCreateManyAsync",
+        "TryDeleteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.PostgresDocumentRelationshipsPhysicalSchemaHealthReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ff18deb5176544a70226e61a2ac421a8d9d92b3a4a757fc58d5a9f2dc1d5dce5",
+      "methods": [
+        ".ctor",
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.PostgresDocumentRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "36fa68beaaea8fb2386a6de89d3a7ab6563a5df920e45ff4b781b5a598fd4ba9",
+      "methods": [
+        ".ctor",
+        "CreateAsync",
+        "CreateDraftsAsync",
+        "GetAsync",
+        "GetByIdsAsync",
+        "GetForUpdateAsync",
+        "GetForUpdateByIdsAsync",
+        "IncrementVersionAsync",
+        "TryDeleteAsync",
+        "TrySetNumberAsync",
+        "UpdateDraftHeaderAsync",
+        "UpdateStatusAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.PostgresHeadDocumentTypeStorage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3be464170d9e50e0814086d99cc12e1a22f30a4a697d4dc2c3d4b0678605aca9",
+      "methods": [
+        ".ctor",
+        "CreateDraftAsync",
+        "CreateDraftsAsync",
+        "DeleteDraftAsync",
+        "get_TypeCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Documents.PostgresHeadDocumentTypeStorage+Column",
+      "attributes": "NestedPublic, Sealed, BeforeFieldInit",
+      "contractSha256": "bd78e2d488973fbc3e5e8e5a4fa2ed03d76dd6fe5eabd7f7dde134b7b116d5d1",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "DraftString",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ColumnName",
+        "get_ParameterName",
+        "get_ValueFactory",
+        "op_Equality",
+        "op_Inequality",
+        "set_ColumnName",
+        "set_ParameterName",
+        "set_ValueFactory"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Locks.AdvisoryLockNamespaces",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "f3b0f926f5c02eabd8c9f2e37f37a883c719977df62d635cfe91cbf8f2c78f89",
+      "methods": [
+        "Format",
+        "Pack"
+      ],
+      "fields": [
+        "AccountingHistory",
+        "Catalog",
+        "Document",
+        "OperationalRegister",
+        "OperationalRegisterFinalization",
+        "OperationalRegisterPeriod",
+        "OperationalRegisterSchema",
+        "Period",
+        "ReferenceRegisterKey",
+        "ReferenceRegisterSchema"
+      ]
+    },
+    {
+      "name": "NGB.PostgreSql.Locks.PostgresAdvisoryLockManager",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "cf754449fac920c20912617eae294d3d576f8b6b166e969e8fb3f7e2ff199ca9",
+      "methods": [
+        ".ctor",
+        "LockAccountingHistoryChangeAsync",
+        "LockAccountingHistoryExtensionAsync",
+        "LockCatalogAsync",
+        "LockDocumentAsync",
+        "LockDocumentsAsync",
+        "LockOperationalRegisterAsync",
+        "LockOperationalRegisterFinalizationAsync",
+        "LockOperationalRegisterPublicationAsync",
+        "LockOperationalRegisterSharedPeriodsAsync",
+        "LockOperationalRegisterSharedPublicationAsync",
+        "LockPeriodAsync",
+        "LockPeriodsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingAccountDimensionRulesIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0ac606b80008a4dcf0cf70fa1b3d807974763c818422b84977e2301d7496f6e3",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingAccountDimensionRulesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5e04aa0d760fd6d3e855a5be5e4d6c07923de7706dd046a39771efd441bf9d3a",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingAccountsCashFlowIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f56d8a30a1a0d2fcad239efed67f3b2f8a5925d18dbc7dd2e75a04fa6cb95328",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingAccountsCashFlowMetadataMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d18859c2d5219b77e852efcb125481c64bd60c3d1ab8eb5816be71f12b428ff5",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingAccountsCodeNormMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7d77c5cbd3b519031bff1a7b4ee1c1acb556dece52b38ad316356f7aa8d1ff7f",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingAccountsIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "34df24c0134ce208e1446be31f84b1685a80e2e8563193a62232e7814b67a550",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingAccountsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "62b593bc8fae29704d400dcb258193b12626c937d20416ca9794235838301ec7",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingBalancesIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5faabf6a8f0470a10a6d3cb6c9b31343b5afa0ac01085dcf8f372aa847f4a96b",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingBalancesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7d901c5e62841c543f760e5e2dfbed6d721591143b9831f6028d2c8f5ab53cce",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingCashFlowLinesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f142ea468a8fc43875f635e7d9755393eb42df7fbd971313e4e3b4ca16b73b23",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingClosedPeriodsGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8b6919fa9d0542b571047cebdb202d548efe60dbb19b55f658962a529d7d9815",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingClosedPeriodsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f4a9104179ede43a397edae8cf20304c9d3513fc5081d7c65f4bd67b8f5858cb",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingPostingBoundaryGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "bd5ba08ed08ec03eb33222da72c9e164b83e7bac977119096d3c04e7cf5d3820",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingPostingOperationHistoryMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "1cd3af3edef9ce7b8d776ddcb283b5b64d05b9837a80bc9746a45c6c49152fde",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingPostingStateIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "97cd96a7b7a4ff326a5153a0d33d948a9d11bd55bf6f57d8e2d99144f302dd29",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingPostingStateMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2df6b37688cb3b5b238bb96810d005c4f50df2987c6f67348a7fd94885494913",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingPostingStatePagingIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "356ced4a3f98a9f8ffaa81aa5684440a3ab27bd19f3b74da2dfbb695fa3f943c",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingRegisterAccountCardPagingIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e3091094081b0ba6fad72db5a3f70436c2506edf4b371f5d63065b7d1379ed0e",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingRegisterCashFlowIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7bdb59493f4f8299889a8d67f1d21301b08416fcefb8b054f0dc406c3b200893",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingRegisterDimensionSetForeignKeysMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e997130522303ffc291dc3447c0ef83dd657928a62e29eab89a2ae9df11dc951",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingRegisterGeneralJournalPagingIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "467d679fdbd7748c99077f40040700abfe5cca91578a61921ed64dd9dfaf3289",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingRegisterGeneralLedgerAggregatedIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5f2ca9d42ed4736e309964dac5e3cc4ffd90bc3d88ab76aac7d03b4d5065ec03",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingRegisterIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e2750ca233ebfb6578067e112c87b77193129becd67fd53e637007bfe371bba1",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingRegisterMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3152a89f48266808ea28ec8b09598d4a8dbf728dafee6db66276bb7e6d486003",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingTurnoversIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "feba6d32c1fa9675fab6b367f528bf5830aef6db128bb8f99ca5a812b1797597",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Accounting.AccountingTurnoversMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9588cd0a3a0949d5127ae687f5b4cccbad88d914aeea800f49a05f29746807d7",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Catalogs.CatalogsIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "39c944750ba1ac7d321b994f9e00b6ce7b064ecf148c152df0ecefab87369cbf",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Catalogs.CatalogsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "29c548ae817a9e03ec85757a661a3fa2a7787a8847f29e01e32d7bf550b036c5",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentNumberSequencesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e7a90bfc088ca926e91886b87ac80d4989093524557d8487459155d48f47c29c",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name",
+        "get_Sql"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentOperationHistoryIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ff6a7045798e8b5cd7042c39b9df3f4da446606702cc29069a40a4d45c68ebba",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentOperationHistoryMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "051b48ac777b6f40b193fa8f10b352779d2482fc1dcbe42cec3b034a2edfae59",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentOperationStateMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d9da6ef19ca0c4aea005951c5062182765d4744a5db609026fb6f29c2934e315",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentRelationshipsCardinalityIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5747e37679adcda48e30392c0c7c805384132ace3b344c2b4f47c0f683934679",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentRelationshipsDraftGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "99e8db3f2898198011199f84ce457f6938bd6f34bad8b0f58b8c700c65ca8871",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentRelationshipsIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f60d58e00813a9c49e4355e165206ab53375e69a2af82e1703ee5ef721037856",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentRelationshipsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "020afba719505a05d2ad447b7ff2a614053c075c492c62ed65e14df1f5bfffb6",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentsIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5cd03f4d64f661593af81adbcb73a3efe2957f2446ab4a3027bb12e0233275ae",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.DocumentsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3f4e05bd12fd5ef5c335fc2809cddf63a5fca011d016e6e9129e09913fc1a97c",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.GeneralJournalEntryIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "1cdddfd13403d04728844391e4ed39af28e053a1e46cc54d3bf7b06223dc6c6a",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.GeneralJournalEntryMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a731d6e173b7bfe9479a85dc037a4e1b59d2c2fcab9dc168be123a344b01a28d",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.ManualGeneralJournalEntryImmutabilityAfterSubmitGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f0a5cdbbbebe3ee7ecbfd02a69506255a7a1ceee29091c566e45e59ab6d86c1f",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.PostedDocumentHeaderImmutabilityGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "eb6a42d0dab6459f5f095274d0853ceceb30138ec6761844fab52456273f6bf3",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Documents.PostedDocumentImmutabilityGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "fd7c04a1c1a50bb490aff3e6d373b7cb83b7ae3cf66b5dd33073e9b2003fb502",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Evolve.MigrationAssemblyDiscovery",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "7e329630b186764d14c26ebd627c9e60a22d3d82ca5c1df1e50f1bbceef282b5",
+      "methods": [
+        "LoadForPackDiscovery"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Evolve.PlatformMigrationPackContributor",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c10df39f4b99fccaba86b1cbec115caf52e627fd7ec9918be106969f6255a9bd",
+      "methods": [
+        ".ctor",
+        "GetPacks"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Evolve.PostgresEvolveMigrator",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "3d898df1e6a584f24c791f77f2eddf79f0c291138de475f10e633bb701fcd85f",
+      "methods": [
+        "MigrateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Evolve.SchemaMigrationExecutionOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "970776be6e8bba3e4ac6602f9b67cf31c217bf5fe5116fc73c827a2b619d833b",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ApplicationName",
+        "get_LockMode",
+        "get_LockWaitTimeout",
+        "op_Equality",
+        "op_Inequality",
+        "set_ApplicationName",
+        "set_LockMode",
+        "set_LockWaitTimeout"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Evolve.SchemaMigrationLockMode",
+      "attributes": "Public, Sealed",
+      "contractSha256": "b29fcb720d0be3952786e457addc037a137dec36c592cb2f45df392504735feb",
+      "methods": [],
+      "fields": [
+        "Skip",
+        "Try",
+        "Wait",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Evolve.SchemaMigrationLockNotAcquiredException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "abf056e569e3573e76ce406a8758b6208d684ac85a53a87e5a3f8037847d8fe2",
+      "methods": [
+        ".ctor",
+        "get_Mode",
+        "get_WaitTimeout"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Evolve.SchemaMigrator",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "9e4b10aadaeb07900f1e02bf35641b6a3b93b3889b697978b5a2d220e0671df3",
+      "methods": [
+        "DiscoverPacks",
+        "MigrateAsync",
+        "Plan"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegisterDimensionRulesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4dde22ca6d022786a60b9545f7c7f10fc6a561f45ec272bf8b4466f94f686c9c",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegisterExtraGuardsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9845dd91f22a76d8a3bbd80ef865a683753a1399a8883afda37dd51b8d140ca9",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegisterFinalizationsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c51ed7ab9ca198050725815b9a585f4a7b9b1feedb756ac517bba6b45e1a47d9",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegisterResourcesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "24e20910ba467901971876b8ff45e18706c4fc53ba55c3b74dcd887acca8787a",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegistersCodeNormMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5e042bd4e6f3f2e52da67e55ac2be5e6bbfda7f77737cde5b830d37df5c7e495",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegistersIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8458c3b771fedb4af9836762e1295213634032fa78b43ceed2621869e65e7f58",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegistersMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "db4183afd2bb524c70783a97b304e23c98ee84e35ba4029bf0b0fb36f802e0c5",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegistersTableCodeMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "fdda4014ab688dad1afa3c0378273df9e89c4560dcb336383f2b471f8c41aa23",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegisterWriteLogHistoryMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0d0fccfb0ca75d1fe1a2c4e52836d86120564ffaeb8e8e4336835e1ab597f701",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.OperationalRegisters.OperationalRegisterWriteStateMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9354b6adee6efa9795863dd89cf0876abc274b0b22c2645ce500a6d1afe5f291",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformAppendOnlyGuardFunctionMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d35ad4eff5aeb0326320e2562b81dc007f01943a1034e217960c0c3349816949",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformAuditAppendOnlyGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "36eef3fdf4cceb5057730730b9e03055f298a173a0f061cf37cfd78930af0d49",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformAuditEventChangesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "579ab58ac031d807d018539af723274691f283426662483e178932fdbeecb92d",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformAuditEventsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3b5b7eb2e89a7a873527c8d49733ed6e49add17cfd2e56b130ea98fef01f5c25",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformAuditIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "38a9ec4bafc89d4af171db706416fb1132d6fef4904a5684a09195a8561001af",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformAuditPagingIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e310ae3a13cf2023083ae829d324a5cbf0e11279af589034d4373cda5335d0d0",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionsCodeNormMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "67d70fb7133b5150f79e6baa16c99549b02ac13cbb531b47549378fab95428a6",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionSetItemsConstraintsDriftRepairMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "6172953113a13a04216218c03b99387e8289dfd59c20dee1a3c19a8b9d50f761",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionSetItemsIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b443e292b9c8f1bd30fb6a065b66fda23a7db70d4f3288c7aa1cb8f5cd9611b0",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionSetItemsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c337510ed4f63294b9129fab44cfd950ad80b542657bfe7580375804ee0d53d8",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionSetsAppendOnlyGuardMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "00a60e740b7873ab0666494593fd840938adb63fbc97718886e4d0b54c3d7744",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionSetsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ecb25949975e4d5aa77c86810d09f71ce909289fa2a75cd70377e161b340b658",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionsIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a756d4b9a0ce5d4e84105c65b15acb2d8750600565c4c6cb787bdcf68058d375",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDimensionsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c1313c9478d4341021eb552bf84dd49e703cefc885b1631cc2646a672cfdd646",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformDocumentActionsWorkCenterMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a6a71a45d4ccaa1efea22ccdb631323f10770845128be4ef65af68237adb2e8f",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformReadPathIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e89f8eec9575c466cda40b66deed5b16f0e6a46a604169d8f9bcbbab889d74be",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformRolePermissionsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a82d053495f20470b51390687eb8f2961c363a4ca59f14a598e0a37c8be96c48",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformRolesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "250a67f7a5e49b5d4154ea145252efd8df8266f7a0cc8ebff67d7b958db843a7",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformUserAccessVersionsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b7ee5da71e183f88340bb60f481bd7e81398dd8dd8c4bd8c71d17617f040017e",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformUserProvisioningOperationsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "92ae02469b2951a47e05a08ee6fd4b45f3da29d73edc90bfc17b11746e63f8c1",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformUserRolesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "dc9bdabcf2b47d0ad12946be9ca151ee0006f7cd2fcd89654176784a1582d689",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformUsersIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "45d91fd15d44e1ee426eb1246f2b688f1165ef911bb7a2ea7b4b3dfa16905b6a",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.Platform.PlatformUsersMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d722e558a4a8eb9e7236bbed3839ad34ef51a53a52594d61061ce5498e0d8e4b",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.PostgresMigrationRunner",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "35973b658d1effcbc8f7f95b668daeaa688c4c6651b3a2a8487c0127c09884b3",
+      "methods": [
+        ".ctor",
+        "RunAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegisterDimensionRulesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a0197df9fd6f33bf8f2c8b8a4781abb7b8c8a39c87e0c4bb145f0083398d3cf1",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegisterExtraGuardsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "eb980ab5a13d36adcbdc1d99d4471be41cb7d6b4dd8bc75c4d7fc9d20d625fac",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegisterFieldsMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "1b842c3331cb02c4ab363d83f759bf47e6f6576f680bd5f4dc7e189f4239d287",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegisterIndependentWriteLogHistoryMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "074d140bec84845186ff1ddf1fb43bff8014923c8a5208f9768fa6a3d0604f8a",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegisterIndependentWriteStateMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7efc00a48bdac40cff9df21d041a813fd7a41fba035f69a077feda04fb286a22",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegistersCodeNormMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7c9298a653d7e1777bae91c223d21aecbf37b8c971ee862d3a690d2cb5b1ccb5",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegistersIndexesMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a98a8042e5fd5ebbe821406b03764b0534bff17875eb8ca30aad186e47667260",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegistersMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5f646c3a080a4487ea529284a5cb276062af2bc4725068e3dd7f173cd9f938bc",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegistersTableCodeMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4968f880c81402ac9ecc8d709a177d50c8307ea744696585ae4a5a1cc4837da3",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegisterWriteLogHistoryMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c36d95472f5ca2006d97bfd0b04480b371a36994025745270f9e87b48abd8ca8",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Migrations.ReferenceRegisters.ReferenceRegisterWriteStateMigration",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "69d56f5dc775553d162f2e2a069df24037896ab45de9b20239921e42da2e6cd7",
+      "methods": [
+        ".ctor",
+        "Generate",
+        "get_Name"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.OperationalRegisterMetadataCache",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "cba23897e9ef855418ebd9ac3c4bf4c487cb4b03e251bce7ebd30b6051c0a347",
+      "methods": [
+        ".ctor",
+        "GetOrCreateAsync",
+        "Invalidate",
+        "Remember"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.OperationalRegisterMetadataContext",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e01897d1c69f3ad7822854dfdded3245411a979c89a2549f308bdd5b64cd91eb",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_MovementsTable",
+        "get_Register",
+        "get_Resources",
+        "op_Equality",
+        "op_Inequality",
+        "set_MovementsTable",
+        "set_Register",
+        "set_Resources"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.OperationalRegisterReadContext",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "dbc94495647cda8e4cdf2c2aae09d1807c341f5a734d0e51cb24d338a76fce90",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_BalancesExist",
+        "get_BalancesTable",
+        "get_MovementsExist",
+        "get_MovementsTable",
+        "op_Equality",
+        "op_Inequality",
+        "set_BalancesExist",
+        "set_BalancesTable",
+        "set_MovementsExist",
+        "set_MovementsTable"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.OperationalRegisterReadContextCache",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "911d29652453ae06f8eab375538811c6bde1dc39b43022eadfef406cd1f022af",
+      "methods": [
+        ".ctor",
+        "GetOrCreateAsync",
+        "Invalidate"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterAdminReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "aa1c394d259113ac4e3c302d2c54c806740fddc8938899ecb3dba9b75a37a2f7",
+      "methods": [
+        ".ctor",
+        "GetDetailsByCodeAsync",
+        "GetDetailsByIdAsync",
+        "GetListAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterBalancesReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d0768e6edf0ce34efad702d2ac4fb9485af629225f5982f588889e1ca351b29f",
+      "methods": [
+        ".ctor",
+        "GetByMonthsAsync",
+        "GetPageByMonthsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterBalancesStore",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5fa8450f857f05f50f20d2c60f3d2ae94374e9ced679b6fb523ce374b5da1844",
+      "methods": [
+        ".ctor",
+        "EnsureReadyForWriteAsync",
+        "EnsureSchemaAsync",
+        "GetByMonthAsync",
+        "ReplaceForMonthAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterDefaultProjectionRebuilder",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9dce5d8c9c00263d83d0e82a8ca2004b3a78b22b3b5bb7b49358343161856b69",
+      "methods": [
+        ".ctor",
+        "PrepareMonthAsync",
+        "RebuildMonthAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterDimensionRuleRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "50cd9d94d4b0e7bf690dd24ea228d569229e3b1f8512f1370eba8369c69ac788",
+      "methods": [
+        ".ctor",
+        "GetByRegisterIdAsync",
+        "ReplaceAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterFinalizationRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "72c2984f8916a968453d5c7d78bc503702200cdb076d874286e380f6743492fb",
+      "methods": [
+        ".ctor",
+        "GetAsync",
+        "GetBlockedAcrossAllAsync",
+        "GetBlockedAsync",
+        "GetDirtyAcrossAllAsync",
+        "GetDirtyAsync",
+        "GetLatestFinalizedPeriodBeforeAsync",
+        "GetTrackedPeriodsOnOrAfterAsync",
+        "MarkBlockedNoProjectorAsync",
+        "MarkDirtyAsync",
+        "MarkDirtyPeriodsAsync",
+        "MarkFinalizedAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMonthlyProjectionAggregator",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a6226b699a01338f2e70850c416b0ed487e1ac32b158cbe25705fd2a16734e10",
+      "methods": [
+        ".ctor",
+        "AggregateMonthAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMovementsQueryReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "31a93dc7e8a8dd874951b3ecabc4a6e4cdf1ce1954833a9f1a5e8d15ec04234c",
+      "methods": [
+        ".ctor",
+        "GetByMonthsAsync",
+        "GetByOccurredAtCursorAsync",
+        "GetByOccurredAtPageAsync",
+        "GetMaxPeriodMonthAsync",
+        "GetResourceBalancesByDimensionAsync",
+        "GetResourceBalancesByDimensionCursorAsync",
+        "GetResourceBalancesByDimensionPageAsync",
+        "GetResourceNetsByDimensionAsync",
+        "GetResourceNetsByDimensionPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMovementsReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9258d543b859760f8eaa41ef256ce5f87616dd36c65a8ee5f7990250d865fcd3",
+      "methods": [
+        ".ctor",
+        "GetByMonthAsync",
+        "GetDistinctMonthsByDocumentAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMovementsStore",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3bf77684cb12465b16a059b3c4b5fad1b019b9f0db48415b58e6a1d7ee166cf3",
+      "methods": [
+        ".ctor",
+        "AppendAsync",
+        "AppendStornoByDocumentAsync",
+        "EnsureReadyForWriteAsync",
+        "EnsureSchemaAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterPhysicalSchemaHealthReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c41ac4a0b44e831d1b6d9c279065aed1d84a7536bafa1e13c0b0939abbc233c4",
+      "methods": [
+        ".ctor",
+        "GetByRegisterIdAsync",
+        "GetReportAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d12ec98b512d59ff3ee755e359675f61cdeeeba4d66264dc9ad37ad285797143",
+      "methods": [
+        ".ctor",
+        "GetAllAsync",
+        "GetByCodeAsync",
+        "GetByIdAsync",
+        "GetByIdsAsync",
+        "GetByTableCodeAsync",
+        "UpsertAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterResourceNetReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9e42dcf740121aee8a849977b6e3058445dc06279a1a0bd1f428c5a5830bc5af",
+      "methods": [
+        ".ctor",
+        "GetNetByDimensionSetAsync",
+        "GetNetByDimensionSetsAsync",
+        "GetNetByDimensionsAsync",
+        "GetNetsByDimensionsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterResourceRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2f633ad72b3ad8b498e65d13130a1f2e4125c8fb7b01c7c63957ec3d67184d57",
+      "methods": [
+        ".ctor",
+        "GetByRegisterIdAsync",
+        "ReplaceAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterTurnoversReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "84e7c45ef5654278f7cccadcc25ad5176de1de1d92e8a7d78743475b0a06916e",
+      "methods": [
+        ".ctor",
+        "GetByMonthsAsync",
+        "GetPageByMonthsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterTurnoversStore",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "01eb5213341ed80b8ccd9d740e5a0c24758a1d98694bda6be8a8dae0c6358dd1",
+      "methods": [
+        ".ctor",
+        "EnsureReadyForWriteAsync",
+        "EnsureSchemaAsync",
+        "GetByMonthAsync",
+        "ReplaceForMonthAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterWriteStateRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2d4e07c852a25d2da8e9639c98cf766f6968a2d60b0bc938102b9ee87ab9d6d3",
+      "methods": [
+        ".ctor",
+        "ClearCompletedStateByDocumentAsync",
+        "GetRegisterIdsByDocumentAsync",
+        "MarkCompletedAsync",
+        "TryBeginAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Outbox.PostgresOutboxEventRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "75acef2626d8f99da99c1bdb144c06e3db4cdc605d3788033403631529cd16dc",
+      "methods": [
+        ".ctor",
+        "AppendAsync",
+        "ClaimBatchAsync",
+        "GetHealthAsync",
+        "MarkCompletedAsync",
+        "MarkFailedAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Periods.PostgresClosedPeriodRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0912acf6500a328f7ec819233fd175cf548dfdb5e77df118559d1975644c98f9",
+      "methods": [
+        ".ctor",
+        "FindFirstClosedAsync",
+        "FindFirstClosedOnOrAfterAsync",
+        "IsClosedAsync",
+        "MarkClosedAsync",
+        "ReopenAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountCardEffectivePageReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f81a50ecfe380649cd46cca451c119b4380fb023aa4d5b197abdcc9c8d9efeed",
+      "methods": [
+        ".ctor",
+        "GetOpeningBalanceAsync",
+        "GetPageAsync",
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountCardReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "033cb13a618ac03816d3b0596061aac25863fa860b34302148e8180062fdbc7c",
+      "methods": [
+        ".ctor",
+        "GetAsync",
+        "GetPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingBalanceReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8c02bc6ae83110a8d0c2ecd859230b5e4d447bdcf3e74084c2200cd3ffe1c560",
+      "methods": [
+        ".ctor",
+        "GetForPeriodAsync",
+        "GetLatestClosedAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingConsistencyPageReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f25a5a24bacaf2a89b26d36ec2ec869cf39990ad74b3b85653b9439e0c1d7db2",
+      "methods": [
+        ".ctor",
+        "CountAsync",
+        "ReadPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingConsistencySnapshotReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "cfe25b5872e51b48475b0b7131d03c1d9ef43225643c3daff6290fbf8d4a3ab2",
+      "methods": [
+        ".ctor",
+        "GetAsync",
+        "HasBalancesAsync",
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingEntryReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3c8a881f6bd4fe7febf0e1585b3cfc4691a5201a7e29a2b45af03027201bd704",
+      "methods": [
+        ".ctor",
+        "GetByDocumentAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingOperationalBalanceReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ec63363ec5ce10ade04d4499a94c3d0ce7007040d818dab91560945a8bf30e9a",
+      "methods": [
+        ".ctor",
+        "GetForKeysAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingPeriodActivityReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2823249990fc59524355a739f60d8410a37c16142731e1b4e8ae4a7c42eee68e",
+      "methods": [
+        ".ctor",
+        "GetActivityPeriodsAsync",
+        "GetEarliestActivityPeriodAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingStatementAccountReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0607b3f16fc4592c338d1d08a874199041a0f7f8fe8f4e141278b6559aca18c1",
+      "methods": [
+        ".ctor",
+        "ReadAsync",
+        "ReadIncomeStatementAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingSummaryPageReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "44eec4890994e47bb08bab6cf9e0b70cb27952a3c8efc72f79e6d16e9d53d4a9",
+      "methods": [
+        ".ctor",
+        "ReadAccountsAsync",
+        "ReadGroupsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingTurnoverAggregationReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f9b4349911575f533280a02bd673dcfd011ebf6a10eb9ec85458d550290c4614",
+      "methods": [
+        ".ctor",
+        "GetAggregatedFromRegisterAsync",
+        "GetAggregatedFromRegisterRangeAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountingTurnoverReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "34faef122f55738cb4a5c2483cfec2f3198b6334774e6218dc2d77b43ec014d2",
+      "methods": [
+        ".ctor",
+        "GetForPeriodAsync",
+        "GetRangeAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresAccountLookupReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7dd96b4ed585c5d8dcba603d4f29095e1d387e8ea17e867ad1e821f46b789972",
+      "methods": [
+        ".ctor",
+        "GetByIdsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresBalanceSheetSnapshotReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "1064b2658427c231b866c6998e35fe0344ac19303d71c8fd7e07e55844c9843a",
+      "methods": [
+        ".ctor",
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresCashFlowIndirectSnapshotReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d1fc4113e847bae76fda361874464db80cc14de2aafc66781bdf05776f931409",
+      "methods": [
+        ".ctor",
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresClosedPeriodReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b9c80f873615d4106139f364e7df47851f4076337e4614cebc479d2aa206ce89",
+      "methods": [
+        ".ctor",
+        "ExistsClosedAfterAsync",
+        "GetClosedAsync",
+        "GetLatestClosedPeriodAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresDocumentDisplayReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b3345af1135a53a51a7d78f513f196feb85b0943d1eea65c5c84bf3da35a3ecd",
+      "methods": [
+        ".ctor",
+        "ResolveAsync",
+        "ResolveRefsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresDocumentRelationshipGraphReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d48fd3136863b1a6b489ac31ea63273db18deb4b646f0773cdf430bced13a222",
+      "methods": [
+        ".ctor",
+        "GetGraphAsync",
+        "GetIncomingPageAsync",
+        "GetOutgoingPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresGeneralJournalReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "537369188481de4e9f733edb51328a128592b1208d9229714d5e886a16fb3077",
+      "methods": [
+        ".ctor",
+        "GetPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresGeneralLedgerAggregatedReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "05eecb38d6a07ba0f6aa20615ba3b8325ba4bceffc0c1ec9fbc29c5007a0e2df",
+      "methods": [
+        ".ctor",
+        "GetPageAsync",
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresGeneralLedgerAggregatedSnapshotReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3ce25ac12232d61e9b53f857aba703af84773f7bf610dcfd87a9099139007d2f",
+      "methods": [
+        ".ctor",
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresIncomeStatementSnapshotReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "916d9142049026b7671c74bd5ca5571fb9fa7e5e46e3f5fcb6ee574a62c9ad8c",
+      "methods": [
+        ".ctor",
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresLedgerAnalysisFlatDetailReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a993209aa886df9af9b5149115b5eb1ead35866574dd99b1ac4fdd53133c3287",
+      "methods": [
+        ".ctor",
+        "GetPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresPostingStateReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "eb267a6554e379831b934098275f331c229906a21a3a7360f6017d9072126ca1",
+      "methods": [
+        ".ctor",
+        "GetPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresRecordReadScopeFactory",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ddf8d61deeede74a68f927a009c1552f4d7e2e81e43473ee043cd8889da0129a",
+      "methods": [
+        ".ctor",
+        "OpenAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresReferencePayloadBatchEnrichmentReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "261bec02e4ca21f1bcf81f9bc557c37bd277f73dc831f2fd582ae280a74f8bc3",
+      "methods": [
+        ".ctor",
+        "ResolveAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresRetainedEarningsAccountLookupReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0b4cd1db28f236ba75452d34a6683a238c7cfebe968cd10bc82e02bc3e3f3b68",
+      "methods": [
+        ".ctor",
+        "SearchAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresStatementOfChangesInEquitySnapshotReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f50bbe8f315bb6c0fd7214e12b051611596d2fd65201cc9528f63c0fbc3b9a1b",
+      "methods": [
+        ".ctor",
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresTrialBalanceAccountSummaryReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "64b96626833e3e766ac03c50128efce037cc9ceb88eeff09ac6431604580e2a7",
+      "methods": [
+        ".ctor",
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Readers.PostgresTrialBalanceSnapshotReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ff9c964850dc54668b483523bb583a50dc30218ad939ddef68226d0d3534d96c",
+      "methods": [
+        ".ctor",
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterDimensionRuleRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "072f39f5dc42fbf1d633ebf5f8abdbcb3a30a9e58ae04c34973e90015c736ffe",
+      "methods": [
+        ".ctor",
+        "CountByRegisterIdsAsync",
+        "GetByRegisterIdAsync",
+        "ReplaceAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterFieldRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "582751c61419c143e682d65d0c142490f16bd003e5c8e757049664002b3b63a6",
+      "methods": [
+        ".ctor",
+        "CountByRegisterIdsAsync",
+        "GetByRegisterIdAsync",
+        "ReplaceAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterIndependentWriteStateRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a7461b90b175b597d22764c12fc7a336b4d278ad4c138e94e460fbc84647f1e0",
+      "methods": [
+        ".ctor",
+        "MarkCompletedAsync",
+        "TryBeginAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterKeyLock",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "21fe42bd37f680c7c270f65e2d436d17138b300577fccccbe7fe27af6e79d5e1",
+      "methods": [
+        ".ctor",
+        "LockKeyAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterPhysicalSchemaHealthReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8cd8f815effe2e9b5d4a444f533d9a9dbe88b42b28c7de08765ce68b04618851",
+      "methods": [
+        ".ctor",
+        "GetByRegisterIdAsync",
+        "GetReportAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterRecordsReader",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "76beec5cf778582e09a2517c4239929a90058792fdd0e24c796953c981f1c169",
+      "methods": [
+        ".ctor",
+        "ListByRecorderDocumentAsync",
+        "ListKeyHistoryAsync",
+        "ScanSliceLastAllFilteredForVisiblePageAsync",
+        "ScanSliceLastAllForVisiblePageAsync",
+        "SliceLastAllAsync",
+        "SliceLastAllFilteredByDimensionsAsync",
+        "SliceLastAllFilteredPageByDimensionsAsync",
+        "SliceLastAllPageAsync",
+        "SliceLastAsync",
+        "SliceLastForEffectiveMomentAsync",
+        "SliceLastForWriteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterRecordsStore",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c0125f6b1dec3ad42fa0711c11d707dd88c5e29a1fca684f3b2895beafd26d24",
+      "methods": [
+        ".ctor",
+        "AppendAsync",
+        "AppendTombstonesForRecorderAsync",
+        "EnsureReadyForWriteAsync",
+        "EnsureSchemaAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "10393e5d7ac24384c10af78f7a19dd154f9c9f3dd0bd7cf4ec774f9ab56ceb95",
+      "methods": [
+        ".ctor",
+        "GetAllAsync",
+        "GetByCodeAsync",
+        "GetByIdAsync",
+        "GetByIdsAsync",
+        "GetByTableCodeAsync",
+        "UpsertAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterWriteStateRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7a614e437dd241de1977af8828ac106a6aa92a5c1208dfb91833ce61023cd17b",
+      "methods": [
+        ".ctor",
+        "ClearCompletedStateByDocumentAsync",
+        "GetRegisterIdsByDocumentAsync",
+        "MarkCompletedAsync",
+        "MarkCompletedManyAsync",
+        "TryBeginAsync",
+        "TryBeginManyAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.ReferenceRegisterMetadataCache",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "66621d4396dfd824368a0b270db826c7adc48ca04e29551ce9cd704c464cbee9",
+      "methods": [
+        ".ctor",
+        "GetOrCreateAsync",
+        "Invalidate",
+        "Remember"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.ReferenceRegisters.ReferenceRegisterMetadataContext",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3ab8723711dd9e2fb594353149e7ba50b6dbb62a3552bd40c3daaa9184d003df",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Fields",
+        "get_RecordsTable",
+        "get_Register",
+        "op_Equality",
+        "op_Inequality",
+        "set_Fields",
+        "set_RecordsTable",
+        "set_Register"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.Accounting.AccountingLedgerAnalysisPostgresDatasetSource",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "abdabc258cd069b3465a231d7797378a54f6670bb7fb2da8f11c7a406e4c9dc5",
+      "methods": [
+        ".ctor",
+        "GetDatasets",
+        "SelectAccountAggregateSource"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.IPostgresReportDatasetSource",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "db73e9a75867a5942bafa528e9d0c854bf1ced865eca179a39ba7192a7d814db",
+      "methods": [
+        "GetDatasets"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportCursorColumn",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4cc42d67efa8a72ad89b62e2864f9c5358affe29a7b95d22e133339a243cfd8a",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Alias",
+        "get_DataType",
+        "get_Direction",
+        "get_IsHidden",
+        "op_Equality",
+        "op_Inequality",
+        "set_Alias",
+        "set_DataType",
+        "set_Direction",
+        "set_IsHidden"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportCursorStream",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "8abde936a23602cec46b6bddd11929865dbaa0161daaccccae98400405a8673b",
+      "methods": [
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportDatasetBinding",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8d926dd83c79d6e7545c5d8fd26ba37d857985e66fff3f0c5295a2ae1c8606bb",
+      "methods": [
+        ".ctor",
+        "GetField",
+        "GetMeasure",
+        "get_BaseWhereSql",
+        "get_CursorKeyFields",
+        "get_DatasetCodeNorm",
+        "get_Fields",
+        "get_FromSql",
+        "get_Measures"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportDatasetCatalog",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "781d93ac8498473207985e7fc5d4ebce052c32d707c0ee673f7243e20a6c34ea",
+      "methods": [
+        ".ctor",
+        "GetDataset"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportDatasetExecutor",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b309ee9a6c8fe292686b9f5081a46a16a163ffe0c1695a7cf1f0c16972db1710",
+      "methods": [
+        ".ctor",
+        "ExecuteAsync",
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportExecutionRequest",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a4060bb7ed6828094e995a46d952f482e496581f1e77367cf9e7d549bdd21993",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ColumnGroups",
+        "get_DatasetCode",
+        "get_DatasetCodeNorm",
+        "get_DetailFields",
+        "get_DistinctGroups",
+        "get_Measures",
+        "get_Paging",
+        "get_Parameters",
+        "get_Predicates",
+        "get_RowGroups",
+        "get_Selection",
+        "get_Sorts",
+        "op_Equality",
+        "op_Inequality",
+        "set_ColumnGroups",
+        "set_DatasetCode",
+        "set_DetailFields",
+        "set_DistinctGroups",
+        "set_Measures",
+        "set_Paging",
+        "set_Parameters",
+        "set_Predicates",
+        "set_RowGroups",
+        "set_Selection",
+        "set_Sorts"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportExecutionResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a0a0c47c26504d1e7df11785e8275cd955cdaffd64ac9712c6ea9b7b1c8859a4",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Columns",
+        "get_Diagnostics",
+        "get_HasMore",
+        "get_Limit",
+        "get_NextCursor",
+        "get_Offset",
+        "get_Rows",
+        "get_Total",
+        "op_Equality",
+        "op_Inequality",
+        "set_Columns",
+        "set_Diagnostics",
+        "set_HasMore",
+        "set_Limit",
+        "set_NextCursor",
+        "set_Offset",
+        "set_Rows",
+        "set_Total"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportExecutionRow",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "bc86650023527dc841c6e116159588d740c6b60c456b12445c55d2de16204dc2",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Values",
+        "op_Equality",
+        "op_Inequality",
+        "set_Values"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportFieldBinding",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "23b02038e765153370a0ed4062ec5513e1d81895cbd6fa799b1078443ea3fdc1",
+      "methods": [
+        ".ctor",
+        "ResolveExpression",
+        "get_DataType",
+        "get_DayBucketSqlExpression",
+        "get_FieldCodeNorm",
+        "get_MonthBucketSqlExpression",
+        "get_QuarterBucketSqlExpression",
+        "get_SqlExpression",
+        "get_WeekBucketSqlExpression",
+        "get_YearBucketSqlExpression"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportFieldSelection",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e24170607a54dc9a61b8b4445bb14a039c7d548009a4c7ef6f2d7dab6da41d51",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DataType",
+        "get_FieldCode",
+        "get_Label",
+        "get_OutputCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_DataType",
+        "set_FieldCode",
+        "set_Label",
+        "set_OutputCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportGroupingSelection",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "a6d5d208c13e0048cf08fd614e7a924b468fff93c2ae3e81b83752d0ba213a6c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DataType",
+        "get_FieldCode",
+        "get_GroupKey",
+        "get_IncludeDescendants",
+        "get_IncludeDetails",
+        "get_IncludeEmpty",
+        "get_Label",
+        "get_OutputCode",
+        "get_TimeGrain",
+        "op_Equality",
+        "op_Inequality",
+        "set_DataType",
+        "set_FieldCode",
+        "set_GroupKey",
+        "set_IncludeDescendants",
+        "set_IncludeDetails",
+        "set_IncludeEmpty",
+        "set_Label",
+        "set_OutputCode",
+        "set_TimeGrain"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportMeasureBinding",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "07c5e64e18f876a84ef3794dfcfc9162ae63ed347820d826bcac77e21c3e628f",
+      "methods": [
+        ".ctor",
+        "ResolveAggregateExpression",
+        "get_DataType",
+        "get_MeasureCodeNorm",
+        "get_SqlExpression"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportMeasureSelection",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "73259c00134ef6929119bc475efa3e5f6cbb0a5a0360fcf9f4b09e41e813948c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Aggregation",
+        "get_DataType",
+        "get_FormatOverride",
+        "get_Label",
+        "get_MeasureCode",
+        "get_OutputCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_Aggregation",
+        "set_DataType",
+        "set_FormatOverride",
+        "set_Label",
+        "set_MeasureCode",
+        "set_OutputCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportOutputColumn",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "885c77c4e506ba357c1d88f5f850fd5bdfc6b0a11e582111af46c550a3cdb415",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DataType",
+        "get_OutputCode",
+        "get_SemanticRole",
+        "get_Title",
+        "op_Equality",
+        "op_Inequality",
+        "set_DataType",
+        "set_OutputCode",
+        "set_SemanticRole",
+        "set_Title"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportPaging",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "345d655c36965b2ade0d8afe2a8af8d0fe3e613d70da9a205bfaf68896fea0d6",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Cursor",
+        "get_DisablePaging",
+        "get_Limit",
+        "get_Offset",
+        "op_Equality",
+        "op_Inequality",
+        "set_Cursor",
+        "set_DisablePaging",
+        "set_Limit",
+        "set_Offset"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportPlanExecutor",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "58b1a00ac2e532e07a29ad7d774ce83d441da40ed59d80512d6221b5adb4a2f6",
+      "methods": [
+        ".ctor",
+        "ExecuteAsync",
+        "ReadAsync",
+        "ReadPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportPredicateSelection",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d2ee7bb98d13fc6ebbb5c486e12002cccebabf3e21b82e50beaea1ba0c0a48f1",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DataType",
+        "get_FieldCode",
+        "get_Filter",
+        "get_Label",
+        "get_OutputCode",
+        "get_TimeGrain",
+        "op_Equality",
+        "op_Inequality",
+        "set_DataType",
+        "set_FieldCode",
+        "set_Filter",
+        "set_Label",
+        "set_OutputCode",
+        "set_TimeGrain"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportReadSession",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c86af5d99a7642ed183e7a94953bd95962ec997acb269ae0d1184578f1684516",
+      "methods": [
+        ".ctor",
+        "BeginAsync",
+        "EndAsync",
+        "get_SnapshotId"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportSortSelection",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d5922fb691f13fbcb01c6f095c6fc0e1ee8df004b74a9d595740295fbb182f90",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AppliesToColumnAxis",
+        "get_Direction",
+        "get_FieldCode",
+        "get_GroupKey",
+        "get_MeasureCode",
+        "get_TimeGrain",
+        "op_Equality",
+        "op_Inequality",
+        "set_AppliesToColumnAxis",
+        "set_Direction",
+        "set_FieldCode",
+        "set_GroupKey",
+        "set_MeasureCode",
+        "set_TimeGrain"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportSqlBuilder",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7c31735ab386d17e681363b444954f4888945245a05d5fec1bde2ea000e3ebc2",
+      "methods": [
+        ".ctor",
+        "Build"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportSqlSource",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "48dd72d4fd73ac4931ebb5cd407f30ba4c18db30f21c30ab0f4744a7fc503627",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_BaseWhereSql",
+        "get_FromSql",
+        "op_Equality",
+        "op_Inequality",
+        "set_BaseWhereSql",
+        "set_FromSql"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportSqlStatement",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "14d35c55e27df193aeb6b61ff3ba5cbe974f1dd34e8d77f6780f8d8ff5e47491",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Columns",
+        "get_CursorColumns",
+        "get_DatasetCode",
+        "get_IsAggregated",
+        "get_Limit",
+        "get_Offset",
+        "get_Parameters",
+        "get_Sql",
+        "op_Equality",
+        "op_Inequality",
+        "set_Columns",
+        "set_CursorColumns",
+        "set_DatasetCode",
+        "set_IsAggregated",
+        "set_Limit",
+        "set_Offset",
+        "set_Parameters",
+        "set_Sql"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Reporting.PostgresReportVariantRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "db03fe9c3a1b8e203afeae1449ae371ec7e08f63dcdb32e99e0fe10ab4450b3d",
+      "methods": [
+        ".ctor",
+        "ClearDefaultAsync",
+        "CountInScopeAsync",
+        "DeleteVisibleAsync",
+        "GetVisibleAsync",
+        "ListByCodeAsync",
+        "ListVisibleAsync",
+        "UpsertAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresAccountingCoreSchemaValidationService",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "69d520ffee09b4a729583d7f10b09cdedfc7fef83c282efeb7376a9abd07a014",
+      "methods": [
+        ".ctor",
+        "ValidateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresDbTypeMapper",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2a9bc50dbf4bb001e4fbeefdd2d234b400f6715f13ea2c6c32e864d25f21864d",
+      "methods": [
+        ".ctor",
+        "GetExpectedDbType",
+        "IsCompatible",
+        "get_Provider"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresDocumentsCoreSchemaValidationService",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b97661d2763a7474634afd0fce777674ad44f0ddb5d4557bc175e8b1bba97e2f",
+      "methods": [
+        ".ctor",
+        "ValidateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresOperationalRegistersCoreSchemaValidationService",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "dcfa77c4d8c99fc3a563e810d2d1d84877ec9b6d0087d32542969e34500fa183",
+      "methods": [
+        ".ctor",
+        "ValidateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresReferenceRegistersCoreSchemaValidationService",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8472a458f73757c4f14a0854885efda589cba42c21b32f6c972aafffb31e76a0",
+      "methods": [
+        ".ctor",
+        "ValidateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresRelationPresenceCache",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f7e4c0a3a9498423d2b72b17bb62e1dcf797ff43624c2aa4ed753dd3a11d1f3c",
+      "methods": [
+        ".ctor",
+        "ExistsAsync",
+        "Invalidate"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresRelationShapeCache",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "379a533a48a0737000d5c789450550346888e5f00f84cbcdd115bd106fbd6c9f",
+      "methods": [
+        ".ctor",
+        "Invalidate",
+        "IsVerifiedAsync",
+        "MarkVerified"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Schema.PostgresSchemaInspector",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "fe99e807a04b1b805a6680b7d88549a414050792a1572d1a4860e87909f20c08",
+      "methods": [
+        ".ctor",
+        "BeginSnapshotScopeAsync",
+        "GetSnapshotAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Security.PostgresPermissionSnapshotRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "83bfea5b903cf504310eb53278093409f1ef8ef3b4f72987d17cb8aa352efc6c",
+      "methods": [
+        ".ctor",
+        "GetEffectivePermissionsAsync",
+        "GetRolePermissionsAsync",
+        "GetUserAccessStateByAuthSubjectAsync",
+        "ReplaceRolePermissionsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Security.PostgresPlatformRoleRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e34ded0e2fb1d3415a7b856452e03ae74b11815b115daca91a4138a448cce909",
+      "methods": [
+        ".ctor",
+        "GetAllAsync",
+        "GetAssignedUserCountsAsync",
+        "GetByCodeAsync",
+        "GetByIdAsync",
+        "GetListAsync",
+        "SetActiveAsync",
+        "UpsertAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Security.PostgresPlatformUserRoleRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "47ceffe6e6aeb24fe66f0b05204fc2b47be1a0f6940e21639d9921fb1a590fed",
+      "methods": [
+        ".ctor",
+        "GetRolesForUserAsync",
+        "GetRolesForUsersAsync",
+        "GetUserIdsForRoleAsync",
+        "ReplaceUserRolesAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Security.PostgresUserAccessVersionRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0c51efa2a9e5ac56fd70790e1f30c0c7c153727d9aecf5cbeb7ee99cde10dfd7",
+      "methods": [
+        ".ctor",
+        "GetAsync",
+        "GetOrCreateAsync",
+        "IncrementAsync",
+        "IncrementForRoleAsync",
+        "IncrementManyAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Security.PostgresUserProvisioningOperationRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2ceb828b9b2aba926c02a5636086de09f412696e7991efa6dc11f38f8fbb7bd7",
+      "methods": [
+        ".ctor",
+        "GetByIdAsync",
+        "UpsertAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.UnitOfWork.PostgresUnitOfWork",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "96c91505532d9a3dfc5c6a19fcd85dd16f51396029b808884bea0469a0fda22c",
+      "methods": [
+        ".ctor",
+        "BeginTransactionAsync",
+        "CommitAsync",
+        "DisposeAsync",
+        "EnsureActiveTransaction",
+        "EnsureConnectionOpenAsync",
+        "RollbackAsync",
+        "get_Connection",
+        "get_HasActiveTransaction",
+        "get_Transaction"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.WorkCenter.PostgresWorkCenterRepository",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "63f653e041676da5af99ea811f01bc056646dbb6ee84b99591c499829d288249",
+      "methods": [
+        ".ctor",
+        "CancelByDeduplicationKeyAsync",
+        "ClaimAsync",
+        "CompleteByDeduplicationKeyAsync",
+        "CompleteByDeduplicationKeysAsync",
+        "CreateAsync",
+        "DismissAsync",
+        "GetForUserAsync",
+        "GetForUsersAsync",
+        "GetItemsAsync",
+        "GetSummaryAsync",
+        "GetTaskHealthAsync",
+        "MarkReadAsync",
+        "PruneAsync",
+        "SnoozeAsync",
+        "UpsertAsync",
+        "UpsertManyAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Writers.PostgresAccountingBalanceProjectionWriter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b0fc7077fa605276d4eb51f86b0d61995dbbf67b3846ba7f27faecbbc3f29d2d",
+      "methods": [
+        ".ctor",
+        "ProjectAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Writers.PostgresAccountingBalanceWriter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "53269b52683ade4348ecefc7cedb26ca063ef9c9a87cb66660b96304a5ec678a",
+      "methods": [
+        ".ctor",
+        "DeleteForPeriodAsync",
+        "SaveAsync",
+        "WriteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Writers.PostgresAccountingEntryMaintenanceWriter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9d99cbf9837c4bb6a3dd7c5a6e3fa18d116e6b0883ebdf1853bb6af0e4b902b7",
+      "methods": [
+        ".ctor",
+        "DeleteByDocumentAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Writers.PostgresAccountingEntryWriter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "26398a48248b771df30836ed90d76f2e38e30af63cf12630bb7b80f32f8178ab",
+      "methods": [
+        ".ctor",
+        "WriteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.PostgreSql.Writers.PostgresAccountingTurnoverWriter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "94ddd629984f3e7f594327c0241a567a393b1a104e32c571b5ae6ff1fd7871cd",
+      "methods": [
+        ".ctor",
+        "DeleteForPeriodAsync",
+        "WriteAsync"
+      ],
+      "fields": []
+    }
+  ]
+}

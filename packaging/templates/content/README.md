@@ -1,9 +1,83 @@
 # NgbApplication
 
-An independent NGB application: API, one-shot Migrator, Background Jobs and
-Vue. It uses official NuGet/npm packages. No NGB repository checkout is required.
+An independent NGB application: API, one-shot Migrator, Background Jobs, Watchdog
+and Vue. It uses official NuGet/npm packages. No NGB repository checkout is required.
 The initial UI provides users, roles, permission editing, role audit history and
-Work Center. Notes and Attachments are disabled by default.
+Work Center. Notes and Attachments are enabled by default in the local deployment.
+
+## AI Development Kit and verification
+
+The matching AI Development Kit is installed locally in `ai/vendor/`, with
+`AGENTS.md`, `CLAUDE.md` and skills for Codex and Claude Code. Open this application
+in your IDE or terminal. Agent installation and model configuration are separate;
+no IDE extension or NGB checkout is required to read the installed guidance.
+
+Keep application instructions in `ai/custom/instructions.md`. Author custom skills
+once in `ai/custom/skills/app-*/SKILL.md`; generated adapters direct each agent to
+that canonical file so relative references retain their original base directory.
+Preview changes before applying them:
+
+```sh
+node infrastructure/ngb.mjs ai status --format json
+node infrastructure/ngb.mjs ai sync
+node infrastructure/ngb.mjs ai sync --apply
+```
+
+The CLI preserves text outside the marked blocks in root instruction files.
+Locally edited or deleted managed files require review. Use hash-bound choices
+with `--resolutions reviewed-resolutions.json` when a conflict is reported.
+Unrelated agent skills and application sources remain application-owned.
+
+`ngb.config.json` declares this application's projects, layer roles and test
+suites. Update it when adding projects. The same CLI runs locally and in CI:
+
+```sh
+node infrastructure/ngb.mjs doctor --format json
+node infrastructure/ngb.mjs validate
+node infrastructure/ngb.mjs validate --profile build
+node infrastructure/ngb.mjs test --profile unit
+node infrastructure/ngb.mjs test --profile integration
+node infrastructure/ngb.mjs test --profile e2e
+node infrastructure/ngb.mjs test --profile all
+node infrastructure/ngb.mjs certify --profile external-application
+```
+
+Default validation inspects files without restoring dependencies or executing
+application code. The build and test profiles execute trusted project tooling.
+Unit tests include frontend coverage; backend suites emit coverage reports.
+The complete test profile checks the full compiled backend source inventory at
+100% lines, branches and methods, and frontend sources at 100% lines, branches,
+functions and statements. Missing tests, skipped tests and missing required
+evidence fail the profile. Reports and logs are under `.ngb/reports/<run-id>/`.
+
+Before implementation, list the authoritative brief and appendices in
+`ai/brief-sources.json`. Independently read those sources and record each clause's expected
+evidence in `ai/brief-review.json`. Run `node infrastructure/ngb.mjs ai review-brief --apply`
+and retain its digest outside the implementation workspace for certification. Then extract
+the rules into `ai/business-obligations.json` and review their public operations in `ai/operation-review.json`. Run `node infrastructure/ngb.mjs ai capture`
+to preview the fingerprint, then add `--apply` to record it.
+Version the briefs, both reviews, obligations and their locks together. Keep a reviewed copy
+of the fingerprint outside the generator when comparing independent implementations.
+See `ai/vendor/references/server-acceptance.md` for the format and migration steps.
+
+Maintain `ai/acceptance.json` as documents and roles are added. The E2E gate compares
+it with the running application's document metadata and active roles, provisions
+one isolated user per role, and requires current-run Playwright UI evidence for
+every mandatory scenario. See `ai/vendor/references/browser-acceptance.md` and the
+supplied `web/tests/e2e/acceptance.ts` helper. The starter already exposes the
+standard document API; extend its definitions and reuse its controller instead of
+registering another controller with identical routes.
+
+Integration/E2E use disposable PostgreSQL and Keycloak resources. They do not use
+the deployment `.env`. Docker with Compose and Playwright Chromium are required
+for browser tests; the CLI installs the browser into its isolated execution home.
+Certification additionally requires performance and business acceptance evidence;
+a successful build or unit profile alone does not establish certification.
+
+Installed reference examples live in `ai/vendor/examples/`. Copy an example to a
+separate directory before restoring/building it, and follow its README. The
+document example exercises standard lifecycle actions, workflow state and genuine
+register effects. It does not introduce fictitious movements solely to allow Post.
 
 ## Start locally
 
@@ -30,35 +104,6 @@ The `start` command builds and starts a new Compose deployment. If containers al
 exist, use `docker compose start` to resume them, or the explicit `deploy` command
 below to rebuild and migrate.
 
-Before package publication, first [prepare local packages](https://docs.ngbplatform.com/architecture/external-app-upgrades#before-publication).
-Then run this command from the NGB checkout:
-
-```sh
-node ngb.mjs create MyApplication --local --start --email administrator@example.com
-```
-
-It creates a sibling application directory, installs the packed template in an
-isolated template cache and verifies the release manifest and package hashes.
-`--packages /path/to/candidate` selects another local set; `--output /path/to/MyApplication`
-selects a nonexistent destination. No Dockerfile edits are needed. The application
-owns package copies and has no references to NGB source projects.
-`--local` requires an existing `artifacts/release-candidate/release-manifest.json`;
-it does not package the platform or run release certification.
-If the package set is already prepared in another directory, use it directly:
-
-```sh
-node ngb.mjs create MyApplication --packages artifacts/release-candidate-next --start --email administrator@example.com
-```
-
-Replace `artifacts/release-candidate-next` with your existing candidate directory.
-One package set can create multiple independent applications without being repacked.
-
-Local package state is ignored by Git. `NuGet.Config` retains registry consumption;
-`NuGet.Local.Config` adds the local NGB feed while preserving other sources. For host
-development with local packages, restore with `--configfile NuGet.Local.Config` and
-run `npm cache add .ngb-packages/ui.tgz` from `web` before `npm ci`. The application
-command configures these automatically for Compose.
-
 The first identity has the trusted Keycloak role `ngb-admin`, so it can administer
 the application before a platform user exists. On **Users**, create/link the same
 email and assign the **Administrator** role. This enables personal Work Center
@@ -70,19 +115,41 @@ role to Administrator grants no additional access. Deployment flags remain indep
 Create an ordinary role, assign permissions, save, reopen and edit it, then inspect
 its audit tab. These are real platform operations backed by PostgreSQL and Keycloak.
 
-API readiness is at http://localhost:5181/health. The worker dashboard uses
-http://localhost:5184/hangfire; sign in with the bootstrap administrator. Run the registered
-`platform.schema.validate` job and inspect its outcome. API and worker write
-structured JSON logs to stdout. No Seq or separate logging service is required.
+Compose starts the full local stack, including the web application:
 
-Compose starts API and worker only after the Migrator exits successfully. A failed
-migration blocks both hosts. The Migrator applies platform migration packs, then
+| Service | Local address |
+| --- | --- |
+| Web | http://localhost:5182 |
+| API health | http://localhost:5181/health |
+| Background Jobs | http://localhost:5184/hangfire |
+| Watchdog Health UI | http://localhost:5185/health-ui |
+| Seq | http://localhost:5183 |
+| pgAdmin | http://localhost:5186 |
+| Keycloak | http://localhost:5180/admin/ |
+| PostgreSQL | localhost:5187 |
+| MinIO S3 / console | http://localhost:5188 / http://localhost:5189 |
+
+Sign in to Jobs and Health with the bootstrap application administrator. Watchdog
+collects API and worker health and checks the web client. Run the registered
+`platform.schema.validate` job and inspect its outcome. API, worker and Watchdog
+send logs to Seq as well as stdout. Seq and pgAdmin use `BOOTSTRAP_EMAIL` with
+their separate `SEQ_PASSWORD` and `PGADMIN_PASSWORD`; Keycloak's master console
+uses `KEYCLOAK_MASTER_PASSWORD`. MinIO uses `MINIO_ROOT_USER` and
+`MINIO_ROOT_PASSWORD`. Read those private values locally from `.env`.
+Seq asks you to replace its generated initial password on the first sign-in.
+The local pgAdmin configuration accepts `.test` email addresses for development.
+Set `PGADMIN_EMAIL` only when a separate pgAdmin administration identity is needed.
+
+Compose starts API and worker only after the Migrator exits successfully, and
+the API also waits for private MinIO bucket/account initialization. Watchdog starts
+after the application hosts. A failed migration blocks them. The Migrator applies platform migration packs, then
 idempotently creates the registered Administrator role. It never seeds business
 records. PostgreSQL stores the application, Keycloak realm, and Hangfire state.
 
 ## Develop on the host
 
-For published packages, run from the application directory:
+From the application directory, restore the backend packages from NuGet and the
+frontend packages from npm, then build both projects.
 
 ```sh
 dotnet restore NgbApplication.slnx --locked-mode --configfile NuGet.Config
@@ -93,22 +160,10 @@ npm run build
 cd ..
 ```
 
-For an app created with unpublished local packages, use this sequence instead:
-
-```sh
-dotnet restore NgbApplication.slnx --locked-mode --configfile NuGet.Local.Config
-dotnet build NgbApplication.slnx --no-restore -c Release
-cd web
-npm cache add .ngb-packages/ui.tgz
-npm ci --workspaces=false
-npm run build
-cd ..
-```
-
 Configure host connection strings, Keycloak issuer/client IDs and the API's
 Keycloak admin-client settings through environment variables or user secrets.
-Compose does not expose PostgreSQL to the host by default; a host development
-configuration must provide a reachable database endpoint.
+Compose exposes PostgreSQL only on loopback port 5187. Host development uses this
+endpoint; containers use `postgres:5432`.
 `NGB_CONNECTION_STRING` configures the Migrator. Run the following before hosts:
 
 ```sh
@@ -153,16 +208,21 @@ use documented package entry points; do not copy platform components or referenc
 workspace files. `web/public/runtime-config.js` contains public browser configuration,
 never service credentials. Update it for your deployment URLs.
 
-## Optional content capabilities
+## Default content capabilities
 
-Notes need PostgreSQL and an enabled `FeatureManagement:Notes` flag. They do not
-need MinIO. To enable Attachments, reference `NGB.Platform.Attachments.MinIO` at the
-same `NgbPlatformVersion` defined in `Directory.Build.props`, configure private
-object storage, and pass the storage registration callback to
-`AddNgbAttachmentsNotesApi`. Configure CORS for the exact web origin and private
-presigned upload/download endpoints. Enable `FeatureManagement:Attachments` only
-after storage validation passes. Use the platform parent-object authorization;
-do not expose buckets publicly or implement a separate application ACL.
+Attachments and Notes are enabled by default. The API registers the public MinIO
+adapter at the same SDK version. Compose initializes a private bucket and a separate
+application account limited to that bucket's upload/attachment objects. Root MinIO
+credentials are used only by initialization and the administration console.
+Browser upload/download URLs use port 5188; server I/O uses `minio:9000`. CORS permits
+the two local web origins on port 5182. Notes need PostgreSQL and do not use MinIO.
+The shared editors expose these actions for supported, saved parent objects; the
+empty starter does not invent a business catalog/document just to display them.
+
+To disable a feature explicitly, set `FEATURE_ATTACHMENTS=false` or
+`FEATURE_NOTES=false` in private `.env` and redeploy. Parent-object permissions and
+administrator behavior remain enforced independently of deployment flags. Never
+make the bucket public or replace parent authorization with a separate ACL.
 
 ## Optional MCP endpoint
 
@@ -228,35 +288,59 @@ for model providers, startup requirements, limits and deployment configuration.
 
 Select a supported transition from the [upgrade guide](https://docs.ngbplatform.com/architecture/external-app-upgrades)
 and replace `TARGET_VERSION` below with its exact target version. Preview and apply
-from the NGB checkout without copying or regenerating application source:
+from this application:
 
 ```sh
-node ngb.mjs upgrade --app ../MyApplication --to TARGET_VERSION
-node ngb.mjs upgrade --app ../MyApplication --to TARGET_VERSION --apply
+node infrastructure/ngb.mjs upgrade --to TARGET_VERSION
+node infrastructure/ngb.mjs upgrade --to TARGET_VERSION --apply
 ```
 
-Before publication, add `--local`; other artifact locations use `--packages /path/to/candidate`.
 The currently registered transition is listed in the guide. The tool requires one
 root solution, `NgbPlatformVersion` in `Directory.Build.props`, a mapped
 `NuGet.Config`, and the `web` frontend. Other layouts require manual migration.
-Preview writes nothing. Apply updates NGB versions and lockfiles and validates both
-builds in a private temporary copy. It also manages ignored local packages, their
-configuration and `.gitignore` entries. Changes are applied only after both builds pass.
-Application source, secrets, data and running services remain untouched. Originals are
-saved in `.ngb/upgrades`. Concurrent edits, mixed versions, conditional platform
-versions and unsupported transitions stop the upgrade. Dependency-file backups are
-not database backups.
+Preview writes nothing inside the application; verified target CLI acquisition
+uses an external cache. Apply prepares matching SDK/UI, CLI/helper and Kit changes
+in a private temporary copy and validates builds before committing one transaction.
+Review application code, tests and configuration as part of the upgrade.
+Originals and recovery receipts are saved in `.ngb/transactions/<id>/`.
+Concurrent edits, mixed versions, conditional platform versions and unsupported
+transitions stop the upgrade. File backups are not database backups.
 
-New apps carry the tool at `infrastructure/ngb.mjs`. Future releases must register
-their transitions and document any required tool update. Read the migration guide
-for application-specific configuration and tests. Installing a template never
+After an interrupted update, inspect the recovery plan before applying it:
+
+```sh
+node infrastructure/ngb.mjs recover --format json
+node infrastructure/ngb.mjs recover --apply
+```
+
+Recovery verifies original bytes and refuses to overwrite subsequent edits or
+take over a live operation. Existing historical `.ngb/upgrades` records remain
+available. Keep the recovery directory until the upgrade has been reviewed.
+
+New apps carry the tool at `infrastructure/ngb.mjs`; it acquires the exact target
+CLI when a registered newer transition requires it. To preview the upgrade from
+3.3.0 to 3.4.0, run this command from the existing application's root.
+
+```sh
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app . --to 3.4.0
+```
+
+Review the plan, then run the command with `--apply`. The migration guide covers
+application-specific configuration and tests. Installing a template never
 rewrites an existing app.
 
-Before an upgrade, take consistent backups of PostgreSQL, Keycloak and optional
+Before an upgrade, take consistent backups of PostgreSQL, Keycloak and
 object storage. Stop API and worker writers. Run the target Migrator against the
-same state, then start the matching API, worker and frontend. On migration failure,
+same state, then start the matching API, worker, Watchdog and frontend. On migration failure,
 keep target hosts stopped, inspect the error and follow the migration guide's
 retry/recovery steps. Do not downgrade a migrated database in place.
+
+Use a protected backup destination. For a local rehearsal, create the ignored
+project-root directory with `mkdir -p -m 700 backups` before writing dumps.
+Restore the same backup set into separate services, obtain a new login, compare
+a known business record and download a known attachment. Compare the downloaded
+bytes with the original checksum. Record the release used as the migration
+baseline and each store actually restored.
 
 ```sh
 node infrastructure/ngb.mjs deploy --backup-confirmed

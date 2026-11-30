@@ -1,7 +1,8 @@
 import { computed, nextTick, reactive, ref } from 'vue'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Router } from 'vue-router'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 
+import * as editorConfig from '../../../../src/ngb/editor/config'
 import {
   buildDocumentEffectsPageUrl,
   buildDocumentFlowPageUrl,
@@ -251,6 +252,33 @@ describe('entity editor navigation actions', () => {
     expect(actions.auditOpen.value).toBe(false)
     expect(args.requestNavigate).toHaveBeenNthCalledWith(2, '/documents/pm.invoice')
     expect(args.requestClose).not.toHaveBeenCalled()
+  })
+
+  it('opens the resolved print URL in a separate tab when configured', () => {
+    const printBehavior = vi.spyOn(editorConfig, 'resolveNgbEditorPrintBehavior')
+    printBehavior.mockReturnValueOnce({ openInNewTab: true })
+    const open = vi.fn()
+    vi.stubGlobal('window', { open })
+    onTestFinished(() => {
+      printBehavior.mockRestore()
+      vi.unstubAllGlobals()
+    })
+
+    const router = createRouter({
+      history: createMemoryHistory('/workspace'),
+      routes: [{ path: '/documents/:type/:id/print', component: {} }],
+    })
+    const { args, route } = createArgs({ router, mode: computed(() => 'page') })
+    const actions = useEntityEditorNavigationActions(args)
+    const target = withBackTarget(
+      buildDocumentPrintPageUrl('pm.invoice', 'doc-1', { autoPrint: true }),
+      currentRouteBackTarget(route),
+    )
+
+    actions.openDocumentPrintPage()
+
+    expect(open).toHaveBeenCalledWith(`/workspace${target}`, '_blank', 'noopener')
+    expect(args.requestNavigate).not.toHaveBeenCalled()
   })
 
   it('builds a restorable compact back target for drawer-origin navigation even when the list url has no panel query', () => {

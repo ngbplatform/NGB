@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DocumentEditorStateDto } from '../../../../src/ngb/api/contracts'
+import type { DocumentEditorStateDto, ExecuteDocumentActionResultDto } from '../../../../src/ngb/api/contracts'
 import { configureNgbEditor } from '../../../../src/ngb/editor/config'
 import { useConfiguredEntityEditorDocumentActions } from '../../../../src/ngb/editor/useConfiguredEntityEditorDocumentActions'
 
@@ -77,6 +77,43 @@ describe('configured entity editor document actions', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it.each([false, true])('posts with the displayed version, refreshing only after its own save: %s', async (saved) => {
+    const state: DocumentEditorStateDto = {
+      ...emptyState,
+      actions: [{
+        code: 'post',
+        label: 'Post',
+        kind: 'Primary',
+        executionKind: 'Command',
+        order: 1,
+        isAllowed: true,
+        disabledReasons: [],
+      }],
+    }
+    const values = createArgs(state)
+    const actions = useConfiguredEntityEditorDocumentActions(values.args)
+    await flushAsyncWork()
+
+    values.loadEditorState.mockResolvedValue({ ...state, documentVersion: 8 })
+    if (saved) await actions.refreshDocumentActions()
+    executeDocumentActionMock.mockResolvedValue({
+      executionId: 'execution',
+      actionCode: 'post',
+      document: state.document,
+      documentVersion: saved ? 9 : 8,
+      actions: [],
+      workCenterMayChange: false,
+    })
+
+    actions.requestDocumentAction('post')
+    await flushAsyncWork()
+
+    expect(executeDocumentActionMock).toHaveBeenCalledWith(
+      'pm.invoice', 'doc-1', 'post', { expectedVersion: saved ? 8 : 7, reason: null },
+    )
+    expect(values.loadEditorState).toHaveBeenCalledTimes(saved ? 2 : 1)
   })
 
   it('projects server metadata into primary and grouped header actions', async () => {
@@ -273,6 +310,58 @@ describe('configured entity editor document actions', () => {
     readyActions.requestDocumentAction('approve')
     await flushAsyncWork()
     expect(executeDocumentActionMock).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['pm.invoice', 'doc-2'],
+    ['pm.receipt', 'doc-1'],
+  ])('ignores a pending command result after switching to %s/%s', async (typeCode, documentId) => {
+    const state: DocumentEditorStateDto = {
+      ...emptyState,
+      actions: [{
+        code: 'approve',
+        label: 'Approve',
+        kind: 'Primary',
+        executionKind: 'Command',
+        order: 1,
+        isAllowed: true,
+        disabledReasons: [],
+      }],
+    }
+    const values = createArgs(state)
+    const onCommandCompleted = vi.fn()
+    const actions = useConfiguredEntityEditorDocumentActions({ ...values.args, onCommandCompleted })
+    const execution = Promise.withResolvers<ExecuteDocumentActionResultDto>()
+    executeDocumentActionMock.mockReturnValueOnce(execution.promise)
+    await flushAsyncWork()
+
+    actions.requestDocumentAction('approve')
+    await flushAsyncWork()
+    expect(executeDocumentActionMock).toHaveBeenCalledOnce()
+    expect(actions.executingDocumentAction.value).toBe(true)
+
+    values.loadEditorState.mockResolvedValue({
+      ...emptyState,
+      document: { ...emptyState.document, id: documentId },
+    })
+    values.typeCode.value = typeCode
+    values.currentId.value = documentId
+    await flushAsyncWork()
+    expect(values.loadEditorState).toHaveBeenLastCalledWith(typeCode, documentId)
+
+    execution.resolve({
+      ...state,
+      documentVersion: 8,
+      executionId: 'execution',
+      actionCode: 'approve',
+      workCenterMayChange: false,
+    })
+    await flushAsyncWork()
+
+    expect(actions.executingDocumentAction.value).toBe(false)
+    expect(actions.isDocumentActionAllowed('approve')).toBe(false)
+    expect(values.applyActionDocument).not.toHaveBeenCalled()
+    expect(onCommandCompleted).not.toHaveBeenCalled()
   })
 
   it('executes a derivation with optimistic concurrency, applies the returned document, and navigates', async () => {

@@ -9,6 +9,8 @@ import type { LookupHint, LookupItem, MetadataFormBehavior } from './types'
 const props = defineProps<{
   hint: LookupHint
   modelValue: unknown
+  ariaLabel?: string
+  controlId?: string
   readonly?: boolean
   disabled?: boolean
   behavior?: MetadataFormBehavior
@@ -23,6 +25,7 @@ const route = useRoute()
 
 const behavior = computed(() => resolveNgbMetadataFormBehavior(props.behavior))
 const lookupItems = ref<LookupItem[]>([])
+const resultsFor = ref('')
 const lookupValueId = computed(() => tryExtractReferenceId(props.modelValue))
 const canOpenLookup = computed(() => !!lookupValueId.value && !!behavior.value.buildLookupTargetUrl)
 
@@ -46,6 +49,7 @@ async function onLookupQuery(queryText: string) {
   const query = queryText.trim()
   if (!query || !behavior.value.searchLookup) {
     lookupItems.value = []
+    resultsFor.value = ''
     return
   }
 
@@ -53,7 +57,10 @@ async function onLookupQuery(queryText: string) {
   queryController = controller
   try {
     const items = await behavior.value.searchLookup({ hint: props.hint, query, signal: controller.signal })
-    if (queryController === controller && !controller.signal.aborted) lookupItems.value = items
+    if (queryController === controller && !controller.signal.aborted) {
+      lookupItems.value = items
+      resultsFor.value = query
+    }
   } catch {
     if (queryController !== controller) return
     lookupItems.value = []
@@ -93,8 +100,11 @@ async function openLookupValue() {
 
 <template>
   <NgbLookup
+    :aria-label="ariaLabel"
+    :control-id="controlId"
     :model-value="selectedItem"
     :items="lookupItems"
+    :results-for="resultsFor"
     :disabled="disabled"
     :readonly="readonly"
     :show-open="canOpenLookup"

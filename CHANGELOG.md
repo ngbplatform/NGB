@@ -7,6 +7,67 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-11-29
+
+### Added
+
+- AI Development Kit for independent applications, with versioned Codex and Claude
+  Code guidance, public SDK references and neutral examples.
+- `@ngbplatform/cli` delivery of the shared application CLI, plus starter backend,
+  integration, frontend and browser tests.
+- `doctor`, `validate`, `test`, `certify`, `ai status` and `ai sync` commands with
+  explicit execution boundaries and machine-readable evidence.
+
+### Changed
+
+- Coordinated SDK, UI, template, CLI, Kit and private workspace versions at 3.4.0.
+- FULL Certification verifies Kit artifacts, contracts, the independent application
+  and upgrades. A separate AI Kit Certification runs the 24 Codex/Claude scenarios
+  against the sealed candidate. The maintainer runs Backend/Frontend tests and full
+  coverage independently.
+- Ledger Analysis and Cash Flow reuse existing aggregates for eligible complete
+  decimal-sum pivots, retaining the original SQL calculation when completeness or
+  exact decimal arithmetic cannot be established. Public APIs, report results,
+  continuation tokens and admission limits are preserved. These optimizations
+  require updated SDK packages and no schema or application configuration change.
+  Measured capacity remains specific to the tested application and dataset.
+
+### Fixed
+
+- Accounting refuses writes in open months before a later closed month, preserving
+  downstream balances until an authorized reopening.
+- Operational-register cancellation reverses unmatched effects without duplicating
+  prior history; changed dates invalidate subsequent tracked projection months.
+- Draft saves advance the version used by subsequent document actions. Generic
+  Draft/catalog saves still do not enforce an expected-version check.
+- PostgreSQL background jobs retain execution ownership beyond the Hangfire lease
+  and signal cancellation when that ownership is lost.
+- Operational balance checks include earlier open-month activity; profit-and-loss
+  activity excludes synthetic fiscal-year closing entries.
+- Reference-register fallback Unpost traverses recorder history, including future
+  effective dates and multiple versions across pages, without cancelling a key twice.
+- Periodic reference registers subordinate to a recorder distinguish automatic
+  cancellation from intentional deletion. Moving a replacement value to an earlier
+  date no longer lets an obsolete cancellation hide it; historical reads are preserved.
+- Trade current-price reports and pricing lookup select prices by effective date
+  from each source document's latest state. Cancelling one source preserves other
+  posted prices; editing its date does not resurrect its superseded versions.
+
+### Migration
+
+- Run the updated Migrator before starting updated API/worker processes. The
+  platform migration discovers existing periodic subordinate RR tables from metadata
+  and adds internal `__is_recorder_cancellation` with default `false`. No application
+  migration or handler change is needed for standard providers. Existing history is
+  retained; previously incorrect states are not automatically reconstructed.
+  See the [RR storage upgrade procedure](docs/architecture/external-app-upgrades.md#reference-register-storage-update).
+
+- Follow the [3.3.0 → 3.4.0 upgrade guide](docs/architecture/external-app-upgrades.md#migrate-3-3-0-to-3-4-0)
+  for target CLI acquisition, preview/apply and preservation of custom instructions.
+- Use the [AI Development Kit guide](docs/guides/ai-development-kit.md) for
+  development and ownership, and the [application verification guide](docs/guides/ai-development-kit-verification.md)
+  for validation, test profiles and recovery.
+
 ## [3.3.0] - 2026-10-24
 
 ### Added
@@ -276,7 +337,8 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 ### Notes
 - This release establishes the first public baseline of the NGB Platform repository.
 
-[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/ngbplatform/ngb/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/ngbplatform/ngb/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/ngbplatform/ngb/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/ngbplatform/ngb/compare/v3.0.0...v3.1.0

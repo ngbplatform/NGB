@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Hangfire.PostgreSql.Factories;
@@ -24,8 +25,30 @@ public static class PostgresHangfireJobStorageFactory
             SchemaName = storageNamespace
         };
 
-        return new PostgreSqlStorage(
+        var storage = new PostgreSqlStorage(
             new NpgsqlConnectionFactory(connectionString, storageOptions, connectionSetup: null!),
             storageOptions);
+
+        // Retain the actual storage configuration without wrapping JobStorage or requiring duplicate options.
+        PostgresHangfireStorageConnections.Register(storage, connectionString, storageNamespace);
+
+        return storage;
     }
+}
+
+internal static class PostgresHangfireStorageConnections
+{
+    private static readonly ConditionalWeakTable<JobStorage, ConnectionSettings> StorageConnections = new();
+
+    internal static void Register(JobStorage storage, string connectionString, string storageNamespace)
+    {
+        StorageConnections.Add(storage, new ConnectionSettings(connectionString, storageNamespace));
+    }
+
+    internal static ConnectionSettings? GetConnectionSettings(JobStorage? storage)
+    {
+        return storage is not null && StorageConnections.TryGetValue(storage, out var settings) ? settings : null;
+    }
+
+    internal sealed record ConnectionSettings(string ConnectionString, string StorageNamespace);
 }

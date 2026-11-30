@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.AiAssistant.AspNetCore",
+  "version": "3.4.0",
+  "packageSha256": "b68214d80883600c553b991ec727db086a67a95e230dc070fe0acd393f696753",
+  "assembly": {
+    "name": "NGB.AiAssistant.AspNetCore",
+    "version": "3.0.0.0",
+    "sha256": "67574682e5e030337d97bd74e409677277fe8a5347c7dc1b8e925a57ab2057f5"
+  },
+  "contractSha256": "9dc3b3255574b55754c53edbce581197d34248b06a8f4ed42610aa30b6bb072d",
+  "types": [
+    {
+      "name": "NGB.AiAssistant.AspNetCore.AiAssistantHttpOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "49984565a264351867a546cf94e035cfa23766b9ef03ef7c9207cfe82e5a0707",
+      "methods": [
+        ".ctor",
+        "get_McpLoopbackPort",
+        "get_ReportPageSize",
+        "get_TrustDevelopmentServerCertificate",
+        "set_McpLoopbackPort",
+        "set_ReportPageSize",
+        "set_TrustDevelopmentServerCertificate"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.AiAssistant.AspNetCore.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "e985ed0be9dcba086a3b1451e7b283bd5272b6b9c63a4bce98be2e3ac7451090",
+      "methods": [
+        "AddNgbAiAssistant",
+        "MapNgbAiAssistant"
+      ],
+      "fields": []
+    }
+  ]
+}

@@ -18,6 +18,7 @@ using NGB.Persistence.Writers;
 using NGB.Runtime.Accounting;
 using NGB.Runtime.Dimensions;
 using NGB.Runtime.Locks;
+using NGB.Runtime.Periods;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -172,6 +173,9 @@ public sealed class PostingEngine(
             var entriesByPeriod = GroupEntriesByPeriod(context.Entries);
             var periods = entriesByPeriod.Select(static x => x.Period).ToArray();
 
+            // Acquire before month locks: closing may need the same month while protecting the chain.
+            await AccountingHistoryGuard.LockForPostingAsync(advisoryLocks, periods.Min(), ct);
+
             // 4.5 Concurrency guard: lock all affected accounting periods (prevents ClosePeriod vs Posting races)
             await LockPeriodsAsync(periods, ct);
             logger.LogDebug("Posting {Operation}: period locks acquired.", operation);
@@ -256,7 +260,7 @@ public sealed class PostingEngine(
     private async Task EnsureNegativeBalancePolicyAsync(IReadOnlyList<PeriodEntryGroup> entriesByPeriod, CancellationToken ct)
     {
         // Operational enforcement:
-        // base = latest closed balance (<= month) + current month turnovers (to-date).
+        // base = latest closed balance + prior open-month changes + current month turnovers.
         // Then we add current posting deltas and ensure projected balance does not go negative
         // for accounts with NegativeBalancePolicy Warn/Forbid.
         // Posting validator currently enforces a single UTC day, but we keep this generic.
@@ -340,15 +344,16 @@ public sealed class PostingEngine(
                 // NOTE: balances table stores signed balance as (debit - credit).
                 // For credit-normal accounts (including contra assets), a normal balance is NEGATIVE.
                 // Here we operate in a *presented* sign convention: positive means "normal side".
-                // Therefore, we must convert PreviousClosingBalance into presented sign using account.NormalBalance.
+                // Convert the closed balance and prior open-month changes using account.NormalBalance.
                 var baseBalance = 0m;
                 if (snap is not null)
                 {
-                    var presentedPrevClosing = acc.NormalBalance == NormalBalance.Debit
-                        ? snap.PreviousClosingBalance
-                        : -snap.PreviousClosingBalance;
+                    var openingBalance = snap.PreviousClosingBalance + snap.PriorOpenPeriodDelta;
+                    var presentedOpening = acc.NormalBalance == NormalBalance.Debit
+                        ? openingBalance
+                        : -openingBalance;
 
-                    baseBalance = presentedPrevClosing + TurnoverDelta(acc, snap.DebitTurnover, snap.CreditTurnover);
+                    baseBalance = presentedOpening + TurnoverDelta(acc, snap.DebitTurnover, snap.CreditTurnover);
                 }
 
                 postingDelta.TryGetValue(key, out var delta);
@@ -400,6 +405,11 @@ public sealed class PostingEngine(
         var firstClosed = await closedPeriodRepository.FindFirstClosedAsync(periods, ct);
         if (firstClosed is not null)
             throw new PostingPeriodClosedException(operation.ToString(), firstClosed.Value);
+
+        var earliestPeriod = periods.Min();
+        var laterClosed = await closedPeriodRepository.FindFirstClosedOnOrAfterAsync(earliestPeriod, ct);
+        if (laterClosed is not null)
+            throw new PostingBeforeClosedPeriodException(operation.ToString(), earliestPeriod, laterClosed.Value);
     }
 
     private static IReadOnlyList<PeriodEntryGroup> GroupEntriesByPeriod(IReadOnlyList<AccountingEntry> entries)

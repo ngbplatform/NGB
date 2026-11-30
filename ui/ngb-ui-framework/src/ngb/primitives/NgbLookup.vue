@@ -1,15 +1,18 @@
 <template>
   <div class="w-full">
-    <label v-if="label" class="block text-xs font-semibold text-ngb-muted mb-1">{{ label }}</label>
-
     <Combobox
+      as="div"
       :modelValue="modelValue"
       @update:modelValue="onSelect"
       :disabled="comboboxDisabled"
       by="id"
     >
+      <ComboboxLabel v-if="label || ariaLabel" :class="label ? 'block text-xs font-semibold text-ngb-muted mb-1' : 'sr-only'">
+        {{ label || ariaLabel }}
+      </ComboboxLabel>
       <div class="relative" :title="tooltipText || undefined">
         <ComboboxInput
+          :id="controlId"
           ref="inputRef"
           :class="[inputClass, comboboxDisabled ? 'opacity-60 cursor-not-allowed' : '']"
           :displayValue="displayValue"
@@ -52,6 +55,8 @@
           </button>
 
           <ComboboxButton
+            :id="optionsButtonId"
+            :aria-labelledby="optionsButtonId"
             :class="[dropdownButtonClass, comboboxDisabled ? 'pointer-events-none' : '']"
             aria-label="Show options"
             @mousedown.capture="updatePosition"
@@ -109,8 +114,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch, type ComponentPublicInstance } from 'vue'
-import { Combobox, ComboboxInput, ComboboxButton, ComboboxOptions, ComboboxOption } from '@headlessui/vue'
+import { computed, onBeforeUnmount, ref, useId, watch, type ComponentPublicInstance } from 'vue'
+import { Combobox, ComboboxLabel, ComboboxInput, ComboboxButton, ComboboxOptions, ComboboxOption } from '@headlessui/vue'
 import NgbIcon from './NgbIcon.vue'
 import { useFloatingDropdownPosition } from './useFloatingDropdownPosition'
 import { useAsyncComboboxQuery } from './useAsyncComboboxQuery'
@@ -122,6 +127,10 @@ type FloatingTarget = HTMLElement | ComponentPublicInstance | null
 const props = withDefaults(defineProps<{
   modelValue: LookupItem | null
   items: LookupItem[]
+  // When supplied, the owner has searched additional record fields for this exact query.
+  resultsFor?: string
+  ariaLabel?: string
+  controlId?: string
   label?: string
   hint?: string
   placeholder?: string
@@ -152,6 +161,7 @@ const emit = defineEmits<{
 }>()
 
 const comboboxDisabled = computed(() => !!props.disabled || !!props.readonly)
+const optionsButtonId = useId()
 
 const actionCount = computed(() => 1 + (props.showOpen ? 1 : 0) + (props.showClear ? 1 : 0))
 
@@ -218,6 +228,9 @@ const {
 
 const filteredItems = computed(() => {
   const q = query.value.trim().toLowerCase()
+  if (props.resultsFor !== undefined) {
+    return query.value.trim() === props.resultsFor ? props.items.slice(0, 50) : []
+  }
   if (!q) return props.items.slice(0, 50)
   return props.items
     .filter((item) => `${item.label} ${item.meta ?? ''}`.toLowerCase().includes(q))

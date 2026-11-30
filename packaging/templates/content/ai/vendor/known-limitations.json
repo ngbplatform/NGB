@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "limitations": [
+    {
+      "id": "documents.post-without-handler",
+      "status": "unsupported",
+      "baselineVersion": "3.3.0",
+      "targetVersion": "3.4.0",
+      "workflow": "Post a document without Accounting, OperationalRegisters or ReferenceRegisters handlers",
+      "observedError": "doc.posting.handler.not_configured",
+      "contracts": [
+        "NGB.Definitions.Documents.DocumentTypeDefinition",
+        "NGB.Definitions.Documents.Actions.IDocumentActionDefinitionsContributor",
+        "NGB.Application.Abstractions.Services.IDocumentActionDispatcher"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionHttpTests.cs",
+      "decision": "Preserve the public SDK lifecycle. Standard Post requires a registered handler, but that handler may intentionally produce no movements. Successful posting with empty effects and rejection of a missing handler are separate cases; no SDK change is required to support the former.",
+      "prohibitedWorkarounds": [
+        "Inventing register movements solely to permit a lifecycle transition",
+        "Writing a Posted status directly",
+        "Bypassing the authorized lifecycle dispatcher"
+      ]
+    },
+    {
+      "id": "documents.action-replay-authorization",
+      "status": "resolved",
+      "targetVersion": "3.4.0",
+      "workflow": "Return a completed document action result only to a currently authorized actor",
+      "observedError": "Earlier 3.4.0 candidates returned HTTP 200 on replay by an actor whose document GET returned HTTP 403.",
+      "contracts": [
+        "NGB.Application.Abstractions.Services.IDocumentActionDispatcher",
+        "NGB.Api.Controllers.DocumentControllerBase"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionLifecycleTests.cs",
+      "decision": "Corrected before 3.4.0 publication: completed replay refreshes current permissions, requires source View and action authorization, evaluates custom authorization with current facts, and checks View of any created document. It preserves the stored result without rerunning handlers, availability or expected-version checks. Keep the original denial regressions mandatory and preserve historical candidate failures. These fixtures supplied the original request and key; practical exploitability was not established.",
+      "prohibitedWorkarounds": [
+        "Treating a known idempotency key as authorization",
+        "Skipping the denied-replay regression or accepting HTTP 200 as its expected outcome",
+        "Changing document lifecycle or adding controller-specific bypasses to conceal the defect"
+      ]
+    },
+    {
+      "id": "search.general-journal-metadata",
+      "status": "resolved",
+      "targetVersion": "3.4.0",
+      "workflow": "Include built-in General Journal Entry in generic installed-definition document search",
+      "observedError": "Earlier 3.4.0 candidates: Generic lookup requires a display column absent from the built-in journal metadata; search returns documents in UnavailableSources with Truncated=true.",
+      "contracts": [
+        "NGB.Application.Abstractions.Services.INgbSearchService",
+        "NGB.Runtime.Documents.DocumentMetadataRuntimeExtensions",
+        "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDefinitionsContributor"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/SearchHttpTests.cs",
+      "decision": "Corrected before 3.4.0 publication: the registered search service routes authorized General Journal Entry metadata to IAuthorizedGeneralJournalEntryReadService, preserving bounded results and current permissions. Ordinary documents retain the generic lookup path. No journal metadata or storage columns are added. The original four-argument constructor remains available for existing callers; manually composed search services need the specialized-reader overload to include journals.",
+      "prohibitedWorkarounds": [
+        "Adding an invented display field to the built-in journal metadata or database",
+        "Suppressing UnavailableSources or claiming exhaustive document results",
+        "Bypassing current-user authorized readers"
+      ]
+    },
+    {
+      "id": "mcp.general-journal-detail",
+      "status": "resolved",
+      "targetVersion": "3.4.0",
+      "workflow": "Read built-in General Journal Entry detail metadata or record through MCP",
+      "observedError": "Earlier 3.4.0 candidates: ngb_get_metadata, ngb_get_record and compatibility fetch return internal_error because generic document metadata requires a display column absent from the built-in journal.",
+      "contracts": [
+        "NGB.Mcp.McpToolNames",
+        "NGB.Mcp.Tools.RecordRequest",
+        "NGB.Application.Abstractions.Services.IDocumentService",
+        "NGB.Runtime.Documents.DocumentMetadataRuntimeExtensions"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/McpBuiltInReadTests.cs",
+      "decision": "Corrected before 3.4.0 publication: metadata reads validate definitions without constructing a generic storage descriptor. MCP detail and compatibility fetch use the existing authorized specialized journal reader. Generic journal CRUD is not enabled; no schema or lifecycle changes are made.",
+      "prohibitedWorkarounds": [
+        "Adding a display field to SDK metadata or storage solely to satisfy MCP",
+        "Advertising a failed detail read as supported",
+        "Bypassing existing current-user journal authorization"
+      ]
+    },
+    {
+      "id": "reporting.composable-date-error-mapping",
+      "status": "resolved",
+      "targetVersion": "3.4.0",
+      "workflow": "Execute a PostgreSQL composable report with malformed from_utc or to_utc date text",
+      "observedError": "Earlier 3.4.0 candidates: The provider raises ngb.configuration.violation and the standard HTTP boundary returns 500 rather than a validation response of 400.",
+      "contracts": [
+        "NGB.Contracts.Reporting.ReportParameterMetadataDto",
+        "NGB.Application.Abstractions.Services.IAuthorizedReportReadService",
+        "NGB.PostgreSql.Reporting.PostgresReportPlanExecutor"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs",
+      "decision": "Corrected before 3.4.0 publication: invalid from_utc, to_utc and as_of_utc values raise report.layout.invalid with a parameter field path and HTTP 400. Dates use strict yyyy-MM-dd; inclusive upper dates must be earlier than 9999-12-31 so the exclusive next day is representable. Actual configuration failures retain their original classification.",
+      "prohibitedWorkarounds": [
+        "Claiming that date metadata guarantees a 400 response for malformed text",
+        "Mapping all configuration failures to validation failures"
+      ]
+    },
+    {
+      "id": "operational-registers.null-occurrence-cursor",
+      "status": "resolved",
+      "targetVersion": "3.4.0",
+      "workflow": "Start exact-date operational-register history with GetByOccurredAtCursorAsync and a null cursor",
+      "observedError": "Earlier 3.4.0 candidates: The default PostgreSQL provider returns SQLSTATE 42P08 (could not determine data type of parameter) for the first null-cursor request against an existing movements table.",
+      "contracts": [
+        "NGB.Persistence.OperationalRegisters.IOperationalRegisterMovementsQueryReader",
+        "NGB.OperationalRegisters.Contracts.OperationalRegisterOccurredAtCursor"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/OperationalRegisterDimensionPagingTests.cs",
+      "decision": "Corrected before 3.4.0 publication: PostgreSQL cursor parameters have explicit timestamptz/bigint casts. A null cursor starts the first bounded page; subsequent pages use the last displayed occurrence time and movement ID, preserving exact-date filters and ordering.",
+      "prohibitedWorkarounds": [
+        "Inventing a sentinel cursor before all possible records"
+      ]
+    },
+    {
+      "id": "documents.generic-save-concurrency",
+      "status": "unsupported",
+      "targetVersion": "3.4.0",
+      "workflow": "Reject a stale generic document Draft or catalog save using the version read by that editor",
+      "observedError": "Generic update accepts a payload without an expected-version token; a later stale save can overwrite a previously committed value. Advancing document action versions protects subsequent actions, not the save itself.",
+      "contracts": [
+        "NGB.Application.Abstractions.Services.IDocumentService",
+        "NGB.Application.Abstractions.Services.ICatalogService"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/DraftSaveBoundaryTests.cs",
+      "decision": "Keep the 3.4.0 request contracts. Full optimistic concurrency for generic saves is deferred to a separately designed major-release contract. Reload editor state after saving before issuing actions; do not claim that reloading prevents stale saves.",
+      "prohibitedWorkarounds": [
+        "Inventing an expectedVersion payload field that the server does not enforce",
+        "Claiming that an action-version increment rejects competing stale saves",
+        "Adding per-vertical shadow version tables or silently changing the write contract"
+      ]
+    },
+    {
+      "id": "documents.generic-date-binding",
+      "status": "unsupported",
+      "targetVersion": "3.4.0",
+      "workflow": "Bind an arbitrary generic document payload date to DocumentRecord.DateUtc and initial numbering",
+      "observedError": "Generic creation uses the current clock for the registry date. Updating a business date in payload does not update the registry date used by handlers reading DocumentRecord.DateUtc.",
+      "contracts": [
+        "NGB.Application.Abstractions.Services.IDocumentService",
+        "NGB.Runtime.Documents.IDocumentDraftService",
+        "NGB.Core.Documents.DocumentRecord"
+      ],
+      "evidence": "examples/equipment-inspection/EquipmentInspection.IntegrationTests/DraftSaveBoundaryTests.cs",
+      "decision": "Explicit date metadata and unified generic persistence are deferred to a separately designed major release. Trusted common-header workflows use the existing IDocumentDraftService contract. Do not infer a new interactive endpoint or automatically rewrite dates and numbers.",
+      "prohibitedWorkarounds": [
+        "Guessing the document date from a column name",
+        "Silently synchronizing registry dates in every vertical posting handler",
+        "Rewriting historical dates or document numbers during upgrade"
+      ]
+    }
+  ]
+}

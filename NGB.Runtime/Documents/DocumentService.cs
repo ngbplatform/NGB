@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using NGB.Accounting.Documents;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
 using NGB.Core.AuditLog;
@@ -76,7 +77,7 @@ public sealed class DocumentService(
     }
 
     public Task<DocumentTypeMetadataDto> GetTypeMetadataAsync(string documentType, CancellationToken ct)
-        => Task.FromResult(ToDto(GetModel(documentType).Meta));
+        => Task.FromResult(ToDto(GetValidatedMetadata(documentType).Meta));
 
     public async Task<PageResponseDto<DocumentDto>> GetPageAsync(
         string documentType,
@@ -413,6 +414,7 @@ public sealed class DocumentService(
             // Touch the common header row to update updated_at_utc.
             var now = _timeProvider.GetUtcNowDateTime();
             await documents.UpdateDraftHeaderAsync(id, locked.Number, locked.DateUtc, now, innerCt);
+            await documents.IncrementVersionAsync(id, now, innerCt);
 
             if (audit is not null && beforeAudit is not null)
             {
@@ -441,11 +443,13 @@ public sealed class DocumentService(
 
         await uow.ExecuteInUowTransactionAsync(async innerCt =>
         {
-            var locked = await documents.GetForUpdateAsync(id, innerCt);
-            if (locked is null)
+            // Check the immutable route identity without taking a row lock first.
+            // Draft deletion acquires the advisory lock, then reloads and locks the row.
+            var document = await documents.GetAsync(id, innerCt);
+            if (document is null)
                 return;
 
-            EnsureRouteOwnsDocument(documentType, model.Meta.TypeCode, locked);
+            EnsureRouteOwnsDocument(documentType, model.Meta.TypeCode, document);
 
             await drafts.DeleteDraftAsync(id, manageTransaction: false, ct: innerCt);
         }, ct);
@@ -1251,6 +1255,15 @@ public sealed class DocumentService(
 
     private DocumentModel GetModel(string documentType)
     {
+        var (meta, columns, amountField) = GetValidatedMetadata(documentType);
+        var head = meta.CreateHeadDescriptor();
+
+        return new DocumentModel(meta, columns, meta.ListFilters ?? [], head, amountField);
+    }
+
+    private (DocumentTypeMetadata Meta, IReadOnlyList<DocumentColumnMetadata> Columns, string? AmountField) GetValidatedMetadata(
+        string documentType)
+    {
         if (string.IsNullOrWhiteSpace(documentType))
             throw new NgbArgumentRequiredException(nameof(documentType));
 
@@ -1284,9 +1297,7 @@ public sealed class DocumentService(
             amountField = amountColumn.ColumnName;
         }
 
-        var head = meta.CreateHeadDescriptor();
-
-        return new DocumentModel(meta, columns, meta.ListFilters ?? [], head, amountField);
+        return (meta, columns, amountField);
     }
 
     private static IReadOnlyList<DocumentHeadValue> ParseAndValidateFields(
@@ -1573,7 +1584,9 @@ public sealed class DocumentService(
                     ComputedDisplay: meta.Presentation.ComputedDisplay,
                     HideSystemFieldsInEditor: meta.Presentation.HideSystemFieldsInEditor,
                     AmountField: amountField),
-            Capabilities: new DocumentCapabilitiesDto(SupportsActions: false));
+            Capabilities: new DocumentCapabilitiesDto(
+                CanUnpost: meta.TypeCode != AccountingDocumentTypeCodes.GeneralJournalEntry,
+                CanRepost: meta.TypeCode != AccountingDocumentTypeCodes.GeneralJournalEntry));
     }
 
     internal static string ToTitle(string code)

@@ -58,6 +58,7 @@ public sealed class PeriodClosingService(
     : IPeriodClosingService
 {
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
+
     public async Task CloseMonthAsync(DateOnly period, string closedBy, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(closedBy))
@@ -77,6 +78,11 @@ public sealed class PeriodClosingService(
         {
             try
             {
+                // Chain changes must serialize before taking month locks or reading prerequisites.
+                // Ordinary postings retain per-month concurrency; history extensions share the boundary guard.
+                await advisoryLocks.LockDocumentAsync(AccountingHistoryGuard.ChainLockId, innerCt);
+                await AccountingHistoryGuard.LockForPeriodChangeAsync(advisoryLocks, innerCt);
+
                 // CRITICAL CONCURRENCY GUARD:
                 // Lock the period for the duration of this transaction.
                 // Prevents races:
@@ -171,6 +177,8 @@ public sealed class PeriodClosingService(
         {
             try
             {
+                await advisoryLocks.LockDocumentAsync(AccountingHistoryGuard.ChainLockId, innerCt);
+                await AccountingHistoryGuard.LockForPeriodChangeAsync(advisoryLocks, innerCt);
                 await advisoryLocks.LockPeriodAsync(period, innerCt);
 
                 if (!await closedPeriodRepository.IsClosedAsync(period, innerCt))
@@ -250,6 +258,8 @@ public sealed class PeriodClosingService(
         {
             try
             {
+                await advisoryLocks.LockDocumentAsync(AccountingHistoryGuard.ChainLockId, innerCt);
+                await AccountingHistoryGuard.LockForPeriodChangeAsync(advisoryLocks, innerCt);
                 await advisoryLocks.LockPeriodAsync(fiscalYearEndPeriod, innerCt);
 
                 var postingRow = await TryGetFiscalYearPostingRowAsync(documentId, innerCt);
@@ -420,6 +430,9 @@ public sealed class PeriodClosingService(
         {
             try
             {
+                await advisoryLocks.LockDocumentAsync(AccountingHistoryGuard.ChainLockId, innerCt);
+                await AccountingHistoryGuard.LockForPeriodChangeAsync(advisoryLocks, innerCt);
+
                 // CRITICAL CONCURRENCY GUARD:
                 // Lock the full fiscal-year window [Jan..endPeriod] in ascending order.
                 // This keeps prerequisite reads stable while we evaluate them and serializes:

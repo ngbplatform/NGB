@@ -412,20 +412,32 @@ test('orchestrates document state, actions, extensions, navigation, and persiste
   await mocks.persistenceContext!.ensureDocumentMetadata('demo.invoice')
   expect(mocks.ensureDocumentType).toHaveBeenCalledWith('demo.invoice')
   await mocks.persistenceContext!.onCreated('new-document-id')
-  mocks.persistenceContext!.onSaved()
+  const refreshesBeforeSave = mocks.refreshDocumentActions.mock.calls.length
+  await mocks.persistenceContext!.onSaved()
+  expect(mocks.refreshDocumentActions).toHaveBeenCalledTimes(refreshesBeforeSave + 1)
   expect(onCreated).toHaveBeenCalledWith('new-document-id')
   expect(onSaved).toHaveBeenCalledOnce()
   expect(mocks.routerReplace).toHaveBeenCalledWith('/documents/demo.invoice/new-document-id')
 
+  const parts = { lines: { rows: [{ amount: 125 }] } }
   mocks.configuredArgs!.applyActionDocument({
     id: 'document-id',
     status: 2,
     isMarkedForDeletion: false,
-    payload: { fields: { memo: 'posted' } },
+    payload: { fields: { memo: 'posted' }, parts },
   })
   await nextTick()
+  parts.lines.rows[0].amount = 250
+  expect(mocks.persistenceContext!.partsModel.value).toEqual({ lines: { rows: [{ amount: 125 }] } })
   expect(onChanged).toHaveBeenCalled()
   expect(mocks.refreshDocumentActions).toHaveBeenCalled()
+
+  mocks.configuredArgs!.onCommandCompleted('Approve invoice')
+  expect(mocks.toastPush).toHaveBeenCalledWith({
+    title: 'Approve invoice',
+    message: 'Action completed.',
+    tone: 'success',
+  })
 
   mocks.persistenceContext!.docMeta.value = {
     documentType: 'demo.invoice',
@@ -505,6 +517,24 @@ test('keeps catalog lifecycle UI and creation navigation in the orchestration la
     save: expect.any(Function),
     toggleMarkForDeletion: expect.any(Function),
   }))
+  wrapper.unmount()
+})
+
+test('emits saved for an existing catalog item without refreshing document actions', async () => {
+  const wrapper = mount(NgbConfiguredEntityEditor, {
+    props: {
+      kind: 'catalog',
+      typeCode: 'demo.customer',
+      id: 'customer-id',
+      configuration: configuration(),
+    },
+  })
+  await nextTick()
+
+  await mocks.persistenceContext!.onSaved()
+
+  expect(wrapper.emitted('saved')).toEqual([[]])
+  expect(mocks.refreshDocumentActions).not.toHaveBeenCalled()
   wrapper.unmount()
 })
 
@@ -644,7 +674,10 @@ test('normalizes labels, saves dirty documents before posting, and handles refre
   mocks.persistenceContext!.model.value = { known: 'after' }
   await nextTick()
   expect((wrapper.vm as any).getIsDirty()).toBe(true)
-  expect(await mocks.configuredArgs!.beforeExecute('copy')).toBe(true)
+  expect(await mocks.configuredArgs!.beforeExecute('defer')).toBe(false)
+  expect(mocks.persistenceContext!.model.value).toEqual({ known: 'after' })
+  expect(mocks.shellProps!.displayedError?.summary).toContain('Save your changes')
+  expect(mocks.save).not.toHaveBeenCalled()
 
   mocks.save.mockImplementationOnce(async () => {
     mocks.persistenceContext!.setEditorError({ summary: 'Save failed', issues: [] })
@@ -653,6 +686,7 @@ test('normalizes labels, saves dirty documents before posting, and handles refre
   mocks.persistenceContext!.setEditorError(null)
   mocks.save.mockImplementationOnce(async () => mocks.persistenceContext!.resetInitialSnapshot())
   expect(await mocks.configuredArgs!.beforeExecute('post')).toEqual({ proceed: true, refreshState: true })
+  expect(await mocks.configuredArgs!.beforeExecute('defer')).toBe(true)
 
   mocks.refreshDocumentActions.mockRejectedValueOnce(new Error('Actions unavailable'))
   mocks.configuredArgs!.applyActionDocument({ id: 'document-id', status: 2, payload: undefined })
