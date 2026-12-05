@@ -80,7 +80,9 @@ public sealed class AssistantProjectionTests
 
         Assert.Equal(complete, types.TryGetProperty("typeCounts", out var counts));
         Assert.Equal(complete, summaries.TryGetProperty("count", out var count));
-        Assert.Equal(complete, summaries.GetProperty("inventory").GetString()!.StartsWith("Complete", StringComparison.Ordinal));
+        Assert.False(summaries.TryGetProperty("inventory", out _));
+        Assert.Equal(offset, summaries.GetProperty("offset").GetInt32());
+        Assert.Equal(hasMore, summaries.GetProperty("hasMore").GetBoolean());
         if (complete)
         {
             Assert.Equal(1, counts.GetProperty("catalog").GetInt32());

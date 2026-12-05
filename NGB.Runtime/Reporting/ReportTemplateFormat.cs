@@ -21,13 +21,13 @@ internal sealed class ReportTemplateFormat
         _styleCount = _baseStyles.Length;
         _bands = Enum.GetValues<ReportRowKind>()
             .ToDictionary(kind => kind, kind => template.Areas
-                .Single(x => x.Name == "Report" + kind).Rows
+                .Single(x => x.Name == OutputTemplateSyntax.ReportBand(kind)).Rows
                 .Single());
     }
 
     public OutputTemplate Template { get; }
     public XElement StyleSheet { get; }
-    public IReadOnlyList<TemplateRow> Heading => Template.Areas.Single(x => x.Name == "Header").Rows;
+    public IReadOnlyList<TemplateRow> Heading => Template.Areas.Single(x => x.Name == OutputTemplateSyntax.Header).Rows;
     public double Height(ReportRowKind kind) => _bands[kind].Height;
 
     public uint Style(ReportRowKind kind, string valueType)

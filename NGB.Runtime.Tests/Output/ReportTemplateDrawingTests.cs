@@ -98,19 +98,40 @@ public sealed partial class ReportTemplateWorkbookTests
         Assert.Throws<InvalidDataException>(() => book.Compile(OutputTemplateKind.ReportExport));
     }
 
-    [Fact]
-    public void A_document_logo_can_start_in_the_second_header_column()
+    [Theory]
+    [InlineData("B1", 1, 0)]
+    [InlineData("IV1", 255, 0)]
+    [InlineData("A4096", 0, 4095)]
+    public void A_document_logo_can_start_in_the_last_cell_of_the_header(string lastCell, int column, int row)
     {
         var book = Report();
         var drawing = AddLogo(book);
-        drawing.Descendants().Single(node => node.Name.LocalName == "col").Value = "1";
-        book.Worksheet.Descendants(Sheet + "c").Single(cell => (string?)cell.Attribute("r") == "B1").RemoveNodes();
+        var origin = drawing.Descendants().Single(node => node.Name.LocalName == "from");
+        origin.SetElementValue(origin.Name.Namespace + "col", column);
+        origin.SetElementValue(origin.Name.Namespace + "row", row);
+        book.Workbook.Element(Sheet + "definedNames")!.ReplaceNodes(Name("Header", $"A1:{lastCell}"));
+        book.Worksheet.Element(Sheet + "sheetData")!.RemoveNodes();
         book.ExtraParts["xl/drawings/brand.xml"] = Xml(drawing);
 
         var template = book.Compile(OutputTemplateKind.DocumentPrint);
-        var cell = template.Areas[0].Rows[0].Cells[1];
-        Assert.Equal(2, cell.Column);
+        var cell = template.Areas.Single().Rows[row].Cells[column];
+        Assert.Equal(column + 1, cell.Column);
         Assert.Equal("Brand mark", cell.Image!.Description);
+    }
+
+    [Theory]
+    [InlineData("col", 256)]
+    [InlineData("row", 4096)]
+    public void Rejects_an_image_origin_past_the_template_axis_limit(string axis, int position)
+    {
+        var book = Report();
+        var drawing = AddLogo(book);
+        var origin = drawing.Descendants().Single(node => node.Name.LocalName == "from");
+        origin.SetElementValue(origin.Name.Namespace + axis, position);
+        book.ExtraParts["xl/drawings/brand.xml"] = Xml(drawing);
+
+        var error = Assert.Throws<InvalidDataException>(() => book.Compile());
+        Assert.Equal("Invalid image origin.", error.Message);
     }
 
     [Theory]

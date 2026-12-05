@@ -1066,7 +1066,7 @@
       "NGB.Platform.AiAssistant.AspNetCore": {
         "type": "Transitive",
         "resolved": "3.5.0",
-        "contentHash": "c/AUkxDsavkUatMSgKnttadDa5zYwVB/3pXLVsGn96CIZn4yiX6+xvAoL36FBVjFLiOmHoTmR5wbwjn40CFE0A==",
+        "contentHash": "gzCB//zBKPCUd7NV8wzgxwCfNfnT2kDbuqnDnlcafMMch76Ip+4uL0UKWGITPc1rFynuhJ38YeMo2DNadzQknQ==",
         "dependencies": {
           "ModelContextProtocol": "2.3.1",
           "NGB.Platform.AiAssistant": "3.5.0",
@@ -1189,7 +1189,7 @@
       "NGB.Platform.Core": {
         "type": "Transitive",
         "resolved": "3.5.0",
-        "contentHash": "yf+XhEEoITTbujMlvvX8L7oF8+zs3EnCerIvGNjdMhP0avLT6GWGmNPEDzfC96CHHbw9q5ftYrZcvvRjNSLzPg==",
+        "contentHash": "h5RXAGLF5gEKwBs7C5G7h/iM+AgoKvhSHH6Es/v0YHpnbZO50EtXCzusDl6/LdUrHl8HYfgU26/8p92XWnNyeQ==",
         "dependencies": {
           "NGB.Platform.Tools": "3.5.0"
         }
@@ -1329,7 +1329,7 @@
       "NGB.Platform.Runtime": {
         "type": "Transitive",
         "resolved": "3.5.0",
-        "contentHash": "I0eN9HruieYUE91DLRpzuSG4cCxHgiVGDMVKIKBYow86IZvQIsnOv8DAZaFZd4AZFEmPR8/0beAZERJSstA1rg==",
+        "contentHash": "8adZWBCrAVRqWm5A339BtsWkL/eFOlpzfBR3zvptbV3VACEyofKIxTS++ScouD7wvB/L3ha/2JCFZsxAcCx42Q==",
         "dependencies": {
           "Microsoft.Extensions.Caching.Memory": "10.0.14",
           "Microsoft.Extensions.Configuration": "10.0.14",

@@ -24,6 +24,7 @@ public static class NgbPermissionActions
     public const string Repost = StandardDocumentActionCodes.RepostValue;
     public const string ViewEffects = StandardDocumentActionCodes.ViewEffectsValue;
     public const string ViewFlow = StandardDocumentActionCodes.ViewFlowValue;
+    public const string ViewWhereUsed = StandardDocumentActionCodes.ViewWhereUsedValue;
     public const string ViewAudit = StandardDocumentActionCodes.ViewAuditValue;
     public const string Print = StandardDocumentActionCodes.PrintValue;
 

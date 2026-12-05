@@ -6,6 +6,7 @@ using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Reporting;
 using NGB.Contracts.Security;
 using NGB.Core.AuditLog;
+using NGB.Core.Documents.Actions;
 using NGB.Core.Security;
 using NGB.Metadata.Catalogs.Hybrid;
 using NGB.Metadata.Catalogs.Storage;
@@ -184,6 +185,7 @@ public sealed class SecuritySurfaceFullCoverageTests
             .GetDefinitionsAsync(default);
 
         metadata.Should().HaveCount(30 + 16);
+        StandardDocumentActionCodes.ViewWhereUsed.Value.Should().Be(NgbPermissionActions.ViewWhereUsed);
         metadata.Where(x => x.ActionCode == NgbPermissionActions.ViewWhereUsed).Should().HaveCount(4);
         metadata.First().ResourceCode.Should().Be("a-document");
         metadata.Should().Contain(x => x.DisplayName == "Z catalog: View Audit");

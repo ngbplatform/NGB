@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Core",
   "version": "3.5.0",
-  "packageSha256": "4a92c730217b48582b38e678283796c5c537e8d8a8cb2e87b036c064b1a75ea0",
+  "packageSha256": "1829a9247786ae3665ff8eed06a5aaa78f2a0f0f933da24efa971b155a76836e",
   "assembly": {
     "name": "NGB.Core",
     "version": "3.0.0.0",
-    "sha256": "a319d96c8cf82acefc657da968c43da2725c64fbdc461a0a41b434ff9b2f0c5a"
+    "sha256": "2f56fd575383e92fded9d99ec0e46769dd4de8ec2f1a5f5d96b821f0938745a2"
   },
-  "contractSha256": "55d8d05bde364cd194f7b9bda0f9f93133f39d640e2423f98e4b7b4393d8cdb6",
+  "contractSha256": "91dc14b8981f0df7edb1cbb4e5bc2b96185710201a342d9356682aff857c1144",
   "types": [
     {
       "name": "NGB.Core.AuditLog.AuditEntityKind",
@@ -506,7 +506,7 @@
     {
       "name": "NGB.Core.Documents.Actions.StandardDocumentActionCodes",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "8c5350244fab527cbc6c87c84e6b79ccde20cbb9dbe711a6323f9cb64632a266",
+      "contractSha256": "35f6c23a38202bc7a398cbbdcb1e93a69f608911c2168a25fdbc99a8552a6b3b",
       "methods": [],
       "fields": [
         "MarkForDeletion",
@@ -526,7 +526,9 @@
         "ViewEffects",
         "ViewEffectsValue",
         "ViewFlow",
-        "ViewFlowValue"
+        "ViewFlowValue",
+        "ViewWhereUsed",
+        "ViewWhereUsedValue"
       ]
     },
     {

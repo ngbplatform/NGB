@@ -2,6 +2,8 @@ using System.Runtime.CompilerServices;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Reporting;
 using NGB.Persistence.Reporting;
+using NGB.Definitions;
+using NGB.Runtime.Output;
 using NGB.Runtime.Reporting.Streaming;
 using NGB.Tools.Exceptions;
 
@@ -17,6 +19,27 @@ public sealed class ReportDownloadService(
     IStreamingReportExportService exporter)
     : IReportDownloadService
 {
+    private const string ParameterSeparator = "  ·  ";
+
+    private readonly OutputTemplateRegistry? _templates;
+    private readonly ReportXlsxExportService? _templateWriter;
+
+    public ReportDownloadService(
+        IEnumerable<IStreamingReportExecutor> executors,
+        IReportDefinitionProvider definitions,
+        IReportLayoutValidator validator,
+        ReportVariantRequestResolver variants,
+        ReportFilterScopeExpander filters,
+        IReportReadSession session,
+        IStreamingReportExportService exporter,
+        OutputTemplateRegistry templates,
+        ReportXlsxExportService templateWriter)
+        : this(executors, definitions, validator, variants, filters, session, exporter)
+    {
+        _templates = templates;
+        _templateWriter = templateWriter;
+    }
+
     public async Task<IReportDownload> PrepareAsync(
         string reportCode,
         ReportExportRequestDto request,
@@ -34,7 +57,7 @@ public sealed class ReportDownloadService(
         execution = await filters.ExpandAsync(new(definition), ReportEngine.NormalizeRequestMaps(execution), ct);
 
         var executor = executors.SingleOrDefault(x => string.Equals(x.ReportCode, reportCode, StringComparison.OrdinalIgnoreCase))
-            ?? executors.Single(x => x.ReportCode == "*");
+            ?? executors.Single(x => x.ReportCode == PlannedReportStreamingExecutor.FallbackReportCode);
 
         var prepared = executor.Prepare(definition, execution with
         {
@@ -51,7 +74,8 @@ public sealed class ReportDownloadService(
         }
         catch
         {
-            lifetime.Dispose(); throw;
+            lifetime.Dispose();
+            throw;
         }
         
         var rows = executor.ReadAsync(prepared, lifetime.Token).GetAsyncEnumerator(lifetime.Token);
@@ -60,7 +84,27 @@ public sealed class ReportDownloadService(
         {
             // Establish the schema and surface validation/query errors before HTTP headers are sent.
             var hasFirst = await rows.MoveNextAsync();
-            return new Download(executor.Template(prepared), rows, hasFirst, session, exporter, lifetime);
+            var sheet = executor.Template(prepared);
+            var output = _templates?.Find(OutputTemplateKind.ReportExport, reportCode);
+
+            if (output is not null)
+            {
+                if (sheet.Columns.Count is 0 or > XlsxFormat.MaxWorksheetColumns)
+                    throw new NgbInvariantViolationException("Report exceeds the worksheet column limits.");
+
+                if (definition.Mode == ReportExecutionMode.Composable && execution.Parameters is { Count: > 0 } values)
+                {
+                    var labels = (definition.Parameters ?? [])
+                        .Where(parameter => values.ContainsKey(parameter.Code))
+                        .Select(parameter => $"{parameter.Label ?? parameter.Code}: {values[parameter.Code]}");
+
+                    var subtitle = string.Join(ParameterSeparator, labels);
+                    if (subtitle.Length > 0)
+                        sheet = sheet with { Meta = (sheet.Meta ?? new()) with { Subtitle = subtitle } };
+                }
+            }
+
+            return new Download(sheet, rows, hasFirst, session, exporter, lifetime, output, _templateWriter);
         }
         catch
         {
@@ -88,7 +132,10 @@ public sealed class ReportDownloadService(
         IAsyncEnumerator<ReportRowWrite> rows,
         bool hasFirst,
         IReportReadSession session,
-        IStreamingReportExportService exporter, CancellationTokenSource lifetime)
+        IStreamingReportExportService exporter,
+        CancellationTokenSource lifetime,
+        OutputTemplate? output,
+        ReportXlsxExportService? templateWriter)
         : IReportDownload
     {
         private bool _written;
@@ -106,7 +153,20 @@ public sealed class ReportDownloadService(
             _written = true;
 
             await using var registration = ct.Register(lifetime.Cancel);
-            await exporter.WriteXlsxAsync(destination, template, ReadRows(lifetime.Token), lifetime.Token);
+            if (output is null)
+            {
+                await exporter.WriteXlsxAsync(destination, template, ReadRows(lifetime.Token), lifetime.Token);
+            }
+            else
+            {
+                await templateWriter!.WriteXlsxAsync(
+                    destination,
+                    template,
+                    ReadRows(lifetime.Token),
+                    XlsxFormat.MaxWorksheetRows,
+                    lifetime.Token,
+                    new ReportTemplateFormat(output));
+            }
         }
 
         private async IAsyncEnumerable<ReportSheetRowDto> ReadRows([EnumeratorCancellation] CancellationToken ct)

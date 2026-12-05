@@ -18,7 +18,7 @@ public sealed class PlannedReportStreamingExecutor(
     TimeProvider timeProvider)
     : IStreamingReportExecutor
 {
-    public string ReportCode => "*";
+    public string ReportCode => FallbackReportCode;
     private sealed record Input(ReportDefinitionDto Definition, ReportExecutionRequestDto Request);
     private ReportSheetDto? _template;
 
@@ -143,4 +143,6 @@ public sealed class PlannedReportStreamingExecutor(
             }
         }
     }
+
+    internal const string FallbackReportCode = "*";
 }
