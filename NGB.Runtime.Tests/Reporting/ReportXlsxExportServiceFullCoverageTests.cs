@@ -148,6 +148,50 @@ public sealed class ReportXlsxExportServiceFullCoverageTests
             .Single(x => x.Name.LocalName == "sheet").Attribute("name")!.Value.Should().Be("Meta title");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Buffered_and_streaming_exports_write_equivalent_workbook_metadata_and_cells(bool groupedHeader)
+    {
+        var exporter = new ReportXlsxExportService(new FixedTimeProvider(DateTimeOffset.UnixEpoch));
+        var sheet = new ReportSheetDto(
+            [new("qty", "Quantity", "decimal"), new("date", "Date", "date")],
+            [
+                Row(ReportRowKind.Detail, Cell("decimal", "42.25"), Cell("date", "2026-01-02")),
+                Row(ReportRowKind.Group, new ReportCellDto(Display: "2026-01-02", ValueType: "date", ColSpan: 2))
+            ],
+            new(Title: "Today's report"),
+            HeaderRows: groupedHeader ? [Row(ReportRowKind.Header, new ReportCellDto(Display: "Activity", ColSpan: 2))] : []);
+        var buffered = await exporter.ExportXlsxAsync(sheet, null, default);
+        using var stream = new MemoryStream();
+        await exporter.WriteXlsxAsync(stream, sheet, sheet.Rows.ToAsyncEnumerable(), default);
+        stream.Position = 0;
+
+        using var bufferedArchive = new ZipArchive(new MemoryStream(buffered));
+        using var streamingArchive = new ZipArchive(stream);
+        var parts = bufferedArchive.Entries.Select(entry => entry.FullName).Order().ToArray();
+        Assert.Equal(parts, streamingArchive.Entries.Select(entry => entry.FullName).Order());
+        foreach (var part in parts)
+        {
+            var expected = ReadXml(bufferedArchive, part);
+            var actual = ReadXml(streamingArchive, part);
+            if (part == "xl/worksheets/sheet1.xml")
+            {
+                XNamespace sheetNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+                Assert.True(XNode.DeepEquals(expected.Root!.Element(sheetNamespace + "sheetData"),
+                    actual.Root!.Element(sheetNamespace + "sheetData")), part);
+                var ranges = actual.Descendants(sheetNamespace + "mergeCell").Attributes("ref").Select(attribute => attribute.Value);
+                Assert.Equal(groupedHeader ? ["A1:B1", "A3:B3"] : new[] { "A3:B3" }, ranges);
+                var group = actual.Descendants(sheetNamespace + "c").Single(cell => (string?)cell.Attribute("r") == "A3");
+                Assert.Equal("11", (string?)group.Attribute("s"));
+            }
+            else
+            {
+                Assert.True(XNode.DeepEquals(expected, actual), part);
+            }
+        }
+    }
+
     private static ReportSheetDto EmptySheet() => new([], []);
 
     private static ReportSheetRowDto Row(ReportRowKind kind, params ReportCellDto[] cells)

@@ -1,5 +1,13 @@
 namespace NGB.Contracts.BusinessObjects;
 
+public static class ReferenceUsageLimits
+{
+    public const int MinPageSize = 1;
+    public const int DefaultPageSize = 25;
+    public const int MaxPageSize = 100;
+    public const int MaxCursorLength = 4096;
+}
+
 public sealed record ReferenceUsageLocation(string Label, long Occurrences);
 
 public sealed record ReferenceUsageItem(

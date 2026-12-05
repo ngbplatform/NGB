@@ -14,8 +14,6 @@ internal sealed class OutputTemplatePackage
     private const int MaxXmlCharacters = 2_097_152;
     private const int MaxXmlDepth = 32;
     private const int MaxPngBytes = 512 * 1024;
-    private const string RelationshipsDirectory = "_rels/";
-    private const string RelationshipsExtension = ".rels";
 
     internal static readonly XNamespace Sheet = XlsxFormat.Spreadsheet;
     internal static readonly XNamespace Office = XlsxFormat.OfficeRelationships;
@@ -24,7 +22,8 @@ internal sealed class OutputTemplatePackage
 
     private static readonly FrozenSet<string> AllowedRelationships = new[]
         {
-            "officeDocument", "worksheet", "styles", "sharedStrings", "theme", "extended-properties", "drawing", "image"
+            "officeDocument", "worksheet", "styles", "sharedStrings", "theme", "extended-properties",
+            XlsxFormat.DrawingRelationship, XlsxFormat.ImageRelationship
         }
         .Select(name => Office.NamespaceName + "/" + name)
         .Append(Package.NamespaceName + "/metadata/core-properties")
@@ -67,7 +66,7 @@ internal sealed class OutputTemplatePackage
             }
 
             if (!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
-                && !path.EndsWith(RelationshipsExtension, StringComparison.OrdinalIgnoreCase))
+                && !path.EndsWith(XlsxFormat.RelationshipsExtension, StringComparison.OrdinalIgnoreCase))
             {
                 throw Invalid("Unsupported workbook part.");
             }
@@ -93,7 +92,7 @@ internal sealed class OutputTemplatePackage
             _parts.Add(path, XElement.Load(content));
         }
 
-        foreach (var (path, xml) in _parts.Where(part => part.Key.EndsWith(RelationshipsExtension, StringComparison.OrdinalIgnoreCase)))
+        foreach (var (path, xml) in _parts.Where(part => part.Key.EndsWith(XlsxFormat.RelationshipsExtension, StringComparison.OrdinalIgnoreCase)))
         {
             if (xml.Name != Package + "Relationships")
                 throw Invalid("Invalid workbook relationships.");
@@ -176,8 +175,7 @@ internal sealed class OutputTemplatePackage
 
     public string Related(string owner, string kind, string? id = null)
     {
-        var slash = owner.LastIndexOf('/') + 1;
-        var relPath = owner[..slash] + RelationshipsDirectory + owner[slash..] + RelationshipsExtension;
+        var relPath = XlsxFormat.RelationshipsPath(owner);
         var relationship = Part(relPath).Elements(Package + "Relationship")
             .Single(x => (string?)x.Attribute("Type") == Office.NamespaceName + "/" + kind
                 && (id is null || (string?)x.Attribute("Id") == id));
@@ -190,7 +188,7 @@ internal sealed class OutputTemplatePackage
         if (target.Length == 0 || target.Contains(':') || target.Contains('\\') || target.Contains('%') || target.StartsWith("//"))
             throw Invalid("Invalid workbook relationship target.");
 
-        var separator = relationships.LastIndexOf(RelationshipsDirectory, StringComparison.Ordinal);
+        var separator = relationships.LastIndexOf(XlsxFormat.RelationshipsDirectory, StringComparison.Ordinal);
         if (separator < 0)
             throw Invalid("Invalid workbook relationship location.");
 

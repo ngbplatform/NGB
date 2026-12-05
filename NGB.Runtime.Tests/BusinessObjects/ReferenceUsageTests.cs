@@ -29,6 +29,26 @@ public sealed class ReferenceUsageTests
     }
 
     [Theory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Inclusive_query_limits_allow_the_reader_to_continue_from_a_valid_cursor(int limit)
+    {
+        var user = new PermissionSnapshot(null, "admin", true, true, true, 0, []);
+        var search = new string('a', 256);
+        var scope = OpaqueCursorCodec.BuildKind("where-used", Target.Kind.ToString(), Target.TypeCode,
+            Target.Id.ToString("N"), search, user.AccessCacheKey);
+        var source = new BusinessObjectRef(BusinessObjectKind.Document, "invoice", Guid.NewGuid());
+        var cursor = OpaqueCursorCodec.Encode(scope, source).PadRight(4096);
+        var page = new ReferenceUsagePage([], null);
+        var reader = new Mock<IReferenceUsageReader>(MockBehavior.Strict);
+        reader.Setup(x => x.ReadAsync(Target.Id, It.IsAny<IReadOnlyList<ReferenceUsageSource>>(),
+            source, search, limit + 1, default)).ReturnsAsync(page);
+
+        Assert.Same(page, await CreateService(user, reader.Object).GetAsync(Target, search, limit, cursor, default));
+        reader.VerifyAll();
+    }
+
+    [Theory]
     [InlineData((BusinessObjectKind)99, "order", false)]
     [InlineData(BusinessObjectKind.Document, "order", true)]
     [InlineData(BusinessObjectKind.CatalogItem, " ", false)]
@@ -37,6 +57,21 @@ public sealed class ReferenceUsageTests
     {
         var target = new BusinessObjectRef(kind, code ?? new string('x', 201), emptyId ? Guid.Empty : Guid.NewGuid());
         await Assert.ThrowsAsync<NgbArgumentInvalidException>(() => CreateService().GetAsync(target, null, 1, null, default));
+    }
+
+    [Fact]
+    public async Task Catalog_target_requires_where_used_permission_before_reading_any_references()
+    {
+        var target = new BusinessObjectRef(BusinessObjectKind.CatalogItem, "warehouse", Guid.NewGuid());
+        var access = new Mock<INgbAccessChecker>(MockBehavior.Strict);
+        access.Setup(x => x.RequireAsync("catalog", "warehouse", "view_where_used", default))
+            .ThrowsAsync(new UnauthorizedAccessException());
+        var service = new ReferenceUsageService(
+            new Mock<IBusinessObjectResolver>(MockBehavior.Strict).Object, access.Object,
+            new(Definitions().Build()), new Mock<IReferenceUsageReader>(MockBehavior.Strict).Object);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.GetAsync(target, null, 25, null, default));
+        access.VerifyAll();
     }
 
     [Theory]
@@ -80,7 +115,7 @@ public sealed class ReferenceUsageTests
         Assert.Empty(index.Get(new(BusinessObjectKind.CatalogItem, "order", Target.Id)));
     }
 
-    private static ReferenceUsageService CreateService(PermissionSnapshot? snapshot = null)
+    private static ReferenceUsageService CreateService(PermissionSnapshot? snapshot = null, IReferenceUsageReader? reader = null)
     {
         var resolver = new Mock<IBusinessObjectResolver>(MockBehavior.Strict);
         var access = new Mock<INgbAccessChecker>(MockBehavior.Strict);
@@ -91,8 +126,8 @@ public sealed class ReferenceUsageTests
             access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(snapshot);
         }
 
-        var reader = new Mock<IReferenceUsageReader>(MockBehavior.Strict);
-        return new(resolver.Object, access.Object, new(Definitions().Build()), reader.Object);
+        return new(resolver.Object, access.Object, new(Definitions().Build()),
+            reader ?? new Mock<IReferenceUsageReader>(MockBehavior.Strict).Object);
     }
 
     private static DefinitionsBuilder Definitions()

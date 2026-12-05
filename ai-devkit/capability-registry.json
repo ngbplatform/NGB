@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "3.5.0",
-  "surfaceSha256": "f4d9615bb820942ff3a0c79af875ae541abd0909d28b4656f0e45242a86c6c31",
+  "surfaceSha256": "67a9efd34089379b2b24e051fe23b0abf478e4c37baf184ba8c966235b308371",
   "capabilities": [
     {
       "id": "accounting.account-card",
@@ -98,7 +98,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "989bd6d25d65ef3ff4fadd66ab1278169a48ed0864d7163636c8e275d240dddf",
+          "sha256": "9a808e0eaff68ed46c437dd694a50ba7caa4b7130a5100dbcd75ca3252ff28c8",
           "members": [
             "GetChartOfAccountsPageAsync",
             "GetChartOfAccountsMetadataAsync",
@@ -171,7 +171,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "989bd6d25d65ef3ff4fadd66ab1278169a48ed0864d7163636c8e275d240dddf",
+          "sha256": "9a808e0eaff68ed46c437dd694a50ba7caa4b7130a5100dbcd75ca3252ff28c8",
           "members": [
             "GetChartOfAccountsMetadataAsync",
             "CreateChartOfAccountAsync",
@@ -238,7 +238,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "989bd6d25d65ef3ff4fadd66ab1278169a48ed0864d7163636c8e275d240dddf",
+          "sha256": "9a808e0eaff68ed46c437dd694a50ba7caa4b7130a5100dbcd75ca3252ff28c8",
           "members": [
             "GetChartOfAccountsPageAsync",
             "CreateChartOfAccountAsync"
@@ -475,7 +475,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Accounts.IChartOfAccountsManagementService",
-          "sha256": "acc09f8ea82e279aaa75c83364a7d555d30fe53a2c7a5dc2a9dd6c8ee60c592f",
+          "sha256": "7810b0c0d100f8c06bc783fbcf4bd1e169caa0d3e2d6cdd1792ab4b29e780843",
           "members": [
             "CreateAsync",
             "UpdateAsync"
@@ -483,7 +483,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Accounts.IChartOfAccountsAdminService",
-          "sha256": "046563f8644b8a2113dc23e7d714ef2bdd9d238ea82e546fbe04b23a3a1e3ffc",
+          "sha256": "c3d76bc0279df9e68c2ec0529efbd26b5da090e4595e58f2a5f6bf646cd14823",
           "members": [
             "GetAsync",
             "GetByIdAsync"
@@ -1619,7 +1619,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Maintenance.IAccountingRebuildService",
-          "sha256": "94230cf2e5fe4b9bd5400c1e2a48b69b2fb1f7c2356db949ae0dee62603101c4",
+          "sha256": "186df06cf0ad61669db928e508b912a8f5c065873a60f27f2522adadf45903bd",
           "members": []
         }
       ],
@@ -2443,7 +2443,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.DependencyInjection.RuntimeServiceCollectionExtensions",
-          "sha256": "7f2488c3447cb698d087230bfd49e09530a7861c50679f543cec6c8e7bdec0fc",
+          "sha256": "81c97364630e972a7e82621ee8be72f08b9c3cdbddc9cf9b671ac0dc50c6b433",
           "members": [
             "AddNgbRuntimeAuthorization"
           ]
@@ -2503,7 +2503,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.DependencyInjection.RuntimeServiceCollectionExtensions",
-          "sha256": "7f2488c3447cb698d087230bfd49e09530a7861c50679f543cec6c8e7bdec0fc",
+          "sha256": "81c97364630e972a7e82621ee8be72f08b9c3cdbddc9cf9b671ac0dc50c6b433",
           "members": [
             "AddNgbRuntime"
           ]
@@ -2667,7 +2667,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "989bd6d25d65ef3ff4fadd66ab1278169a48ed0864d7163636c8e275d240dddf",
+          "sha256": "9a808e0eaff68ed46c437dd694a50ba7caa4b7130a5100dbcd75ca3252ff28c8",
           "members": [
             "GetMainMenuAsync"
           ]
@@ -4621,7 +4621,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminMaintenanceService",
-          "sha256": "4587d398bf7fc61d62aba60743e768fa297dfb900b378418db5e352cb3fc9b5a",
+          "sha256": "07b97ccaa015abf043472a41ca003271bfc39700c0be6c87f3cc0b44b23dfc07",
           "members": [
             "FinalizeDirtyAsync"
           ]
@@ -5551,7 +5551,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentDraftBatchService",
-          "sha256": "a45388901093a1279d31895bfbbc0178a606f177e2a3bbc7f17b031741409ede",
+          "sha256": "5a2581ceca8bde68e0f5122d861e216257683cff52b9155a51e205f2a9ac4c53",
           "members": []
         }
       ],
@@ -6559,7 +6559,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentRelationshipBatchService",
-          "sha256": "606bd0bbf8f888cb8f2e5f33163e8dfccf33a52f800d2fc7780762c640b6f054",
+          "sha256": "4bf707dc27c8b94ec6a11893a64aa6a1f695ce05c70efd1bd5a0aa96805a517b",
           "members": []
         }
       ],
@@ -7313,7 +7313,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.IGeneralJournalEntryFacade",
-          "sha256": "0a49f75f8e86a2b4beab2333cf5ec9cfb931c7872198339b08da840477c0d776",
+          "sha256": "0248e5ad849aaf67dac16c97bd48696af8735713f2a151e5eb4eba276fd8d6a8",
           "members": [
             "CreateAndPostApprovedAsync"
           ]
@@ -9346,7 +9346,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterReadService",
-          "sha256": "d6ccccd322466ffed44cc6f078d25906a912b34bfa2db96e2c0631b48252e32b",
+          "sha256": "b567347516a142d75a6bf1b6881535ce1b02301b6376ab382a3ca8930a808bab",
           "members": [
             "GetBalancesPageAsync"
           ]
@@ -9395,7 +9395,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminEndpoint",
-          "sha256": "0463e0a4c08985dc91d7e645c50532a71a6b8dcf20a1b3424ec12867f59d45e2",
+          "sha256": "f9cb6ac49eebd9431870bf05b41beaae53713b4ec810841b38dd8fbfa5dab633",
           "members": [
             "GetBlockedFinalizationsByIdAsync",
             "GetBlockedFinalizationsAcrossAllAsync",
@@ -9444,7 +9444,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterManagementService",
-          "sha256": "851a18f492f8fdf08ee9edbd1bd1e5df48173d8ba02425d842d2e23b80a8e8fb",
+          "sha256": "15daff7531ef0516722205d2339a1d82b3c687001f307307b558d76dd74608d5",
           "members": [
             "UpsertAsync",
             "ReplaceResourcesAsync",
@@ -9494,17 +9494,17 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterMonthProjector",
-          "sha256": "9a6760a8be25c577900dd7d399e912368228476e8defc26d812b80bb66f918af",
+          "sha256": "c841c3745c0ebb882d0e58df44e144a2b8987ff0e6ccb705a527bffdec1fbe86",
           "members": []
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.OperationalRegisterMonthProjectionContext",
-          "sha256": "466d5bd28f0dea6a9f01bf4822aa330f94f177ff4d6fc31f694752ed30bd89bf",
+          "sha256": "d96a72340f6c6a6f01604f110f2d0123dfcef577ffe1b42e46c2c3316becc4a8",
           "members": []
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterDefaultMonthProjector",
-          "sha256": "6028a2d1c738994aded11f887eb5e9adf29a8d66af9dac3fb0771471e460eb8f",
+          "sha256": "8cd44ece2aec1690b9a24a7fa971e8db154fde7ed7b5e79d2e9dc7181bc1f7e0",
           "members": []
         }
       ],
@@ -9719,7 +9719,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminMaintenanceService",
-          "sha256": "4587d398bf7fc61d62aba60743e768fa297dfb900b378418db5e352cb3fc9b5a",
+          "sha256": "07b97ccaa015abf043472a41ca003271bfc39700c0be6c87f3cc0b44b23dfc07",
           "members": [
             "EnsurePhysicalSchemaByIdAsync",
             "FinalizeRegisterDirtyAsync"
@@ -9769,7 +9769,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminEndpoint",
-          "sha256": "0463e0a4c08985dc91d7e645c50532a71a6b8dcf20a1b3424ec12867f59d45e2",
+          "sha256": "f9cb6ac49eebd9431870bf05b41beaae53713b4ec810841b38dd8fbfa5dab633",
           "members": [
             "GetFinalizationAsync",
             "GetDirtyFinalizationsByIdAsync",
@@ -9821,7 +9821,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterReadService",
-          "sha256": "d6ccccd322466ffed44cc6f078d25906a912b34bfa2db96e2c0631b48252e32b",
+          "sha256": "b567347516a142d75a6bf1b6881535ce1b02301b6376ab382a3ca8930a808bab",
           "members": [
             "GetMovementsPageAsync"
           ]
@@ -9920,7 +9920,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminEndpoint",
-          "sha256": "0463e0a4c08985dc91d7e645c50532a71a6b8dcf20a1b3424ec12867f59d45e2",
+          "sha256": "f9cb6ac49eebd9431870bf05b41beaae53713b4ec810841b38dd8fbfa5dab633",
           "members": [
             "GetListAsync",
             "GetDetailsByIdAsync",
@@ -10101,7 +10101,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterReadService",
-          "sha256": "d6ccccd322466ffed44cc6f078d25906a912b34bfa2db96e2c0631b48252e32b",
+          "sha256": "b567347516a142d75a6bf1b6881535ce1b02301b6376ab382a3ca8930a808bab",
           "members": [
             "GetTurnoversPageAsync"
           ]
@@ -10418,7 +10418,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterManagementService",
-          "sha256": "22e9a7664d239f2b3e54da6689231d223a1fd1990d69df1379bbeb361b004eb8",
+          "sha256": "455f927618ec451f625c3a186744efd66da495c007e1433aa2efc165254e33ea",
           "members": [
             "UpsertAsync",
             "ReplaceFieldsAsync",
@@ -10468,7 +10468,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterReadService",
-          "sha256": "36cb95385117101e4a8a45f7740bf6b9bbfe46669ffde24caa25a2a2488e66d3",
+          "sha256": "36fe439e0e7bf47a923e9de7d482eeb9f2f89bd6fdbec269302264a3c1197088",
           "members": [
             "GetKeyHistoryAsync"
           ]
@@ -10517,7 +10517,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterReadService",
-          "sha256": "36cb95385117101e4a8a45f7740bf6b9bbfe46669ffde24caa25a2a2488e66d3",
+          "sha256": "36fe439e0e7bf47a923e9de7d482eeb9f2f89bd6fdbec269302264a3c1197088",
           "members": [
             "SliceLastAllPageAsync",
             "SliceLastAllFilteredPageAsync",
@@ -10526,7 +10526,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterSlicePage`1",
-          "sha256": "b8eb1a998243eebe674bdf455239ea8e260c389c47d32de0ad1e2cafd69421fb",
+          "sha256": "bb1e76f9b8df485bc84c4bfe8c7b7b8a9b001bd07c568ab46dea523c5e4e3d4f",
           "members": []
         }
       ],
@@ -10574,7 +10574,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterIndependentWriteService",
-          "sha256": "599bd388e504831dff85270d2df983bd645b23c523970de0a2c39c22a307c4ec",
+          "sha256": "c12c4710023e6d1805a69c3117b27967d1a0303fab09df0ff0cd3d6229d2e178",
           "members": [
             "UpsertAsync",
             "TombstoneAsync"
@@ -10633,7 +10633,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterIndependentWriteService",
-          "sha256": "599bd388e504831dff85270d2df983bd645b23c523970de0a2c39c22a307c4ec",
+          "sha256": "c12c4710023e6d1805a69c3117b27967d1a0303fab09df0ff0cd3d6229d2e178",
           "members": [
             "UpsertAsync",
             "UpsertByDimensionSetIdAsync",
@@ -10643,7 +10643,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterWriteResult",
-          "sha256": "34ce395c9acc2d54e1a7a272a40e6e3b3bbb5341dc383a88762a660f8c93af6d",
+          "sha256": "1c3e77b71e5e645316d14a91dd7c9874af8ccc65b8ecee9cc1dda24fa47209f8",
           "members": []
         }
       ],
@@ -10690,7 +10690,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterReadService",
-          "sha256": "36cb95385117101e4a8a45f7740bf6b9bbfe46669ffde24caa25a2a2488e66d3",
+          "sha256": "36fe439e0e7bf47a923e9de7d482eeb9f2f89bd6fdbec269302264a3c1197088",
           "members": [
             "SliceLastAllFilteredPageAsync"
           ]
@@ -10739,7 +10739,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterReadService",
-          "sha256": "36cb95385117101e4a8a45f7740bf6b9bbfe46669ffde24caa25a2a2488e66d3",
+          "sha256": "36fe439e0e7bf47a923e9de7d482eeb9f2f89bd6fdbec269302264a3c1197088",
           "members": [
             "SliceLastAsync",
             "SliceLastByDimensionSetIdAsync",
@@ -10870,7 +10870,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminEndpoint",
-          "sha256": "96812c2aaaee719f1eb6980154bc1941e165d4484cb7be96e0979e3fca68f026",
+          "sha256": "61dfa3a8f35ea463c1f378a31fa11a35b7a3f49c660829b134bc319bf62eff6a",
           "members": [
             "GetListAsync",
             "GetDetailsByIdAsync",
@@ -11012,7 +11012,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterReadService",
-          "sha256": "36cb95385117101e4a8a45f7740bf6b9bbfe46669ffde24caa25a2a2488e66d3",
+          "sha256": "36fe439e0e7bf47a923e9de7d482eeb9f2f89bd6fdbec269302264a3c1197088",
           "members": [
             "SliceLastAsync"
           ]
@@ -11222,7 +11222,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.IStreamingReportExecutor",
-          "sha256": "6a50e850581d7eadb5b512be2b7089c177ed5bf6931c00fc899e1efea5efd6cf",
+          "sha256": "483c2ec4386eb99b7c8d5e6acdbce89249917ad8af9c38ddfceee6eaa34cfed6",
           "members": []
         }
       ],
@@ -16180,7 +16180,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.CloseFiscalYearRequestDto",
-      "sha256": "81916c680e15c98cfaaf3edf0c37c9a164a86f839be0dc41b91f0ff3c12115aa",
+      "sha256": "b587e0b64a0d4e88f471546e346adfb1d4791b4ccca8c78eaaba8bfea67ef513",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16189,7 +16189,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.CloseMonthRequestDto",
-      "sha256": "09d4dfed892ee414f3d51ec473fb886796182129c4b5fc0b7516636012119db8",
+      "sha256": "a12378f874d65605a171868c7a0ef34bad28797030343b735aefd9c3698dc330",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16198,7 +16198,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.CreateGeneralJournalEntryDraftRequestDto",
-      "sha256": "3f8df2a4b41f2cf0adc3ff17bf64eb84bfade619700f1e8545163bcbbdfdac5d",
+      "sha256": "92bbb97c468d445537dc3b58d7bfdb59346cfa06a91c59dcff4bf67d4fd2a047",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16209,7 +16209,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.FiscalYearCloseStatusDto",
-      "sha256": "f1156e7d1ad6ac87c544c3d91ac920524cbaccf1ee477b90426a0f578e2d5bba",
+      "sha256": "cd71f79c53f8945ad12e8c75ccc73f60abdc6614e0020f77e033fc48b96288d4",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16220,7 +16220,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryAccountContextDto",
-      "sha256": "8f203e84c1670e0dbe6d8a0f5f47a7f7835f90f2ffc2d6128872458de8cbf8d4",
+      "sha256": "48b68f6a57786f663da1b4cba405d6251f562806a4e0672d7c83167eb29b11f0",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16231,7 +16231,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryAllocationDto",
-      "sha256": "089f90f7f8269b13b1f706d8c2610ead805b41c95815ef8f1f4ac9ecab64157c",
+      "sha256": "b68b567a6759261bbbaf26d218cfa99a38767ae5655c5c23125b5a2200df61d8",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16242,7 +16242,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryDetailsDto",
-      "sha256": "9b484dbc809677407ea1e41a5f7cd6e71e16435bab331cee5b0df4975ea06014",
+      "sha256": "3cc2f1d492ce92aafd8c4351704478c881c7c1a8d2b10c7646cde751182d9efe",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16253,7 +16253,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryDimensionRuleDto",
-      "sha256": "f475bc313fe1640d081e127080c2756578947244af719afd7c3314c5bae39ad1",
+      "sha256": "e6d5e25a28237becd0ebdd338ca2999247fc1cb7614435926cfe39eaed47c35d",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16264,7 +16264,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryDimensionValueDto",
-      "sha256": "ecf05dfaf5d48bafa88db26397be915c545075b52575c299823642c43d6c54fb",
+      "sha256": "21f0818dd0991b990501de349939a125a0c919bd81141a37bf5d88c3bb08e3be",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16275,7 +16275,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryDocumentDto",
-      "sha256": "e032d1699e2d174982a16593da8d5a6b00ebfa79e7b0bcbc1eb59c8346ad229b",
+      "sha256": "e2ba480eaf44fd49e1ca74cabfd49b772b6a10be7e5e43d8482a21ae782f3edc",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16286,7 +16286,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryHeaderDto",
-      "sha256": "59b54f8e3b90ac59b8414c4da9da24fcfdf97140a788c96f72cdc9370f11b959",
+      "sha256": "43a612be58bfeb1d2368da3ee489c24ab705a36ae99b4f8321b075f1ac245d72",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16297,7 +16297,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryLineDto",
-      "sha256": "8a046cf181565306bf793289710d1377680a0f272c67ac363a5f031540f5b0b4",
+      "sha256": "00436dcadeec9b8c675ccf20b77e06d8b6c7faf376a99e992feaeee6f2bf6e2e",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16308,7 +16308,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryLineInputDto",
-      "sha256": "636fd824abea19e2ac08002fea62513ff0ade1506c91e7a2a5c9638ed2b57f63",
+      "sha256": "5eb0b6891e5639b48c54f8fb5eef3a4fc9874e4e7c617d943ff0c90478d25e14",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16319,7 +16319,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryListItemDto",
-      "sha256": "210261a83495b1002bf4d9503bd0b14f00718a94f8de478f1ed63fdc0a93b1d7",
+      "sha256": "965525a89acb2609844936bc3e61f4d450bf0cff01dc77a71e5ed6b583b45caa",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16330,7 +16330,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryPageDto",
-      "sha256": "85e3c870d4da363f9e1505becc8678c42154465abf9bda1a4e07a259675d6293",
+      "sha256": "8f1d9a897360bd28a2d91ff621d12a449285be8055593747aa441b47a340fc27",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16341,7 +16341,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryRejectRequestDto",
-      "sha256": "7b0b38e7b5d26a4fc90eaeaaa049a7e5a18b336e2bbb0fead53fa8ac34fbcceb",
+      "sha256": "251fa7f9c757c28e1b957b83789abfa82393dbb3d47d20c21e3ccc488234c26b",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16352,7 +16352,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.GeneralJournalEntryReverseRequestDto",
-      "sha256": "21e8fd004ab510cfb3a212b22e5c21872ca52cc2339c9a6ea62357c987bbf595",
+      "sha256": "16137b0564ec064757c8f85ff17ec3585c104b58b674fab6134c11f06d822335",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16363,7 +16363,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.PeriodCloseStatusDto",
-      "sha256": "a52bcdf7b1e197201014a86f9958c3460e34b28cc80635091c9130223908dc3a",
+      "sha256": "7beb3d22ae526176917f2d48015ef7656948340fc035288c386c9b81f7abeef9",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16372,7 +16372,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.PeriodClosingCalendarDto",
-      "sha256": "bd3a02f96c0a55b278ca45c3f6005c755381db385c740da3cabc8310858986e4",
+      "sha256": "586e1bc0b332089e1e807b4abe0b9be390be0a1d9bd1a54714df68221f4dc80d",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16381,7 +16381,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.ReopenFiscalYearRequestDto",
-      "sha256": "2f0feea57cc96962e64be03421a069fa0fc37246cea9690f68ab00344976cb16",
+      "sha256": "eb7814a6cf444fae492b2d5a94e0edf446e19d783a8d5428bd805c899349bb0c",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16390,7 +16390,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.ReopenMonthRequestDto",
-      "sha256": "4522d219b976166f9c0543cd8c9e0790b26ce15bbaff72597eba93d7150c0b4d",
+      "sha256": "12704286e1096b239f8a316765e9fcba63aa02a13c4b2fe7df5037ba371aa121",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16399,7 +16399,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.ReplaceGeneralJournalEntryLinesRequestDto",
-      "sha256": "4105e4600bf3d1420351f986e02d0478a1e3930e38b6edf56f5ed8898a6b77df",
+      "sha256": "318edda1017525a65e18550f97fc429377bb593d0817277d1c2af87e4cb88b20",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16410,7 +16410,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.RetainedEarningsAccountOptionDto",
-      "sha256": "0107ee8d0ad639a5e11322e39182ab560fbf6b5e13b7d738208f9cfa0765f50f",
+      "sha256": "d18d6aaeca77ae1a7c2e0dd37f1080f3b9d872f1f803fdce8f10ea2568c757f0",
       "kind": "data-contract",
       "reason": "Public period-close contract or error shape used by the independent authorized HTTP scenario and verified through public readers. Trusted draft setup is distinct from the interactive boundary.",
       "capabilities": [
@@ -16419,7 +16419,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Accounting.UpdateGeneralJournalEntryHeaderRequestDto",
-      "sha256": "262fe3878486223465772109a77fcb044e8c3e8e77e358c29b5eba77685aba45",
+      "sha256": "ad57b32e2968adaee25cc46fec654779fdb9f0b3d9b9d0035f18ade451d3a2db",
       "kind": "data-contract",
       "reason": "Typed General Journal Entry API input/result and account-dimension context, distinct from the generic document payload. Approval state is stored in the typed header.",
       "capabilities": [
@@ -16430,7 +16430,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsAccountDto",
-      "sha256": "9a20ad623819d8ed9034e3b76f18ca666bafeea8c0494a9a7d5993d737d6ddce",
+      "sha256": "2f5e0f80f6720374d00a395c17dcff56f28fc5d1a354a3ab8f1cbb93c95ca217",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16441,7 +16441,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsCashFlowLineOptionDto",
-      "sha256": "4fba865eed64a9755697e41b205f0e6cf5644de4831c907338e35b2b70fb33f2",
+      "sha256": "92c0175136fc7e08442122e84949590ae9b718d6f44105d93d55d72a615e1bd3",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16452,7 +16452,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsCashFlowRoleOptionDto",
-      "sha256": "adf3baad841b1fcba7bb1ea6a85be1524f0403cc11c081a7b56a2eb89dee842e",
+      "sha256": "b40f185045cd98a6d1bf855a4d924bdbfb9c59cac60190b4cb843afd14e1776e",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16463,7 +16463,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsMetadataDto",
-      "sha256": "53c2f0ed194114b56ff6f549d09c0950a2fc21ac4b85dd7f6804b99050709306",
+      "sha256": "8152bb7642d8b70cd4da4d943c576634fee0f49a395ad98e69fd5aa28f7bfbba",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16474,7 +16474,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsOptionDto",
-      "sha256": "4bb351ae1cd64c2e235569703eb0cde365750f81ef664e74c2a7370610454100",
+      "sha256": "50c763f96d46ab73f73699f1a12f61ca843e60234a9408d7ab262a3a1be681f4",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16485,7 +16485,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsPageDto",
-      "sha256": "f96a3a49586e08247979a378033e76fb59051b2920e9ed381a4d106e659f63d8",
+      "sha256": "17756d054b9c36f6628d31239282a4f27a308c962fdda46cf62b559f19e7fcfb",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16496,7 +16496,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsPageRequestDto",
-      "sha256": "5a63beb40228a195b8827d323f9f1afc56995575752d761b07379ca4136b6901",
+      "sha256": "eabd00feac1dfd4e84e2be78fe8d31fb197e611dd07373d941f0e4c8e4fe0a47",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16507,7 +16507,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.ChartOfAccountsUpsertRequestDto",
-      "sha256": "eb830978d90805a4bde5d4a4104a959a2002c612dc1c53d0b3f624386f458373",
+      "sha256": "1ced4d3989e7db9d132ee698bc72b9bcbafac7bb7360159498890afd89a84861",
       "kind": "data-contract",
       "reason": "Public account administration request/result shape for metadata, paging, account mutations and lifecycle.",
       "capabilities": [
@@ -16518,7 +16518,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.MainMenuDto",
-      "sha256": "0298aa4fd88d324fc320b9a22a57444583341e5511b0a2c5d83df6308b4cd06f",
+      "sha256": "21fcd48243ddf95d35787ad487fb213b38df1fd96f35006bdeb52b0a56f4996d",
       "kind": "data-contract",
       "reason": "Server navigation groups/items with canonical resource identity, route and ordering metadata.",
       "capabilities": [
@@ -16528,7 +16528,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.MainMenuGroupDto",
-      "sha256": "68ce0b3fc41d7d5aedf0d6666f8e9af13a33059df13b18838c08d39c25b78a6a",
+      "sha256": "f48b08bc2092ce7a7639a85bbbf13fc54b56ff094d1dc1ad12c9379c5f96656b",
       "kind": "data-contract",
       "reason": "Server navigation groups/items with canonical resource identity, route and ordering metadata.",
       "capabilities": [
@@ -16538,7 +16538,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Admin.MainMenuItemDto",
-      "sha256": "5503c1d8eb43f2d2967b7fd085d16e64e73e8460464bbd0ccf2c2a467b90af60",
+      "sha256": "11f6ef43449427ec0ce42801abf584446108ee02fb1a090fe56563e948dd8427",
       "kind": "data-contract",
       "reason": "Server navigation groups/items with canonical resource identity, route and ordering metadata.",
       "capabilities": [
@@ -16548,7 +16548,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Attachments.AttachmentDownloadDto",
-      "sha256": "e6bce1fd0ad18203d855d3a6a8b59b4ef9265e7abba286bdb97973f1036952b8",
+      "sha256": "503995a5347813724d8f5ad05c5a4b7bae11800d6ddcd33a3e1f2ec73a74f626",
       "kind": "extension",
       "reason": "Public attachment service/storage/options or HTTP contract composed and explained by the independent MinIO workflow; retention and supported-parent limits are documented.",
       "capabilities": [
@@ -16561,7 +16561,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Attachments.AttachmentDto",
-      "sha256": "d2336aed285d65912c1b121c59b2dfd64ed5fa1dc0718932d5e64fd483d4bce7",
+      "sha256": "b9d1b084c322e71122ed0e6b700d0c5b0f5d471a84a8179d081f79a55886d6d5",
       "kind": "extension",
       "reason": "Public attachment service/storage/options or HTTP contract composed and explained by the independent MinIO workflow; retention and supported-parent limits are documented.",
       "capabilities": [
@@ -16574,7 +16574,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Attachments.AttachmentUploadDto",
-      "sha256": "6005a5a2f83c70c9c8bb613f75dfa902bab41434e89d496c113c03c963abe60c",
+      "sha256": "a065d93613ae2b7b023842f029b31b2b78d915af5b749ee328725ac3d11d2783",
       "kind": "extension",
       "reason": "Public attachment service/storage/options or HTTP contract composed and explained by the independent MinIO workflow; retention and supported-parent limits are documented.",
       "capabilities": [
@@ -16587,7 +16587,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Attachments.CreateAttachmentUploadRequest",
-      "sha256": "0f034eddbf179723a4e30ba8a560dd17a360c5a29f1b4f320820ab22830d6543",
+      "sha256": "cfedf5a19ceafcac8c3e29cc71c2d3eb6d01f90bd609c3e911f51e675875c354",
       "kind": "extension",
       "reason": "Public attachment service/storage/options or HTTP contract composed and explained by the independent MinIO workflow; retention and supported-parent limits are documented.",
       "capabilities": [
@@ -16600,7 +16600,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Audit.AuditActorDto",
-      "sha256": "9759be767254498b3cec27b5f9bab4d80608e7c0d372bdb99d1e5d32a46d1157",
+      "sha256": "64c5d25cddb449210e00c6e5dcd872691702971171f5e7fce7a8fcbcc09947fc",
       "kind": "extension",
       "reason": "Public notes hosting, request/result, parent identity, limits or audit paging contract used and explained by the independent content workflow. Acceptance does not claim journal-parent or attachment-storage coverage.",
       "capabilities": [
@@ -16609,7 +16609,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Audit.AuditCursorDto",
-      "sha256": "83e2e1c7263ec1840b3c2ac3ac47d44d330f7ee20fb23133b360abd8f5e9a37e",
+      "sha256": "a5eec319fd1ea00e8a0c2a56e68a21d2d00b8fe63393e711a33ae1c40fce6cc8",
       "kind": "extension",
       "reason": "Public notes hosting, request/result, parent identity, limits or audit paging contract used and explained by the independent content workflow. Acceptance does not claim journal-parent or attachment-storage coverage.",
       "capabilities": [
@@ -16618,7 +16618,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Audit.AuditEventDto",
-      "sha256": "7d343b3b423a77e3323dec9f45e3aaec160113abdee4e1e5eb1f0c75a3f6ee14",
+      "sha256": "7429ea2d835a121365529de196943ffa0f554dd1a54299615b01b6d9214463a6",
       "kind": "extension",
       "reason": "Public notes hosting, request/result, parent identity, limits or audit paging contract used and explained by the independent content workflow. Acceptance does not claim journal-parent or attachment-storage coverage.",
       "capabilities": [
@@ -16627,7 +16627,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Audit.AuditFieldChangeDto",
-      "sha256": "c2959a317602bdbbc449a08dc2b86d9b5c0c42dfa32695ce4835c4cb77e64b75",
+      "sha256": "5b9bc2302fb2cd00af6a94de68630ae6b31410680521cb0d24217d55d8a5941c",
       "kind": "extension",
       "reason": "Public notes hosting, request/result, parent identity, limits or audit paging contract used and explained by the independent content workflow. Acceptance does not claim journal-parent or attachment-storage coverage.",
       "capabilities": [
@@ -16636,7 +16636,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.Audit.AuditLogPageDto",
-      "sha256": "1dedb8c77bc66d847980db63c20c63f706c8bbce1208cc18153b9b61b8386e82",
+      "sha256": "05dd594588e01a710c4096dc868e167974d1a50b37d549e81bf394f74cafa8ec",
       "kind": "extension",
       "reason": "Public notes hosting, request/result, parent identity, limits or audit paging contract used and explained by the independent content workflow. Acceptance does not claim journal-parent or attachment-storage coverage.",
       "capabilities": [
@@ -16691,7 +16691,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.BusinessObjects.ReferenceUsageGroup",
-      "sha256": "b2f962444a23187a5b667833f65f3970e30c23534ed57f56bdb2595faa86da30",
+      "sha256": "c0f16fc30a4f5997075e30bd932a564caafd1abf29e64832cc659a4c957022ee",
       "kind": "data-contract",
       "reason": "Carries the authorized result or request for the public operation.",
       "capabilities": [
@@ -16700,7 +16700,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.BusinessObjects.ReferenceUsageItem",
-      "sha256": "8ca3b406e02b18ae195b51d67cd6a3e0648307187a6dcd86b1d01c1b054e1ec4",
+      "sha256": "8c9b531102ca8c611fcef093276faf4470fad88c36e49051f9fada08a13302d3",
       "kind": "data-contract",
       "reason": "Carries the authorized result or request for the public operation.",
       "capabilities": [
@@ -16708,8 +16708,17 @@
       ]
     },
     {
+      "contract": "NGB.Platform.Contracts:NGB.Contracts.BusinessObjects.ReferenceUsageLimits",
+      "sha256": "8bdf74d0420b5a369af81ce2e5dc59cf0c45b4dfc208fbea6f363de4679dd1f1",
+      "kind": "supporting-contract",
+      "reason": "Defines the page sizes and maximum cursor length for direct reference queries.",
+      "capabilities": [
+        "references.where-used"
+      ]
+    },
+    {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.BusinessObjects.ReferenceUsageLocation",
-      "sha256": "90511255e2a09fa4c81d5d4ed3179322b85915a846c5d633f2af01fe95e023de",
+      "sha256": "ae1dd4f4d33344f6f78930bd4a061fea5b087dc8df328776c1a239431b7559eb",
       "kind": "data-contract",
       "reason": "Carries the authorized result or request for the public operation.",
       "capabilities": [
@@ -16718,7 +16727,7 @@
     },
     {
       "contract": "NGB.Platform.Contracts:NGB.Contracts.BusinessObjects.ReferenceUsagePage",
-      "sha256": "72dc7fafd2d31a785c7789b2903d61860c077eb33f348914d1d3096838c85d86",
+      "sha256": "a9ca3a56e983e94246684b25758141fabf2acccc63b524597fa0111fc27330dd",
       "kind": "data-contract",
       "reason": "Carries the authorized result or request for the public operation.",
       "capabilities": [
@@ -25976,7 +25985,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.AccountDimensionRuleRequest",
-      "sha256": "ced914fde7472c569ee8220671d280cca79cba1afaed78a94948c1e2db117cf3",
+      "sha256": "641c4136ea1479c7d940b8b18fdfc3244fcd70f9c3ea27fe7bb5befade38cb24",
       "kind": "data-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -25985,7 +25994,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.ChartOfAccountsAdminService",
-      "sha256": "200a63d11869a490f817504a85013ac84dc06f350b4c4a9d57f51c5199872262",
+      "sha256": "6a49462b109dd78bdb60b0cdc45655bb803bceb1c2b76a0b9179abfd07d29e50",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IChartOfAccountsAdminService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -25994,7 +26003,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.ChartOfAccountsManagementService",
-      "sha256": "095e1e3b5fe36ab3ebf9a8369da749f5738b11d5cbabdf560a45f47c3679a886",
+      "sha256": "2e1da4de7da0be453e3a5a638f3a8a0fccdc886630af768de1da3a6813fe21f0",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IChartOfAccountsManagementService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26003,7 +26012,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.ChartOfAccountsProvider",
-      "sha256": "df5d6eb59c21be1cf87107c26be4f3bacd449cfe016e936ec01bdf322199a434",
+      "sha256": "f3d612551a06b1315a3a533cc445b800eec901d3b75f3387ce911348c8bec278",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IChartOfAccountsProvider. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26022,7 +26031,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.CreateAccountRequest",
-      "sha256": "0a6e083306b47236ce40181c7582aa26a91646f6a09b0f5d6482ec9e62863a56",
+      "sha256": "7ad9cfc7d1c8a12c6ef0006b299340ad47ec0c210757bfad22e8ced6e65de3e1",
       "kind": "data-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -26070,7 +26079,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.IChartOfAccountsAdminService",
-      "sha256": "046563f8644b8a2113dc23e7d714ef2bdd9d238ea82e546fbe04b23a3a1e3ffc",
+      "sha256": "c3d76bc0279df9e68c2ec0529efbd26b5da090e4595e58f2a5f6bf646cd14823",
       "kind": "supporting-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -26079,7 +26088,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.IChartOfAccountsManagementService",
-      "sha256": "acc09f8ea82e279aaa75c83364a7d555d30fe53a2c7a5dc2a9dd6c8ee60c592f",
+      "sha256": "7810b0c0d100f8c06bc783fbcf4bd1e169caa0d3e2d6cdd1792ab4b29e780843",
       "kind": "supporting-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -26088,7 +26097,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.UpdateAccountRequest",
-      "sha256": "339c1acbf36ab3052281b2b76a29ee99d1b7aa0cb55f3c36249af713481c060a",
+      "sha256": "9b65b69e4030d7a33fc0eccbb27705b2a5cd3ec6f97936380ca11d32c48726aa",
       "kind": "data-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -26097,7 +26106,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AccountingAdminMainMenuContributor",
-      "sha256": "ad3aa42ff8c7cd8b1fa34754d478354d69a1b15930f4437fbd7235cf1a239554",
+      "sha256": "f2aa3941d0415031362421cd4a8ae9275e00e18943c5ebf321ba2c3e8625e810",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IMainMenuContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26106,7 +26115,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AccountingDocumentsMainMenuContributor",
-      "sha256": "d6589c7b20ea29f455cf85bdc4142a699e973fd5087e5ba37f0167b74006cdbb",
+      "sha256": "089cf28efb1e08369ffeadcbb77ca0b93458de999c4276e399d68045b80739b6",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IMainMenuContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26115,7 +26124,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AccountingReportsMainMenuContributor",
-      "sha256": "c7c1252d57726fb9e45fa47e01ceac363a8bd24ff640c37a65e11b16a165bf74",
+      "sha256": "e9aeec3975dbf773208d0177fc196ba6ee955b0e0ba69a6f2fdf5cc554a35bc2",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IMainMenuContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26124,7 +26133,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AdminService",
-      "sha256": "8c05e26de043ce3ea77bdb57b63d2be1654e910ba8e6af8ef5243ac41b6f098e",
+      "sha256": "7ca5f18ddab693ecfbb928953a55f2959cf40dd901cf1b9d407717c4c84f8189",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IAdminService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26135,7 +26144,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.IMainMenuService",
-      "sha256": "e272a36ddad525175059308fb0aad63eb1284662c07cfabb49c6ca2a2bf47e60",
+      "sha256": "1f778f1f660a4de57afef6bdc9fe97683bf7a24f5f18ac893431f150b60d7370",
       "kind": "supporting-contract",
       "reason": "Composes registered menu contributions. The standard permission-aware facade owns filtering before delivery; menu visibility itself is not backend operation authorization.",
       "capabilities": [
@@ -26145,7 +26154,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-      "sha256": "989bd6d25d65ef3ff4fadd66ab1278169a48ed0864d7163636c8e275d240dddf",
+      "sha256": "9a808e0eaff68ed46c437dd694a50ba7caa4b7130a5100dbcd75ca3252ff28c8",
       "kind": "extension",
       "reason": "Public admin composition boundary; interactive hosts inject the permission-aware implementation. Account workflows map here; server menu composition remains separately tracked.",
       "capabilities": [
@@ -26165,7 +26174,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.AuditLogQueryService",
-      "sha256": "242e5c3ac2925abfba0db75e98a84dc5a22848c6826cfd10f5fe009c427f193d",
+      "sha256": "52910c6265b8690cfba4042d37416b72a5a45395cf7a54d3b8acf3c3cc5626bc",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IAuditLogQueryService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26174,7 +26183,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.AuditLogWriteRequest",
-      "sha256": "0b202e635bc37f0b3e70accd0fc98355a63e4f7c82c74662811f743b35e1f4d9",
+      "sha256": "7c9a0502f65784d9bb883076f0d065fcad7a21d0158c04a6774d1bf268b9a4d9",
       "kind": "data-contract",
       "reason": "Trusted transactional audit input and stable stored action vocabulary. Keep lifecycle codes and correlation identity consistent, preserve before/after values, and do not place credentials in changes or metadata. These contracts do not grant permission to query an entity audit.",
       "capabilities": [
@@ -26183,7 +26192,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.IAuditLogService",
-      "sha256": "06d08e5acd43a0532ffc18366f9a8475de20b86ba6e28b2435fb8e03088318d5",
+      "sha256": "31dbd9b99ee0cbc377ddad11ebbc03f7167744a3d21cbaec19696c09bf09fc3d",
       "kind": "supporting-contract",
       "reason": "Trusted single/batch audit sink with entity, action, changes and correlation identity. Keep credentials out of payloads and retain the owning business transaction; this writer does not grant access to audit queries.",
       "capabilities": [
@@ -26193,7 +26202,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.PermissionAwareAuditLogQueryService",
-      "sha256": "dd71aadbb72df8763022cda0847b6a979377c87ea66d13f88c31ce3f020beea0",
+      "sha256": "f0eb26de177433fc59c20cf0d665b67d07debcc66dee0526ff3ff95c7ceffcdb",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntimeAuthorization for IAuditLogQueryService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26202,7 +26211,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.CatalogDraftService",
-      "sha256": "13f130a2e78408b056cf40aaf54ba38aa7383378f6b38cd416770fb8abf0a26b",
+      "sha256": "b0d24e3f05091e1e955f150f13fe4073d560e6ee7b91756e13a3da3ed7aac1a5",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for ICatalogDraftService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26211,7 +26220,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.CatalogService",
-      "sha256": "e71dd90e33c825e6dfd4c5c7270396d9bdb69c7ce6290c891e83555aacf3af77",
+      "sha256": "b4b9bd422a39ead2991300ca6e69aa8d600dd9a9c810b88b587f0558b7f475f3",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for ICatalogService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26225,7 +26234,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.CatalogWriteEngine",
-      "sha256": "84fe50a01787d3394c4c40f69ef582efdd5d72d8cd082663d061538bb0d2def1",
+      "sha256": "b46ca832881193ab5206b9cf4fa3f61becc428206d993cf06fadeb62c0d54aa5",
       "kind": "implementation-visible",
       "reason": "Trusted runtime typed-storage dispatch inside the owning UnitOfWork. The in-memory resolver indexes registered storage handlers; it does not mean catalog business data is stored in RAM. Do not bypass catalog validation and authorized services with the write engine.",
       "capabilities": [
@@ -26243,7 +26252,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.ICatalogSchemaValidationService",
-      "sha256": "9bde10af11c67578984622beddba8fb938bf2476829895d140f88a2038ea8fb1",
+      "sha256": "a5e389bab8fb96769a71c745a4ed03b873948112635c8ca6f10643446b4eaf6d",
       "kind": "supporting-contract",
       "reason": "Provider-neutral application metadata/schema validation consumed by PlatformSchemaValidateJob; diagnostics do not repair schema or grant business permissions.",
       "capabilities": [
@@ -26252,7 +26261,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.PermissionAwareCatalogService",
-      "sha256": "bc19834cb55ab76079cfb3405026763092b5af1d396d67cec2dbdc5e5aef7644",
+      "sha256": "465a20c076cc0a8a17b94d9857a777b8f6d291e5f8c3c485e2eb18ae4994bb2a",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntimeAuthorization for ICatalogService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26275,7 +26284,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.Storage.CompositeCatalogTypeStorageResolver",
-      "sha256": "42c857bc40d5c4f9054f0be1917dc4094b19e01df8a8e96dd9518f653f0cf3dd",
+      "sha256": "eb68ec861880d968369b29c4ad661295f5fcec81a8d2961e48806f55f8411318",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for ICatalogTypeStorageResolver. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26284,7 +26293,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.Storage.InMemoryCatalogTypeStorageResolver",
-      "sha256": "3286f72da07d3eb90ea5a89250f123dd32cd4f716c00f116006d2779c5776d42",
+      "sha256": "cc43b3de8fbde5b83b9993d8cd067e6c02f73c2afe675e218f9aaac0da178702",
       "kind": "implementation-visible",
       "reason": "Trusted runtime typed-storage dispatch inside the owning UnitOfWork. The in-memory resolver indexes registered storage handlers; it does not mean catalog business data is stored in RAM. Do not bypass catalog validation and authorized services with the write engine.",
       "capabilities": [
@@ -26293,7 +26302,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.Validation.ICatalogValidatorResolver",
-      "sha256": "290c959949a78f77169b0541db826ef985d3a37e5d0a901484fde98bae0e58b3",
+      "sha256": "ce01ac8404a8b751b3630d96269e5862234193f3791104d2a38e171cce0655e6",
       "kind": "supporting-contract",
       "reason": "Resolves validators registered for a definition/type. Application hooks belong in definitions and DI; bypassing the resolver does not establish that draft/post/upsert validation ran.",
       "capabilities": [
@@ -26304,7 +26313,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.CurrentActor.ActorIdentity",
-      "sha256": "a65726dd12e6cc71dccbd7300966573f5d504b3833dfb017c0aaea205871a40f",
+      "sha256": "8e4ece6b2460ab2124f30aa36a56a1718bdcdaae6b23572e74482dbeb80534e3",
       "kind": "data-contract",
       "reason": "Execution actor identity supplied by the trusted host, including external subject and roles. Display name is not an administrator identity, and constructing this record does not authenticate a request or replace current permission/active-account checks.",
       "capabilities": [
@@ -26314,7 +26323,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.CurrentActor.ICurrentActorContext",
-      "sha256": "120b172bb317dd6b6bc2d303cc3b2bbca8f88ca7650100983809d637d70971c8",
+      "sha256": "48b34615e756df65894dfc097ad0cc181e27ab65c17a4b68fe31ea8c073c5345",
       "kind": "supporting-contract",
       "reason": "Host-provided current execution identity. Implementations belong at the trusted authentication boundary; constructing an ActorIdentity does not validate a token or make an inactive account active.",
       "capabilities": [
@@ -26324,7 +26333,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.CurrentActor.NullCurrentActorContext",
-      "sha256": "a171d0d425a0a8728048422f0f2dfe9fd63a6c2b8d2a7a51efa3ec5984af8565",
+      "sha256": "322fab515689ad70bd01ca48ae45efbeb79292f75ed7722a8f2ed2d4509f8c8b",
       "kind": "implementation-visible",
       "reason": "Default non-request actor context registered by AddNgbRuntime returns no actor. API composition supplies the request-bound context; applications must not use this fallback to invent an authenticated actor.",
       "capabilities": []
@@ -26349,7 +26358,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.DependencyInjection.AttachmentsNotesServiceCollectionExtensions",
-      "sha256": "e07e9565fb28bd64045213c604dbab8ffe65bd89b54fc97f4d4002332eb922ca",
+      "sha256": "a125eaaa81faf73d7f6d41388e755b92f98539424cd5790cb3fa9b17b2b4a61f",
       "kind": "supporting-contract",
       "reason": "Public runtime composition helpers register definitions, freeze configured feature flags and install content services. Features default off, invalid Boolean settings fail, and AiAssistant requires Mcp. These switches remain independent of current actor permissions and do not authorize a content operation.",
       "capabilities": [
@@ -26361,7 +26370,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.DependencyInjection.DefinitionsServiceCollectionExtensions",
-      "sha256": "4064da8f8e481c819d4725e5d149a0a7220a661a6b5f69e7508a9b09f9b3d9b5",
+      "sha256": "5fc4fc268fc401d9ce32c1ef08852270762058c88ffb0c80778a12685ff7349d",
       "kind": "supporting-contract",
       "reason": "Public runtime composition helpers register definitions, freeze configured feature flags and install content services. Features default off, invalid Boolean settings fail, and AiAssistant requires Mcp. These switches remain independent of current actor permissions and do not authorize a content operation.",
       "capabilities": [
@@ -26373,7 +26382,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.DependencyInjection.FeatureServiceCollectionExtensions",
-      "sha256": "fb0b0201f48ba8a16ff558e04bc9eed262dd4c88d347a562e72ce7f4f5a143b4",
+      "sha256": "da3a9e2439b65ed9b9685fabfad155573cb574a99235d86fdc350d70dfbfad98",
       "kind": "supporting-contract",
       "reason": "Public runtime composition helpers register definitions, freeze configured feature flags and install content services. Features default off, invalid Boolean settings fail, and AiAssistant requires Mcp. These switches remain independent of current actor permissions and do not authorize a content operation.",
       "capabilities": [
@@ -26385,7 +26394,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.DependencyInjection.RuntimeServiceCollectionExtensions",
-      "sha256": "7f2488c3447cb698d087230bfd49e09530a7861c50679f543cec6c8e7bdec0fc",
+      "sha256": "81c97364630e972a7e82621ee8be72f08b9c3cdbddc9cf9b671ac0dc50c6b433",
       "kind": "extension",
       "reason": "Explicit public application boundary or contribution/configuration contract used by the mapped workflows. Acceptance completeness is tracked separately.",
       "capabilities": [
@@ -26395,7 +26404,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Dimensions.DimensionSetService",
-      "sha256": "911e13af47bc717fad9a22de992ca7c1f0361f19ecd2bc196d15cf8b60447d46",
+      "sha256": "6c4cb4285bcd5cb10f673a02db9a3678fc3699b239464f7cbe4bf83daa166ada",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDimensionSetService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26413,7 +26422,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Actions.DocumentActionRegistry",
-      "sha256": "ba1dadfe42a7da6816744a8ef22855c5e804cbc7af7b07b9603204700017358c",
+      "sha256": "e257537a00d77747de648db9d74c0a5c33d7237e2bf1489f80e748bd0e5effd5",
       "kind": "implementation-visible",
       "reason": "Startup-built action registry combines standard actions, registered derivations and application contributors, checks identities/handlers and orders presentation. An advertised action does not authorize execution; the dispatcher remains the action boundary.",
       "capabilities": [
@@ -26424,7 +26433,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Derivations.DocumentDerivationAction",
-      "sha256": "334cece57c752f8fd494e37abc20a4c4d87069c05ee12e5a8983195009829c1f",
+      "sha256": "9cacbd2b09adf6b11343a098d459f954261f8ed15c349f463657ce848f5f7eae",
       "kind": "data-contract",
       "reason": "Compatibility description of a document derivation action and target type. It is action metadata, not evidence that a target was created or posted.",
       "capabilities": [
@@ -26433,7 +26442,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Derivations.DocumentDerivationContext",
-      "sha256": "395f609d88ce4d56e0d7f34e0691f422e8a6f1ad313fc0cfb8475b95c07081d0",
+      "sha256": "c3afc91748e86ed1d24a8efceb277e91930fd8d2396a9e7b77de9eb4c68200ab",
       "kind": "data-contract",
       "reason": "Provider-neutral source and target records and based-on IDs supplied to an optional transactional derivation handler.",
       "capabilities": [
@@ -26442,7 +26451,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Derivations.IDocumentDerivationHandler",
-      "sha256": "36d09f76398500da60528c5a81ccf9c9709acfc112053e916f110da40545c751",
+      "sha256": "38864e09318c41fbfc6db6c12b06df62cd3bedc8050a866e98199d1dabef7be6",
       "kind": "extension",
       "reason": "Optional application prefill extension invoked inside the target creation and relationship transaction; described by a verified signature reference, not exercised by the empty-draft example.",
       "capabilities": [
@@ -26451,7 +26460,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Derivations.IDocumentDerivationService",
-      "sha256": "60b9f811f08e38d255267cd789da8126937e394908466e20ecf26d10114f5135",
+      "sha256": "f17a82cf8cfe58f3784100025280604ed6e7180b877f3b1dfc9cbe16dd7b0dab",
       "kind": "supporting-contract",
       "reason": "Runtime derivation workflow creates a target Draft from registered source/target definitions and relationship semantics. Interactive callers retain the authorized action dispatcher and its source/version context; derivation does not post the new document automatically.",
       "capabilities": [
@@ -26469,7 +26478,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentDraftCreateRequest",
-      "sha256": "9b06c85d1988d2f416ce56ed6fd41306b052f18359429a53552c1c5c05374d44",
+      "sha256": "3017a26508274df1d42135d4f069bf15ec0ee616aa3c23c10408c9c32091de77",
       "kind": "data-contract",
       "reason": "Typed common-header input for trusted batch Draft creation; contains type, number and UTC date. It is not the public record-payload API, and batch throughput or alternate implementation support is not established by this data classification.",
       "capabilities": [
@@ -26478,7 +26487,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentEffectsQueryResult",
-      "sha256": "5f04c22fe264cf594cf149b79cba4bb7f95a84a39de55d6f57052b9a09007aad",
+      "sha256": "bd9a9ed11ed47512f75adae2fc5a1afaa75a1fc06ed5091abe94e7b1e89ff454",
       "kind": "data-contract",
       "reason": "Three separate lists of accounting, operational and reference effects after an authorized document selection. Empty lists are valid for a registered no-effect posting handler; this result is not a lifecycle operation.",
       "capabilities": [
@@ -26487,7 +26496,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentEffectsQueryService",
-      "sha256": "b37336d045206e9ffec5679dc874b420b52918e012bd4f2718ed7d783486c208",
+      "sha256": "8fa187de45cdd9e12a4c58a62d7f1dc000e286068def1863d83887c5e16c37ad",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentEffectsQueryService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
@@ -26503,7 +26512,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentRelationshipCreateRequest",
-      "sha256": "2ca6be90d34852871ec3834b775348d730037abe69e261e47dc8740aa883a2d1",
+      "sha256": "5846c623e2ffb643911bc11cac721aa2a2e6db3fbda0691574232cc11fb5072d",
       "kind": "data-contract",
       "reason": "Directed from/to/code input for trusted relationship creation. Registered cardinality, cycle and Draft lifecycle rules remain enforced by the relationship service; an ID pair does not grant access.",
       "capabilities": [
@@ -26512,7 +26521,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentRelationshipsDefinitionsContributor",
-      "sha256": "eb0c18be5d6b5f6a78c87929958bd8dc509f05ca38f43ffca26e7379ecd69f6a",
+      "sha256": "7569cb8f1f4bc2c5b5483a0ff9199d494b66b9ce6177cc31e90cca9720894522",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDefinitionsContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26522,14 +26531,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentRelationshipService",
-      "sha256": "0e7cdc3f344fc50bad05ee7a9816fbea6e6f1f96d8fb102a55a8595282e56989",
+      "sha256": "959870f3ffa4bec3a80e84388ba927e7224157feca561dfb837c00a7fb2f6285",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentRelationshipBatchService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentService",
-      "sha256": "7cee8101b69566066f0c69ae96c8484a6c3ed3b3f1fda7711400eb1d5b6412da",
+      "sha256": "8ed76f5db1f24f1c9aeed07586f67cfd449a1866512e13d15c28d9bfb4f28dae",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26543,7 +26552,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.DocumentWriteEngine",
-      "sha256": "f0401bf1fc65772192a5e30a3e14241c3cf2347bdce04abb9fe8d4a04f80baec",
+      "sha256": "93fbf8100c74b63f17c4dd8092868ecfcb618897d7ed407ac6b59f387d0f4f68",
       "kind": "implementation-visible",
       "reason": "Metadata-to-storage resolution and trusted head/part writes within the active UnitOfWork, with optional full-head/batch storage paths. Resolver state is a registry of handlers, not an alternative business database. These lower-level helpers do not replace document validation, status or permission checks.",
       "capabilities": [
@@ -26679,7 +26688,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDefinitionsContributor",
-      "sha256": "31db17c88b8f67285c28a55ace158b5d6909bbcb19c8e2c8c8d5928743e7d427",
+      "sha256": "2d7d6dbabad199f2c50510632b8cc553741ced700c4418b50ef44630eeb987ef",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDefinitionsContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26689,7 +26698,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDocumentService",
-      "sha256": "926dd73632aee2955514a191259f51e62e044019bf5991a6c4b2da8bf490e947",
+      "sha256": "70839f2fa208e0dd60434581688a024c26a736eea3485d444078ee923490828e",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IGeneralJournalEntryDocumentService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26700,7 +26709,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftHeaderUpdate",
-      "sha256": "f487a1f77ea54f505e9c9826c48f4e94cb0030ab40f984d242a1b0ed0d7176fb",
+      "sha256": "c349503d0c23504cca7ed1423aab455e2bb05c6bcde32459b31046106d8c145a",
       "kind": "data-contract",
       "reason": "Typed trusted-facade input or Draft snapshot carries validated header, lines and dimension bags within the existing standard-journal transaction.",
       "capabilities": [
@@ -26710,7 +26719,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftLineInput",
-      "sha256": "9d48e2e09042b650c2ce55f62357215374a4ed7fdfd0062ae5e72c347487b80f",
+      "sha256": "05de607a75a42132cc8663eab4de7514af7994df89ceda32b61dd0e0f3b75b67",
       "kind": "data-contract",
       "reason": "Typed trusted-facade input or Draft snapshot carries validated header, lines and dimension bags within the existing standard-journal transaction.",
       "capabilities": [
@@ -26720,7 +26729,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftLineSnapshot",
-      "sha256": "58f8a16a6e888fe4a889f4f7ca40efc8f9d1d11ce82e59fbf3640f0fdd14f3ea",
+      "sha256": "052549dc71b38db39f0da31ab874aa7cef7e0e3fab9f68c8856fd90b519961a2",
       "kind": "data-contract",
       "reason": "Typed trusted-facade input or Draft snapshot carries validated header, lines and dimension bags within the existing standard-journal transaction.",
       "capabilities": [
@@ -26730,7 +26739,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftSnapshot",
-      "sha256": "5181c8be4e5590b61713d121a31110473144148df6c1ec1ec419dc1be3d41722",
+      "sha256": "eba7b35734508cc7ff8bd16d49ebe788fb3d26b60b81954787d82cdcc3552dc0",
       "kind": "data-contract",
       "reason": "Typed trusted-facade input or Draft snapshot carries validated header, lines and dimension bags within the existing standard-journal transaction.",
       "capabilities": [
@@ -26740,7 +26749,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryFacade",
-      "sha256": "db423c2ad9f5c456c4692ac0d401777aaf823d3278bd8ecd0358a07c37570d7e",
+      "sha256": "9bd425bf1d57fa63f4b64386095a8f69b1f9a41fa1b0b69cf7bc05f7ec2105ae",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IGeneralJournalEntryFacade. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26749,7 +26758,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntrySystemReversalRunner",
-      "sha256": "a626e42d1803998a0e1c33a23977cf85459788e6732f70c0f20e5506fdf88389",
+      "sha256": "f38c7b1d9814e40bfbce6872e26886b3a446517627a269e1af1f7270d821b2a4",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IGeneralJournalEntrySystemReversalRunner. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26758,7 +26767,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryUiService",
-      "sha256": "982be59a49415dfaa8a914ecdf2cabfecfdd382517d7cca5cfd1aa357c5b5e92",
+      "sha256": "c02298e2fb2b3ad77783566ba4306124acad02cfa15fd673ee7bb27593fcd5e6",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IGeneralJournalEntryUiService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26780,7 +26789,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.IGeneralJournalEntryDocumentService",
-      "sha256": "f0717338fba306cbdd100a880078c7853197108ea7cd93424f5ca05ac85693bc",
+      "sha256": "f12886810d4a4faba3dfb8497a75af081b2cd44a1a04bd29cd1b58ec1570fcaf",
       "kind": "supporting-contract",
       "reason": "Trusted domain service for the existing standard journal; public facade delegates here, while interactive callers still require authorized application boundaries.",
       "capabilities": [
@@ -26791,7 +26800,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.IGeneralJournalEntryFacade",
-      "sha256": "0a49f75f8e86a2b4beab2333cf5ec9cfb931c7872198339b08da840477c0d776",
+      "sha256": "0248e5ad849aaf67dac16c97bd48696af8735713f2a151e5eb4eba276fd8d6a8",
       "kind": "supporting-contract",
       "reason": "Public standard-journal application boundary or trusted operation invoked by the mapped workflows; HTTP authorization remains explicit and cannot be inferred from a service registration.",
       "capabilities": [
@@ -26809,7 +26818,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.PermissionAwareGeneralJournalEntryReadService",
-      "sha256": "6701a352c91a33ee282868286b4a7bbd4943834ae296316439c857d620f81a52",
+      "sha256": "b1ff8f57d92a0f588bab39c1ff538d49cc1c4e019049f40fdc5e2e4da74b8077",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntimeAuthorization for IAuthorizedGeneralJournalEntryReadService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26818,7 +26827,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.GeneralJournalEntry.Policies.GeneralJournalEntryApprovalPolicy",
-      "sha256": "172cd8530019869571fb2b82ddbd86cad8724d226623e226cc9afb0f937f072f",
+      "sha256": "775c2ecac2142c547382e84b47a0f216c19bed9a2daee522257e6d94b62ff87a",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentApprovalPolicy. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -26836,7 +26845,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentDraftBatchService",
-      "sha256": "a45388901093a1279d31895bfbbc0178a606f177e2a3bbc7f17b031741409ede",
+      "sha256": "5a2581ceca8bde68e0f5122d861e216257683cff52b9155a51e205f2a9ac4c53",
       "kind": "supporting-contract",
       "reason": "Optional trusted batch capability on the resolved IDocumentDraftService, accepting at most 1000 common-header requests. Independent acceptance verifies typed creation, transactional numbering rollback/reuse, bounds and cancellation; no public HTTP or throughput guarantee is inferred.",
       "capabilities": [
@@ -26854,7 +26863,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentEffectsQueryService",
-      "sha256": "633c7cbc0f032fa9c73e74173dfc8614447787dd9defe1419734d0b203529c8f",
+      "sha256": "9e39ef8f666da548322c49c675d79e29749116524768dc649841b147f6218ce4",
       "kind": "supporting-contract",
       "reason": "Trusted bounded effect query for a selected document record, returning accounting, operational and reference lists separately. Authorize through the document read boundary before invoking it.",
       "capabilities": [
@@ -26872,7 +26881,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentPostingService",
-      "sha256": "fc1837baa1e8135f8cb8ba5047711199ac465e8d6bb3ba5c625ff2d400438016",
+      "sha256": "954a87ba586e807cc350222ba3c75f32e9871c3cd3594e184e32e874bf008de4",
       "kind": "supporting-contract",
       "reason": "Trusted workflow/lifecycle coordination owns optional transactions, document locks and lifecycle logging. External transaction mode requires an active owner; interactive actions continue through the dispatcher. The base service contract does not certify its optional batch extension.",
       "capabilities": [
@@ -26882,7 +26891,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentRelationshipBatchService",
-      "sha256": "606bd0bbf8f888cb8f2e5f33163e8dfccf33a52f800d2fc7780762c640b6f054",
+      "sha256": "4bf707dc27c8b94ec6a11893a64aa6a1f695ce05c70efd1bd5a0aa96805a517b",
       "kind": "supporting-contract",
       "reason": "Optional trusted batch service accepts at most 1000 input relationships, checks Draft/type/cardinality/cycle rules and writes edges/audit transactionally. Acceptance verifies caller rollback, duplicate no-op, existing cardinality conflicts, batch cycles, limits and cancellation with authorized HTTP graph access.",
       "capabilities": [
@@ -26891,7 +26900,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentRelationshipGraphReadService",
-      "sha256": "32c86ecba7bba65514fc62a2556c88efb3a3ce772fad218c930e1a757b6b53cd",
+      "sha256": "4bc0d4448ab367b676046e15a32e0d541367e80e500dd522df1985b748409f0e",
       "kind": "supporting-contract",
       "reason": "Runtime bounded relationship-graph read contract. Document-flow consumers retain current document access filtering and registered relationship metadata; a graph reader is not an authorization grant.",
       "capabilities": [
@@ -26900,7 +26909,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.IDocumentRelationshipService",
-      "sha256": "1f4fb1170af77a8aabb52cfeeae1c055203844c96bbbf21ba665a51ccd7d0676",
+      "sha256": "4ec7e9f652204c9669e416d9680f55c803a384a4f03f1f6d174fdb14d304e050",
       "kind": "supporting-contract",
       "reason": "Trusted runtime relationship operations enforce Draft requirements, endpoint/cardinality rules and idempotent writes. Interactive callers must use authorized application boundaries.",
       "capabilities": [
@@ -26925,7 +26934,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Numbering.DocumentNumberAllocationRequest",
-      "sha256": "98cca65d99c7579bbb3fd658c58c66a52e5c216449d460a56625a42c5962e68c",
+      "sha256": "9a4c5be386d6375457f7bc162ae3ee1cf35b667f0168e78bd291bf75dcf37f37",
       "kind": "data-contract",
       "reason": "Document/type/UTC-date input for transactional number allocation. Preserve type/year grouping and rollback ownership; this record does not expose a standalone user number-reservation endpoint.",
       "capabilities": [
@@ -26934,28 +26943,28 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Numbering.DocumentNumberBatchAllocator",
-      "sha256": "87a13054667080d5ebd6257a946ec749f92cedb625fe466d40b979f624987900",
+      "sha256": "9bad82fbb6ed21a20ea51b52458e139494c4866d6dd27f495e60322c8bb9cf37",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentNumberBatchAllocator. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Numbering.DocumentNumberingAndTypedSyncService",
-      "sha256": "5d8593aa842b315903bd793b6d28ef0258c398b1701a3d74f67a5cb4c0070c4e",
+      "sha256": "e3eb39bf04d706eea26cfe046caf2ff0ee37d2dfef48ae8b716657bb4ec4c268",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentNumberingAndTypedSyncService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Numbering.DocumentNumberingService",
-      "sha256": "fe672951ccdaeb8d30e3640c3b2242d885344ae8ead958c665ec47d1dbf99b38",
+      "sha256": "aad8d11119762d0e3a0773ce7fe9704c14a99bdf873c39e637f733e6f9560d8f",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentNumberingService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Numbering.IDocumentNumberBatchAllocator",
-      "sha256": "a8ee1ee8f0aeea238b9ac6dae1341d76b317a50fd793d1a06981066cecebee1a",
+      "sha256": "40901a5a2ef3ae79f1dc912f968e091652e6aede2d99601cbb212af48c1bf23a",
       "kind": "supporting-contract",
       "reason": "Trusted pre-insert type/year sequence reservation and formatting inside the owning transaction. Rollback must release reservations; the independent case verifies number reuse after rolling back typed draft creation.",
       "capabilities": [
@@ -26974,7 +26983,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Numbering.IDocumentNumberingAndTypedSyncService",
-      "sha256": "0b10e971cbf93e1aadc79e22039766db7df1ca69e28bb567a72d8e555195505a",
+      "sha256": "2c77ddb35e5155df6bfa1e861282902bd98b5ece06cac096ee783ec6ff3bbaad",
       "kind": "supporting-contract",
       "reason": "Resolves registered numbering policy and ensures a number under an active transaction and locked document row. The typed-sync variant updates denormalized draft headers only when newly assigned; ordinary reads do not reserve a new number.",
       "capabilities": [
@@ -26983,7 +26992,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Numbering.IDocumentNumberingService",
-      "sha256": "0c59221fd8fc48aa5fdfbf1ded6205a33c9801cf5a14913c06d53e61f9900a0f",
+      "sha256": "a44541df097d1dd8f7cfab60ed3677473a0a1a8388f0d3b74690eaa65f854d63",
       "kind": "supporting-contract",
       "reason": "Resolves registered numbering policy and ensures a number under an active transaction and locked document row. The typed-sync variant updates denormalized draft headers only when newly assigned; ordinary reads do not reserve a new number.",
       "capabilities": [
@@ -26992,7 +27001,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.PermissionAwareDocumentService",
-      "sha256": "dcec355c25145f41426371c2d7c84a444b3e707465cdfe2828d551307ab298cd",
+      "sha256": "0f6b2ceec7dd41543ba4796df6af91de628f532cb01dcccd44651bde87ea4601",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntimeAuthorization for IDocumentService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27006,7 +27015,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Policies.DefinitionsDocumentApprovalPolicyResolver",
-      "sha256": "c0a62175431bd646ca51d90270831a9734fa4627768b997cf2899d5579472055",
+      "sha256": "256eed3a6944cade6417a89322861ef692c2e2afbdc0ded9bc07d90f822227b0",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentApprovalPolicyResolver. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27015,7 +27024,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Policies.DefinitionsDocumentNumberingPolicyResolver",
-      "sha256": "2ccf8664adddf42ef14f2f2aeac92d3035e8616fb954a9caa1d968841c9d37e4",
+      "sha256": "37715d6f9c8d8499ee5dc9eebdc3b907c8ea86ea0970b51acd3c856550853359",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentNumberingPolicyResolver. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
@@ -27032,7 +27041,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Policies.IDocumentApprovalPolicyResolver",
-      "sha256": "d36269558fcfb95bd09df787592e1afe38acd7248446677db82eb52dee570261",
+      "sha256": "b5256a5bd0f09acc3b13f8302ec1031bd2532dd59c481199507d1c1c96d5e78c",
       "kind": "supporting-contract",
       "reason": "Resolves the policy declared for a document type. Applications explicitly invoke the returned policy at their posting boundary; resolution is not enforcement.",
       "capabilities": [
@@ -27041,7 +27050,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Policies.IDocumentNumberingPolicyResolver",
-      "sha256": "2586260d6040c42dfd413a7dc3c04e21b9514c57195368b486924bce22bad24a",
+      "sha256": "0ebfe1af87532beeb9f1e102d021431e046f0c3f7d531122c2aeb3d458b0b503",
       "kind": "supporting-contract",
       "reason": "Resolves registered numbering policy and ensures a number under an active transaction and locked document row. The typed-sync variant updates denormalized draft headers only when newly assigned; ordinary reads do not reserve a new number.",
       "capabilities": [
@@ -27050,28 +27059,28 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Posting.DefinitionsDocumentOperationalRegisterPostingActionResolver",
-      "sha256": "c46fc0df3a00352c2183c1c884e1cfec75a108395050b3b075458d8923bdd5dc",
+      "sha256": "2de8afced4c09c3740d7b979e74bb196815389fc832cbae7316eac206ab450a6",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentOperationalRegisterPostingActionResolver. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Posting.DefinitionsDocumentPostingActionResolver",
-      "sha256": "a2d4e45ec70e1a4ed7f8c3729645d8468e295230f1619f98818393b47d5105f4",
+      "sha256": "3ec4d0ccfdbcbbb99170abe59277ec9386ceeffc7441d921da35f2b56e9b26e4",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentPostingActionResolver. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Posting.DefinitionsDocumentReferenceRegisterPostingActionResolver",
-      "sha256": "2dc259cab1179bf0d17ba3a76af951de5e8a58c039b1820bd6cf4e0a93df80fa",
+      "sha256": "fdb3b13494ad305bf0ce6eff5a4f5a8c457d0e45f2534d90812af56d3db47522",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentReferenceRegisterPostingActionResolver. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Posting.IDocumentOperationalRegisterPostingActionResolver",
-      "sha256": "ea3cf2ede76f307c0dab8a7fb1ee007b61af4ba483409aeb691eb56dfc8f2560",
+      "sha256": "5554a6c665a152390b2f1b09c7d44131d742231e2e95d2206dbed974d1e6f078",
       "kind": "supporting-contract",
       "reason": "Resolves optional definition-bound delegates independently for the three peer effect engines. Missing optional accounting does not forbid register-only or registered zero-effect posting; no registered handler is a distinct invalid configuration.",
       "capabilities": [
@@ -27081,7 +27090,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Posting.IDocumentPostingActionResolver",
-      "sha256": "6a8638660aac88c5538bc7ddd36db5b11e8fd4e5fd70696e93e4008b80e98091",
+      "sha256": "6c2584d74775b311cc27c16853481b84d8147234207a5574972de2bf57f8982f",
       "kind": "supporting-contract",
       "reason": "Resolves optional definition-bound delegates independently for the three peer effect engines. Missing optional accounting does not forbid register-only or registered zero-effect posting; no registered handler is a distinct invalid configuration.",
       "capabilities": [
@@ -27091,7 +27100,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Posting.IDocumentReferenceRegisterPostingActionResolver",
-      "sha256": "bf446e36567b0c58edb54d0f7036d5ca7219d36b521329f061b263a3702b7056",
+      "sha256": "e2d4a5052280a407c8a8c9e5b69d4efc7c326629c6788f1878dde40fd6fef7e8",
       "kind": "supporting-contract",
       "reason": "Resolves optional definition-bound delegates independently for the three peer effect engines. Missing optional accounting does not forbid register-only or registered zero-effect posting; no registered handler is a distinct invalid configuration.",
       "capabilities": [
@@ -27101,7 +27110,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Schema.SchemaDiagnosticsResult",
-      "sha256": "1d81acdaa21ad5836034008ef488ce9f1ed28c7697dc228276a2ba8be096997c",
+      "sha256": "de2cf41bff40e1f3ef8fdde6885bbbb6d46563c655b488e64eca33940fe2bcef",
       "kind": "data-contract",
       "reason": "Catalog/document schema diagnostic errors and warnings. These similarly named types have different shapes; report errors rather than treating successful construction or an empty warning list as completed validation.",
       "capabilities": [
@@ -27110,14 +27119,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Storage.CompositeDocumentTypeStorageResolver",
-      "sha256": "c67404e0bba266f7aa5f3e05de9d3f72729c57b1d639853b942e1f8c2a85aba9",
+      "sha256": "0133ab3cbcaa06e5516b84ee307e7eb9317bad1170077554c75202f6c9f83bd4",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentTypeStorageResolver. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Storage.InMemoryDocumentTypeStorageResolver",
-      "sha256": "83f5982f2b389d8d8057d407c0732b9477ab9413a4a342b1274461d0bcb18731",
+      "sha256": "5b9b5da9b1e1c3fef70e0b875eb6aa8702f51218cc1134e20d94e7a2467b3a69",
       "kind": "implementation-visible",
       "reason": "Metadata-to-storage resolution and trusted head/part writes within the active UnitOfWork, with optional full-head/batch storage paths. Resolver state is a registry of handlers, not an alternative business database. These lower-level helpers do not replace document validation, status or permission checks.",
       "capabilities": [
@@ -27135,7 +27144,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Validation.IDocumentValidatorResolver",
-      "sha256": "01300d7453a12fe7ec0abbab3b61689966dd6227fa9c116de7838696c3ad5814",
+      "sha256": "2f136bc17ba9a867f7b92392565b51fd06173056dd09addfda0250cb5a1dceff",
       "kind": "supporting-contract",
       "reason": "Resolves validators registered for a definition/type. Application hooks belong in definitions and DI; bypassing the resolver does not establish that draft/post/upsert validation ran.",
       "capabilities": [
@@ -27146,7 +27155,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Documents.Workflow.DocumentWorkflowExecutor",
-      "sha256": "ee58dd4561c5634e64a54c26759e1619b9012e28b9fc0c0a7034c9735495da28",
+      "sha256": "e170fe7795636182feee22c517e894698ada97aed5a583948d55959bbb2c40dc",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IDocumentWorkflowExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
@@ -27173,7 +27182,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Features.NgbFeatureDefinition",
-      "sha256": "06c47469f1eac14352ae6045e8d03901809ebb053adde64d17058d77023e8b39",
+      "sha256": "e84aaabcbe6bd7773ff5191f3a41aa169c0a2b5eb037a410bc7fa22a253bbbdc",
       "kind": "data-contract",
       "reason": "Deployment-wide feature metadata, separate from per-user permissions. Features are disabled unless configured; an administrator permission does not enable a disabled deployment feature.",
       "capabilities": [
@@ -27182,7 +27191,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Features.NgbFeatureRegistry",
-      "sha256": "457d64c138a6da4f459f8d2aa44d0c229957fb76212a8d633170c8fa8904eaa7",
+      "sha256": "0e23e06fd73f54f52a72c4aed13446cc79d78e70a76a39290037a7f28ebfafbf",
       "kind": "implementation-visible",
       "reason": "Immutable startup snapshot of known deployment feature flags. It does not represent per-user permissions and remains independent of Administrator access.",
       "capabilities": [
@@ -27191,7 +27200,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Locks.AdvisoryLockManagerExtensions",
-      "sha256": "eab3087e671458bc64174036202ac7092e0a4688ae00ec83520713bd9a01cac2",
+      "sha256": "02e2c33310ce25cd9a280b11e3c3e8adfe01d47a7b8affd9525773d1f8b02ed7",
       "kind": "supporting-contract",
       "reason": "Transaction-scoped document/catalog/register/month serialization. The deterministic helpers deduplicate and order IDs/months, using optional batched locks or a sequential fallback. This provider contract does not certify throughput or authorize the guarded operation.",
       "capabilities": [
@@ -27221,14 +27230,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Maintenance.AccountingRebuildService",
-      "sha256": "0ab7b00ab51ef33bc37405d7f7d70d626958a29732d926bd0e95a7990cefdabb",
+      "sha256": "792f8e665dbaa8196415a5f19281cc22f829df802c6a5ad1f4816f8ebbcd371b",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IAccountingRebuildService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Maintenance.IAccountingRebuildService",
-      "sha256": "94230cf2e5fe4b9bd5400c1e2a48b69b2fb1f7c2356db949ae0dee62603101c4",
+      "sha256": "186df06cf0ad61669db928e508b912a8f5c065873a60f27f2522adadf45903bd",
       "kind": "supporting-contract",
       "reason": "Explicit trusted maintenance of monthly derived turnovers/balances from the unchanged register. Acceptance verifies damage detection, rollback on recovery failure, exact successful recovery, separate rebuild methods and already-closed refusal. It does not establish concurrent close/rebuild safety or add an operational HTTP endpoint.",
       "capabilities": [
@@ -27257,7 +27266,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminEndpoint",
-      "sha256": "0463e0a4c08985dc91d7e645c50532a71a6b8dcf20a1b3424ec12867f59d45e2",
+      "sha256": "f9cb6ac49eebd9431870bf05b41beaae53713b4ec810841b38dd8fbfa5dab633",
       "kind": "extension",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27268,7 +27277,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminMaintenanceService",
-      "sha256": "4587d398bf7fc61d62aba60743e768fa297dfb900b378418db5e352cb3fc9b5a",
+      "sha256": "07b97ccaa015abf043472a41ca003271bfc39700c0be6c87f3cc0b44b23dfc07",
       "kind": "supporting-contract",
       "reason": "Public trusted setup/finalization boundary consumed by the independent equipment usage application and acceptance fixture.",
       "capabilities": [
@@ -27277,7 +27286,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminReadService",
-      "sha256": "14d961647e33711dd8f6c8e6e5fe71148c529d24e6c85b31e050dd9458998e6a",
+      "sha256": "a0f6168e1118019761e45725f678b61b76e0849e55f36dfdaf4b320918905f1e",
       "kind": "supporting-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27298,7 +27307,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterFinalizationService",
-      "sha256": "01243031e91361b2c84b546d5cbe6ef22dd2ac65e19f7d9ff3ae7494e0c36090",
+      "sha256": "132428dde16533febfc5def13036651d93219863a67f09b4368ce9af55266799",
       "kind": "supporting-contract",
       "reason": "Trusted marker facade with explicit transaction ownership. Marking Finalized does not calculate or verify projections; the existing finalization runner owns rebuilding and publishing them together.",
       "capabilities": [
@@ -27307,7 +27316,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterManagementService",
-      "sha256": "851a18f492f8fdf08ee9edbd1bd1e5df48173d8ba02425d842d2e23b80a8e8fb",
+      "sha256": "15daff7531ef0516722205d2339a1d82b3c687001f307307b558d76dd74608d5",
       "kind": "supporting-contract",
       "reason": "Public trusted setup/finalization boundary consumed by the independent equipment usage application and acceptance fixture.",
       "capabilities": [
@@ -27325,7 +27334,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterMovementsApplier",
-      "sha256": "3117b9459351ae784f3a6af431a5ca6d4e3eedf20b0d9b30e487d5d1d343bcb9",
+      "sha256": "acada8c4d43ed1f2f0b4f355c98943ddff47d1d645245c5bff337f3aec6258ad",
       "kind": "supporting-contract",
       "reason": "Trusted document-scoped movement orchestration retains append-only storno, operation state, affected-month locks and Dirty markers. Unpost/repost include periods from existing history; external transaction mode requires the caller to own commit/rollback.",
       "capabilities": [
@@ -27334,7 +27343,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterReadService",
-      "sha256": "d6ccccd322466ffed44cc6f078d25906a912b34bfa2db96e2c0631b48252e32b",
+      "sha256": "b567347516a142d75a6bf1b6881535ce1b02301b6376ab382a3ca8930a808bab",
       "kind": "extension",
       "reason": "Explicit public application boundary or contribution/configuration contract used by the mapped workflows. Acceptance completeness is tracked separately.",
       "capabilities": [
@@ -27345,7 +27354,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.IOperationalRegisterWriteEngine",
-      "sha256": "fb73d2cbd4a3f3c5a711a33d1dbade8fc0eb3929f4f00ea7bbbf61bea28a5e57",
+      "sha256": "cd315d30e0f2382f063c3970c1034ba8ab02140580e7bbc03238f197d545ee56",
       "kind": "supporting-contract",
       "reason": "Trusted document-scoped movement orchestration retains append-only storno, operation state, affected-month locks and Dirty markers. Unpost/repost include periods from existing history; external transaction mode requires the caller to own commit/rollback.",
       "capabilities": [
@@ -27354,7 +27363,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpoint",
-      "sha256": "5b0cf6e1063f3c9d0724fd48cf3c9d6db21121f7b7a2083d5d09bc6f5e8685c0",
+      "sha256": "04af629ad14f731980e217419e53cdc070ffbcb9d7102789ed9d520e61805e07",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterAdminEndpoint. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27376,7 +27385,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+DimensionRuleDto",
-      "sha256": "1d81cf7f527af661a79c498ebf570a039590902facbb0f9ec54ebc4f726ee3ac",
+      "sha256": "2a1ce93d7caa65d8d29defde01e62efafc9f2a2e8f12f6e85c1a00dec8214094",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27387,7 +27396,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+FinalizationDto",
-      "sha256": "d7b7238128775b4175ecd211f2d73f0a39f5b549d840b5ac9747848657c3bd74",
+      "sha256": "cb32484f70a473fa2d4eadc4af101cefe3ed0c015330c7a85f69ffd5b40232c0",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27398,7 +27407,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+PhysicalSchemaHealthDto",
-      "sha256": "a9a92fa90513c74f480ed431fa8620661491ee301bd2b9badfd9d0c9df3fcc7e",
+      "sha256": "acaa4527a7562cd86dfdd07811a74c889eaef2e1be187f812bcbb688b24bb746",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27409,7 +27418,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+PhysicalSchemaHealthReportDto",
-      "sha256": "3b9b96b3091ee2ac67c015578cd6203fc329372548e19cd62ac614aa78bcf8d5",
+      "sha256": "8e176604a0fc2fe74c92064addd4e166c52e2addcabb9e14a463cffc376248fc",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27420,7 +27429,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+PhysicalTableHealthDto",
-      "sha256": "5c0e7f50a9d8f01839c90c1f857776b1e71d9ecb7b44827bd79af04b3de7a93f",
+      "sha256": "2c51241e85f4825dedf6f6cd4337f0bc14a552abe6f8688cfff9ca6e21d6d08a",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27431,7 +27440,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+RegisterDetailsDto",
-      "sha256": "fa91ecc59061cdc6107a13ed2e548cfa586d2f7c08ec785aa27125f1693e92c8",
+      "sha256": "21b0685bdbc623cf30f3c40f17212ee0d8d1f77e1a3177b81a1928d2d3534065",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27442,7 +27451,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+RegisterDto",
-      "sha256": "9274c825abf77733e1bb3001e05d1ecc104df38c253dce6b15798ba3c72ce196",
+      "sha256": "ee92d9b748a6953afb998b248310e60315871ed44bcea6400c1375a1332db5fb",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27453,7 +27462,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+RegisterListItemDto",
-      "sha256": "4cd5274e728cbecdfa59239fa55997dc56a1d6c2f5b4260de54787e79e52dcdf",
+      "sha256": "dd20caa286f31ebe1b4547f3548014197bef5c4c1dca30e38f695f968487ac6e",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27464,7 +27473,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+ResourceDto",
-      "sha256": "52e019a23c12011325db3ec20939cea848ced31ce120d1d14aa974bb39ee388b",
+      "sha256": "0f04b8149c4ef4d14d907583d3315d1dfa1b8c96a1dd7f6e287629d361a7c2d5",
       "kind": "data-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27475,7 +27484,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminMaintenanceService",
-      "sha256": "0af769fa0c9d80557bcd9781c9c5f8cb65d60364c9b0821669600fa30bf5077c",
+      "sha256": "624802835e6947e9491abab12497a57682c8a08b4b32faf4ea9154cc999d48d5",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterAdminBatchMaintenanceService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27484,7 +27493,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminMaintenanceServiceExtensions",
-      "sha256": "43e0d60c681c8d4da6169acdd47456c159aba4538d95779ff5ced295fd0fbf82",
+      "sha256": "b322a31db3f33fc201c9a52b6120f2f5c5136d650b96bb1c63e851ff77770b0c",
       "kind": "supporting-contract",
       "reason": "Reviewed public admin/health/finalization/net boundary or its DTO shape, mapped only to the named trusted package-only workflows. Public visibility does not establish HTTP authorization or completeness of every helper branch.",
       "capabilities": [
@@ -27493,7 +27502,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterAdminReadService",
-      "sha256": "b18df3cf20ba876761e4fb307f199911fea13f7197eadcbee3b66696a09972de",
+      "sha256": "a36aeb6ba98eab26d2e4eddf151584b0513244151c5fdf4ed0eb4cce57fba54a",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterAdminReadService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27504,21 +27513,21 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterFinalizationRunner",
-      "sha256": "33453c3c8f60650a91b28fc2e772715d88ef66037391e4eabe10ca6915f7edcb",
+      "sha256": "c9a127cf74380009da939cc3d499b25dfe8a6efe7b8f45ad2e3aef62c30ecf10",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterFinalizationRunner. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterFinalizationService",
-      "sha256": "67dbb80eb1baa70764cf5ea277cd55cfc69fe982f8c887c9a10e3ae059f23bf5",
+      "sha256": "cf9d0fe6fc9a41a335295f36616dc814a31e9f568a184fea4cefe679cc230025",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterFinalizationService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterManagementService",
-      "sha256": "f8fa998e5ba1c0bba6ceb07a1b7af329621a8d6763537f27ac75d87139b6d1bb",
+      "sha256": "8025d308548eb0e7f47097531e36874382fcb20c2ef4d15715cf878c36d694de",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterManagementService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27527,14 +27536,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterMovementsApplier",
-      "sha256": "d4989a6232b56f269f60c87d4acbcfe3b816bac62060609c8aa3a9c7f62a318f",
+      "sha256": "6416008e21c0fd337e19882acf21651065b06028a3b0c71273dd8d105ce980fa",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterMovementsApplier. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterReadService",
-      "sha256": "eca1f37553e8a5c926e8b9c371bf47c815a530f37ac177c10d6089a88719f3ad",
+      "sha256": "8d7102a01b2378770376a330204624f9bfb290cf74b2fc90af913fdd07eedea1",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterReadService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27545,7 +27554,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterScanBoundaries",
-      "sha256": "cc23fe61e30df5612af57abcf3fe4b16c864713d6f3ef574be8180dba84113b0",
+      "sha256": "4ea6582685f61fd5025cf88b0cf260ca6b5b5535046bb087f179507231cc37c7",
       "kind": "supporting-contract",
       "reason": "Resolves a scan end to the later of current month and maximum matching movement month, never before the requested start. It preserves document/dimension/storno filters; it does not impose a page or date-span budget.",
       "capabilities": [
@@ -27554,14 +27563,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterWriteEngine",
-      "sha256": "d41b0bac4986854bdebf2013a0d7ce474bae3472a508e3b61d279df7de4fddab",
+      "sha256": "5ad887745e861ad4f1a581279674d4a0b71043d68278f1f469c7913b0907595f",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterWriteEngine. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.OperationalRegisterWriteResult",
-      "sha256": "b9d20cc44de21e9e6711b586bcdd903e3d9e00634c11e7d51e40b226ccd276fd",
+      "sha256": "c040baab599ddd8f2fba76557d551c41d868247d7e12f2694da6c7cce8b8abaa",
       "kind": "data-contract",
       "reason": "Technical result distinguishes execution from an already completed register write. It does not establish current user authorization or whether an HTTP action can safely replay a stored result.",
       "capabilities": [
@@ -27570,21 +27579,21 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.DefaultOperationalRegisterMonthProjector",
-      "sha256": "8b84dfd6240e0ee5a9e2fe33f156da344db9f1a992213f2808ba386229e033e9",
+      "sha256": "11b2531f73fc7af1a3733d20050c06e37077a05ac570cffef6d42639ea3fdac2",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IOperationalRegisterPreparingDefaultMonthProjector. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.Examples.MovementsCountProjector",
-      "sha256": "211e5ffd141e0071987a2b7cc42b61e4092b200227fb8f5333c9330b754c2e99",
+      "sha256": "a76776fa89d9c6ae18ca69a82d1834a496174b02fe59f20944b8820d87de2e69",
       "kind": "implementation-visible",
       "reason": "Packaged demonstration, not automatically registered or a generic production balance policy. It requires a movement_count resource and publishes the net monthly movement count into both projections. It does not implement cumulative balances for arbitrary resources; the Kit example verifies the extension through its own explicit decorator.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterDefaultMonthProjector",
-      "sha256": "6028a2d1c738994aded11f887eb5e9adf29a8d66af9dac3fb0771471e460eb8f",
+      "sha256": "8cd44ece2aec1690b9a24a7fa971e8db154fde7ed7b5e79d2e9dc7181bc1f7e0",
       "kind": "supporting-contract",
       "reason": "Default fallback used only when no register-specific projector matches. A custom projector may explicitly delegate to the scoped default, as the transaction/rollback example does; registering multiple defaults is invalid.",
       "capabilities": [
@@ -27594,7 +27603,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterMonthProjector",
-      "sha256": "9a6760a8be25c577900dd7d399e912368228476e8defc26d812b80bb66f918af",
+      "sha256": "c841c3745c0ebb882d0e58df44e144a2b8987ff0e6ccb705a527bffdec1fbe86",
       "kind": "extension",
       "reason": "Register-specific monthly projection extension resolved by trimmed lowercase code. The runner owns its transaction and finalization marker; custom work must use the same scoped persistence ports. The independent case verifies selection, fallback isolation, rollback and subsequent recovery.",
       "capabilities": [
@@ -27603,7 +27612,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterPreparingDefaultMonthProjector",
-      "sha256": "9cc653eb439b03e5f52f87c3941190a0ccea6b6935211e49f162a7dca7c9429f",
+      "sha256": "974853476697d864e2fe93d77e30c3e0faded029d57ee2e0a93f77ec0e9e42f8",
       "kind": "supporting-contract",
       "reason": "Optional preparation boundary implemented by the platform default projector. The standard runner enables it only with supported locks, owned ReadCommitted transaction, existing movements and no custom projector. This is not an independently certified custom provider or concurrent publication extension.",
       "capabilities": [
@@ -27612,7 +27621,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.OperationalRegisters.Projections.OperationalRegisterMonthProjectionContext",
-      "sha256": "466d5bd28f0dea6a9f01bf4822aa330f94f177ff4d6fc31f694752ed30bd89bf",
+      "sha256": "d96a72340f6c6a6f01604f110f2d0123dfcef577ffe1b42e46c2c3316becc4a8",
       "kind": "data-contract",
       "reason": "Registered identity, month, UTC execution time and movement reader supplied inside the active finalization transaction. The context is not an authorization grant or a promise of a particular custom aggregation.",
       "capabilities": [
@@ -27621,7 +27630,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Output.OutputTemplateRegistry",
-      "sha256": "caab401ab0669482edb1b430240dfe4fc488eb605be51c2e2b83c82bb957dce5",
+      "sha256": "ea56abe9a42f5683f42c02592511a8be09962fb9be8f96b5655f7de198b770be",
       "kind": "implementation-visible",
       "reason": "Composed by the platform host for the registered capability.",
       "capabilities": [
@@ -27707,7 +27716,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Periods.FiscalYearRetainedEarningsValidationException",
-      "sha256": "0fc2c5c827af56003de2a12d2277a9d574351a56692af7759c30003987b6d8c3",
+      "sha256": "cf35040d68f4ada58e575c7323d075a080ee12b978181c4de873871f68a64c4f",
       "kind": "data-contract",
       "reason": "Field-level validation rejects a retained-earnings account requiring dimensions. Keep the stable code/errors context and choose a compatible registered account.",
       "capabilities": [
@@ -27775,7 +27784,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Periods.PeriodClosingService",
-      "sha256": "1f0c736d0f1c00a65bc0674a98e854c6f5a75579c5284ac1602f3319c0c946fd",
+      "sha256": "228e4cda6fd13f668709befca6cd4b9ce7e5331962c0a9ac99a2dda7513eca19",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IPeriodClosingService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27787,7 +27796,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Periods.PeriodClosingUiService",
-      "sha256": "38ab04d1538ff117f115f65b15e38fd13fa1a4a7181e9e6d7168320a76451b2e",
+      "sha256": "45fb55455a7b2d2df8905ece3674fc8c43aafe2d89574dcc4fbf59109a2cfc07",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IPeriodClosingUiService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27811,7 +27820,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.AccountingPostingContext",
-      "sha256": "c164d1cb3b44b62d5a82d79d7fa32ae11642fc7c0192d99628d89ac700e38e3a",
+      "sha256": "3e81dab76a805f353dd2582fb72628446f93ae9466eb76a9442e977749174ab5",
       "kind": "supporting-contract",
       "reason": "Trusted accounting posting context combines definitions, document data, dimension sets and currency/chart services for the posting engine. It is infrastructure below the authorized document action and is not an interactive posting endpoint.",
       "capabilities": [
@@ -27820,14 +27829,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.AccountingPostingContextFactory",
-      "sha256": "f6763413c842bffea507b406d9dda4e97f4d600a97649369b72ea51297b94d27",
+      "sha256": "4b43535e4fc43bfbfd1a250553d9d415979023cae961d643edc39ad458c4a5b4",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IAccountingPostingContextFactory. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.AccountingPostingPipeline",
-      "sha256": "eb2052b13e4d6bd73f1cf63562d8fc72932afb6dc3ea9682fd827116095c09c5",
+      "sha256": "0d7dbb9a3f651c06dfeb15db3b0c1d32e5809faf18b7af9bd4961a543fa058ee",
       "kind": "implementation-visible",
       "reason": "Lower-level materializing pipeline iterates multiple validators and writes entries. This differs from the primary single-validator PostingEngine and does not supply the full document lifecycle, user authorization, transaction ownership or period locks.",
       "capabilities": [
@@ -27836,7 +27845,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.IAccountingPostingContextFactory",
-      "sha256": "6849ab0ba452f7ac332c59ad62a6c24dce2370bc212585df9092d4fb7ba2eeee",
+      "sha256": "a5aa14e6569950b3909560b9865d2bbf1aa53b15d9514d123bd9aca438517b26",
       "kind": "supporting-contract",
       "reason": "Trusted accounting posting context combines definitions, document data, dimension sets and currency/chart services for the posting engine. It is infrastructure below the authorized document action and is not an interactive posting endpoint.",
       "capabilities": [
@@ -27845,7 +27854,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.PostingAlreadyInProgressException",
-      "sha256": "867c3d5cd62b3329896731ab23b469169ae02ecfde8ecdee2d1b2461e16716fd",
+      "sha256": "82f31e0cb528f9a3504da0226d71fe99e418fc5e362423e032dbf1576f4a6197",
       "kind": "data-contract",
       "reason": "Accounting operation conflict includes document and operation identity. Preserve transactional retry/recovery ownership instead of resetting the posting state.",
       "capabilities": [
@@ -27864,7 +27873,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.PostingEngine",
-      "sha256": "98ac70aac401a9509ac5036bd4ad8cef92ed7e4b11cafacfc7a154a000d6a7a0",
+      "sha256": "757bbcab5253f591d2ec6750636571454fb1c25f846bca2c5b8c2cb097918d1a",
       "kind": "implementation-visible",
       "reason": "Existing accounting engines enforce period, posting-state, register and turnover work inside their transaction/lock workflow. The accounting engine requires nonempty accounting entries; this is not a restriction on all document types or on zero-effect document handlers. Use document lifecycle orchestration to coordinate Accounting, OR and RR effects.",
       "capabilities": [
@@ -27882,7 +27891,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.PostingResult",
-      "sha256": "61a88dd523cf23afa4c2f3020ae03f6eb9752ef2a2b26d74c584905659b93d90",
+      "sha256": "4e7a2a20c3f4f0efa8ed17be1ad549ac492e4a54b26bb80e1a1eff26a58b86d2",
       "kind": "data-contract",
       "reason": "Technical accounting result distinguishes execution from an already completed posting. It is separate from document action execution receipts and does not perform current user authorization.",
       "capabilities": [
@@ -27891,7 +27900,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.RepostingService",
-      "sha256": "eb60199fc7b5d02f77e6204bf4701de08b9251f5ab1501b3ee69490680e31d62",
+      "sha256": "10615980b7380c6061a1c8bfa616b9e6759639f833aa1202a768312c7970fd95",
       "kind": "implementation-visible",
       "reason": "Existing accounting engines enforce period, posting-state, register and turnover work inside their transaction/lock workflow. The accounting engine requires nonempty accounting entries; this is not a restriction on all document types or on zero-effect document handlers. Use document lifecycle orchestration to coordinate Accounting, OR and RR effects.",
       "capabilities": [
@@ -27900,7 +27909,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Posting.UnpostingService",
-      "sha256": "974e577f87f6a888b6044480b3da43a1f1740005c658c0793bdd7c2fe2c331e6",
+      "sha256": "5e2049980dc8ada5956ae2f6907160e853069f9324d1c1ca77cd045d6d744d0c",
       "kind": "implementation-visible",
       "reason": "Existing accounting engines enforce period, posting-state, register and turnover work inside their transaction/lock workflow. The accounting engine requires nonempty accounting entries; this is not a restriction on all document types or on zero-effect document handlers. Use document lifecycle orchestration to coordinate Accounting, OR and RR effects.",
       "capabilities": [
@@ -27918,7 +27927,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminEndpoint",
-      "sha256": "96812c2aaaee719f1eb6980154bc1941e165d4484cb7be96e0979e3fca68f026",
+      "sha256": "61dfa3a8f35ea463c1f378a31fa11a35b7a3f49c660829b134bc319bf62eff6a",
       "kind": "supporting-contract",
       "reason": "Trusted reference-register administration/read/maintenance boundary or default facade; interactive callers must supply their existing authorization boundary. The batch extension normalizes IDs only through the batch implementation.",
       "capabilities": [
@@ -27927,7 +27936,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminMaintenanceService",
-      "sha256": "e9e7e32ddd18d3207fe87f8663d28877386de32e068c1a762ca5e4feb651c723",
+      "sha256": "8f18ab78846af05d279b9169d5aa1e7a1108274879212f488dc10d6b906b3a63",
       "kind": "supporting-contract",
       "reason": "Public contract used by the independent equipment assessment fixture for recorder-owned records, canonical dimension identity, configuration or bounded temporal reads. Mode and periodicity acceptance is tracked separately.",
       "capabilities": [
@@ -27937,7 +27946,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminReadService",
-      "sha256": "be6535928bdf006a3827fbe671b033646dc8af0c3f1a9fb9a45490e06404c082",
+      "sha256": "8d70c6dd46e8f50e9b3e6c8da879f11e43ced1db6d3a0f6e027d20e98166fb57",
       "kind": "supporting-contract",
       "reason": "Trusted reference-register administration/read/maintenance boundary or default facade; interactive callers must supply their existing authorization boundary. The batch extension normalizes IDs only through the batch implementation.",
       "capabilities": [
@@ -27946,7 +27955,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterIndependentWriteService",
-      "sha256": "599bd388e504831dff85270d2df983bd645b23c523970de0a2c39c22a307c4ec",
+      "sha256": "c12c4710023e6d1805a69c3117b27967d1a0303fab09df0ff0cd3d6229d2e178",
       "kind": "extension",
       "reason": "Reviewed public contract for independent reference-register writes, UTC period buckets, transaction ownership or bounded temporal reads; executable evidence uses isolated public SDK services.",
       "capabilities": [
@@ -27956,7 +27965,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterManagementService",
-      "sha256": "22e9a7664d239f2b3e54da6689231d223a1fd1990d69df1379bbeb361b004eb8",
+      "sha256": "455f927618ec451f625c3a186744efd66da495c007e1433aa2efc165254e33ea",
       "kind": "supporting-contract",
       "reason": "Public contract used by the independent equipment assessment fixture for recorder-owned records, canonical dimension identity, configuration or bounded temporal reads. Mode and periodicity acceptance is tracked separately.",
       "capabilities": [
@@ -27965,7 +27974,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterReadService",
-      "sha256": "36cb95385117101e4a8a45f7740bf6b9bbfe46669ffde24caa25a2a2488e66d3",
+      "sha256": "36fe439e0e7bf47a923e9de7d482eeb9f2f89bd6fdbec269302264a3c1197088",
       "kind": "extension",
       "reason": "Explicit public application boundary or contribution/configuration contract used by the mapped workflows. Acceptance completeness is tracked separately.",
       "capabilities": [
@@ -27978,7 +27987,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterRecordsApplier",
-      "sha256": "cd26ea14c9e3381f0d1c00933c2183e1a9b402f580e07bed5fdf5fdbd0822826",
+      "sha256": "0c5875569ea6b81b44e934f1772c8f47b7a354c991bbaebfde57a22c804f03fd",
       "kind": "supporting-contract",
       "reason": "Trusted document-scoped reference-register orchestration coordinates record application, locking, operation state and transaction ownership. It differs from independent register commands and does not authorize the interactive document action.",
       "capabilities": [
@@ -27987,7 +27996,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.IReferenceRegisterWriteEngine",
-      "sha256": "42c93fd535cc455336bde74ca60ac0e843b63c491bd6fc46d692fa04ad0b276f",
+      "sha256": "ff67275c2f909cdc59e63fdfa907acb5761835aaddc59cffa543edd4d2cc3500",
       "kind": "supporting-contract",
       "reason": "Trusted document-scoped reference-register orchestration coordinates record application, locking, operation state and transaction ownership. It differs from independent register commands and does not authorize the interactive document action.",
       "capabilities": [
@@ -27996,7 +28005,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpoint",
-      "sha256": "16f713db1a43ff5f08fe1e5442f4f1a860dc102a33e3bc6f530e5940b6a3260c",
+      "sha256": "90fc90d010598fdd9a1d0cba2e11dfe2848d45cf1b817c0c31276714e3e39f75",
       "kind": "supporting-contract",
       "reason": "Trusted reference-register administration/read/maintenance boundary or default facade; interactive callers must supply their existing authorization boundary. The batch extension normalizes IDs only through the batch implementation.",
       "capabilities": [
@@ -28014,7 +28023,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+DimensionRuleDto",
-      "sha256": "dff7d24aba57bbef08c38363227cc0c13adcbb28ef688f6fd867f9eb680b8b81",
+      "sha256": "2cf5f5f7730a21ee875b4536acc26de45deda2733356cb241608bb20af5ad088",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28023,7 +28032,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+FieldDto",
-      "sha256": "297b7719de209becbeca6837784c1cefe6b3e636584ddd507213ac4a53773deb",
+      "sha256": "ce4a85c8768898a29f45e4554d0a30be2768a47c3568e52e172194c5ccd11e26",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28032,7 +28041,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+PhysicalSchemaHealthDto",
-      "sha256": "d024d063d904236900804ab68ebe9538562e833baaf7602620e50e0549bdbfd2",
+      "sha256": "1f8ddcf6ec3ef2f60490005a6e144e270bfaa0c50aa81c0d2775cb1127c83d01",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28041,7 +28050,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+PhysicalSchemaHealthReportDto",
-      "sha256": "c8f3e5643dd6abde6e06e03c745e8ce186cff9b16bd06fc5ce56505606824025",
+      "sha256": "0bf196b936625e8a3e0d7d83770aa98aa2836f152727d24b31ac6176497d1c6d",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28050,7 +28059,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+PhysicalTableHealthDto",
-      "sha256": "78b3c845057db4b83d8e33a69163e7a348bc65cce331044ead37862e77f9ae53",
+      "sha256": "c5b5ceb1751544e680414f7ea55bc1c866d74d8c4628968fe3ff0146c954d422",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28059,7 +28068,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+RegisterDetailsDto",
-      "sha256": "7872c8bcead52d52ed31cae9adb077bd64068aa6e52dd9dac1b5f1bbafbe5718",
+      "sha256": "db38a4fc7bed8424dabbebad8051a96d991d28a43eb777e64c46fffe74ed26bf",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28068,7 +28077,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+RegisterDto",
-      "sha256": "1cd79ecce38eda975bd5572e886cc7ab60f38146d9764207f2d80661333b6b0e",
+      "sha256": "28b7a36235e670a7c8ad04310b6d0b1321ff08ddc50a31a68b850bff1514d2ad",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28077,7 +28086,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+RegisterListItemDto",
-      "sha256": "49102d15360083970fdbf6365849a4e2cf8763d290e8472c36cd0c40536fb7a7",
+      "sha256": "8cdd8bf575264a1abba503cf7eb8c52ac9cdef46a1f3a43d08c006147b7123a5",
       "kind": "data-contract",
       "reason": "Reference-register metadata and physical-health read shape used by the trusted administration services; data classification does not claim additional workflows.",
       "capabilities": [
@@ -28086,7 +28095,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminMaintenanceServiceExtensions",
-      "sha256": "7c4d0f9f1fd950fe7e9d94d6359a21b3b5badcbc799927055cadc1ffb6d15c08",
+      "sha256": "4f2333c50bcc70d1c6ac53f97e249115a8c72860abadd5d460fb3702ccdd4336",
       "kind": "supporting-contract",
       "reason": "Trusted reference-register administration/read/maintenance boundary or default facade; interactive callers must supply their existing authorization boundary. The batch extension normalizes IDs only through the batch implementation.",
       "capabilities": [
@@ -28095,7 +28104,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterIndependentWriteService",
-      "sha256": "1bc8c2cf8f808bad474d98ace2730901fb3de66138dcbaae5a2c7eab7f5e0202",
+      "sha256": "1ac353f4c39c02f5d25efbf18b093fe0b3ffa5632cc52107940b7bd5346725ea",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReferenceRegisterIndependentWriteService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28105,7 +28114,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterManagementService",
-      "sha256": "2a5c828d1d3ccadedb4829fbf321ab42e302cacc52210e9bec9a98ae0d47930f",
+      "sha256": "c1f3621c2d0c936315ae1271531fed15994e5b2c61d9fd39971c336ea66e47bb",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReferenceRegisterManagementService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28114,7 +28123,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterReadService",
-      "sha256": "b2f997627b5ec85a505584f31d5d3a17b37a6cab4fc87f8816edeb7fe5107352",
+      "sha256": "0c0f919a81f893db88bae2fdadb5af0b43324e45dcffd8631d24ee1b3603c6d0",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReferenceRegisterReadService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28127,14 +28136,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterRecordsApplier",
-      "sha256": "2831f5245e5589767b243421eeb7ffbccbec004d012974c0ed2095ddbddb386d",
+      "sha256": "8933a72dd860db303c28a0e1e7bc9ef686622d64561298911958855bc91ba5a0",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReferenceRegisterRecordsApplier. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterRecordSnapshot",
-      "sha256": "1b6d47ed5d8b941320a5e3f99c7addca6f87d0a76528841ff87d512969114524",
+      "sha256": "d2755333c66fe7c97ffd56697685f2b7d6e54a95d6782ad09a333e76ee6b9362",
       "kind": "data-contract",
       "reason": "Public contract used by the independent equipment assessment fixture for recorder-owned records, canonical dimension identity, configuration or bounded temporal reads. Mode and periodicity acceptance is tracked separately.",
       "capabilities": [
@@ -28143,7 +28152,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterSlicePage`1",
-      "sha256": "b8eb1a998243eebe674bdf455239ea8e260c389c47d32de0ad1e2cafd69421fb",
+      "sha256": "bb1e76f9b8df485bc84c4bfe8c7b7b8a9b001bd07c568ab46dea523c5e4e3d4f",
       "kind": "data-contract",
       "reason": "Public contract used by the independent equipment assessment fixture for recorder-owned records, canonical dimension identity, configuration or bounded temporal reads. Mode and periodicity acceptance is tracked separately.",
       "capabilities": [
@@ -28153,14 +28162,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterWriteEngine",
-      "sha256": "a6521bab8a9dc4e259b51f9803d2f8d4f8df507d0cce83e2c222a84d8295f500",
+      "sha256": "17f55ce281f6407d498f2c316dd175b00ccdde1b4e59974301624ae7ef7f01ae",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReferenceRegisterWriteEngine. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.ReferenceRegisters.ReferenceRegisterWriteResult",
-      "sha256": "34ce395c9acc2d54e1a7a272a40e6e3b3bbb5341dc383a88762a660f8c93af6d",
+      "sha256": "1c3e77b71e5e645316d14a91dd7c9874af8ccc65b8ecee9cc1dda24fa47209f8",
       "kind": "data-contract",
       "reason": "Reviewed public contract for independent reference-register writes, UTC period buckets, transaction ownership or bounded temporal reads; executable evidence uses isolated public SDK services.",
       "capabilities": [
@@ -28178,7 +28187,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.AccountingConsistencyPagedExecutor",
-      "sha256": "8c37434f6669169d7833e660c1874f7aee241ab7fe046b02be2ffc40aa0e1b10",
+      "sha256": "f7f8fbd452ad5dc4882a6a04610c6f84629ffbf0d4e1cfc38f52225d8da45e45",
       "kind": "implementation-visible",
       "reason": "Built-in provider-backed accounting report page executors render bounded source pages, section/group rows and terminal totals. Their internal serialized continuation positions are not independently signed; the authorized report service supplies request binding and cursor protection.",
       "capabilities": [
@@ -28298,7 +28307,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Canonical.StatementOfChangesInEquityCanonicalReportExecutor",
-      "sha256": "d85c998cf5455e73636852a3407c767ed69403b14596024323e5427bc874fa73",
+      "sha256": "936eb8011a6386c3f08c51c2f43c80556e464b8ba3d8753ae881c9eda36cb375",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReportSpecializedPlanExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28307,7 +28316,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Canonical.TrialBalanceCanonicalReportExecutor",
-      "sha256": "86a6a00950af99561c07124de91e29b5fcdb33166815affaa0c1ae47ee2f1bd8",
+      "sha256": "de8ade4c4dbc7c5f1092f3c42868fa349fd8c20d4b3820e1469577924ce21e09",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReportSpecializedPlanExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28368,7 +28377,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Definitions.ReportFilterOptionTools",
-      "sha256": "2f6ed1fbbce55942045b86673cb087d3b153a24c0d99248fe3f5557e60094e2e",
+      "sha256": "5e623cb10be8c1eb938cf8b83ecd1076789f414b9556746723d3bfc769dc7084",
       "kind": "supporting-contract",
       "reason": "Built-in option normalization and account-card drilldown action construction. Cell actions describe navigation intent; target execution must retain its own current authorization.",
       "capabilities": [
@@ -28385,7 +28394,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Exceptions.AccountingReportValidationException",
-      "sha256": "f72559e31a6b9d04469bcea3b322a9135b15a706712d94d5129c5bfd673a59ec",
+      "sha256": "0213399f9e9149fc8369d97f524a75ffeea09eae68d17d4284ce9b98fd7f0ecb",
       "kind": "data-contract",
       "reason": "Cash-flow report diagnostics distinguish reconciliation failure from unclassified cash counterparties and carry field errors. Correct account classification/data through existing workflows; do not suppress the error or adjust formulas to manufacture reconciliation.",
       "capabilities": [
@@ -28476,7 +28485,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanFieldSelection",
-      "sha256": "76a8c71498de5ef4138dfb601347641fa8859950bacb827b25eda90f9a7ac6e9",
+      "sha256": "593abdc98b91144bdc87841c5aecc0db8a37121f45ed962cefb1dd947017dcab",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28485,7 +28494,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanGrouping",
-      "sha256": "3a3e43d0f3244fa08b719d77655d059bc95dbad8ef0c29ebc24d795b2ef87f00",
+      "sha256": "0168197337cb07d264c0354f14b3d77c5e468e69d9fc7b19f6b41f8435a12b07",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28494,7 +28503,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanMeasure",
-      "sha256": "f014f24b1cef347ef725a7e07f54b5d836d606c3ec45e59dfd683c14635e5ce3",
+      "sha256": "3c6f8a14993152d74780229a8483f7341ad5d611df26834190fd42e67547306d",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28503,7 +28512,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanPaging",
-      "sha256": "49a5758db4415a1d66efadfa76ea85d5a3b3d39f4ec89662b606d22149af60a0",
+      "sha256": "29d5a81943a9285769413fa1b354f4f7b02dd93865552a02f911cdd9bf964820",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28512,7 +28521,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanParameter",
-      "sha256": "d22c8e5065f2b1190fa3ea3328e0b945b9ea9b1ac39fbcc9ef948639b93d567a",
+      "sha256": "dc90395b2d4b055fc04faf9822f1a789c0c78c784f671296817db28f81e565ce",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28521,7 +28530,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanPredicate",
-      "sha256": "987a388a8672ecc6c8758244e9b7b2c7637827043918929d30adbdbc9e8770ed",
+      "sha256": "02291c25da0c14897be506580193654d6d743d0a7992c1f5714f2c6c0c8e09ca",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28530,7 +28539,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanShape",
-      "sha256": "c9afd43141f8b278ac5f391056fc73e9a174474544597d809314bcfa12e6e22a",
+      "sha256": "851aeb767bf08f6b6b3803e0dd43913460369fefbb4030a3e6e24aa8b8e62421",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28539,7 +28548,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Planning.ReportPlanSort",
-      "sha256": "69967c061055b04fe7202dfbc589d20dc9f56bc35e0b9ddebdc3b09b5e6d001c",
+      "sha256": "65839983295d51cb7f0f22d5eae6a8abed07624df9f45dc2457abc53b8b9c1a6",
       "kind": "data-contract",
       "reason": "Intermediate normalized plan data produced by the runtime planner, distinct from the similarly named provider-boundary data in Application.Abstractions. Applications normally contribute definitions/datasets rather than build this intermediate plan manually.",
       "capabilities": [
@@ -28622,7 +28631,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.ReportDownloadService",
-      "sha256": "1746356686ac4d926f90f08f71630951f8bb332fbb7b409033e863cc7702c9f5",
+      "sha256": "168d085de738b190ddd02e3450a456f59d4dac6483fb00a842e454dff604080c",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReportDownloadService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28631,7 +28640,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.ReportEngine",
-      "sha256": "71e93bfce580feca3686eafa98fb84e281ddf9188ab84bb182a76aa60cebb346",
+      "sha256": "c8c21bf282cfcfdabee08e1add9b86373ac4f61c586885c18f26a883c7a9ce41",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReportEngine. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
@@ -28682,7 +28691,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.ReportQueryPlan",
-      "sha256": "d0607bdc1c2db72488fe720816d455cd1d01407a8ad19dcdf5ff667c20532629",
+      "sha256": "0a677dda4e757adef4c5cd27dfa315d3c2602603989801205d2cf02194633b61",
       "kind": "supporting-contract",
       "reason": "Normalized runtime representation and validation helpers for registered report metadata and execution context. These are not additional application definition-source interfaces or permission boundaries.",
       "capabilities": [
@@ -28692,7 +28701,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.ReportQueryService",
-      "sha256": "9f77adce841afb57ca7ef2ec38ac391b96acb1d1487fff5fe100f95bbef5a94b",
+      "sha256": "374725133db11eff880d736d9833e57122716a58e5329cd9b349d4c445e271de",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IReportEngine. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
@@ -28744,7 +28753,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.StatementOfChangesInEquityReportService",
-      "sha256": "d5bd988453fb65eb0d65d995e4509ca3de45d6f9052c7ba5cc92fb5217e25065",
+      "sha256": "c0e0a4083793240a3200b5af49538b52645cda7006b70a43768dd3fe87b0a3cb",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IStatementOfChangesInEquityReportReader. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28753,21 +28762,21 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.AccountCardStreamingExecutor",
-      "sha256": "6f4a42fb84979093a977040e7792ec8cc097b0621ca29b0b0af79dc4cfe5ce58",
+      "sha256": "37e550390bc474b16152ea2cdc1ae1795677a5bea13a719374416b690347ff07",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IStreamingReportExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.AccountingConsistencyStreamingExecutor",
-      "sha256": "348a84c2e65ba775d2bc9e8f6046fc9af18a3cd7df8d1619fd0eed782bc24c5f",
+      "sha256": "535596b1b80ae8147801bf41fb5ea404cdd6d557cd2638b02d87bc4217bfea4a",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IStreamingReportExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.BalanceSheetStreamingExecutor",
-      "sha256": "e2d03bed47c3fca4a794f5c663fe3a0048b1c5e79a28db7694544af3f23aef1e",
+      "sha256": "eb5aa63a2806034b43ded39ed370600b4d451ebda167fba405f31e4c03d4a676",
       "kind": "implementation-visible",
       "reason": "Existing financial statement export implementations prepare normalized periods and stream ordered account data into details, sections and totals. Prepared JSON is internal trusted execution state, not a user capability token. Standard report/export access and resource budgets remain required.",
       "capabilities": [
@@ -28779,7 +28788,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.EquityStatementStreamingExecutor",
-      "sha256": "4ed074b46f6ba696bd97f470dda88b7f43b601259b203470d132a9795a1103b8",
+      "sha256": "5295117b0435232f2e53dc43fd984554c2f35dfaafb91be24a1596674faa2a94",
       "kind": "implementation-visible",
       "reason": "Existing financial statement export implementations prepare normalized periods and stream ordered account data into details, sections and totals. Prepared JSON is internal trusted execution state, not a user capability token. Standard report/export access and resource budgets remain required.",
       "capabilities": [
@@ -28791,7 +28800,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.FinancialStatementStreamingExecutor",
-      "sha256": "d65f534438a0162fda5d6b30f88b496aaf9b6b4c7823837edf5d3a14a1c3368c",
+      "sha256": "4de0026a6399326ee59d5b39a411e581e400674de371748f83540a708d141230",
       "kind": "implementation-visible",
       "reason": "Existing financial statement export implementations prepare normalized periods and stream ordered account data into details, sections and totals. Prepared JSON is internal trusted execution state, not a user capability token. Standard report/export access and resource budgets remain required.",
       "capabilities": [
@@ -28803,7 +28812,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.FinancialStatementStreamingExecutor+Input",
-      "sha256": "e04a0dac9f2da25253b874744f8a1747599348625ab209e08576f24c2717c9d4",
+      "sha256": "777b397453b1609be88aaabeed3fcb71ff005946b9df77cfde637d92becb7078",
       "kind": "implementation-visible",
       "reason": "Existing financial statement export implementations prepare normalized periods and stream ordered account data into details, sections and totals. Prepared JSON is internal trusted execution state, not a user capability token. Standard report/export access and resource budgets remain required.",
       "capabilities": [
@@ -28815,14 +28824,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.GeneralLedgerAggregatedStreamingExecutor",
-      "sha256": "4048bc6f2d2607c8f9d8fc6b320bccc64c426732dcc916e9fd2b8ab52f788753",
+      "sha256": "4e57ede4b5143ae4d2fb88085d383ac01a4e9c11e61da6f355536aeda0657b8a",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IStreamingReportExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.IncomeStatementStreamingExecutor",
-      "sha256": "da33a4777a8a7989133e29acbc5fcf473bdc5e3b8f4d467c8199cba5674cb433",
+      "sha256": "71f75d2bba54af7618fdd7191e386e56d9962f995f864a065ef0815579f2bfbf",
       "kind": "implementation-visible",
       "reason": "Existing financial statement export implementations prepare normalized periods and stream ordered account data into details, sections and totals. Prepared JSON is internal trusted execution state, not a user capability token. Standard report/export access and resource budgets remain required.",
       "capabilities": [
@@ -28834,7 +28843,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.IStreamingReportExecutor",
-      "sha256": "6a50e850581d7eadb5b512be2b7089c177ed5bf6931c00fc899e1efea5efd6cf",
+      "sha256": "483c2ec4386eb99b7c8d5e6acdbce89249917ad8af9c38ddfceee6eaa34cfed6",
       "kind": "extension",
       "reason": "Scoped report-specific export extension freezes prepared input and emits consecutive rows inside the owned read session. Synthetic executor acceptance verifies HTTP access before preparation, early failure/recovery, input freezing, single-write output and cancellation/disposal. It does not certify new business calculations or throughput.",
       "capabilities": [
@@ -28843,14 +28852,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.PlannedReportStreamingExecutor",
-      "sha256": "a325b0f95e7d78e67281bdce02640a6281c6e8ec6946f26687317bb9c91b76c3",
+      "sha256": "6b24315a1ec5508245fc3b2b1a7fac0a9141794195d8f6e944dff0e929054c63",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IStreamingReportExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.ReportRowWrite",
-      "sha256": "d770a7523ed355f05415980e36e717c5e611a079503026e92c5f28affaf6e4c2",
+      "sha256": "2b9cecc9c2b26538bdc11eac467f142a8d8b01589bdef307c7eb404e7e7759bf",
       "kind": "data-contract",
       "reason": "Ordered row input to the existing streaming attempt. Rows may be replaced while Running; only the complete successful sequence is visible. Ordinal/row values do not start or authorize execution.",
       "capabilities": [
@@ -28859,14 +28868,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.Streaming.TrialBalanceStreamingExecutor",
-      "sha256": "0622c326f30a0ece5103d745b3186d2a3209f84b67838ca4d813d477570fce63",
+      "sha256": "1265048fa635d95185055453cd88e34f255b2c562524f30d9c1ecae30efd3bca",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IStreamingReportExecutor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.TrialBalanceReportService",
-      "sha256": "282aa6a0061ca9eaad8167709345e1f1a3f76bf1faba765b73b4025bc390f30f",
+      "sha256": "cf7e515df2c5217fa6b20c3f1b633271681706aec0fcd06efca90fab76209033",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for ITrialBalanceReportReader. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -28875,7 +28884,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Reporting.TrialBalanceService",
-      "sha256": "748b27bd49bf3689d31edf9a44c4e78370bd9b4125a00388356911a6c0891fdf",
+      "sha256": "b6fb4aeb7362d1abee41121e491c2870220276f68f2025008326165edbb0360e",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for ITrialBalanceReader. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -29167,7 +29176,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Security.PermissionSnapshotProvider",
-      "sha256": "f232ed20b7c060a4a8cc931588dd89c3e6e0daa25b8c7c54e462c16b32a0ca5d",
+      "sha256": "c27652888b51d13fb4b507e6809029aba787e9128d29f458b46b9ecd1467db38",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IPermissionSnapshotProvider. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": []
@@ -29192,7 +29201,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Security.RoleManagementService",
-      "sha256": "a6da4eb1c6c9439b1a22cc439d4f895023a23bac3ffee5954b1f3c5edf876097",
+      "sha256": "d38079fbc87931905e17f3b0a7de4181fdab7412297e1794f02c1514fa3e44ff",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IRoleManagementService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -29243,7 +29252,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Security.UserAccessManagementService",
-      "sha256": "dab2fbd22a47db2a13ccf179edebe952f5d293bf2c9d145075f21e9f3be86cc0",
+      "sha256": "db25900c716d0332c4265bdd429cb2de4f390e0f4032b992431fc5417dc07fae",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntimeAuthorization for IUserAccessManagementService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [

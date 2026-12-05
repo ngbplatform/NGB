@@ -35,9 +35,9 @@ internal sealed class ReportTemplateFormat
         var style = _bands[kind].Cells[0].Style;
         var numberFormat = valueType switch
         {
-            "date" => 14,
-            "datetime" or "datetimeoffset" => 22,
-            "time" => 21,
+            ReportValueTypes.Date => 14,
+            ReportValueTypes.DateTime or ReportValueTypes.DateTimeOffset => 22,
+            ReportValueTypes.Time => 21,
             _ => 0
         };
 

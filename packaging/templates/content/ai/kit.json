@@ -12,8 +12,8 @@
     "package": "NGB.Platform.Templates",
     "version": "3.5.0"
   },
-  "payloadSha256": "317a567389402fe48afba4b8718e7b17f15479363f9fee0bbcc4f5778211d55f",
-  "capabilitySha256": "40f58407de02dbd0c81a5280cc4b98a1d34164b8ec09d9127aa04dfdfe2bdb69",
+  "payloadSha256": "d9671df670775bfd5167fd3bd62fafcc9efff094e46d71cf6697155086e79332",
+  "capabilitySha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b",
   "files": [
     {
       "path": ".agents/skills/ngb-accounting/SKILL.md",
@@ -183,7 +183,7 @@
     {
       "path": "ai/vendor/capability-registry.json",
       "role": "file",
-      "sha256": "40f58407de02dbd0c81a5280cc4b98a1d34164b8ec09d9127aa04dfdfe2bdb69"
+      "sha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/ai/application-upgrade.json",
@@ -1543,7 +1543,7 @@
     {
       "path": "ai/vendor/references/contracts/index.json",
       "role": "file",
-      "sha256": "8cbffc2286f9bb320a0ead4f294567d7f9b99c2711096e77b695539d3c58da2c"
+      "sha256": "12f20b011702ca01693ca1b4b5787860549a3c3e5d17e3ea1d2dc0290435833e"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Accounting.json",
@@ -1583,7 +1583,7 @@
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Api.json",
       "role": "file",
-      "sha256": "47d7dc5f48ce6ce89610ced09bb3f825adc6d90501ef8f80ba1824a03015e210"
+      "sha256": "78e21940b5f42f1a6804be26d947251d19a0f612371f61955ca5d1e7d7684cdd"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Application.Abstractions.json",
@@ -1613,7 +1613,7 @@
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Contracts.json",
       "role": "file",
-      "sha256": "18ea79f8574da79308404ee7c5fc285979df13c8e71ef73c01fb9d32ed862805"
+      "sha256": "553aa132b8788c9733a72678696320ff8a0a486c96f44a8eca0bc0ff3a76aea7"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Core.json",
@@ -1638,7 +1638,7 @@
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Mcp.json",
       "role": "file",
-      "sha256": "794f567e5a3d27a83850416d60a159c44259b568f128bab68c9726f84399ec04"
+      "sha256": "16b5abf2e3de7dcfaa4791ca1519bf6d562c3e9d841db1f39882f09682c3eb67"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Metadata.json",
@@ -1688,7 +1688,7 @@
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Runtime.json",
       "role": "file",
-      "sha256": "f99e8a4fb1b93911963f364269e88b6980299197a848aff023be4f8206f316b6"
+      "sha256": "417faf4c99c2598f677c68cbc1bc63d1fdeca0c3c52ab9058af5730743d7fd85"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Tools.json",

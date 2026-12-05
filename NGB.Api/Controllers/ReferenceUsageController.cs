@@ -16,7 +16,7 @@ public sealed class ReferenceUsageController(IReferenceUsageService service) : C
         [FromQuery] Guid objectId,
         CancellationToken ct,
         [FromQuery] string? search = null,
-        [FromQuery] int limit = 25,
+        [FromQuery] int limit = ReferenceUsageLimits.DefaultPageSize,
         [FromQuery] string? cursor = null)
         => service.GetAsync(new(kind, typeCode, objectId), search, limit, cursor, ct);
 }

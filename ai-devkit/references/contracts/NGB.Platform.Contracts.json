@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Contracts",
   "version": "3.5.0",
-  "packageSha256": "9c5c49660261cb0b6b9870a4a598295df5c4f1b962b7c83fb7262fd2f1a1aaf6",
+  "packageSha256": "5a3d5d439444b0a3491caadaef7878e2f5db772ebe8d2e2055606c6991efd4c5",
   "assembly": {
     "name": "NGB.Contracts",
     "version": "3.0.0.0",
-    "sha256": "33281a08a8c4f7194ce49f88ecd3dc7b3fba63b8c8c4c66b74322a3b207a032c"
+    "sha256": "144627db6e240281a0520a1a2070fde4ad8a3e35d254b5f32729f994cd54c9b8"
   },
-  "contractSha256": "6f215436dae507d10dd3255ffff8b6b3f7e626a280c5a34d77e51d7683bd80f4",
+  "contractSha256": "ff7014baefb0c5015f5cc072113aac97d8986bfc422df1950411b10c67d99d41",
   "types": [
     {
       "name": "NGB.Contracts.Accounting.CloseFiscalYearRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "81916c680e15c98cfaaf3edf0c37c9a164a86f839be0dc41b91f0ff3c12115aa",
+      "contractSha256": "b587e0b64a0d4e88f471546e346adfb1d4791b4ccca8c78eaaba8bfea67ef513",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -33,7 +33,7 @@
     {
       "name": "NGB.Contracts.Accounting.CloseMonthRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "09d4dfed892ee414f3d51ec473fb886796182129c4b5fc0b7516636012119db8",
+      "contractSha256": "a12378f874d65605a171868c7a0ef34bad28797030343b735aefd9c3698dc330",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -51,7 +51,7 @@
     {
       "name": "NGB.Contracts.Accounting.CreateGeneralJournalEntryDraftRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3f8df2a4b41f2cf0adc3ff17bf64eb84bfade619700f1e8545163bcbbdfdac5d",
+      "contractSha256": "92bbb97c468d445537dc3b58d7bfdb59346cfa06a91c59dcff4bf67d4fd2a047",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -69,7 +69,7 @@
     {
       "name": "NGB.Contracts.Accounting.FiscalYearCloseStatusDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f1156e7d1ad6ac87c544c3d91ac920524cbaccf1ee477b90426a0f578e2d5bba",
+      "contractSha256": "cd71f79c53f8945ad12e8c75ccc73f60abdc6614e0020f77e033fc48b96288d4",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -121,7 +121,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryAccountContextDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8f203e84c1670e0dbe6d8a0f5f47a7f7835f90f2ffc2d6128872458de8cbf8d4",
+      "contractSha256": "48b68f6a57786f663da1b4cba405d6251f562806a4e0672d7c83167eb29b11f0",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -145,7 +145,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryAllocationDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "089f90f7f8269b13b1f706d8c2610ead805b41c95815ef8f1f4ac9ecab64157c",
+      "contractSha256": "b68b567a6759261bbbaf26d218cfa99a38767ae5655c5c23125b5a2200df61d8",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -169,7 +169,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryDetailsDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9b484dbc809677407ea1e41a5f7cd6e71e16435bab331cee5b0df4975ea06014",
+      "contractSha256": "3cc2f1d492ce92aafd8c4351704478c881c7c1a8d2b10c7646cde751182d9efe",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -197,7 +197,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryDimensionRuleDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f475bc313fe1640d081e127080c2756578947244af719afd7c3314c5bae39ad1",
+      "contractSha256": "e6d5e25a28237becd0ebdd338ca2999247fc1cb7614435926cfe39eaed47c35d",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -223,7 +223,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryDimensionValueDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ecf05dfaf5d48bafa88db26397be915c545075b52575c299823642c43d6c54fb",
+      "contractSha256": "21f0818dd0991b990501de349939a125a0c919bd81141a37bf5d88c3bb08e3be",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -245,7 +245,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryDocumentDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e032d1699e2d174982a16593da8d5a6b00ebfa79e7b0bcbc1eb59c8346ad229b",
+      "contractSha256": "e2ba480eaf44fd49e1ca74cabfd49b772b6a10be7e5e43d8482a21ae782f3edc",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -271,7 +271,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryHeaderDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "59b54f8e3b90ac59b8414c4da9da24fcfdf97140a788c96f72cdc9370f11b959",
+      "contractSha256": "43a612be58bfeb1d2368da3ee489c24ab705a36ae99b4f8321b075f1ac245d72",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -333,7 +333,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryLineDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8a046cf181565306bf793289710d1377680a0f272c67ac363a5f031540f5b0b4",
+      "contractSha256": "00436dcadeec9b8c675ccf20b77e06d8b6c7faf376a99e992feaeee6f2bf6e2e",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -365,7 +365,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryLineInputDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "636fd824abea19e2ac08002fea62513ff0ade1506c91e7a2a5c9638ed2b57f63",
+      "contractSha256": "5eb0b6891e5639b48c54f8fb5eef3a4fc9874e4e7c617d943ff0c90478d25e14",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -391,7 +391,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryListItemDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "210261a83495b1002bf4d9503bd0b14f00718a94f8de478f1ed63fdc0a93b1d7",
+      "contractSha256": "965525a89acb2609844936bc3e61f4d450bf0cff01dc77a71e5ed6b583b45caa",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -441,7 +441,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryPageDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "85e3c870d4da363f9e1505becc8678c42154465abf9bda1a4e07a259675d6293",
+      "contractSha256": "8f1d9a897360bd28a2d91ff621d12a449285be8055593747aa441b47a340fc27",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -467,7 +467,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryRejectRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7b0b38e7b5d26a4fc90eaeaaa049a7e5a18b336e2bbb0fead53fa8ac34fbcceb",
+      "contractSha256": "251fa7f9c757c28e1b957b83789abfa82393dbb3d47d20c21e3ccc488234c26b",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -485,7 +485,7 @@
     {
       "name": "NGB.Contracts.Accounting.GeneralJournalEntryReverseRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "21e8fd004ab510cfb3a212b22e5c21872ca52cc2339c9a6ea62357c987bbf595",
+      "contractSha256": "16137b0564ec064757c8f85ff17ec3585c104b58b674fab6134c11f06d822335",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -505,7 +505,7 @@
     {
       "name": "NGB.Contracts.Accounting.PeriodCloseStatusDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a52bcdf7b1e197201014a86f9958c3460e34b28cc80635091c9130223908dc3a",
+      "contractSha256": "7beb3d22ae526176917f2d48015ef7656948340fc035288c386c9b81f7abeef9",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -541,7 +541,7 @@
     {
       "name": "NGB.Contracts.Accounting.PeriodClosingCalendarDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "bd3a02f96c0a55b278ca45c3f6005c755381db385c740da3cabc8310858986e4",
+      "contractSha256": "586e1bc0b332089e1e807b4abe0b9be390be0a1d9bd1a54714df68221f4dc80d",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -579,7 +579,7 @@
     {
       "name": "NGB.Contracts.Accounting.ReopenFiscalYearRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2f0feea57cc96962e64be03421a069fa0fc37246cea9690f68ab00344976cb16",
+      "contractSha256": "eb7814a6cf444fae492b2d5a94e0edf446e19d783a8d5428bd805c899349bb0c",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -599,7 +599,7 @@
     {
       "name": "NGB.Contracts.Accounting.ReopenMonthRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4522d219b976166f9c0543cd8c9e0790b26ce15bbaff72597eba93d7150c0b4d",
+      "contractSha256": "12704286e1096b239f8a316765e9fcba63aa02a13c4b2fe7df5037ba371aa121",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -619,7 +619,7 @@
     {
       "name": "NGB.Contracts.Accounting.ReplaceGeneralJournalEntryLinesRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4105e4600bf3d1420351f986e02d0478a1e3930e38b6edf56f5ed8898a6b77df",
+      "contractSha256": "318edda1017525a65e18550f97fc429377bb593d0817277d1c2af87e4cb88b20",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -639,7 +639,7 @@
     {
       "name": "NGB.Contracts.Accounting.RetainedEarningsAccountOptionDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0107ee8d0ad639a5e11322e39182ab560fbf6b5e13b7d738208f9cfa0765f50f",
+      "contractSha256": "d18d6aaeca77ae1a7c2e0dd37f1080f3b9d872f1f803fdce8f10ea2568c757f0",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -663,7 +663,7 @@
     {
       "name": "NGB.Contracts.Accounting.UpdateGeneralJournalEntryHeaderRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "262fe3878486223465772109a77fcb044e8c3e8e77e358c29b5eba77685aba45",
+      "contractSha256": "ad57b32e2968adaee25cc46fec654779fdb9f0b3d9b9d0035f18ade451d3a2db",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -693,7 +693,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsAccountDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9a20ad623819d8ed9034e3b76f18ca666bafeea8c0494a9a7d5993d737d6ddce",
+      "contractSha256": "2f5e0f80f6720374d00a395c17dcff56f28fc5d1a354a3ab8f1cbb93c95ca217",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -727,7 +727,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsCashFlowLineOptionDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4fba865eed64a9755697e41b205f0e6cf5644de4831c907338e35b2b70fb33f2",
+      "contractSha256": "92c0175136fc7e08442122e84949590ae9b718d6f44105d93d55d72a615e1bd3",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -751,7 +751,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsCashFlowRoleOptionDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "adf3baad841b1fcba7bb1ea6a85be1524f0403cc11c081a7b56a2eb89dee842e",
+      "contractSha256": "b40f185045cd98a6d1bf855a4d924bdbfb9c59cac60190b4cb843afd14e1776e",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -775,7 +775,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsMetadataDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "53c2f0ed194114b56ff6f549d09c0950a2fc21ac4b85dd7f6804b99050709306",
+      "contractSha256": "8152bb7642d8b70cd4da4d943c576634fee0f49a395ad98e69fd5aa28f7bfbba",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -797,7 +797,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsOptionDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4bb351ae1cd64c2e235569703eb0cde365750f81ef664e74c2a7370610454100",
+      "contractSha256": "50c763f96d46ab73f73699f1a12f61ca843e60234a9408d7ab262a3a1be681f4",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -817,7 +817,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsPageDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f96a3a49586e08247979a378033e76fb59051b2920e9ed381a4d106e659f63d8",
+      "contractSha256": "17756d054b9c36f6628d31239282a4f27a308c962fdda46cf62b559f19e7fcfb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -843,7 +843,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsPageRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5a63beb40228a195b8827d323f9f1afc56995575752d761b07379ca4136b6901",
+      "contractSha256": "eabd00feac1dfd4e84e2be78fe8d31fb197e611dd07373d941f0e4c8e4fe0a47",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -875,7 +875,7 @@
     {
       "name": "NGB.Contracts.Admin.ChartOfAccountsUpsertRequestDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "eb830978d90805a4bde5d4a4104a959a2002c612dc1c53d0b3f624386f458373",
+      "contractSha256": "1ced4d3989e7db9d132ee698bc72b9bcbafac7bb7360159498890afd89a84861",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -903,7 +903,7 @@
     {
       "name": "NGB.Contracts.Admin.MainMenuDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0298aa4fd88d324fc320b9a22a57444583341e5511b0a2c5d83df6308b4cd06f",
+      "contractSha256": "21fcd48243ddf95d35787ad487fb213b38df1fd96f35006bdeb52b0a56f4996d",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -921,7 +921,7 @@
     {
       "name": "NGB.Contracts.Admin.MainMenuGroupDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "68ce0b3fc41d7d5aedf0d6666f8e9af13a33059df13b18838c08d39c25b78a6a",
+      "contractSha256": "f48b08bc2092ce7a7639a85bbbf13fc54b56ff094d1dc1ad12c9379c5f96656b",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -945,7 +945,7 @@
     {
       "name": "NGB.Contracts.Admin.MainMenuItemDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5503c1d8eb43f2d2967b7fd085d16e64e73e8460464bbd0ccf2c2a467b90af60",
+      "contractSha256": "11f6ef43449427ec0ce42801abf584446108ee02fb1a090fe56563e948dd8427",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -973,7 +973,7 @@
     {
       "name": "NGB.Contracts.Attachments.AttachmentDownloadDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e6bce1fd0ad18203d855d3a6a8b59b4ef9265e7abba286bdb97973f1036952b8",
+      "contractSha256": "503995a5347813724d8f5ad05c5a4b7bae11800d6ddcd33a3e1f2ec73a74f626",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -993,7 +993,7 @@
     {
       "name": "NGB.Contracts.Attachments.AttachmentDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d2336aed285d65912c1b121c59b2dfd64ed5fa1dc0718932d5e64fd483d4bce7",
+      "contractSha256": "b9d1b084c322e71122ed0e6b700d0c5b0f5d471a84a8179d081f79a55886d6d5",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1023,7 +1023,7 @@
     {
       "name": "NGB.Contracts.Attachments.AttachmentUploadDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6005a5a2f83c70c9c8bb613f75dfa902bab41434e89d496c113c03c963abe60c",
+      "contractSha256": "a065d93613ae2b7b023842f029b31b2b78d915af5b749ee328725ac3d11d2783",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1047,7 +1047,7 @@
     {
       "name": "NGB.Contracts.Attachments.CreateAttachmentUploadRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0f034eddbf179723a4e30ba8a560dd17a360c5a29f1b4f320820ab22830d6543",
+      "contractSha256": "cfedf5a19ceafcac8c3e29cc71c2d3eb6d01f90bd609c3e911f51e675875c354",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1071,7 +1071,7 @@
     {
       "name": "NGB.Contracts.Audit.AuditActorDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9759be767254498b3cec27b5f9bab4d80608e7c0d372bdb99d1e5d32a46d1157",
+      "contractSha256": "64c5d25cddb449210e00c6e5dcd872691702971171f5e7fce7a8fcbcc09947fc",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1093,7 +1093,7 @@
     {
       "name": "NGB.Contracts.Audit.AuditCursorDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "83e2e1c7263ec1840b3c2ac3ac47d44d330f7ee20fb23133b360abd8f5e9a37e",
+      "contractSha256": "a5eec319fd1ea00e8a0c2a56e68a21d2d00b8fe63393e711a33ae1c40fce6cc8",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1113,7 +1113,7 @@
     {
       "name": "NGB.Contracts.Audit.AuditEventDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7d343b3b423a77e3323dec9f45e3aaec160113abdee4e1e5eb1f0c75a3f6ee14",
+      "contractSha256": "7429ea2d835a121365529de196943ffa0f554dd1a54299615b01b6d9214463a6",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1147,7 +1147,7 @@
     {
       "name": "NGB.Contracts.Audit.AuditFieldChangeDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c2959a317602bdbbc449a08dc2b86d9b5c0c42dfa32695ce4835c4cb77e64b75",
+      "contractSha256": "5b9bc2302fb2cd00af6a94de68630ae6b31410680521cb0d24217d55d8a5941c",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1169,7 +1169,7 @@
     {
       "name": "NGB.Contracts.Audit.AuditLogPageDto",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1dedb8c77bc66d847980db63c20c63f706c8bbce1208cc18153b9b61b8386e82",
+      "contractSha256": "05dd594588e01a710c4096dc868e167974d1a50b37d549e81bf394f74cafa8ec",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1264,7 +1264,7 @@
     {
       "name": "NGB.Contracts.BusinessObjects.ReferenceUsageGroup",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b2f962444a23187a5b667833f65f3970e30c23534ed57f56bdb2595faa86da30",
+      "contractSha256": "c0f16fc30a4f5997075e30bd932a564caafd1abf29e64832cc659a4c957022ee",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1288,7 +1288,7 @@
     {
       "name": "NGB.Contracts.BusinessObjects.ReferenceUsageItem",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8ca3b406e02b18ae195b51d67cd6a3e0648307187a6dcd86b1d01c1b054e1ec4",
+      "contractSha256": "8c9b531102ca8c611fcef093276faf4470fad88c36e49051f9fada08a13302d3",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1312,9 +1312,21 @@
       "fields": []
     },
     {
+      "name": "NGB.Contracts.BusinessObjects.ReferenceUsageLimits",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "8bdf74d0420b5a369af81ce2e5dc59cf0c45b4dfc208fbea6f363de4679dd1f1",
+      "methods": [],
+      "fields": [
+        "DefaultPageSize",
+        "MaxCursorLength",
+        "MaxPageSize",
+        "MinPageSize"
+      ]
+    },
+    {
       "name": "NGB.Contracts.BusinessObjects.ReferenceUsageLocation",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "90511255e2a09fa4c81d5d4ed3179322b85915a846c5d633f2af01fe95e023de",
+      "contractSha256": "ae1dd4f4d33344f6f78930bd4a061fea5b087dc8df328776c1a239431b7559eb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1334,7 +1346,7 @@
     {
       "name": "NGB.Contracts.BusinessObjects.ReferenceUsagePage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "72dc7fafd2d31a785c7789b2903d61860c077eb33f348914d1d3096838c85d86",
+      "contractSha256": "a9ca3a56e983e94246684b25758141fabf2acccc63b524597fa0111fc27330dd",
       "methods": [
         ".ctor",
         "<Clone>$",

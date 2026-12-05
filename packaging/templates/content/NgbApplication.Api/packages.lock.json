@@ -33,7 +33,7 @@
         "type": "Direct",
         "requested": "[3.5.0, 3.5.0]",
         "resolved": "3.5.0",
-        "contentHash": "QEUQbGgHfVFtflp9WetIuhgwbGL/h2VvVW3eRYbB9aMOKe7VxBU9F/BYdJjnKg2Q4OfyDhp4NElFs4eeQ2EGdw==",
+        "contentHash": "Lke0WIHN8PsCmjptCcTR6DOr4oY0A4M7GkETx95qHqluQ+VqB1SIsggpGMieqJpyv6jCVTbhYEFBWreookuLuA==",
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.14",
           "Microsoft.AspNetCore.OpenApi": "10.0.14",
@@ -75,7 +75,7 @@
         "type": "Direct",
         "requested": "[3.5.0, 3.5.0]",
         "resolved": "3.5.0",
-        "contentHash": "4VFLw3f+zJpa9BAxuTWs9opd/W49us0ay7E7mBUFgTWlbYxJvlMA1F5Zi/tJvLuC2fpEiJgtpqjDFM0Z8kFBWg==",
+        "contentHash": "MqVAh/WAkdJXCgR7SUHu2YTZGKviRQHOmS8a9z85Ba5mj2zfYA5uh5Cy2s1WmWQYrjSNvvgmR/wjgBjYQeezow==",
         "dependencies": {
           "NGB.Platform.Tools": "3.5.0"
         }
@@ -157,7 +157,7 @@
         "type": "Direct",
         "requested": "[3.5.0, 3.5.0]",
         "resolved": "3.5.0",
-        "contentHash": "8adZWBCrAVRqWm5A339BtsWkL/eFOlpzfBR3zvptbV3VACEyofKIxTS++ScouD7wvB/L3ha/2JCFZsxAcCx42Q==",
+        "contentHash": "gRCB1sfq/zibUDGtS5WfCKHUZHdBK6aw2LE9rHRZ9v9HZyonBC9YWOZrxAawVqQgKBHLnXzhhB/DRopxQwSX6g==",
         "dependencies": {
           "Microsoft.FeatureManagement": "4.8.0",
           "NGB.Platform.Accounting": "3.5.0",
@@ -523,7 +523,7 @@
       "NGB.Platform.Mcp": {
         "type": "Transitive",
         "resolved": "3.5.0",
-        "contentHash": "ygNFg1SC5vr+I4GEuM/2fb0ucqd1cB1Is1SnfL3aw90jF9Vau8aWlPyeWeEP/2bbeeLsMEztXV557GW/3PrQ5A==",
+        "contentHash": "BknFrDkijaufL4h94JU61KskqCSjPPbk27PuekAt8GxbZYLNi6QPM9HnpVAKdncFNZEasJxUWzZ0YtB3TpHm2Q==",
         "dependencies": {
           "NGB.Platform.Accounting": "3.5.0",
           "NGB.Platform.Application.Abstractions": "3.5.0",
