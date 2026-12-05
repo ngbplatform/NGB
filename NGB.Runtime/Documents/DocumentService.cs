@@ -1586,7 +1586,10 @@ public sealed class DocumentService(
                     AmountField: amountField),
             Capabilities: new DocumentCapabilitiesDto(
                 CanUnpost: meta.TypeCode != AccountingDocumentTypeCodes.GeneralJournalEntry,
-                CanRepost: meta.TypeCode != AccountingDocumentTypeCodes.GeneralJournalEntry));
+                CanRepost: meta.TypeCode != AccountingDocumentTypeCodes.GeneralJournalEntry))
+        {
+            HasPrintTemplate = meta.HasPrintTemplate
+        };
     }
 
     internal static string ToTitle(string code)

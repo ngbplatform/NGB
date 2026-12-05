@@ -1,6 +1,6 @@
 # Persistence, migration packs and performance
 
-Target: NGB 3.4.0. Public contracts:
+Target: NGB 3.5.0. Public contracts:
 [Persistence](contracts/NGB.Platform.Persistence.json),
 [PostgreSQL](contracts/NGB.Platform.PostgreSql.json) and
 [Migrator](contracts/NGB.Platform.Migrator.Core.json).
@@ -122,7 +122,7 @@ an isolated transaction and confirms that rejection preserves payload, child row
 and audit. Normal public Unpost and subsequent Draft editing still succeed.
 
 Use the exact provider type contract when writing physical migrations. For
-3.4.0, `ColumnType.String` maps to `text`; the schema validator does not accept
+3.5.0, `ColumnType.String` maps to `text`; the schema validator does not accept
 `character varying` as its alias. Retain `MaxLength` in metadata and use an explicit
 `CHECK (char_length(column) <= limit)` when the database must enforce that limit.
 The example's additive migration converts existing text values without truncation

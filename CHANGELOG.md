@@ -5,7 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [Unreleased] — 3.5.0
+
+### Added
+
+- Module-owned XLSX templates for document print previews and streaming report downloads. Trade includes five document layouts and three report layouts.
+- A **Where used** related view for saved documents and catalogs, with authorized direct references, search, continuation and a read-only `ngb_where_used` MCP tool.
+
+See the [template and reference guide](docs/guides/output-templates-and-where-used.md).
 
 ## [3.4.0] - 2026-11-29
 

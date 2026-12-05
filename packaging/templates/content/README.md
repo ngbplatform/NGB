@@ -319,10 +319,10 @@ available. Keep the recovery directory until the upgrade has been reviewed.
 
 New apps carry the tool at `infrastructure/ngb.mjs`; it acquires the exact target
 CLI when a registered newer transition requires it. To preview the upgrade from
-3.3.0 to 3.4.0, run this command from the existing application's root.
+3.4.0 to 3.5.0, run this command from the existing application's root.
 
 ```sh
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app . --to 3.4.0
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0
 ```
 
 Review the plan, then run the command with `--apply`. The migration guide covers

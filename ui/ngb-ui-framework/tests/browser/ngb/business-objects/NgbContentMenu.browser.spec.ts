@@ -8,6 +8,7 @@ import NgbEntityEditor from '../../../../src/ngb/editor/NgbEntityEditor.vue'
 import NgbEntityEditorDrawerActions from '../../../../src/ngb/editor/NgbEntityEditorDrawerActions.vue'
 import { useFeatureStore } from '../../../../src/ngb/features/useFeatureStore'
 import { getFeatures } from '../../../../src/ngb/features/api'
+import { toPermissionKeySet } from '../../../../src/ngb/security/permissions'
 import { useAccessStore } from '../../../../src/ngb/security/useAccessStore'
 import { contentApi } from '../../../../src/ngb/business-objects/api'
 
@@ -21,6 +22,16 @@ vi.mock('../../../../src/ngb/business-objects/api', () => ({
   },
   startAttachmentDownload: vi.fn(),
   uploadBytes: vi.fn(),
+}))
+
+const references = vi.hoisted(() => ({ get: vi.fn() }))
+vi.mock('../../../../src/ngb/api/http', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../../src/ngb/api/http')>(),
+  httpGet: references.get,
+}))
+vi.mock('vue-router', async importOriginal => ({
+  ...await importOriginal<typeof import('vue-router')>(),
+  useRoute: () => ({ fullPath: '/documents/invoice/object-id' }),
 }))
 
 const editorProps = {
@@ -170,7 +181,7 @@ test('catalog drawer exposes reactive content actions to its outer header', asyn
   await expect.element(screen.getByTestId('object-content-actions')).not.toBeInTheDocument()
 })
 
-test('new objects and disabled features have no content menu or content requests', async () => {
+test('new objects have no references and saved objects retain Where used when content is disabled', async () => {
   const screen = render(NgbEntityEditor, {
     props: { ...editorProps, kind: 'catalog', mode: 'page', isNew: true, auditEntityId: null },
   })
@@ -180,7 +191,9 @@ test('new objects and disabled features have no content menu or content requests
   screen.unmount()
   useFeatureStore().current = []
   const disabled = render(NgbEntityEditor, { props: { ...editorProps, kind: 'document', mode: 'page' } })
-  await expect.element(disabled.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
+  await disabled.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(page.getByRole('menuitem', { name: 'Where used' })).toBeEnabled()
+  await expect.element(page.getByRole('menuitem', { name: 'Notes' })).not.toBeInTheDocument()
   expect(contentApi.summary).not.toHaveBeenCalled()
 })
 
@@ -211,4 +224,39 @@ test.each(['catalog', 'document'] as const)('%s keeps feature-discovery errors u
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(page.getByRole('menuitem', { name: 'Notes (3)' })).toBeEnabled()
+})
+
+test('opens Where used from Related views and follows a source with the target as Back', async () => {
+  const access = useAccessStore()
+  access.current!.isBootstrapAdmin = false
+  access.current!.permissions = ['view', 'view_where_used'].map(actionCode => ({
+    resourceKind: 'document', resourceCode: 'invoice', actionCode,
+  }))
+  access.permissionKeys = toPermissionKeySet(access.current!.permissions)
+  const group = { kind: 'GeneralJournalEntry', typeCode: 'general_journal_entry', typeLabel: 'Journal entry', count: 1 }
+  references.get.mockResolvedValue({
+    groups: [group], total: 1, nextCursor: null,
+    items: [{
+      source: { kind: group.kind, typeCode: group.typeCode, id: 'journal-1' },
+      typeLabel: group.typeLabel, display: 'JE-001', status: 'Posted', locations: [{ label: 'Reversal', occurrences: 1 }],
+    }],
+  })
+  const navigate = vi.fn()
+  const screen = render(NgbEntityEditor, { props: {
+    ...editorProps, title: '', kind: 'document', mode: 'page', onNavigate: navigate,
+    documentMoreActionGroups: [{ key: 'related-views', label: 'Related views',
+      items: [{ key: 'flow', title: 'Document flow', icon: 'link' }] }],
+  } })
+  expect(references.get).not.toHaveBeenCalled()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(page.getByRole('menuitem', { name: 'Document flow' })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Where used' }).click()
+  await expect.element(page.getByRole('button', { name: 'JE-001' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('menuitem', { name: 'Where used' }).click()
+  await page.getByRole('button', { name: 'JE-001' }).click()
+  expect(navigate).toHaveBeenCalledOnce()
+  expect(navigate.mock.calls[0][0]).toContain('/accounting/general-journal-entries/journal-1')
+  await expect.element(page.getByRole('heading', { name: 'Where used' })).not.toBeInTheDocument()
 })

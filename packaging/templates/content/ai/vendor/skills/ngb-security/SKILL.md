@@ -24,3 +24,5 @@ Kit responsibility, not a required addition to the business specification. Follo
 
 Done: existing administrators can use new capabilities without manual grants,
 unauthorized calls fail at the backend, and UI results match the access contract.
+
+For Where used, verify target View and ViewWhereUsed and source View with an ordinary reader and an administrator. Search and paged results must follow the same visibility as the editor. See [document and catalog references](../../references/documents.md).

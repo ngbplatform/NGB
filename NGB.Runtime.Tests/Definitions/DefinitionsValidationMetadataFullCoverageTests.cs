@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using NGB.Application.Abstractions.Services;
+using NGB.Contracts.Reporting;
 using NGB.Definitions;
 using NGB.Definitions.Catalogs;
 using NGB.Definitions.Catalogs.Validation;
@@ -16,6 +18,7 @@ using NGB.Metadata.Catalogs.Hybrid;
 using NGB.Metadata.Documents.Hybrid;
 using NGB.Runtime.Definitions.Validation;
 using NGB.Runtime.Documents.Derivations;
+using NGB.Runtime.Output;
 using NGB.Persistence.Catalogs.Storage;
 using NGB.Persistence.Documents.Storage;
 using NGB.Tools.Exceptions;
@@ -30,6 +33,36 @@ public sealed class DefinitionsValidationMetadataFullCoverageTests
     {
         ((Action)(() => new DefinitionsValidationService(null!))).Should().Throw<NgbArgumentRequiredException>();
         await new DefinitionsValidationService(Registry()).ValidateOrThrowAsync();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReportTemplateTargetsAreCheckedAgainstInstalledReports(bool installed)
+    {
+        var builder = new DefinitionsBuilder();
+        builder.AddOutputTemplate<DefinitionsValidationMetadataFullCoverageTests>(
+            OutputTemplateKind.ReportExport, "inspection.summary", "Tests.Report.xlsx");
+        var definitions = builder.Build();
+        var reports = new Mock<IReportDefinitionProvider>();
+        ReportDefinitionDto[] available = installed ? [new("INSPECTION.SUMMARY", "Inspection summary")] : [];
+        reports.Setup(provider => provider.GetAllDefinitionsAsync(default)).ReturnsAsync(available);
+        await using var services = new ServiceCollection()
+            .AddSingleton(definitions)
+            .AddSingleton<OutputTemplateRegistry>()
+            .AddSingleton(reports.Object)
+            .BuildServiceProvider();
+        var validator = new DefinitionsValidationService(definitions, null, services.GetRequiredService<IServiceScopeFactory>());
+
+        if (installed)
+        {
+            await validator.ValidateOrThrowAsync();
+        }
+        else
+        {
+            var error = await Assert.ThrowsAsync<DefinitionsValidationException>(() => validator.ValidateOrThrowAsync());
+            Assert.Equal("Output template 'Tests.Report.xlsx' targets unknown report 'inspection.summary'.", Assert.Single(error.Errors));
+        }
     }
 
     [Fact]

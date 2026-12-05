@@ -28,6 +28,10 @@ if (values.examples) {
     for (const artifact of Object.values(example.frontend?.reports ?? {})) {
       artifacts.set(artifact.path, await readBytes(root, artifact.path, 16 * 1024 * 1024))
     }
+    if (example.publishedTemplates) {
+      const artifact = example.publishedTemplates
+      artifacts.set(artifact.path, await readBytes(root, artifact.path, 8 * 1024 * 1024))
+    }
   }
   acceptance = bindExampleAcceptance({ payload, report, artifacts,
     candidateSha256: digest(await readFile(join(resolve(values.packages), 'release-manifest.json'))),

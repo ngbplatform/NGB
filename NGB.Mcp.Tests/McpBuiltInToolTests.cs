@@ -61,7 +61,7 @@ public sealed class McpBuiltInToolTests
         var capabilities = await Call(host, "ngb_get_capabilities", new { });
         Assert.True(capabilities.GetProperty("readOnly").GetBoolean());
         Assert.Contains("generalJournalEntry", capabilities.GetProperty("categories").EnumerateArray().Select(item => item.GetString()));
-        Assert.Equal(15, capabilities.GetProperty("tools").GetArrayLength());
+        Assert.Equal(16, capabilities.GetProperty("tools").GetArrayLength());
     }
 
     [Theory]

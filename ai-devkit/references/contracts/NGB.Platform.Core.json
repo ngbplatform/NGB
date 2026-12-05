@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Core",
-  "version": "3.4.0",
-  "packageSha256": "bbb5ebda7f9616f664fb779bb4d4cc5d1f22f627d3e9503e4ea8764ca9e7453d",
+  "version": "3.5.0",
+  "packageSha256": "4a92c730217b48582b38e678283796c5c537e8d8a8cb2e87b036c064b1a75ea0",
   "assembly": {
     "name": "NGB.Core",
     "version": "3.0.0.0",
-    "sha256": "c26beda7236fc0d415f92ad321cab298ddf406ce064fea338910d9d93dabd689"
+    "sha256": "a319d96c8cf82acefc657da968c43da2725c64fbdc461a0a41b434ff9b2f0c5a"
   },
-  "contractSha256": "e5bf2adea639b7d9a613f0cd99761b11039704f0ec8260810394014bb9c3d3ba",
+  "contractSha256": "55d8d05bde364cd194f7b9bda0f9f93133f39d640e2423f98e4b7b4393d8cdb6",
   "types": [
     {
       "name": "NGB.Core.AuditLog.AuditEntityKind",
@@ -1299,7 +1299,7 @@
     {
       "name": "NGB.Core.Security.NgbPermissionActions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "3793c315c501c679a7f1d8804fe0446935408de9d50c7045996cbcda9b19e723",
+      "contractSha256": "b80114cf3e10bbea2c871afdf3ae00a91b80ccc65298cfe88f1e225823ebb291",
       "methods": [],
       "fields": [
         "CloseFiscalYear",
@@ -1331,7 +1331,8 @@
         "View",
         "ViewAudit",
         "ViewEffects",
-        "ViewFlow"
+        "ViewFlow",
+        "ViewWhereUsed"
       ]
     },
     {

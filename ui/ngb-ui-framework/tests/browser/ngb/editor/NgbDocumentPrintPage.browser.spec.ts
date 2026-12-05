@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     },
     fullPath: '/documents/pm.invoice/doc-1/print?autoprint=1',
   },
+  httpGet: vi.fn(),
   router: {
     push: vi.fn(),
     replace: vi.fn(),
@@ -38,6 +39,8 @@ const mocks = vi.hoisted(() => ({
   },
   printBehavior: {},
 }))
+
+vi.mock('../../../../src/ngb/api/http', () => ({ httpGet: mocks.httpGet }))
 
 vi.mock('vue-router', () => ({
   useRoute: () => mocks.route,
@@ -522,6 +525,98 @@ describe('NgbDocumentPrintPage', () => {
 
     expect(mocks.router.replace).toHaveBeenCalledWith(nestedDocumentRoute)
     expect(mocks.router.back).not.toHaveBeenCalled()
+  })
+
+  it('renders the template through the existing preview and prints once after its fonts and logo are ready', async () => {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    mocks.metadataStore.ensureDocumentType.mockResolvedValueOnce({ documentType: 'pm.invoice', hasPrintTemplate: true })
+    const style = {
+      font: 'Arial', size: 14, bold: true, italic: true, color: '#123456', fill: '#ffffff', alignment: 'right',
+      wrap: true, topBorder: true, rightBorder: true, bottomBorder: true, leftBorder: true,
+    }
+    const cell = { text: 'Invoice 543', style: 0, rowSpan: 1, columnSpan: 2 }
+    mocks.httpGet.mockResolvedValueOnce({
+      title: 'Invoice 543', document: null, sheet: {
+        widths: [32, 16], styles: [style], page: { paper: 'A4', orientation: 'landscape', top: 1, left: .5, right: .5, bottom: 1 },
+        sections: [{ header: [{ height: 25, cells: [cell] }], rows: [{ height: 20, cells: [
+          { ...cell, text: '', columnSpan: 1, image: { source: png, height: 1, width: 1, description: 'Company logo' } },
+          { ...cell, text: '160.00', columnSpan: 1 },
+        ] }] }],
+      },
+    })
+    const view = await render(NgbDocumentPrintPage)
+    await expect.element(view.getByRole('columnheader', { name: 'Invoice 543' })).toHaveAttribute('colspan', '2')
+    await expect.element(view.getByRole('cell', { name: '160.00' })).toBeVisible()
+    await expect.element(view.getByAltText('Company logo')).toBeVisible()
+    expect(mocks.editorConfig.loadDocumentById).not.toHaveBeenCalled()
+    expect(mocks.httpGet).toHaveBeenCalledWith('/api/documents/pm.invoice/doc-1/print-preview', undefined, { signal: expect.any(AbortSignal) })
+    await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1))
+    expect(document.head.textContent).toContain('A4 landscape')
+    view.unmount()
+    expect(document.head.textContent).not.toContain('A4 landscape')
+  })
+
+  it.each(['reject', 'resolve after unmount', 'reject after unmount'] as const)(
+    'keeps printing disabled while the embedded image decodes (%s)', async outcome => {
+      let finish!: () => void
+      let fail!: (cause: Error) => void
+      const decode = vi.spyOn(HTMLImageElement.prototype, 'decode').mockImplementationOnce(() =>
+        new Promise<void>((resolve, reject) => { finish = resolve; fail = reject }))
+      const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+      mocks.metadataStore.ensureDocumentType.mockResolvedValueOnce({ hasPrintTemplate: true })
+      mocks.httpGet.mockResolvedValueOnce({
+        title: 'Dispatch note',
+        document: null,
+        sheet: {
+          widths: [12],
+          styles: [{
+            font: 'Arial', size: 11, bold: false, italic: false, color: null, fill: null,
+            alignment: 'general', wrap: false, topBorder: false, rightBorder: false, bottomBorder: false, leftBorder: false,
+          }],
+          page: { paper: 'Letter', orientation: 'portrait', top: .5, bottom: .5, left: .5, right: .5 },
+          sections: [{ header: [], rows: [{ height: 20, cells: [{
+            text: '', style: 0, rowSpan: 1, columnSpan: 1,
+            image: { source: 'data:image/png;base64,AA==', description: 'Pending logo', width: 1, height: 1 },
+          }] }] }],
+        },
+      })
+      const view = await render(NgbDocumentPrintPage)
+      await vi.waitFor(() => expect(decode).toHaveBeenCalledOnce())
+      await expect.element(view.getByRole('button', { name: 'Print', exact: true })).toBeDisabled()
+      expect(document.head.textContent).toContain('letter portrait')
+      if (outcome !== 'reject') view.unmount()
+      if (outcome === 'resolve after unmount') finish()
+      else fail(new Error('Image unavailable'))
+      if (outcome === 'reject') {
+        await expect.element(view.getByText('Could not load the printable image.')).toBeVisible()
+      }
+      await Promise.resolve()
+      expect(print).not.toHaveBeenCalled()
+      decode.mockRestore()
+    },
+  )
+
+  it('ignores metadata returned after the preview was closed', async () => {
+    let finish!: (value: { hasPrintTemplate: boolean }) => void
+    mocks.metadataStore.ensureDocumentType.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    const view = await render(NgbDocumentPrintPage)
+    await vi.waitFor(() => expect(mocks.metadataStore.ensureDocumentType).toHaveBeenCalled())
+    view.unmount()
+    finish({ hasPrintTemplate: true })
+    await Promise.resolve()
+    expect(mocks.httpGet).not.toHaveBeenCalled()
+  })
+
+  it('blocks a denied direct print navigation before retrieving the document', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    mocks.metadataStore.ensureDocumentType.mockResolvedValueOnce({ capabilities: { canPrint: false } })
+    const view = await render(NgbDocumentPrintPage)
+    await expect.element(view.getByText('You do not have permission to print this document.')).toBeVisible()
+    await expect.element(view.getByRole('button', { name: 'Print', exact: true })).toBeDisabled()
+    expect(mocks.httpGet).not.toHaveBeenCalled()
+    expect(mocks.editorConfig.loadDocumentById).not.toHaveBeenCalled()
+    expect(print).not.toHaveBeenCalled()
   })
 
   it('removes print lifecycle listeners when the print page unmounts', async () => {

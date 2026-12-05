@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using NGB.Accounting.Accounts;
 using NGB.Accounting.Balances;
 using NGB.Accounting.Posting.Validators;
+using NGB.Application.Abstractions.BusinessObjects;
 using NGB.Application.Abstractions.Services;
 using NGB.Definitions;
 using NGB.Definitions.Documents.Approval;
@@ -45,6 +46,7 @@ using NGB.Runtime.Documents.GeneralJournalEntry.Policies;
 using NGB.Runtime.Maintenance;
 using NGB.Runtime.OperationalRegisters;
 using NGB.Runtime.OperationalRegisters.Projections;
+using NGB.Runtime.Output;
 using NGB.Runtime.Periods;
 using NGB.Runtime.Posting;
 using NGB.Runtime.Reporting;
@@ -68,6 +70,9 @@ public static class RuntimeServiceCollectionExtensions
     public static IServiceCollection AddNgbRuntime(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<ReferenceUsageIndex>();
+        services.TryAddScoped<IBusinessObjectResolver, BusinessObjectResolver>();
+        services.TryAddScoped<IReferenceUsageService, ReferenceUsageService>();
 
         // Definitions (module-composed, reflection-free)
         services.AddNgbDefinitions();
@@ -344,6 +349,9 @@ public static class RuntimeServiceCollectionExtensions
         services.TryAddSingleton<IReportLayoutValidator, ReportLayoutValidator>();
         services.TryAddScoped<IReportVariantAccessContext, NullReportVariantAccessContext>();
         services.TryAddScoped<IReportVariantService, ReportVariantService>();
+        services.TryAddSingleton<OutputTemplateRegistry>();
+        services.TryAddScoped<IDocumentPrintService, DocumentPrintService>();
+        services.TryAddSingleton<ReportXlsxExportService>();
         services.TryAddSingleton<IReportExportService, ReportXlsxExportService>();
         services.TryAddSingleton<IStreamingReportExportService, ReportXlsxExportService>();
         services.TryAddScoped<IReportDownloadService, ReportDownloadService>();

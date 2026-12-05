@@ -273,7 +273,7 @@ the shared API token-validation policy and token lifetime still apply.
 
 All tools advertise read-only, non-destructive operations. Authorization is
 enforced by the existing secured services on every request and continuation.
-The registry contains 18 built-ins, but `tools/list` is caller-dependent:
+The registry contains 19 built-ins. The caller determines the result of `tools/list`.
 Notes/Attachments tools require their enabled feature and Read permission, and
 content summary is absent when both features are disabled. Generic tools can
 remain visible even when the caller has no matching readable records or reports.
@@ -286,6 +286,7 @@ remain visible even when the caller has no matching readable records or reports.
 | `ngb_search` | Shared secured search with explicit truncation and unavailable sources. |
 | `ngb_list_records` | Existing paginated catalog/document/GJE reads; current filters/cursors and optional exact totals where supported. |
 | `ngb_get_record` | Authorized canonical record with bounded detail materialization. |
+| `ngb_where_used` | Direct incoming references to a saved target. Requires View Where Used on the target and View on both target and source. Search and paging share the REST visibility rules. |
 | `ngb_get_document_flow` | Root View + ViewFlow; only permitted reachable nodes and edges. |
 | `ngb_get_document_effects` | Root View + ViewEffects; existing current-effect computation. |
 | `ngb_list_reports` | Existing View/Execute and admin-backed report visibility. |

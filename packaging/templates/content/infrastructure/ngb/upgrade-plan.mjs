@@ -30,6 +30,24 @@ export function planInitialKitUpgrade({ baseline, incoming, tooling, current, cu
   toolingBaseline(baseline)
   validatePayload(incoming)
   assert.equal(incoming.version, '3.4.0', 'Only the registered 3.3.0 → 3.4.0 Kit installation is supported.')
+  const previousTooling = Object.fromEntries(baseline.files.map(file => [file.path, file.content]))
+  const kitPlan = planKit({ baseline: null, incoming, installed: null, current, customSources })
+  return planToolingChange({ kitPlan, previousTooling, tooling, current, customSources,
+    source: baseline.source.sha256, incoming, artifactIdentity, existingManifest: null })
+}
+
+export function planInstalledKitUpgrade({ previousTooling, incoming, tooling, current, customSources = {}, artifactIdentity }) {
+  const baseline = JSON.parse(previousTooling['infrastructure/ngb/kit-payload.json'])
+  assert.equal(baseline.version, '3.4.0')
+  assert.equal(incoming.version, '3.5.0')
+  assert.ok(current['ai/kit.json'], 'The installed source Kit manifest is required.')
+  const installed = JSON.parse(current['ai/kit.json'])
+  const kitPlan = planKit({ baseline, incoming, installed, current, customSources })
+  return planToolingChange({ kitPlan, previousTooling, tooling, current, customSources,
+    source: payloadIdentity(baseline), incoming, artifactIdentity, existingManifest: current['ai/kit.json'] })
+}
+
+function planToolingChange({ kitPlan, previousTooling, tooling, current, customSources, source, incoming, artifactIdentity, existingManifest }) {
   assert.match(artifactIdentity, /^[a-f0-9]{64}$/, 'The upgrade requires a verified target artifact identity.')
   distinctPaths(Object.keys(tooling))
   for (const [path, text] of Object.entries(tooling)) {
@@ -39,13 +57,12 @@ export function planInitialKitUpgrade({ baseline, incoming, tooling, current, cu
     assert.ok(Object.hasOwn(current, path), `Missing tool snapshot: ${path}`)
   }
   for (const path of sourceToolPaths) assert.ok(Object.hasOwn(tooling, path), `Target tooling is incomplete: ${path}`)
-  const kitPlan = planKit({ baseline: null, incoming, installed: null, current, customSources })
-  const source = baseline.source.sha256
   const target = digest(JSON.stringify({ artifactIdentity, kit: payloadIdentity(incoming) }))
-  const old = new Map(baseline.files.map(file => [file.path, file.content]))
   const entries = [...kitPlan.entries]
-  for (const [path, text] of Object.entries(tooling)) {
-    const base = old.get(path) ?? null
+  for (const path of new Set([...Object.keys(previousTooling), ...Object.keys(tooling)])) {
+    assert.ok(Object.hasOwn(current, path), `Missing tool snapshot: ${path}`)
+    const base = previousTooling[path] ?? null
+    const text = tooling[path] ?? null
     const local = current[path]
     const reconciled = reconcile(base, local, text)
     const state = reconciled === 'customized' ? 'conflict' : reconciled
@@ -54,9 +71,9 @@ export function planInitialKitUpgrade({ baseline, incoming, tooling, current, cu
   }
   const manifest = `${JSON.stringify(kitPlan.manifest, null, 2)}\n`
   assert.ok(Object.hasOwn(current, 'ai/kit.json'), 'Missing installed-manifest snapshot.')
-  entries.push({ path: 'ai/kit.json', role: 'file', state: current['ai/kit.json'] === null ? 'update' : 'conflict',
-    base: null, local: current['ai/kit.json'], incoming: manifest,
-    result: current['ai/kit.json'] === null ? manifest : current['ai/kit.json'] })
+  entries.push({ path: 'ai/kit.json', role: 'file', state: current['ai/kit.json'] === existingManifest ? 'update' : 'conflict',
+    base: existingManifest, local: current['ai/kit.json'], incoming: manifest,
+    result: current['ai/kit.json'] === existingManifest ? manifest : current['ai/kit.json'] })
   entries.sort((left, right) => left.path.localeCompare(right.path, 'en'))
   distinctPaths(entries.map(entry => entry.path))
   for (const entry of entries) entry.id = conflictIdentity(source, target, entry.path, entry.base, entry.local, entry.incoming)

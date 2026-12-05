@@ -31,26 +31,26 @@
       },
       "NGB.Platform.PostgreSql": {
         "type": "Direct",
-        "requested": "[3.4.0, 3.4.0]",
-        "resolved": "3.4.0",
-        "contentHash": "DUif5TEoZVWMFLGOedC/wMyV/CGHrbEzEg6DGkAwrz2FIceodKbhlfDfcW49hQHNLgkYt31x4U2NvC3uR+5pQw==",
+        "requested": "[3.5.0, 3.5.0]",
+        "resolved": "3.5.0",
+        "contentHash": "P5F1po9mhHNInkug7BMllL9Hq71oWPjQ10H/WgJmihNqZ6aY/F1UyUt0Wyp/mRbn/qVd9Sz7ezv6jc/EqFYrLA==",
         "dependencies": {
           "Dapper": "2.1.89",
           "Evolve": "3.2.0",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
           "Microsoft.Extensions.Logging.Abstractions": "10.0.14",
           "Microsoft.Extensions.Options": "10.0.14",
-          "NGB.Platform.Accounting": "3.4.0",
-          "NGB.Platform.Application.Abstractions": "3.4.0",
-          "NGB.Platform.Attachments": "3.4.0",
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Metadata": "3.4.0",
-          "NGB.Platform.Notes": "3.4.0",
-          "NGB.Platform.OperationalRegisters": "3.4.0",
-          "NGB.Platform.Persistence": "3.4.0",
-          "NGB.Platform.ReferenceRegisters": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.Accounting": "3.5.0",
+          "NGB.Platform.Application.Abstractions": "3.5.0",
+          "NGB.Platform.Attachments": "3.5.0",
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Metadata": "3.5.0",
+          "NGB.Platform.Notes": "3.5.0",
+          "NGB.Platform.OperationalRegisters": "3.5.0",
+          "NGB.Platform.Persistence": "3.5.0",
+          "NGB.Platform.ReferenceRegisters": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0",
           "Npgsql": "10.0.3"
         }
       },
@@ -1046,104 +1046,104 @@
       },
       "NGB.Platform.Accounting": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "jefOYNPK+ZnQGHPLyPGH8mDVszwWsh27sfFfP6CyMaSvwfTQyCbEuH1iECCgknU2rsM1OkcnFoAvQCa7oqlR3A==",
+        "resolved": "3.5.0",
+        "contentHash": "Q7yzKp47SW555vO01lhMwrMmM54woxasDVnkZaYrFWvckm8HvoiFL717AA2jVjKPpPZK1d3b8pseSqzFGp9lTQ==",
         "dependencies": {
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.AiAssistant": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "Qj3Nue3pI1Au8LpC7e3GGGiV6pYS6HUf0tbmNHsCWR47o2VIft+u+Y5hxVIk6V/wwGdc6L1cfm58qQUeCBOZBA==",
+        "resolved": "3.5.0",
+        "contentHash": "+05gSne0zb7JgW9Xt20dd9ccKFtuJS47f/wjsvuNr1kl8jCJU4DMVeu8As5XqohD/lR3EGyKE14Q+aSxXA/zeQ==",
         "dependencies": {
           "Microsoft.Extensions.AI": "10.11.0",
           "Microsoft.Extensions.Options": "10.0.14",
-          "NGB.Platform.Contracts": "3.4.0"
+          "NGB.Platform.Contracts": "3.5.0"
         }
       },
       "NGB.Platform.AiAssistant.AspNetCore": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "8hcLhfLVAdWeP1+Dfq0i2t8Tj2mSME5yPqKJ07XwUaDaQMjoS7eGEJjd/gnU7ixy1p7LNm1xz/ckXuR9GNBCsA==",
+        "resolved": "3.5.0",
+        "contentHash": "c/AUkxDsavkUatMSgKnttadDa5zYwVB/3pXLVsGn96CIZn4yiX6+xvAoL36FBVjFLiOmHoTmR5wbwjn40CFE0A==",
         "dependencies": {
           "ModelContextProtocol": "2.3.1",
-          "NGB.Platform.AiAssistant": "3.4.0",
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Mcp": "3.4.0",
-          "NGB.Platform.Mcp.AspNetCore": "3.4.0",
-          "NGB.Platform.Runtime": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.AiAssistant": "3.5.0",
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Mcp": "3.5.0",
+          "NGB.Platform.Mcp.AspNetCore": "3.5.0",
+          "NGB.Platform.Runtime": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.AiAssistant.Ollama": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "lqaSCC3jF5VfVd0JVe0HnjTm+5Y5eEgX0FtPfPp7bmMLuFpKvCjwlpV/LeCvz9PmMqJQfEID72WupbHbYbSWyA==",
+        "resolved": "3.5.0",
+        "contentHash": "7qDTrr2JEG7faYqbNXeBabVa302NBffyuD/hqGPSf0GY2RkCWuIOvW2DRhAmYeoBJgmW68NohOciX3qo158EQw==",
         "dependencies": {
           "Microsoft.Extensions.Http": "10.0.14",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.14",
-          "NGB.Platform.AiAssistant": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.AiAssistant": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0",
           "OllamaSharp": "5.5.2"
         }
       },
       "NGB.Platform.Api": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "SRJr/krZPL4r154b+tqFc114Eqf1ZB0WxTFmUWMfBtBkpr+Zkwnd20IGtcItGVtry2iEKxxM1KbYj32oOqsOCg==",
+        "resolved": "3.5.0",
+        "contentHash": "QEUQbGgHfVFtflp9WetIuhgwbGL/h2VvVW3eRYbB9aMOKe7VxBU9F/BYdJjnKg2Q4OfyDhp4NElFs4eeQ2EGdw==",
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.14",
           "Microsoft.AspNetCore.OpenApi": "10.0.14",
           "Microsoft.Extensions.Http.Resilience": "10.11.0",
-          "NGB.Platform.Accounting": "3.4.0",
-          "NGB.Platform.Application.Abstractions": "3.4.0",
-          "NGB.Platform.Attachments": "3.4.0",
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Hosting.AspNetCore": "3.4.0",
-          "NGB.Platform.Notes": "3.4.0",
-          "NGB.Platform.Runtime": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.Accounting": "3.5.0",
+          "NGB.Platform.Application.Abstractions": "3.5.0",
+          "NGB.Platform.Attachments": "3.5.0",
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Hosting.AspNetCore": "3.5.0",
+          "NGB.Platform.Notes": "3.5.0",
+          "NGB.Platform.Runtime": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0",
           "Swashbuckle.AspNetCore": "10.3.1"
         }
       },
       "NGB.Platform.Application.Abstractions": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "9B4jAFVHPE7MczIleel0SbxY5IDDs2ijbIvZQ3TOJnPR145GeDUA36LQ1mgIKpwe1//MBYqYdl4HoKFmPvajJQ==",
+        "resolved": "3.5.0",
+        "contentHash": "YnKA7bVLlXeryyTLzsihq7qn1/H42IUHjthPGyUfNdX1YqVRqgLivgFBsBX9YW/Py8MPw+ZuNayVSBp4ZwS7qg==",
         "dependencies": {
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0"
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0"
         }
       },
       "NGB.Platform.Attachments": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "AKqV7z2tIHIIhwj+5F3l1yM9GpwRVnZ/51lIcXR5pbKGsDFbbz8GWoxlaUSbBJ9KimgSt/Q3aONnztctAwXsVw==",
+        "resolved": "3.5.0",
+        "contentHash": "aDqJWRvOaMZUDw+tQo4+S2ae1iy19oRYEC1FmzfLlvpmNR8M0ieIcEjzMF/d+Pne0PYAJpNfgI2k1X/57zT0xg==",
         "dependencies": {
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Attachments.MinIO": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "Mc3Pv2jrvb7YaBrRwU2o7GTEmDY7jUvyPZMSn5TdzCWY52nUnQu7n1Ic9WmjvCDucgTMxwHAMbiEOkrVy+D0Pg==",
+        "resolved": "3.5.0",
+        "contentHash": "IsGDEP8N1zb0nwEdvXwUoN9+1gK7MnWgnHDPJrnAnJjcFTTvxnYudOe3KyEbzgByD0buxD0A2QnSO1SIai3QyA==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
           "Microsoft.Extensions.Options": "10.0.14",
           "Minio": "7.0.0",
-          "NGB.Platform.Attachments": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Attachments": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.BackgroundJobs": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "9gJMfz8DPTg3GLWX6MVOmcP64BF0Ei5RmyOCA0B7+jc8V5ss9JpfMTy5DgvOOjvl0o2/eUlQciyZwyMABTFwUQ==",
+        "resolved": "3.5.0",
+        "contentHash": "qM4eq4XD4absQvKnD6PtRkEUTo02KnjRANhJGz423Y9wPtFdyZUayin2Ntw1qr9WdOs0/hRtj2bFjvnZc5gipw==",
         "dependencies": {
           "AspNetCore.HealthChecks.Hangfire": "9.0.0",
           "Hangfire.AspNetCore": "1.8.25",
@@ -1153,232 +1153,232 @@
           "Microsoft.Extensions.Logging.Abstractions": "10.0.14",
           "Microsoft.Extensions.Options": "10.0.14",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.14",
-          "NGB.Platform.Accounting": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Hosting.AspNetCore": "3.4.0",
-          "NGB.Platform.OperationalRegisters": "3.4.0",
-          "NGB.Platform.Persistence": "3.4.0",
-          "NGB.Platform.ReferenceRegisters": "3.4.0",
-          "NGB.Platform.Runtime": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.Accounting": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Hosting.AspNetCore": "3.5.0",
+          "NGB.Platform.OperationalRegisters": "3.5.0",
+          "NGB.Platform.Persistence": "3.5.0",
+          "NGB.Platform.ReferenceRegisters": "3.5.0",
+          "NGB.Platform.Runtime": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0",
           "Newtonsoft.Json": "13.0.4"
         }
       },
       "NGB.Platform.BackgroundJobs.PostgreSql": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "+fahSfTxeqtLVMCKvUk6OcKWu+SB+OphOxSDOziPKWORIhmXgBaJC3vGH6hQ0j3oDzN5EKVFdeKiXZed/Fe0/w==",
+        "resolved": "3.5.0",
+        "contentHash": "AFjnObGQVn0viD5k/c1jUDXXwP0ZXklRL8ZxJ7ek1WBxucO/M2Y6TMw8q3shbChm8YnvtxjOGV2Ck3I+IoYpUg==",
         "dependencies": {
           "DistributedLock.Postgres": "1.3.1",
           "Hangfire.PostgreSql": "1.21.1",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
-          "NGB.Platform.Persistence": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.Persistence": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0",
           "Newtonsoft.Json": "13.0.4",
           "Npgsql": "10.0.3"
         }
       },
       "NGB.Platform.Contracts": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "DlVttx8rgavSFNXu9HA4UPM/kV+mIy2m290YXSNyD1htYd5XWkH9nlnqpCXbdDX7lZ+umc3Ssbuw1jyGeWBI8w==",
+        "resolved": "3.5.0",
+        "contentHash": "4VFLw3f+zJpa9BAxuTWs9opd/W49us0ay7E7mBUFgTWlbYxJvlMA1F5Zi/tJvLuC2fpEiJgtpqjDFM0Z8kFBWg==",
         "dependencies": {
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Core": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "qCzRNLq+wW++ZusVB6hTWYQkciS8fvcLx9F867/NCa05JJKfKlQgv9xG3iFkkMaEtGsBigIIuckOyn9hMzjkpA==",
+        "resolved": "3.5.0",
+        "contentHash": "yf+XhEEoITTbujMlvvX8L7oF8+zs3EnCerIvGNjdMhP0avLT6GWGmNPEDzfC96CHHbw9q5ftYrZcvvRjNSLzPg==",
         "dependencies": {
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Definitions": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "Y5p3EkGIZPWDrvSIbYkU5gOrXpfrYw6quSKpCkRtHxrbu20bbsWIYQXdgxXYcBLTrgAAnWmsIbkwb4ZXw+Anjg==",
+        "resolved": "3.5.0",
+        "contentHash": "ZX2bEbD9Y4r8EiVIIr/OvofLyrXnMxZMQMFtAjoPgxe+l29XNXiBEEQpHV57EvksqTgg2yAFTogYdPZL/b2bOw==",
         "dependencies": {
-          "NGB.Platform.Accounting": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Metadata": "3.4.0",
-          "NGB.Platform.OperationalRegisters": "3.4.0",
-          "NGB.Platform.ReferenceRegisters": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Accounting": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Metadata": "3.5.0",
+          "NGB.Platform.OperationalRegisters": "3.5.0",
+          "NGB.Platform.ReferenceRegisters": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Hosting.AspNetCore": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "4IcihFyysLWqGni6yPGAd5OD+9R9VAqDcW6HoSpJ8J2KvTZH35lkzWp83Oef3FPie7wmmZiNvkpT4Ecbh/7iJQ==",
+        "resolved": "3.5.0",
+        "contentHash": "MHMsc6favV83mc1uh4TApy4E6nvhkG5s3+GKnxGHaVDOdMtiGNjpA+OsOnAa/PtiPpQsEKgbRRQwJ0nLa64Uiw==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI.Client": "9.0.0",
           "IdentityModel": "5.2.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.14",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "10.0.14",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.Tools": "3.5.0",
           "Serilog.AspNetCore": "10.0.0"
         }
       },
       "NGB.Platform.Mcp": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "iXbVpGvRBoQee0rrJhLBtk6mMWf80H+j+EVTBzeKCuUUV585uCpsI9wr354PuVmbbxFfTB9gtmQO/yqlk2xEUw==",
+        "resolved": "3.5.0",
+        "contentHash": "ygNFg1SC5vr+I4GEuM/2fb0ucqd1cB1Is1SnfL3aw90jF9Vau8aWlPyeWeEP/2bbeeLsMEztXV557GW/3PrQ5A==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
           "Microsoft.Extensions.Options": "10.0.14",
-          "NGB.Platform.Accounting": "3.4.0",
-          "NGB.Platform.Application.Abstractions": "3.4.0",
-          "NGB.Platform.Attachments": "3.4.0",
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Notes": "3.4.0",
-          "NGB.Platform.Runtime": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Accounting": "3.5.0",
+          "NGB.Platform.Application.Abstractions": "3.5.0",
+          "NGB.Platform.Attachments": "3.5.0",
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Notes": "3.5.0",
+          "NGB.Platform.Runtime": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Mcp.AspNetCore": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "hWN+JsXFXVIoPtvhx1ekh9FyvNcFb1L7VDCcwlTd+0jO5Mqs2y9dEH6UafMrCkwTzCnLi+jg09WuUbBSUUXyiA==",
+        "resolved": "3.5.0",
+        "contentHash": "7vw4+300m6MbXr256EaAGVxvt5ge3Y7Idm0H9sIhohUHNLpYt9nVvUII8/T13ln0XluBfow5LuD8o6jgqrxOeA==",
         "dependencies": {
           "ModelContextProtocol.AspNetCore": "2.3.1",
-          "NGB.Platform.Application.Abstractions": "3.4.0",
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Hosting.AspNetCore": "3.4.0",
-          "NGB.Platform.Mcp": "3.4.0",
-          "NGB.Platform.Runtime": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Application.Abstractions": "3.5.0",
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Hosting.AspNetCore": "3.5.0",
+          "NGB.Platform.Mcp": "3.5.0",
+          "NGB.Platform.Runtime": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Metadata": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "rqK1UlJTpRwQOyVtwMsoo1jnp+pocL6/fG7X8vGNKEihVC9S028oqPtFoA9agqy52YT6kaDqvx/vbq0Yv9eAag==",
+        "resolved": "3.5.0",
+        "contentHash": "mKiRABikkVJ944SKx9K0LT6xCWk0Xpji9DQod9xaoPKtI7Jmxw/gC/92PidF6INbtyCyfHXR1CO4grYvPTb5qw==",
         "dependencies": {
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Migrator.Core": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "NGCBzK71dufkd0NbK6CLCW/mNH+hoaSd90Ea33e+IsGR4RsRjOE515L/t++WhafhyCOtXGUxEx+RQDHwhieabA==",
+        "resolved": "3.5.0",
+        "contentHash": "/pYpuCouwOq2hJ5gI4dKcOHBuK4umw7awJ222Of0sgQ0XiWf0JnIHzYTVziE1nT25qPCkFJwslzIW48tNpWP3Q==",
         "dependencies": {
-          "NGB.Platform.Persistence": "3.4.0",
-          "NGB.Platform.PostgreSql": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Persistence": "3.5.0",
+          "NGB.Platform.PostgreSql": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Notes": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "zQqYiM8d1rzJG/1TvE7WLukcBeZNgG+wD0LZlAvGv3HzJ8kKfH6vYlG9haeEZt4mDiv08B0J27iJLkvDu5oRhQ==",
+        "resolved": "3.5.0",
+        "contentHash": "qJDqeq6yMIBRGYqmzfSW9pjhSRVhPyE42sHkwWkbixSOnt3/dd8UaUjPYFpEX30El6uGTNnnhVfirnUx937JmA==",
         "dependencies": {
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.OperationalRegisters": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "n9r2grg1MQ1V1F3BpTXjNJyYqXY0jeJbj6qAZDRDHzqdr7Vn4cflhO/bvponM6K5AOSlQDajrWxV7Sn+THF60A==",
+        "resolved": "3.5.0",
+        "contentHash": "Hz5uY2CnoQBtytjfi1A+hY/PSE57xuZzQ3WXw8v3cYNiUdvcrZcNV7V6BfKdZpvZxmDGPhTFFEKo9aWe6EGgUw==",
         "dependencies": {
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Persistence": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "/f0u7/XFvv2lTOPEcRoxAZzq0UaWQCx1sPsj3dJ1o4dZEoUtOOP0KhEAjRSPWReUnB6tTbym3C1VqMTqprhimA==",
+        "resolved": "3.5.0",
+        "contentHash": "dqs/o/nl4JiqPrt7kfoMOEWbLzJQOInyKHKv1oLNDwCJDPpu+uZ6UrdNhZIvcx29E1H6P03brLROGEGH4Lep6A==",
         "dependencies": {
-          "NGB.Platform.Accounting": "3.4.0",
-          "NGB.Platform.Attachments": "3.4.0",
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Metadata": "3.4.0",
-          "NGB.Platform.Notes": "3.4.0",
-          "NGB.Platform.OperationalRegisters": "3.4.0",
-          "NGB.Platform.ReferenceRegisters": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Accounting": "3.5.0",
+          "NGB.Platform.Attachments": "3.5.0",
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Metadata": "3.5.0",
+          "NGB.Platform.Notes": "3.5.0",
+          "NGB.Platform.OperationalRegisters": "3.5.0",
+          "NGB.Platform.ReferenceRegisters": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.PostgreSql.AspNetCore": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "pAu0ITj0LRHqyM6bomIQ+suxkc8tO3Hya/y4HFPPf7+tsBPL21i1p5qisGAm6FZp2FKqbFLp4TKaRAlbiw/1qQ==",
+        "resolved": "3.5.0",
+        "contentHash": "RxPK2bTLlVM5ISA82xV/yZK1OYu3tgWJV0GYR4CRX27EEr4Aibi7M80avGYtfVTcx0ooz4i5KKDQJqecG0dbgQ==",
         "dependencies": {
-          "NGB.Platform.Hosting.AspNetCore": "3.4.0",
-          "NGB.Platform.PostgreSql": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.Hosting.AspNetCore": "3.5.0",
+          "NGB.Platform.PostgreSql": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0",
           "Npgsql": "10.0.3"
         }
       },
       "NGB.Platform.ReferenceRegisters": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "xcgddGDjFnRibBpwS9WbN24Bg7VnlKEh2Pii0CPHSCKMp1wok0U+Drw3/pCVIvq3cF7L64SIpcKUKRXaPR3vHw==",
+        "resolved": "3.5.0",
+        "contentHash": "ZybEMuYpf3E3+56s0uT0BaSnNsRaltlwjFxsLRb+M0K4fYHDGXpzXqiJcymFZLVer3gy67OJjhIuJcyD1T9S0w==",
         "dependencies": {
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Metadata": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Metadata": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Runtime": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "c7OMOJ3GENi3f5rDQwGhDcorrGcbuMmjySThTnq7aQYHVU+s9ghIHLCErGQFoiPaihoalvAPLg7GkQqsFztSNA==",
+        "resolved": "3.5.0",
+        "contentHash": "I0eN9HruieYUE91DLRpzuSG4cCxHgiVGDMVKIKBYow86IZvQIsnOv8DAZaFZd4AZFEmPR8/0beAZERJSstA1rg==",
         "dependencies": {
           "Microsoft.Extensions.Caching.Memory": "10.0.14",
           "Microsoft.Extensions.Configuration": "10.0.14",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
           "Microsoft.Extensions.Logging.Abstractions": "10.0.14",
           "Microsoft.FeatureManagement": "4.8.0",
-          "NGB.Platform.Accounting": "3.4.0",
-          "NGB.Platform.Application.Abstractions": "3.4.0",
-          "NGB.Platform.Attachments": "3.4.0",
-          "NGB.Platform.Contracts": "3.4.0",
-          "NGB.Platform.Core": "3.4.0",
-          "NGB.Platform.Definitions": "3.4.0",
-          "NGB.Platform.Metadata": "3.4.0",
-          "NGB.Platform.Notes": "3.4.0",
-          "NGB.Platform.OperationalRegisters": "3.4.0",
-          "NGB.Platform.Persistence": "3.4.0",
-          "NGB.Platform.ReferenceRegisters": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Accounting": "3.5.0",
+          "NGB.Platform.Application.Abstractions": "3.5.0",
+          "NGB.Platform.Attachments": "3.5.0",
+          "NGB.Platform.Contracts": "3.5.0",
+          "NGB.Platform.Core": "3.5.0",
+          "NGB.Platform.Definitions": "3.5.0",
+          "NGB.Platform.Metadata": "3.5.0",
+          "NGB.Platform.Notes": "3.5.0",
+          "NGB.Platform.OperationalRegisters": "3.5.0",
+          "NGB.Platform.Persistence": "3.5.0",
+          "NGB.Platform.ReferenceRegisters": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Runtime.Hosting": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "5qZBN0lDiRtE3CTBnkmoPXTZzjZnO2oa11+ElUOKb2RcIN6dVUn2BfdLklHfCHohpMQbvhqVLQAhz0Hqfl87rQ==",
+        "resolved": "3.5.0",
+        "contentHash": "G5k8f9zzWq4MMxuNuLyn+So0LJ1VReh1r97dhu066Okx66hh/Brk++5m55lNSUSCpp612O+jnMoOmBLSJ4PjfA==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
           "Microsoft.Extensions.Hosting.Abstractions": "10.0.14",
-          "NGB.Platform.Runtime": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Runtime": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "NGB.Platform.Tools": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "SP5DoQCtgLTKMtDj9f62SohF+3CCIM/J9RO4B8f4FD0wvTZ1h9/P4sEubVA5vCkOJC9QOSvICxyvpjdGRkajgg==",
+        "resolved": "3.5.0",
+        "contentHash": "2q9o1AJjJpH7ahmix7fClQ3lL9xGqSkwJhhVuUh/a4pu/TvX8/yJpeJkHOgtQzl27VLqwlGsPtNFG30t4J6pBA==",
         "dependencies": {
           "FastEnum": "2.0.8"
         }
       },
       "NGB.Platform.Watchdog": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "AHywiCpkh4J8cPOmmu7dILulror5TTsYJ+/MKuCrEGBM4pkezx4B4C7O9+N6w8SRfxef57aB5VbaSe/rkDVRGg==",
+        "resolved": "3.5.0",
+        "contentHash": "CbFaA8jm/BMegcYr3gDTuM07F3NnEK04QIAjQGluzEUJyNTHYxWeG8UFVsw5nxj6LAF4gvR5aIcOr7fAye6GPg==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI": "9.0.0",
           "AspNetCore.HealthChecks.UI.InMemory.Storage": "9.0.0",
           "KubernetesClient": "21.0.8",
-          "NGB.Platform.Hosting.AspNetCore": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Hosting.AspNetCore": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "Npgsql": {
@@ -1694,19 +1694,19 @@
       "ngbapplication.api": {
         "type": "Project",
         "dependencies": {
-          "NGB.Platform.AiAssistant.AspNetCore": "[3.4.0, 3.4.0]",
-          "NGB.Platform.AiAssistant.Ollama": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Api": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Application.Abstractions": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Attachments.MinIO": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Contracts": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Core": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Hosting.AspNetCore": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Mcp.AspNetCore": "[3.4.0, 3.4.0]",
-          "NGB.Platform.PostgreSql": "[3.4.0, 3.4.0]",
-          "NGB.Platform.PostgreSql.AspNetCore": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Runtime": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Runtime.Hosting": "[3.4.0, 3.4.0]",
+          "NGB.Platform.AiAssistant.AspNetCore": "[3.5.0, 3.5.0]",
+          "NGB.Platform.AiAssistant.Ollama": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Api": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Application.Abstractions": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Attachments.MinIO": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Contracts": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Core": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Hosting.AspNetCore": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Mcp.AspNetCore": "[3.5.0, 3.5.0]",
+          "NGB.Platform.PostgreSql": "[3.5.0, 3.5.0]",
+          "NGB.Platform.PostgreSql.AspNetCore": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Runtime": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Runtime.Hosting": "[3.5.0, 3.5.0]",
           "Serilog.AspNetCore": "[10.0.0, )",
           "Serilog.Sinks.Console": "[6.1.1, )",
           "Serilog.Sinks.Seq": "[9.1.0, )"
@@ -1715,12 +1715,12 @@
       "ngbapplication.backgroundjobs": {
         "type": "Project",
         "dependencies": {
-          "NGB.Platform.BackgroundJobs": "[3.4.0, 3.4.0]",
-          "NGB.Platform.BackgroundJobs.PostgreSql": "[3.4.0, 3.4.0]",
-          "NGB.Platform.PostgreSql": "[3.4.0, 3.4.0]",
-          "NGB.Platform.PostgreSql.AspNetCore": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Runtime": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Runtime.Hosting": "[3.4.0, 3.4.0]",
+          "NGB.Platform.BackgroundJobs": "[3.5.0, 3.5.0]",
+          "NGB.Platform.BackgroundJobs.PostgreSql": "[3.5.0, 3.5.0]",
+          "NGB.Platform.PostgreSql": "[3.5.0, 3.5.0]",
+          "NGB.Platform.PostgreSql.AspNetCore": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Runtime": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Runtime.Hosting": "[3.5.0, 3.5.0]",
           "Serilog.Sinks.Console": "[6.1.1, )",
           "Serilog.Sinks.Seq": "[9.1.0, )"
         }
@@ -1728,17 +1728,17 @@
       "ngbapplication.migrator": {
         "type": "Project",
         "dependencies": {
-          "NGB.Platform.Core": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Migrator.Core": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Persistence": "[3.4.0, 3.4.0]",
-          "NGB.Platform.PostgreSql": "[3.4.0, 3.4.0]",
-          "NGB.Platform.Runtime": "[3.4.0, 3.4.0]"
+          "NGB.Platform.Core": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Migrator.Core": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Persistence": "[3.5.0, 3.5.0]",
+          "NGB.Platform.PostgreSql": "[3.5.0, 3.5.0]",
+          "NGB.Platform.Runtime": "[3.5.0, 3.5.0]"
         }
       },
       "ngbapplication.watchdog": {
         "type": "Project",
         "dependencies": {
-          "NGB.Platform.Watchdog": "[3.4.0, 3.4.0]",
+          "NGB.Platform.Watchdog": "[3.5.0, 3.5.0]",
           "Serilog.Sinks.Console": "[6.1.1, )",
           "Serilog.Sinks.Seq": "[9.1.0, )"
         }

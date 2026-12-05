@@ -18,7 +18,7 @@ provides the SDK examples and test commands you need to check the result.
 <YouTubeVideo video-id="fEMJHnQRSz8" title="From Business Requirements to a Real App" />
 
 Already have an NGB application? [Verify your application](/guides/ai-development-kit-verification)
-or [upgrade from 3.3.0 to 3.4.0](/architecture/external-app-upgrades#migrate-3-3-0-to-3-4-0).
+or [upgrade from 3.4.0 to 3.5.0](/architecture/external-app-upgrades#migrate-3-4-0-to-3-5-0).
 
 ## Explore the platform {#start-here}
 

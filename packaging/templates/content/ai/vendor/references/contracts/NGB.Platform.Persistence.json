@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Persistence",
-  "version": "3.4.0",
-  "packageSha256": "9686cfd05ca61a7b174df4a584368f8b8e873d0d2ee63e3cee2f3b6595de6de5",
+  "version": "3.5.0",
+  "packageSha256": "671236c71730482d0cb67c4ede060639d6c390d72c66a7e4be86aeea20e6529d",
   "assembly": {
     "name": "NGB.Persistence",
     "version": "3.0.0.0",
-    "sha256": "143f65b58c17c2fe8f90d702b2659e32330cadbee6ea249647ab74740e9acff9"
+    "sha256": "97b85177102fa67231fb04ce5b51c46dc01b882b68d9b4e7dd98285a416dd895"
   },
-  "contractSha256": "7c670d0d7c430f1b957461b73e6be1a40a88898cf03b30114ad8875cc8e180b9",
+  "contractSha256": "f3eab1e579474991b3ad1e2a405b2ca8809e5a6acb3799380dbef5f2f972be02",
   "types": [
     {
       "name": "NGB.Persistence.Accounts.ChartOfAccountsAdminPage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6f832434290ba1051ea24edbb71a8e2a129b1b8de2b795950c3f9ee1bc9cca79",
+      "contractSha256": "203e0dbca78c3bd8f0dc9c7f2aa285ab794619598fc11b537147491bf9eb2faf",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -39,7 +39,7 @@
     {
       "name": "NGB.Persistence.Accounts.ChartOfAccountsAdminPageQuery",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3a9e6a03c2b64a2a0396d6ee16cb854395b2ecda758475465edef8fcfaf28632",
+      "contractSha256": "b6a55b9b350d8bc544f631ce4499b59b061dbf57ae511344ddfcadb42e33f546",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -77,7 +77,7 @@
     {
       "name": "NGB.Persistence.Accounts.ICashFlowLineRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "fb812c80e818fd1e8d488db8fadf7c74b022be511dc4aed7b81d4b3f25a17b6e",
+      "contractSha256": "bc709ea1b12d4167145057c60efe8054f8f2696f6f92dde34753a4a7319fdb3b",
       "methods": [
         "GetAllAsync",
         "GetByCodeAsync"
@@ -96,7 +96,7 @@
     {
       "name": "NGB.Persistence.Accounts.IChartOfAccountsRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "e55b2289aceef2b838acb719b85d783796e53e131a39977bfa13d1d2a1617778",
+      "contractSha256": "082db67014f361d378c0af7b95cc7e8854426b95799260bf565e05474959fb28",
       "methods": [
         "CreateAsync",
         "GetAdminByIdAsync",
@@ -116,7 +116,7 @@
     {
       "name": "NGB.Persistence.Attachments.IAttachmentRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "8c3993bc85ba2c97f5cfbd26ba643d967e10047eae068b84c0e4c3feb7976873",
+      "contractSha256": "c7b9964c94457780574f557551262173148fc7a0a91c1c691e5859e8ff6e4028",
       "methods": [
         "CountReservedAsync",
         "GetAsync",
@@ -131,7 +131,7 @@
     {
       "name": "NGB.Persistence.Attachments.IBusinessObjectContentSummaryReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "c320ead7ab766af2062940ed023dde6fb4642dcede80032e9b3cbf652973ceb5",
+      "contractSha256": "6f5b78f22704c631e1824d28bfd94b42b3b51009e9772b27ef227a7c04bfc6d9",
       "methods": [
         "GetAsync"
       ],
@@ -161,7 +161,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IAuditEventReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "6fd7520fc1a69e5257dde5bb5b300b843fa39c4ba3ce1f4c344611c97cfe1343",
+      "contractSha256": "ea7de2e1ef594f9e85a9a98324cda27c98996856150fd1dac514a47074516eec",
       "methods": [
         "QueryAsync"
       ],
@@ -170,7 +170,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IAuditEventWriter",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "4cc51a4c7cf25b2e90d3151fb9a86c26cf9939d2dc9c393fc7907450ad12ec13",
+      "contractSha256": "2ff2f4afd291c38cccdef4a1f49e0ba1a3ee907f21105b44cdc567415e7150e4",
       "methods": [
         "WriteAsync",
         "WriteBatchAsync"
@@ -180,7 +180,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IAuditHealthReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "bd6c04b687eb1d761884621a7ac4a7732dad8f2964006332fb25d408bad11d85",
+      "contractSha256": "2fe1445e9025353e4633a8b83f20783d50472595a28e4a0605684b1fb38bf829",
       "methods": [
         "ReadAsync"
       ],
@@ -189,7 +189,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IPlatformUserRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "06df84629e80826a41d5ec10ab1a301c46780fad0c2f9d355e4639ad924369c5",
+      "contractSha256": "6e9535d453226df0fb427ca5849a6cff9b3fa8c0d72ca47676cf0fbc05546d37",
       "methods": [
         "GetByAuthSubjectAsync",
         "GetByEmailsAsync",
@@ -205,7 +205,7 @@
     {
       "name": "NGB.Persistence.AuditLog.PlatformUserPage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b3374548bd99dafdc3debd9085130a7ea0f7c51f17f0f307f020eeb901fb4ad5",
+      "contractSha256": "87538863c7cfdc3c8b4750195771d8bece1fd321c0d0ad8954e7ee44bf466094",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -231,7 +231,7 @@
     {
       "name": "NGB.Persistence.AuditLog.PlatformUserPageCursor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9b47068cd1c7cc7446e7eb6ef872357c89b039e7b474b51ddaf82d6f2edf0cf8",
+      "contractSha256": "8be8808d269d7d4321d822f66a4de44f100393929b36039efb47427d0a8b6f92",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -255,7 +255,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.BackgroundJobExecutionLockRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "86e3241d0622b1832cfae3feb7fa01816411d0b5c3f100bb03d0f57790f45515",
+      "contractSha256": "921648e5635a4301e01ac98d03a2bf414309e9045d6f8495a80c8a9766cdd621",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -288,7 +288,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.IBackgroundJobExecutionLockProvider",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "7d1b09996dd7b0fbc3802cb6ef5649c20c222721346596f1a3012e97fabd22ad",
+      "contractSha256": "8e2fc1010d04b724f6c6df938f1a3a4248c651b3661dd5c5f79d0eac9dcf4cd2",
       "methods": [
         "TryAcquireAsync"
       ],
@@ -297,7 +297,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.IRecurringJobHashBatchReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "189a402553d22a9bb3fd78898a81781a1a7dcea9142874787417b754ffaab6df",
+      "contractSha256": "9867f5bcc3d5a87b23cbec21b8137cc359935bd22a7be535a5bb30b96b8c742f",
       "methods": [
         "GetManyAsync"
       ],
@@ -306,7 +306,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.RecurringJobHashBatchRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "310a495168ad617a41dc5234142f2ce48d70010cdfbd107722d69d382c063f78",
+      "contractSha256": "ecff0395762734c164026d33b21d24b0841a085af18179e6da397353f732809e",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -322,6 +322,69 @@
         "set_ConnectionString",
         "set_JobIds",
         "set_StorageNamespace"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.BusinessObjects.IReferenceUsageReader",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "fe709fd6504f4f220e6b2713b46f8beabb949cd3f6c175cfe26d269333f15eff",
+      "methods": [
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.BusinessObjects.ReferenceUsageField",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "94087b376be5bde6e1d6c0deb08b8b378adb2b0a7cc837d7cbfa955dd89bb535",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Column",
+        "get_Label",
+        "get_MirroredRelationship",
+        "get_Table",
+        "op_Equality",
+        "op_Inequality",
+        "set_Column",
+        "set_Label",
+        "set_MirroredRelationship",
+        "set_Table"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.BusinessObjects.ReferenceUsageSource",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0b3f64e1e275c1953d8a8a6e5eb4ee647e34b9fac10f408dbc13a762e4ea477a",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DisplayColumn",
+        "get_Fields",
+        "get_HeadTable",
+        "get_Kind",
+        "get_Label",
+        "get_Relationships",
+        "get_TypeCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_DisplayColumn",
+        "set_Fields",
+        "set_HeadTable",
+        "set_Kind",
+        "set_Label",
+        "set_Relationships",
+        "set_TypeCode"
       ],
       "fields": []
     },

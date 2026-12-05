@@ -614,18 +614,15 @@ For service addresses and startup troubleshooting, see the [application setup gu
 
 ### Upgrade an existing application
 
-Follow the [3.3.0 → 3.4.0 upgrade guide](docs/architecture/external-app-upgrades.md#migrate-330-to-340)
-for the current transition, preview/apply commands, application validation, backups
-and database migration. The guide also retains the registered 3.1.0 → 3.2.0 and
-3.2.0 → 3.3.0 paths; it does not define a direct 3.1.0 → 3.4.0 upgrade. Installing
-a newer template does not update an existing application.
+Follow the [3.4.0 → 3.5.0 upgrade guide](docs/architecture/external-app-upgrades.md#migrate-340-to-350)
+for conflict resolution, application validation and deployment. Applications on
+earlier releases can follow the registered transitions in order.
 
-Run the 3.4.0 CLI directly from npm to preview the upgrade. Review the plan
-before running the second command to apply it.
+Use the exact target CLI to preview the upgrade. Review the plan before applying it.
 
 ```bash
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app ../MyApplication --to 3.4.0
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app ../MyApplication --to 3.4.0 --apply
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app ../MyApplication --to 3.5.0
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app ../MyApplication --to 3.5.0 --apply
 ```
 
 The [AI Development Kit guide](docs/guides/ai-development-kit.md) describes official

@@ -31,7 +31,7 @@ sanitization before copying it into certification evidence. Earlier private logs
 remain historical diagnostics; a sanitized diagnostic copy is not a replacement
 evaluation or a passing retry. Do not publish legacy raw logs containing credentials.
 
-## Customized 3.3 to 3.4 upgrade
+## Customized 3.4 to 3.5 upgrade
 
 Prepare a new directory outside the repository for every attempt:
 
@@ -42,7 +42,7 @@ node quality/ai-devkit/evaluate-codex-upgrade.mjs customized-kit-upgrade root <c
 
 For Claude use `evaluate-claude-upgrade.mjs` and its executable. Use `subdirectory`
 instead of `root` for the second working-directory case. The fixture preparer
-verifies the immutable 3.3 source, supplies the exact target CLI separately and
+verifies the immutable 3.4 source, supplies the exact target CLI separately and
 proves that the declared ownership collision leaves preview read-only. The client
 can edit the application and private scratch; target packages and CLI stay read-only.
 The task permits managed instructions/adapters to change through the upgrade.

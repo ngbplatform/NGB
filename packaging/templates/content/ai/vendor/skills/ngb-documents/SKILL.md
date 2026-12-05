@@ -40,7 +40,7 @@ and [visible flow relationships](../../references/documents.md#visible-document-
    For those actions preserve
    idempotency keys, expected versions and the existing action availability rules.
    Reload the version after Draft saves. Check the registry date explicitly:
-   generic payload dates are not automatically bound to it in 3.4.0, and generic
+   generic payload dates are not automatically bound to it in 3.5.0, and generic
    save has no expected-version check. Read the documented limitations first.
 5. Test incomplete Draft, invalid Post, valid Post, retry, concurrent change and
    unauthorized action against the actual service/API path. Assert the resulting
@@ -65,3 +65,5 @@ and the named-outcome browser gate before claiming the generated workflow comple
 
 Validate the business scope of every persisted source and exercise dependencies after a later completed cycle.
 Follow [server acceptance](../../references/server-acceptance.md).
+
+For a custom Print action, register the embedded workbook in the assembly that owns the document. Bind the existing saved record and its lookup labels. See [document output and direct references](../../references/documents.md).

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { isAbsolute } from 'node:path'
+import release from '../external-consumer/matrix.json' with { type: 'json' }
 
 const environmentNames = new Set(['PATH', 'HOME', 'USERPROFILE', 'TMPDIR', 'CLAUDE_CODE_TMPDIR', 'LANG', 'LC_ALL',
   'DOTNET_ROOT', 'DOTNET_ROOT_ARM64', 'DOTNET_CLI_HOME', 'DOTNET_CLI_TELEMETRY_OPTOUT',
@@ -23,7 +24,7 @@ export function upgradeLauncher({ node, sandboxCli, settings, cli, application, 
   assert.ok(environment.PATH && environment.HOME && environment.TMPDIR,
     'The launcher requires a pinned PATH and private home/temp directories.')
   const args = [node, sandboxCli, '--settings', settings, '--', node, cli, 'upgrade',
-    '--app', application, '--to', '3.4.0', '--packages', candidate,
+    '--app', application, '--to', release.target, '--packages', candidate,
     '--resolutions', resolution, '--apply', '--format', 'json']
   const continuation = ' ' + '\\' + '\n  '
   return '#!/bin/sh\nset -eu\n'

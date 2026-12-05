@@ -42,4 +42,26 @@
         <PackageReference Include="Testcontainers.Minio" Version="4.15.0" />
         <PackageReference Include="Testcontainers.PostgreSql" Version="4.16.0" />
     </ItemGroup>
+
+    <ItemGroup>
+        <OutputFixture Include="Document;Report" />
+        <EmbeddedResource Include="$(IntermediateOutputPath)Document.xlsx" LogicalName="Inspection.Output.Document.xlsx" />
+        <EmbeddedResource Include="$(IntermediateOutputPath)Report.xlsx" LogicalName="Inspection.Output.Report.xlsx" />
+    </ItemGroup>
+
+    <Target Name="PrepareOutputFixtures" BeforeTargets="PrepareForBuild"
+            Outputs="$(IntermediateOutputPath)%(OutputFixture.Identity).xlsx">
+        <PropertyGroup>
+            <FixtureStage>$(IntermediateOutputPath)OutputFixtures/%(OutputFixture.Identity)</FixtureStage>
+        </PropertyGroup>
+        <ItemGroup>
+            <WorkbookPart Include="OutputFixtures/Common/**/*" Exclude="OutputFixtures/Common/ContentTypes.xml" />
+            <WorkbookPart Include="OutputFixtures/%(OutputFixture.Identity)/**/*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(WorkbookPart)" DestinationFiles="@(WorkbookPart->'$(FixtureStage)/%(RecursiveDir)%(Filename)%(Extension)')" />
+        <Copy SourceFiles="OutputFixtures/Common/ContentTypes.xml" DestinationFiles="$(FixtureStage)/[Content_Types].xml" />
+        <ZipDirectory SourceDirectory="$(FixtureStage)"
+                      DestinationFile="$(IntermediateOutputPath)%(OutputFixture.Identity).xlsx"
+                      Overwrite="true" />
+    </Target>
 </Project>

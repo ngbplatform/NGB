@@ -10,8 +10,8 @@ const integrity = `sha512-${'a'.repeat(86)}==`
 
 test('target delegation preserves historical transitions and never resolves an implicit latest version', () => {
   assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.3.0'])), false)
-  assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.4.0'])), false)
-  assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.5.0'])), true)
+  assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.4.0'])), true)
+  assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.5.0'])), false)
   assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '4.0.0'])), true)
   assert.equal(needsDelegation(argumentsFor(['ai', 'sync'])), false)
   for (const version of ['latest', '03.4.0', '3.04.0', '3.4.00', '1234567890.0.0']) {
@@ -24,15 +24,15 @@ test('delegation identity rejects shadowed, stale, recursive and malformed invoc
   t.after(() => rm(root, { recursive: true, force: true }))
   const entry = join(root, 'ngb.mjs')
   await writeFile(entry, '')
-  const value = { schemaVersion: 1, version: '3.4.0', entry, integrity }
-  const options = argumentsFor(['upgrade', '--to', '3.4.0'])
+  const value = { schemaVersion: 1, version: '3.5.0', entry, integrity }
+  const options = argumentsFor(['upgrade', '--to', '3.5.0'])
   const environment = marker => ({ NGB_CLI_DELEGATION: JSON.stringify(marker) })
   await validateDelegation(options, {}, entry)
   await validateDelegation(options, environment(value), entry)
   for (const change of [
-    { schemaVersion: 2 }, { version: '3.5.0' }, { entry: join(root, 'other.mjs') }, { integrity: 'unverified' },
+    { schemaVersion: 2 }, { version: '3.6.0' }, { entry: join(root, 'other.mjs') }, { integrity: 'unverified' },
   ]) await assert.rejects(validateDelegation(options, environment({ ...value, ...change }), entry))
-  await assert.rejects(validateDelegation({ ...options, to: '3.5.0' }, environment(value), entry), /Recursive/)
+  await assert.rejects(validateDelegation({ ...options, to: '3.6.0' }, environment(value), entry), /Recursive/)
   await assert.rejects(validateDelegation({ command: 'start' }, environment(value), entry), /coordinated upgrade/)
   await assert.rejects(validateDelegation(options, { NGB_CLI_DELEGATION: 'x'.repeat(16385) }, entry), /marker/)
   await assert.rejects(validateDelegation(options, { NGB_CLI_DELEGATION: '{' }, entry))

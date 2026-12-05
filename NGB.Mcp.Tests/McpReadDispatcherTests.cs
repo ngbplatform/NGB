@@ -15,7 +15,7 @@ public sealed class McpReadDispatcherTests
         using var scope = provider.CreateScope();
         var dispatcher = scope.ServiceProvider.GetRequiredService<McpReadDispatcher>();
         var tools = await dispatcher.ListAsync(default);
-        Assert.Equal(15, tools.Count);
+        Assert.Equal(16, tools.Count);
         Assert.DoesNotContain(tools, tool => tool.Name.Contains("register", StringComparison.Ordinal));
         Assert.Contains(tools, tool => tool.Name == "search");
         Assert.Contains(tools, tool => tool.Name == "fetch");

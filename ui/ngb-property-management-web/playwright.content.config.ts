@@ -1,3 +1,4 @@
+import { firefoxConnection } from '../tests/e2e/support/e2eEnv'
 import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'content-chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'content-firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'content-firefox', use: { ...devices['Desktop Firefox'], ...firefoxConnection() } },
     { name: 'content-webkit', use: { ...devices['Desktop Safari'] } },
   ],
 })

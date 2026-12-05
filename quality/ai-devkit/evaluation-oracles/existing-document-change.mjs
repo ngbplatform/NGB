@@ -5,7 +5,7 @@ import { passingTestCases } from '../example-evidence.mjs'
 // These sources run in a sibling harness outside the evaluated agent's writable tree.
 // Changing a harness source requires a new oracle identity before inference.
 export const harnessSha256 = {
-  'AgentAcceptance.csproj': '278434490d506d1be70eab74a6944d4a1614ea51661e00bc8ca5140e4be42c6d',
+  'AgentAcceptance.csproj': 'c72685779fe388901ea244fdf90450aae3a397851ef952ca8b1b0529e685718f',
   'Controllers.cs': '81ce3d09eeae2a1db236373792ce45afd49e43e8aa02aa80b4ea26ed977cf7b9',
   'DocumentChangeAcceptance.cs': '640d5a170323af4bea1c52afc4819a18051031af352ccc58fbe9a153e9f598b4',
   'InspectionHost.cs': '308d11ba72002e3fe2e48a916a017f8276bdc20369ed06342ca4081481043929',

@@ -46,7 +46,7 @@ export async function delegateUpgrade(args, options, settings, { signal, cacheRo
     // --resolutions arguments must retain their meaning in the target CLI.
     const forwarded = [...args]
     if (options.local && !options.packages) forwarded.push('--packages', settings.packagesDirectory)
-    const result = await execute('node', [entry, ...forwarded], { cwd: process.cwd(), env, signal,
+    const result = await execute('node', [entry, ...forwarded], { cwd: process.cwd(), env, signal, gracefulCancellation: true,
       timeoutMs: 3600000, maxBytes: 16 * 1024 * 1024 })
     return { ...result, acquisition: { version: acquired.version, integrity: acquired.integrity, source: acquired.source } }
   } finally {

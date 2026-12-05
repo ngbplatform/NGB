@@ -309,7 +309,7 @@ export async function upgradeApplication(root, options, settings, signal) {
   if (candidate) assert.equal(candidate.version, plan.target, 'Candidate version does not match --to.')
   let assets = null
   let assetChanges = {}
-  if (plan.source === '3.3.0') {
+  if (plan.source === '3.3.0' || plan.source === '3.4.0') {
     assets = await initialUpgradeAssets(root, original, plan, candidate, signal)
     assets.plan = await reviewedUpgradePlan(assets.plan, options.resolutions)
     const conflicts = assets.plan.entries.filter(entry => ['conflict', 'deleted'].includes(entry.state))

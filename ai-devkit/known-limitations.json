@@ -5,7 +5,7 @@
       "id": "documents.post-without-handler",
       "status": "unsupported",
       "baselineVersion": "3.3.0",
-      "targetVersion": "3.4.0",
+      "targetVersion": "3.5.0",
       "workflow": "Post a document without Accounting, OperationalRegisters or ReferenceRegisters handlers",
       "observedError": "doc.posting.handler.not_configured",
       "contracts": [
@@ -115,7 +115,7 @@
     {
       "id": "documents.generic-save-concurrency",
       "status": "unsupported",
-      "targetVersion": "3.4.0",
+      "targetVersion": "3.5.0",
       "workflow": "Reject a stale generic document Draft or catalog save using the version read by that editor",
       "observedError": "Generic update accepts a payload without an expected-version token; a later stale save can overwrite a previously committed value. Advancing document action versions protects subsequent actions, not the save itself.",
       "contracts": [
@@ -133,7 +133,7 @@
     {
       "id": "documents.generic-date-binding",
       "status": "unsupported",
-      "targetVersion": "3.4.0",
+      "targetVersion": "3.5.0",
       "workflow": "Bind an arbitrary generic document payload date to DocumentRecord.DateUtc and initial numbering",
       "observedError": "Generic creation uses the current clock for the registry date. Updating a business date in payload does not update the registry date used by handlers reading DocumentRecord.DateUtc.",
       "contracts": [

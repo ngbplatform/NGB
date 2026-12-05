@@ -10,6 +10,7 @@ import { assertConsumerIsolation, assertOutsideRepository } from '../external-co
 import { passingTestCases } from './example-evidence.mjs'
 import { frontendUnitFailure, requiresFrontendAcceptance, reviewFrontendTests, verifyAuthoredFrontend } from './development-evidence.mjs'
 import { integrationBatches } from './review-contracts.mjs'
+import release from '../external-consumer/matrix.json' with { type: 'json' }
 
 assert.ok([8, 9].includes(process.argv.length),
   'Usage: node run-development-oracle.mjs <task> <candidate> <application> <trusted-before-inventory.json> <new-output> <reviewed-tree-sha256> [reviewed-test-selection.json]')
@@ -20,7 +21,7 @@ const { harnessSha256, harnessSources, testClass, inspectChange, verifyChange, v
   await import(`./evaluation-oracles/${task}.mjs`)
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const candidate = await loadCandidate(resolve(process.argv[3]))
-assert.equal(candidate.version, '3.4.0', 'This frozen harness targets SDK 3.4.0.')
+assert.equal(candidate.version, release.target, 'The harness and candidate must target the same SDK release.')
 assert.match(process.version, /^v24\./, 'Run independent acceptance with the supported Node 24 toolchain.')
 const application = await realpath(resolve(process.argv[4]))
 assertOutsideRepository(repository, application)

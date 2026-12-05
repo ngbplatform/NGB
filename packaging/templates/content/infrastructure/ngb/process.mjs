@@ -79,7 +79,7 @@ export function toolInvocation(tool, args, platform = process.platform, env = pr
   return { command: process.execPath, args: [script, ...args] }
 }
 
-export async function runTool(tool, args, { cwd, env, signal, onSpawn, timeoutMs = 600000, maxBytes = 1024 * 1024 } = {}) {
+export async function runTool(tool, args, { cwd, env, signal, onSpawn, gracefulCancellation = false, timeoutMs = 600000, maxBytes = 1024 * 1024 } = {}) {
   assert.ok(timeoutMs > 0 && timeoutMs <= 3600000 && maxBytes > 0 && maxBytes <= 16 * 1024 * 1024,
     'Invalid subprocess resource limits.')
   const invocation = toolInvocation(tool, args, process.platform, env)
@@ -131,7 +131,15 @@ export async function runTool(tool, args, { cwd, env, signal, onSpawn, timeoutMs
       if (size > maxBytes) stop('output-limit')
       else chunks.push(bytes)
     }
-    const cancel = () => stop('cancelled')
+    let graceTimer
+    const cancel = () => {
+      if (gracefulCancellation && process.platform !== 'win32' && child.kill('SIGTERM')) {
+        reason = 'cancelled'
+        graceTimer = setTimeout(() => stop('cancelled'), 3000)
+      } else {
+        stop('cancelled')
+      }
+    }
     const timer = setTimeout(() => stop('timeout'), timeoutMs)
     signal?.addEventListener('abort', cancel, { once: true })
     child.stdout.on('data', collect)
@@ -143,6 +151,7 @@ export async function runTool(tool, args, { cwd, env, signal, onSpawn, timeoutMs
     child.on('close', async (code, terminationSignal) => {
       await ownership
       clearTimeout(timer)
+      clearTimeout(graceTimer)
       signal?.removeEventListener('abort', cancel)
       resolve({
         tool,

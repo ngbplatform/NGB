@@ -1,6 +1,6 @@
 # Custom document actions
 
-Target: NGB 3.4.0. The [deferral example](../examples/equipment-inspection/EquipmentInspection.Runtime/InspectionDeferralDefinitions.cs)
+Target: NGB 3.5.0. The [deferral example](../examples/equipment-inspection/EquipmentInspection.Runtime/InspectionDeferralDefinitions.cs)
 contributes `example.defer-one-day` through `IDocumentActionDefinitionsContributor`.
 It advances a draft inspection's date by one day when equipment is selected,
 preserves its number and status, and requires a reason. This is application policy,
@@ -21,7 +21,7 @@ after execution. Test the action on a saved draft and reload the changed value.
 ## Authorization and availability
 
 A custom non-derivation action without an authorization evaluator defaults to the
-document's view permission in 3.4.0. That default does not express permission to
+document's view permission in 3.5.0. That default does not express permission to
 mutate. `InspectionDeferralAuthorization` explicitly requires both source view and
 `edit_draft` through `DocumentActionSecurityContext.Has`. This preserves active
 administrator semantics and rejects inactive/unauthenticated contexts. Use the

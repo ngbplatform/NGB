@@ -12,7 +12,7 @@ export interface AccessTokenProvider {
 }
 
 export interface NgbHttpClientOptions {
-  readonly env: NgbPerfEnv;
+  readonly env: Pick<NgbPerfEnv, 'apiBaseUrl' | 'vertical'>;
   readonly tokenProvider: AccessTokenProvider;
   readonly defaultTags?: NgbRequestTags;
   readonly timeout?: string;
@@ -30,7 +30,7 @@ export type QueryValue = string | number | boolean | null | undefined;
 export type NgbHttpResponse = ReturnType<typeof http.request>;
 
 export class NgbHttpClient {
-  private readonly env: NgbPerfEnv;
+  private readonly env: Pick<NgbPerfEnv, 'apiBaseUrl' | 'vertical'>;
   private readonly tokenProvider: AccessTokenProvider;
   private readonly defaultTags: NgbRequestTags;
   private readonly timeout: string;

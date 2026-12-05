@@ -1,6 +1,25 @@
 import { describe, expect, it, vi } from 'vitest'
 
 describe('metadata config', () => {
+  it('uses configured collection names and pluralizes unregistered groups', async () => {
+    vi.resetModules()
+    const config = await import('../../../../src/ngb/metadata/config')
+    expect(config.resolveCollectionTitle('CatalogItem', 'party', 'Party')).toBe('Parties')
+    expect(config.resolveCollectionTitle('CatalogItem', 'box', 'Box')).toBe('Boxes')
+    expect(config.resolveCollectionTitle('Document', 'terms', 'Terms')).toBe('Terms')
+    expect(config.resolveCollectionTitle('Document', 'receipt', 'Receipt')).toBe('Receipts')
+    expect(config.resolveCollectionTitle('GeneralJournalEntry', 'gje', 'Journal Entry')).toBe('General Journal Entries')
+
+    config.configureNgbMetadata({
+      loadCatalogTypeMetadata: vi.fn(),
+      loadDocumentTypeMetadata: vi.fn(),
+      catalogCollectionTitle: () => 'People',
+      documentCollectionTitle: () => 'Tax Returns',
+    })
+    expect(config.resolveCollectionTitle('CatalogItem', 'person', 'Person')).toBe('People')
+    expect(config.resolveCollectionTitle('Document', 'return', 'Return')).toBe('Tax Returns')
+  })
+
   it('throws when the metadata framework has not been configured yet', async () => {
     vi.resetModules()
     const config = await import('../../../../src/ngb/metadata/config')

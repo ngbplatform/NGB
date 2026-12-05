@@ -8,6 +8,7 @@ import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, assertOutsideRepository, verifyFrozenFixture } from '../external-consumer/contracts.mjs'
 import { inventory, seedOverlay, verifyPreview } from './evaluation-oracles/customized-kit-upgrade.mjs'
+import release from '../external-consumer/matrix.json' with { type: 'json' }
 
 assert.equal(process.argv.length, 4,
   'Usage: node prepare-upgrade-evaluation.mjs <sealed-candidate> <new-external-directory>')
@@ -15,13 +16,13 @@ assert.match(process.version, /^v24\./)
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const candidatePath = await realpath(resolve(process.argv[2]))
 const candidate = await loadCandidate(candidatePath)
-assert.equal(candidate.version, '3.4.0')
+assert.equal(candidate.version, release.target)
 const output = resolve(process.argv[3])
 assertOutsideRepository(repository, output)
 assertOutsideRepository(repository, await realpath(dirname(output)))
-const sourceBytes = await readFile(join(repository, 'quality/upgrade-certification/source-3.3.0.json'))
+const sourceBytes = await readFile(join(repository, release.sourceManifest))
 const source = JSON.parse(sourceBytes)
-const frozen = join(repository, 'quality/upgrade-certification/fixtures/3.3.0')
+const frozen = join(repository, release.sourceFixture)
 await verifyFrozenFixture(frozen, source)
 const files = { ...await applicationFiles(frozen), ...seedOverlay }
 const matrixBytes = await readFile(new URL('./agent-evaluations.json', import.meta.url))

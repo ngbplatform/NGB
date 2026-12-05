@@ -1,6 +1,6 @@
 # Catalog definitions, storage and validation
 
-Target: NGB 3.4.0. Public symbols are indexed in
+Target: NGB 3.5.0. Public symbols are indexed in
 [Definitions](contracts/NGB.Platform.Definitions.json),
 [Metadata](contracts/NGB.Platform.Metadata.json),
 [Persistence](contracts/NGB.Platform.Persistence.json) and

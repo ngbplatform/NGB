@@ -31,3 +31,5 @@ and the named-outcome browser gate before claiming the generated workflow comple
 
 Verify every historical measure before and after the later event that can affect its eligibility.
 Follow [server acceptance](../../references/server-acceptance.md).
+
+For Excel output, register the report workbook and keep the effective columns and row kinds from the executed layout. Verify the typed cells of a downloaded workbook after changing groups or filters. See [report output templates](../../references/reporting.md).

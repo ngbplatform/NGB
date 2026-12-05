@@ -85,9 +85,9 @@ Test credentials exist only for that disposable realm. The oracle requires exact
 successful browser case identities as well as API results.
 
 `prepare-upgrade-evaluation.mjs <candidate> <new-external-directory>` prepares the
-verified frozen 3.3.0 application and a declared ownership collision. It supplies
+verified frozen 3.4.0 application and a declared ownership collision. It supplies
 the exact target CLI outside the application, captures an independent read-only
-preview and leaves the application at 3.3.0. The agent must preserve the collided
+preview and leaves the application at 3.4.0. The agent must preserve the collided
 instructions under `ai/custom/legacy-instructions.md` and resolve the incoming
 official file through the hash-bound CLI plan. Resolution files stay outside the
 application so the preservation contract has no arbitrary executable additions.

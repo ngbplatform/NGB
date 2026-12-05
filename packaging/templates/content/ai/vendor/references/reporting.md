@@ -1,6 +1,6 @@
 # Reporting, datasets, paging and exports
 
-Target: NGB 3.4.0. Public contracts live in
+Target: NGB 3.5.0. Public contracts live in
 [application services](contracts/NGB.Platform.Application.Abstractions.json),
 [Contracts](contracts/NGB.Platform.Contracts.json),
 [Runtime](contracts/NGB.Platform.Runtime.json) and
@@ -163,6 +163,12 @@ the existing report pipeline. The independent report scenarios verify their
 public business results. That evidence does not certify a replacement database
 provider, every low-level query shape or unbounded materialization. Use explicit
 pages/streams and the existing bounded readers for application-specific work.
+
+## XLSX layout resources
+
+Register an embedded workbook against the report code using `DefinitionsBuilder.AddOutputTemplate<TModule>` and `OutputTemplateKind.ReportExport`. Give the static `Header` a `{{Title}}` cell. The one-cell areas `ReportHeader`, `ReportGroup`, `ReportDetail`, `ReportSubtotal` and `ReportTotal` each contain `{{value}}`. These styles follow the report's actual columns and row kinds. Exercise a download from the report screen, then verify the resulting workbook against a known grouped dataset and a changed layout.
+
+The exporter streams the selected report execution with its parameters, filters, variant, column order and grouping. A full-width title merge follows the actual column count. Headers repeat when rows spill onto a new worksheet. Check numeric and date cell types as well as displayed values and grand totals. The report executor supplies the business calculations. Omitting the registration selects the universal export. A registered invalid workbook produces a configuration error. The [workbook contract](documents.md#workbook-contract-for-print-and-report-export) gives the embedding example, supported formatting, restrictions and size limits.
 
 ## Definition enrichment and execution boundaries
 

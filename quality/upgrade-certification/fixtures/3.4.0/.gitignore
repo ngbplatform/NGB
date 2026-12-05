@@ -1,0 +1,13 @@
+bin/
+obj/
+node_modules/
+dist/
+.env
+.local/
+
+# Local NGB packages and upgrade recovery files
+.ngb/
+NuGet.Local.Config
+web/.ngb-packages/*.tgz
+/backups/
+/backup/

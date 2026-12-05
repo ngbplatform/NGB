@@ -13,6 +13,7 @@ namespace NGB.Definitions;
 /// </summary>
 public sealed class DefinitionsBuilder
 {
+    private readonly List<OutputTemplateDefinition> _outputTemplates = [];
     private const int MaxRelationshipCodeLength = 128;
     private const int MaxDerivationCodeLength = 128;
 
@@ -213,10 +214,29 @@ public sealed class DefinitionsBuilder
         mutable.ValidateRequired();
     }
 
+    public void AddOutputTemplate<TModule>(OutputTemplateKind kind, string target, string resource)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(target);
+        ArgumentException.ThrowIfNullOrWhiteSpace(resource);
+
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind));
+
+        if (_outputTemplates.Any(x => x.Kind == kind && string.Equals(x.Target, target, StringComparison.OrdinalIgnoreCase)))
+            throw new NgbConfigurationViolationException($"Duplicate {kind} template for '{target}'.");
+
+        _outputTemplates.Add(new(kind, target, typeof(TModule).Assembly, resource));
+    }
+
     public DefinitionsRegistry Build()
     {
+        var printable = _outputTemplates
+            .Where(x => x.Kind == OutputTemplateKind.DocumentPrint)
+            .Select(x => x.Target)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         var documents = _documents.Values
-            .Select(m => m.Build())
+            .Select(m => m.Build(printable.Contains(m.TypeCode)))
             .ToDictionary(x => x.TypeCode, StringComparer.OrdinalIgnoreCase);
 
         var catalogs = _catalogs.Values
@@ -231,7 +251,10 @@ public sealed class DefinitionsBuilder
             .Select(m => m.Build())
             .ToDictionary(x => x.Code, StringComparer.OrdinalIgnoreCase);
 
-        return new DefinitionsRegistry(documents, catalogs, relationshipTypes, derivations);
+        return new DefinitionsRegistry(documents, catalogs, relationshipTypes, derivations)
+        {
+            OutputTemplates = Array.AsReadOnly([.. _outputTemplates])
+        };
     }
 
     private static string NormalizeRelationshipCode(string relationshipCode)
@@ -288,9 +311,9 @@ public sealed class DefinitionsBuilder
                     });
         }
 
-        public DocumentTypeDefinition Build() => new(
+        public DocumentTypeDefinition Build(bool hasPrintTemplate = false) => new(
             TypeCode,
-            Metadata!,
+            hasPrintTemplate ? Metadata! with { HasPrintTemplate = true } : Metadata!,
             typedStorageType: TypedStorageType,
             postingHandlerType: PostingHandlerType,
             operationalRegisterPostingHandlerType: OperationalRegisterPostingHandlerType,

@@ -1,6 +1,6 @@
 # Public Vue UI composition
 
-Target: `@ngbplatform/ui` 3.4.0. The exact package entry points and their artifact
+Target: `@ngbplatform/ui` 3.5.0. The exact package entry points and their artifact
 hashes are in [the UI contract snapshot](contracts/ui.json).
 
 Use the main entry or the declared `contracts`, `editor`, `layout`, `lazy`,

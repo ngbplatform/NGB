@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Metadata",
-  "version": "3.4.0",
-  "packageSha256": "de2a16110fd0a8870d4c7d6ba537908d86183c4ebb34b3ba77481a08d522fbb3",
+  "version": "3.5.0",
+  "packageSha256": "52e6566fce0b3fd82718bdc4765093d90e1ad443d877bb7e23de1b0aca7f3c17",
   "assembly": {
     "name": "NGB.Metadata",
     "version": "3.0.0.0",
-    "sha256": "517fcd8177ecd1aaab297b60919356976e570449aa258bad444c664e24bf357e"
+    "sha256": "12a418290c89ed50aacb881b950eac1749cbaf543ae1d322542975dfe4903889"
   },
-  "contractSha256": "185337e7970e470ff330ac4fc8d17e6ca96ddc965201aa5e7c5e5f44e5dc2d56",
+  "contractSha256": "f197f09fa91656226643909ec74e97daa6a5b2bf62ec5c17f366f932c947b170",
   "types": [
     {
       "name": "NGB.Metadata.Base.CatalogLookupSourceMetadata",
@@ -419,7 +419,7 @@
     {
       "name": "NGB.Metadata.Documents.Hybrid.DocumentColumnMetadata",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "03c07d1ac092cf010ce0913e1c4765e890338cd7c224a77129bba232815512fd",
+      "contractSha256": "1aa1ba66f18e06e8a4d7128de3a1e44548685dbb591cd38b9b9b4783bc6e57d0",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -428,20 +428,24 @@
         "GetHashCode",
         "ToString",
         "get_ColumnName",
+        "get_EquivalentRelationshipCode",
         "get_Lookup",
         "get_MaxLength",
         "get_MirroredRelationship",
         "get_Options",
+        "get_ReferenceTarget",
         "get_Required",
         "get_Type",
         "get_UiLabel",
         "op_Equality",
         "op_Inequality",
         "set_ColumnName",
+        "set_EquivalentRelationshipCode",
         "set_Lookup",
         "set_MaxLength",
         "set_MirroredRelationship",
         "set_Options",
+        "set_ReferenceTarget",
         "set_Required",
         "set_Type",
         "set_UiLabel"
@@ -605,7 +609,7 @@
     {
       "name": "NGB.Metadata.Documents.Hybrid.DocumentTypeMetadata",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0ba80328dfaa8b8abe6a3d49974cd259a5b494487ba9bd52649793bc95dba4a2",
+      "contractSha256": "90a65ace959713cd73a13412f1cfa7d27b1b040668c39c817d726a2bb9ecf29b",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -613,6 +617,7 @@
         "Equals",
         "GetHashCode",
         "ToString",
+        "get_HasPrintTemplate",
         "get_ListFilters",
         "get_Presentation",
         "get_Tables",
@@ -620,6 +625,7 @@
         "get_Version",
         "op_Equality",
         "op_Inequality",
+        "set_HasPrintTemplate",
         "set_ListFilters",
         "set_Presentation",
         "set_Tables",

@@ -7,6 +7,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Output/Fixtures/Order.xlsx" LogicalName="Tests.Order.xlsx" />
+        <EmbeddedResource Include="Output/Fixtures/Report.xlsx" LogicalName="Tests.Report.xlsx" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\NGB.Runtime\NGB.Runtime.csproj"/>
         <ProjectReference Include="..\NGB.Runtime.Hosting\NGB.Runtime.Hosting.csproj"/>
         <ProjectReference Include="..\NGB.Api\NGB.Api.csproj"/>

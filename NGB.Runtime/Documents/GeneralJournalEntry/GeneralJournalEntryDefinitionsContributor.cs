@@ -41,7 +41,11 @@ public sealed class GeneralJournalEntryDefinitionsContributor : IDefinitionsCont
                         new("external_reference", ColumnType.String),
                         new("auto_reverse", ColumnType.Boolean, Required: true),
                         new("auto_reverse_on_utc", ColumnType.Date),
-                        new("reversal_of_document_id", ColumnType.Guid),
+                        new("reversal_of_document_id", ColumnType.Guid)
+                        {
+                            ReferenceTarget = new DocumentLookupSourceMetadata([AccountingDocumentTypeCodes.GeneralJournalEntry]),
+                            EquivalentRelationshipCode = "reversal_of"
+                        },
                         new("initiated_by", ColumnType.String),
                         new("initiated_at_utc", ColumnType.DateTimeUtc),
                         new("submitted_by", ColumnType.String),

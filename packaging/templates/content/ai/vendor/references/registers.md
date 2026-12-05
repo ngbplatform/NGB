@@ -1,6 +1,6 @@
 # Operational and reference registers
 
-Target: NGB 3.4.0. Inspect the artifact-derived
+Target: NGB 3.5.0. Inspect the artifact-derived
 [OperationalRegisters](contracts/NGB.Platform.OperationalRegisters.json),
 [ReferenceRegisters](contracts/NGB.Platform.ReferenceRegisters.json),
 [Definitions](contracts/NGB.Platform.Definitions.json) and
@@ -72,7 +72,7 @@ for transaction ownership, command identity, periodic buckets, as-of bounds and
 tombstone-aware paging. Its example exercises public services in a trusted fixture;
 application HTTP/UI authorization remains a separate responsibility.
 
-In 3.4.0 the standard PostgreSQL provider distinguishes automatic cancellation
+In 3.5.0 the standard PostgreSQL provider distinguishes automatic cancellation
 from intentional deletion for periodic `SubordinateToRecorder` registers. Its
 internal `__is_recorder_cancellation` column is not a resource or a public DTO
 member: handlers keep the existing contracts and must not populate this flag.
@@ -203,7 +203,7 @@ occurrence time, then movement ID. Carry both fields in
 The cursor method returns rows without `HasMore`: an adapter can request one
 extra row, display its bounded page and continue from the last displayed row.
 Use a bounded limit; a null offset-page limit explicitly disables paging.
-In SDK 3.4.0, a null cursor starts the first bounded occurrence page. Continue
+In SDK 3.5.0, a null cursor starts the first bounded occurrence page. Continue
 from the last displayed row's time and movement ID; no sentinel timestamp/ID
 or offset-page workaround is needed. PostgreSQL parameters have explicit types,
 including for the first request. See

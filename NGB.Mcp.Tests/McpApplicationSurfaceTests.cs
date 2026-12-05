@@ -26,7 +26,7 @@ public sealed class McpApplicationSurfaceTests
         var features = new Mock<INgbFeatureService>();
         features.Setup(value => value.IsEnabledAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         services.AddSingleton(features.Object);
-        services.Configure<McpReadOptions>(options => options.MaxTools = 18);
+        services.Configure<McpReadOptions>(options => options.MaxTools = 19);
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         using var scope = provider.CreateScope();
         var dispatcher = scope.ServiceProvider.GetRequiredService<McpReadDispatcher>();

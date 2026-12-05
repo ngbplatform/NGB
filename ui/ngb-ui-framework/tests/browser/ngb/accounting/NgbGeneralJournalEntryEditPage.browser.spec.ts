@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { ApiError } from '../../../../src/ngb/api/http'
+import { ApiError, httpGet } from '../../../../src/ngb/api/http'
 import { contentApi } from '../../../../src/ngb/business-objects/api'
 import { useFeatureStore } from '../../../../src/ngb/features/useFeatureStore'
 import { useAccessStore } from '../../../../src/ngb/security/useAccessStore'
@@ -85,7 +85,8 @@ vi.mock('../../../../src/ngb/primitives/toast', () => ({
   useToasts: () => gjeEditMocks.toasts,
 }))
 
-vi.mock('../../../../src/ngb/router/backNavigation', () => ({
+vi.mock('../../../../src/ngb/router/backNavigation', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../../src/ngb/router/backNavigation')>(),
   navigateBack: gjeEditMocks.navigateBack,
 }))
 
@@ -1244,4 +1245,26 @@ test('opens notes for the current journal entry through More', async () => {
     null,
     expect.any(AbortSignal),
   )
+})
+
+vi.mock('../../../../src/ngb/api/http', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../../src/ngb/api/http')>(),
+  httpGet: vi.fn(),
+}))
+
+test('follows an incoming journal reference and preserves the current journal as Back', async () => {
+  const { router, view } = await renderPage('/accounting/general-journal-entries/posted-journal')
+  const group = { kind: 'GeneralJournalEntry', typeCode: 'general_journal_entry', typeLabel: 'Journal entry', count: 1 }
+  vi.mocked(httpGet).mockResolvedValueOnce({
+    groups: [group], total: 1, nextCursor: null,
+    items: [{
+      source: { kind: group.kind, typeCode: group.typeCode, id: 'reversal' },
+      typeLabel: group.typeLabel, display: 'Reversing entry', status: 'Posted', locations: [{ label: 'Reversal of', occurrences: 1 }],
+    }],
+  })
+  await view.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('menuitem', { name: 'Where used' }).click()
+  await page.getByRole('button', { name: 'Reversing entry' }).click()
+  await expect.poll(() => router.currentRoute.value.path).toBe('/accounting/general-journal-entries/reversal')
+  expect(router.currentRoute.value.fullPath).toContain('back=')
 })

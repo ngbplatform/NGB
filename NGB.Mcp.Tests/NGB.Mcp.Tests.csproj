@@ -9,7 +9,7 @@
 
     <ItemGroup>
         <Compile Include="../quality/mcp/McpTestServices.cs" Link="Infrastructure/McpTestServices.cs" />
-        <None Include="../quality/mcp/tool-contract-3.3.0.json" Link="tool-contract-3.3.0.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="../quality/mcp/tool-contract-3.5.0.json" Link="tool-contract-3.5.0.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

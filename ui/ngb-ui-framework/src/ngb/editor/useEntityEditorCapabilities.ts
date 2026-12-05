@@ -16,6 +16,7 @@ type EntityEditorCapabilitiesMetadata = {
     canMarkForDeletion?: boolean;
     canViewEffects?: boolean;
     canViewFlow?: boolean;
+    canPrint?: boolean;
   } | null;
 };
 
@@ -60,7 +61,12 @@ export function useEntityEditorCapabilities<
   );
 
   const canPrintDocument = computed(() =>
-    args.kind.value === 'document' && !args.isNew.value && !!args.currentId.value && !args.loading.value && !args.saving.value,
+    args.kind.value === 'document'
+    && capabilities.value?.canPrint !== false
+    && !args.isNew.value
+    && !!args.currentId.value
+    && !args.loading.value
+    && !args.saving.value,
   );
 
   const canMarkForDeletion = computed(() => {

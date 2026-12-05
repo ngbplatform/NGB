@@ -54,6 +54,10 @@ internal static class AiAssistantContextBudget
 
             if (Measure(messages) <= maximumBytes)
                 return true;
+
+            // The closing clarification matters more than the opening of a long,
+            // superseded answer when both excerpts cannot fit alongside the task.
+            messages[index].Contents[0] = new TextContent(omission + answer.Text[^512..]);
         }
 
         return Measure(messages) <= maximumBytes;

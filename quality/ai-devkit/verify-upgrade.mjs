@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { acquireCli } from '../../packaging/templates/content/infrastructure/ngb/acquisition.mjs'
 import { applicationFiles, loadCandidate } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
 import { stageTestSources } from '../../packaging/templates/content/infrastructure/ngb/environment.mjs'
-import { blockEnd, blockStart, digest, managedBlock } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
+import { blockEnd, blockStart, digest, managedBlock, replaceBlock } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
 import { validateInstalled } from '../../packaging/templates/content/infrastructure/ngb/kit-plan.mjs'
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, verifyFrozenFixture } from '../external-consumer/contracts.mjs'
@@ -18,9 +18,12 @@ const output = resolve(process.argv[3])
 await mkdir(output)
 const manifestBytes = await readFile(join(candidatePath, 'release-manifest.json'))
 const candidate = await loadCandidate(candidatePath)
-const sourceBytes = await readFile(join(repository, 'quality/upgrade-certification/source-3.3.0.json'))
+const matrix = JSON.parse(await readFile(new URL('../external-consumer/matrix.json', import.meta.url)))
+assert.equal(matrix.target, candidate.version)
+const sourcePath = join(repository, matrix.sourceManifest)
+const sourceBytes = await readFile(sourcePath)
 const source = JSON.parse(sourceBytes)
-const fixture = join(repository, 'quality/upgrade-certification/fixtures/3.3.0')
+const fixture = join(repository, matrix.sourceFixture)
 await verifyFrozenFixture(fixture, source)
 const stage = await realpath(await mkdtemp(join(tmpdir(), 'ngb-kit-upgrade-acceptance-')))
 const root = join(stage, 'application')
@@ -68,7 +71,8 @@ try {
     const current = updated[path].toString('utf8')
     const block = managedBlock(current)
     assert.ok(block, `Missing official managed block: ${path}`)
-    assert.ok(current.includes(original[path].toString('utf8').trim()), `Root application instructions were replaced: ${path}`)
+    assert.equal(current, replaceBlock(original[path].toString('utf8'), block.content),
+      `Application instructions outside the managed block changed: ${path}`)
     assert.equal(current.split(blockStart).length, 2)
     assert.equal(current.split(blockEnd).length, 2)
   }
@@ -81,7 +85,7 @@ try {
   const status = await invoke('status', [join(root, 'infrastructure/ngb.mjs'), 'ai', 'status', '--format', 'json'])
   assert.equal(status.status, 'passed')
   await assertConsumerIsolation(root, repository)
-  const frozenAfter = JSON.parse(await readFile(join(repository, 'quality/upgrade-certification/source-3.3.0.json')))
+  const frozenAfter = JSON.parse(await readFile(sourcePath))
   assert.deepEqual(frozenAfter, source)
   await verifyFrozenFixture(fixture, source)
   evidence.checks.push('isolated-builds', 'source-free-target-cli', 'coordinated-sdk-cli-kit',
@@ -95,7 +99,7 @@ try {
     const report = JSON.parse(bytes)
     assert.equal(report.status, 'passed', `Persisted application profile has not passed: ${profile}`)
     assert.equal(report.profile, profile)
-    assert.equal(report.source, '3.3.0')
+    assert.equal(report.source, matrix.source)
     assert.equal(report.target, candidate.version)
     assert.equal(report.artifactManifestSha256, evidence.artifactManifestSha256, 'Persisted upgrade evidence belongs to another candidate.')
     assert.equal(report.upgrade?.manifestSha256, evidence.artifactManifestSha256)

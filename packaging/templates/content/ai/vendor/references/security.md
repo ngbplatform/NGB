@@ -1,6 +1,6 @@
 # Identity, permissions and feature flags
 
-Target: NGB 3.4.0. Public contracts:
+Target: NGB 3.5.0. Public contracts:
 [Runtime](contracts/NGB.Platform.Runtime.json),
 [ASP.NET hosting](contracts/NGB.Platform.Hosting.AspNetCore.json),
 [application services](contracts/NGB.Platform.Application.Abstractions.json).

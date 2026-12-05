@@ -230,6 +230,7 @@ public sealed class PermissionAwareDocumentService(
                 CanMarkForDeletion = current.CanMarkForDeletion && Has(snapshot, documentType, NgbPermissionActions.MarkForDeletion),
                 CanViewEffects = current.CanViewEffects && Has(snapshot, documentType, NgbPermissionActions.ViewEffects),
                 CanViewFlow = current.CanViewFlow && Has(snapshot, documentType, NgbPermissionActions.ViewFlow),
+                CanPrint = current.CanPrint && Has(snapshot, documentType, NgbPermissionActions.Print),
                 SupportsActions = current.SupportsActions && actions.Count > 0
             }
         };

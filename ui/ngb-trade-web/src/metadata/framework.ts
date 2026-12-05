@@ -11,6 +11,8 @@ import {
   type MetadataFormBehavior,
 } from '@ngbplatform/ui'
 
+import { catalogCollectionTitle, documentCollectionTitle } from '../utils/entityCollectionTitles'
+
 import { getTradeLookupHint } from '../lookup/hints'
 import { findDisplayField, isFieldHidden, isFieldReadonly } from './formBehavior'
 
@@ -122,6 +124,8 @@ export const tradeMetadataFormBehavior: MetadataFormBehavior = {
 
 export function createTradeMetadataConfig(): MetadataFrameworkConfig {
   return {
+    catalogCollectionTitle,
+    documentCollectionTitle,
     loadCatalogTypeMetadata: async (catalogType) => normalizeTradeCatalogMetadata(await getCatalogTypeMetadata(catalogType)),
     loadDocumentTypeMetadata: getDocumentTypeMetadata,
     formBehavior: tradeMetadataFormBehavior,

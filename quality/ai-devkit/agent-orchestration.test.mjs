@@ -21,7 +21,7 @@ async function fixture(t) {
     ...['codex', 'claude'].flatMap(client => ['discovery', 'development', 'upgrade'].map(family => `${client}-${family}-profile.json`))]) {
     await write(`quality/ai-devkit/${name}`, await readFile(join(repository, 'quality/ai-devkit', name)))
   }
-  for (const name of ['checkpoints.mjs', 'execution.mjs']) {
+  for (const name of ['checkpoints.mjs', 'execution.mjs', 'matrix.json']) {
     await write(`quality/external-consumer/${name}`, await readFile(join(repository, 'quality/external-consumer', name)))
   }
   await write('quality/external-consumer/release-contracts.mjs',

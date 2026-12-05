@@ -38,7 +38,7 @@ test('fixed upgrade launcher quotes paths and removes inherited execution settin
     } })
     const probe = JSON.parse(result.stdout)
     assert.deepEqual(probe.args, ['--settings', selected.settings, '--', selected.node, selected.cli,
-      'upgrade', '--app', selected.application, '--to', '3.4.0', '--packages', selected.candidate,
+      'upgrade', '--app', selected.application, '--to', '3.5.0', '--packages', selected.candidate,
       '--resolutions', selected.resolution, '--apply', '--format', 'json'])
     // CoreFoundation adds this locale hint when Node starts on macOS.
     delete probe.env.__CF_USER_TEXT_ENCODING

@@ -13,7 +13,7 @@ export const harnessSha256 = {
   'InspectionTestFramework.cs': 'a3886e817857ecbf234eb1bd67c7436a2e967a3d316825f1a9326e507ee973d4',
   'TestIdentity.cs': 'fbe9350164e3d66abb762bc4ad087435baa553f52a7b237804da4d3e2464fe2b',
   'xunit.runner.json': 'ebeeae03ee3082c11aeb2729d9d0c4bd489a1c86a2a45078c63016c3da3bb66c',
-  'AgentAcceptance.csproj': '1649c09b4734a15f0530bd2e54989546a2ea505998954880e1749ba0fdfd4c2e',
+  'AgentAcceptance.csproj': '5eda7526369ea676f4830e358419b1355eed9f47e0dfd16c658132df008decdb',
   'PermissionAcceptance.cs': '5c3d943f42eb7b9d9bcfb4f16adc877bb694e3f7b681fb7b657d6a496f579aa5',
   'PermissionBrowserHost.cs': 'e6b7df22396a0776438ab4c1807a12e564bd3ed40bde2edc41dbc7a9982a8f05',
   'browser-setup.mjs': '63a3f44ecc62ae4c0067916aa5a077dc335cbcee8ecdc92536fea4dcef38fdef',

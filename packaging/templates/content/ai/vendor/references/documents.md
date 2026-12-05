@@ -55,7 +55,7 @@ Successful generic Draft head/part saves and actual common-header changes advanc
 the action version in the save transaction. Reload editor state after saving;
 posting with a version read before that save must fail. This is action concurrency
 protection, not optimistic concurrency for the save itself: generic document and
-catalog updates have no expected-version argument in 3.4.0. Two stale editors can
+catalog updates have no expected-version argument in 3.5.0. Two stale editors can
 still overwrite one another. Do not advertise lost-update protection or invent a
 request field that the installed API does not validate.
 
@@ -73,7 +73,7 @@ from `DocumentRecord.DateUtc`. Trusted common-header changes use the existing
 `IDocumentDraftService.UpdateDraftAsync`; any interactive workflow needs its
 existing authorized application boundary. Do not silently add a date-sync handler,
 rewrite historical dates/numbers, or claim that generic CRUD already supplies this
-binding. See the explicit 3.4.0 limits in `ai/vendor/known-limitations.json`.
+binding. See the recorded limits in `ai/vendor/known-limitations.json`.
 
 Completed replay refreshes the current actor's permissions before returning the
 saved result. It requires an active authenticated actor, source-document View and
@@ -94,6 +94,48 @@ identify separately which unit, HTTP, persistence and browser outcomes ran.
 
 For a custom mutation with explicit permissions, pure availability rules, bounded
 context facts and transaction composition, read [custom document actions](custom-document-actions.md).
+
+## Print templates and direct references
+
+Use `DefinitionsBuilder.AddOutputTemplate<TModule>` in the owning definitions contributor and embed the workbook with an explicit `LogicalName`. The assembly of `TModule` owns the resource. For document print, bind named areas `Header`, `Header_<partCode>`, `Rows_<partCode>`, `Totals` and `Footer` to persisted head fields and ordered part rows. In `Totals`, `{{Sum.lines.quantity}}` sums a declared numeric column of the named part over the saved rows. Exercise the existing Print menu in a browser and verify the printed values and repeated headers.
+
+For example, put the following item in the project containing `DeliveryDefinitions`. Inside its `Contribute` method, call `builder.AddOutputTemplate<DeliveryDefinitions>(OutputTemplateKind.DocumentPrint, "shop.delivery", "Shop.Print.Delivery.xlsx")`.
+
+```xml
+<EmbeddedResource Include="OutputTemplates/Delivery.xlsx" LogicalName="Shop.Print.Delivery.xlsx" />
+```
+
+On a sheet named `Delivery`, put `Number` in A1 and `{{Number}}` in B1. Name `Delivery!$A$1:$B$1` **Header**. For a part named `lines` with a decimal field named `quantity`, put `Quantity` in A2 and `{{quantity}}` in A3. Name those cells **Header_lines** and **Rows_lines** respectively. The preview reads the persisted record, binds the number and repeats the quantity row for each line. Use the View and Print permissions of the document. A declared nullable field can print blank.
+
+### Workbook contract for print and report export
+
+Use a single worksheet and workbook-scoped rectangular names beginning in column A. Each area occupies distinct rows. Keep merged cells inside one area, and put each binding in its own cell. A document repeat area can span several rows. Its table header repeats across page breaks. Bind business totals from the application or report executor. Formula cells fail template validation.
+
+| Feature | Supported contract |
+| --- | --- |
+| Values and formats | Shared or inline plain text, typed values, the 1900 date system, built-in numeric and date formats, and common patterns such as `#,##0.00##`, `0%` and `yyyy-mm-dd`. |
+| Appearance | Visible rows, row heights, column widths, RGB colors, solid fills, borders, wrapping and horizontal alignment. Print represents each styled border edge with a single rule. The default dark font from theme color 1 is supported. |
+| Page setup | A4 or Letter, portrait or landscape, and margins in inches. |
+| Logo | One embedded PNG in an empty cell of the initial Header, with a one-cell anchor and zero offsets. Set the row height to fit. Use column A for a report. Maximum 512 KiB and 2048 pixels per dimension. |
+| Limits | Up to 64 ZIP entries and 8 MiB uncompressed. A document preview supports up to 100,000 cells and two million text characters. |
+
+Macros, external relationships, linked images, charts, rich text, conditional formatting, hidden output rows, gradient fills, overlapping areas and unsupported number formats produce configuration errors. An unknown field, wrong part or missing embedded resource also fails for the registered template. The universal form or export applies when the module omits the registration. Register each kind and target code once. The platform reads the embedded XLSX directly with its built-in reader. See [report templates](reporting.md#xlsx-layout-resources) for dynamic report columns.
+
+### Incoming references
+
+Where used reads incoming catalog and document lookup fields and document relationships. A separate `view_where_used` permission applies to the target. The total and each group count refer to distinct matching source records across all pages. Verify a hidden source never appears in results, counts, search or continuations. For MCP use `ngb_where_used` with the same business object identity.
+
+Declare a normal head or part lookup through its column's `Lookup`. For a stored document GUID that has no editor lookup, declare the destination explicitly. In this example the owning application also maintains a `based_on` relationship to the same source inspection.
+
+```csharp
+new DocumentColumnMetadata("source_inspection_id", ColumnType.Guid, UiLabel: "Source inspection")
+{
+    ReferenceTarget = new DocumentLookupSourceMetadata(["example.inspection"]),
+    EquivalentRelationshipCode = "based_on"
+}
+```
+
+`ReferenceTarget` identifies which object types the value can reference. Set `EquivalentRelationshipCode` only for an existing relationship representing the same field so Where used can combine the two occurrences. An independent relationship remains a separate location. Repeated matching part rows contribute to the occurrence count under that part and field. The provider reads the declared fields and relationships on demand. Evaluate an index on the owning column using its query plan. Access requires View on the target and referring objects alongside the target's `view_where_used`. Document Flow retains its own action.
 
 ## Numbering, lookup and document composition
 
@@ -229,7 +271,7 @@ checklist editor.
 
 ### Draft text limits
 
-In SDK 3.4.0, document metadata `MaxLength` describes the field and checks schema
+In SDK 3.5.0, document metadata `MaxLength` describes the field and checks schema
 compatibility; the generic Draft writer does not enforce that length on input.
 Map `ColumnType.String` to PostgreSQL `text`, even when metadata has `MaxLength`.
 `varchar(n)` fails the SDK's physical schema validation. Enforce a database length
@@ -372,7 +414,7 @@ advertise a filter; declare it in the application's original document metadata.
 ## Withdrawal and dependent documents
 
 A Reference Register handler builds register records. It is not a universal
-lifecycle validator. In 3.4.0, Unpost returns from the RR branch before resolving
+lifecycle validator. In 3.5.0, Unpost returns from the RR branch before resolving
 the handler when no register write state exists for the document. An empty
 handler can enable Post but cannot be relied on to reject withdrawal. Repost
 also has different semantics; do not treat it as an Unpost callback. Never create

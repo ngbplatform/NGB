@@ -157,8 +157,9 @@ public sealed class TradeReporting_PageBoundaries_P0Tests(TradeReportPageBoundar
         var xml = XDocument.Load(worksheet);
         XNamespace ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
         var rows = xml.Descendants(ns + "row").ToArray();
-        rows.Should().HaveCount(1001 + (totals ? 1 : 0), "one header, all 1000 groups, and the requested footer");
-        var details = rows.Skip(1).Take(1000).ToArray();
+        var headerCount = code == TradeCodes.SalesByCustomerReport ? 4 : 1;
+        rows.Should().HaveCount(headerCount + 1000 + (totals ? 1 : 0), "the print heading, column labels, all groups and the requested footer");
+        var details = rows.Skip(headerCount).Take(1000).ToArray();
         details.Select(row => row.Elements(ns + "c").First().Descendants(ns + "t").Single().Value)
             .Should().Equal(fixture.Records.Select(r => code == TradeCodes.SalesByItemReport ? r.ItemDisplay : r.PartyDisplay));
         var expectedRow = ExpectedNumbers(code, 1);

@@ -1,6 +1,6 @@
 # Accounting and financial periods
 
-Target: NGB 3.4.0. Use [Accounting](contracts/NGB.Platform.Accounting.json),
+Target: NGB 3.5.0. Use [Accounting](contracts/NGB.Platform.Accounting.json),
 [Definitions](contracts/NGB.Platform.Definitions.json),
 [Runtime](contracts/NGB.Platform.Runtime.json) and
 [Persistence](contracts/NGB.Platform.Persistence.json).

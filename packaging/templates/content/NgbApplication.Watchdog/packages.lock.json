@@ -4,15 +4,15 @@
     "net10.0": {
       "NGB.Platform.Watchdog": {
         "type": "Direct",
-        "requested": "[3.4.0, 3.4.0]",
-        "resolved": "3.4.0",
-        "contentHash": "AHywiCpkh4J8cPOmmu7dILulror5TTsYJ+/MKuCrEGBM4pkezx4B4C7O9+N6w8SRfxef57aB5VbaSe/rkDVRGg==",
+        "requested": "[3.5.0, 3.5.0]",
+        "resolved": "3.5.0",
+        "contentHash": "CbFaA8jm/BMegcYr3gDTuM07F3NnEK04QIAjQGluzEUJyNTHYxWeG8UFVsw5nxj6LAF4gvR5aIcOr7fAye6GPg==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI": "9.0.0",
           "AspNetCore.HealthChecks.UI.InMemory.Storage": "9.0.0",
           "KubernetesClient": "21.0.8",
-          "NGB.Platform.Hosting.AspNetCore": "3.4.0",
-          "NGB.Platform.Tools": "3.4.0"
+          "NGB.Platform.Hosting.AspNetCore": "3.5.0",
+          "NGB.Platform.Tools": "3.5.0"
         }
       },
       "Serilog.Sinks.Console": {
@@ -296,21 +296,21 @@
       },
       "NGB.Platform.Hosting.AspNetCore": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "4IcihFyysLWqGni6yPGAd5OD+9R9VAqDcW6HoSpJ8J2KvTZH35lkzWp83Oef3FPie7wmmZiNvkpT4Ecbh/7iJQ==",
+        "resolved": "3.5.0",
+        "contentHash": "MHMsc6favV83mc1uh4TApy4E6nvhkG5s3+GKnxGHaVDOdMtiGNjpA+OsOnAa/PtiPpQsEKgbRRQwJ0nLa64Uiw==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI.Client": "9.0.0",
           "IdentityModel": "5.2.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.14",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "10.0.14",
-          "NGB.Platform.Tools": "3.4.0",
+          "NGB.Platform.Tools": "3.5.0",
           "Serilog.AspNetCore": "10.0.0"
         }
       },
       "NGB.Platform.Tools": {
         "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "SP5DoQCtgLTKMtDj9f62SohF+3CCIM/J9RO4B8f4FD0wvTZ1h9/P4sEubVA5vCkOJC9QOSvICxyvpjdGRkajgg==",
+        "resolved": "3.5.0",
+        "contentHash": "2q9o1AJjJpH7ahmix7fClQ3lL9xGqSkwJhhVuUh/a4pu/TvX8/yJpeJkHOgtQzl27VLqwlGsPtNFG30t4J6pBA==",
         "dependencies": {
           "FastEnum": "2.0.8"
         }

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Mcp",
-  "version": "3.4.0",
-  "packageSha256": "0284930b208121f22b53540e7f3e485e721e30d6da79bbed9dc8916df53844ba",
+  "version": "3.5.0",
+  "packageSha256": "1e9e00a08733217633686b6d5e00c8ec7faba980b2f6709975eec86afd38a8c6",
   "assembly": {
     "name": "NGB.Mcp",
     "version": "3.0.0.0",
-    "sha256": "6815dc34c21a6c4d472733574e4a33b4d57016e6e45b908e5529f4540a2fe551"
+    "sha256": "abbbba5896d0949a502effb64bb2efa224bc703f0dcd465254f6b3d105e26aca"
   },
-  "contractSha256": "3174253ba8a03554b88c4e19a57b27f368d9497f43b5cd6e3a6834793b09e4fa",
+  "contractSha256": "db6995c031408fff90d26afc6a4ecd24eab0122f634e628c2fb7d8989d52d8a7",
   "types": [
     {
       "name": "NGB.Mcp.ConfiguredMcpNgbLinkResolver",
@@ -232,7 +232,7 @@
     {
       "name": "NGB.Mcp.McpToolNames",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "b4c7dc0a8c2e66a37a4df63012cbc42eff5f8acd58ee19b64f44c9ace9c4f73d",
+      "contractSha256": "aca413aad1393ea9bd82956f4b712d61aad4e48cda161c7ead76025482081532",
       "methods": [],
       "fields": [
         "CompatibilityFetch",
@@ -252,7 +252,8 @@
         "ListNotes",
         "ListRecords",
         "ListReports",
-        "Search"
+        "Search",
+        "WhereUsed"
       ]
     },
     {
@@ -832,6 +833,30 @@
         "set_Catalogs",
         "set_Documents",
         "set_GeneralJournalEntries"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Mcp.Tools.ReferenceUsageRequest",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d4d8d6f7c0e18a7b0249521754fc99b4e5853ebdb0e9816c7019587ad8cdac2e",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Cursor",
+        "get_Limit",
+        "get_Search",
+        "get_Target",
+        "op_Equality",
+        "op_Inequality",
+        "set_Cursor",
+        "set_Limit",
+        "set_Search",
+        "set_Target"
       ],
       "fields": []
     },

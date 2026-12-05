@@ -79,11 +79,13 @@ test fixtures or reference projects from the NGB checkout.
 | Job longer than the Hangfire storage lease | `BackgroundJobsTests`: two worker compositions sharing PostgreSQL, overlap refused before/after expiry, successful acquisition after completion |
 | Draft action version versus save concurrency | `DraftSaveBoundaryTests`: stale action refused after save; stale Draft/catalog saves still accepted by the existing contract |
 | Generic payload date versus registry date | `DraftSaveBoundaryTests`: payload changes leave the registry date unchanged until the existing trusted header service is called |
+| Embedded print and report templates | `OutputTemplateTests` run against the published fixture assembly. Through HTTP they check saved print values, regrouped counts, the grand total, detail column order and numeric Excel dates with a date format. |
+| Incoming references | The same published fixture checks a head lookup, two matching checklist rows out of three, the restricted reader's HTTP 403 and the universal print form. |
 
 The RR fixture starts from embedded SQL up to `2026_11_08_0100`, without altering
 applied checksums or enabling out-of-order migration. This proves the new migration
-against that persisted layout; it does not replace the separate frozen 3.3.0
-application upgrade profiles. Retain those fixtures unchanged.
+against that persisted layout. The separate application upgrade profiles use the
+frozen source registered in the [release matrix](../external-consumer/matrix.json).
 
 Capability acceptance entries bind these cases to their executable names. The two
 generic-save/date limitations are deliberately passing characterizations of missing
@@ -104,7 +106,7 @@ node quality/ai-devkit/certify.mjs upgrade "$ngb_candidate"
 ```
 
 The final profile requires all three candidate-bound persisted reports. It checks
-the frozen 3.3.0 source, coordinated versions, root/custom instruction preservation,
+the frozen v3.4.0 source for the v3.5.0 candidate, coordinated versions, root/custom instruction preservation,
 both custom-skill adapters, conflict/failure recovery and continued application
 operation. A successful file upgrade alone does not prove database preservation.
 

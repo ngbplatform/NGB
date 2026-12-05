@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1"><c r="A1" t="inlineStr"><is><t>Inspection certificate</t></is></c></row>
+    <row r="2"><c r="A2" t="inlineStr"><is><t>{{equipment_id}}</t></is></c></row>
+    <row r="3"><c r="A3" t="inlineStr"><is><t>{{result}}</t></is></c></row>
+  </sheetData>
+</worksheet>

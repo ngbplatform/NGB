@@ -60,7 +60,7 @@ ngb_candidate="artifacts/release-candidate-local-$(date +%Y%m%d-%H%M%S)"
 ```
 
 Success ends with both `Release certify: passed` and `Release verify-candidate: passed`.
-For v3.4.0, FULL Certification does not run platform/application Backend tests,
+FULL Certification does not run platform/application Backend tests,
 `npm run test:all`, framework component browser suites, or either full-coverage
 script. The maintainer runs these independently. Certification neither imports
 nor requires their reports and does not claim their coverage results. The manual

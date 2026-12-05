@@ -9,6 +9,7 @@ public static class McpToolNames
     public const string ListRecords = "ngb_list_records";
     public const string GetRecord = "ngb_get_record";
     public const string GetDocumentFlow = "ngb_get_document_flow";
+    public const string WhereUsed = "ngb_where_used";
     public const string GetDocumentEffects = "ngb_get_document_effects";
     public const string ListReports = "ngb_list_reports";
     public const string GetReportDefinition = "ngb_get_report_definition";

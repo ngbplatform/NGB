@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, devices } from '@playwright/test'
 
 import { TRADE_WEB_DEV_HOST, TRADE_WEB_DEV_PORT } from './devServer.config'
-import { loadE2eEnv, resolvePlaywrightAuthFile } from '../tests/e2e/support/e2eEnv'
+import { firefoxConnection, loadE2eEnv, resolvePlaywrightAuthFile } from '../tests/e2e/support/e2eEnv'
 
 const uiWorkspaceDir = fileURLToPath(new URL('..', import.meta.url))
 const e2eHost = process.env.TRADE_WEB_E2E_HOST?.trim() || TRADE_WEB_DEV_HOST
@@ -53,7 +53,7 @@ export default defineConfig({
     {
       name: 'setup-firefox',
       testMatch: /auth\.setup\.ts/,
-      use: { ...devices['Desktop Firefox'] },
+      use: { ...devices['Desktop Firefox'], ...firefoxConnection() },
     },
     {
       name: 'setup-webkit',
@@ -86,6 +86,7 @@ export default defineConfig({
       use: {
         storageState: resolvePlaywrightAuthFile(uiWorkspaceDir, 'firefox'),
         ...devices['Desktop Firefox'],
+        ...firefoxConnection(),
       },
     },
     {

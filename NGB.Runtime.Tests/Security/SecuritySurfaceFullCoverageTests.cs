@@ -183,7 +183,8 @@ public sealed class SecuritySurfaceFullCoverageTests
         var metadata = await new MetadataPermissionDefinitionSource(documents.Object, catalogs.Object)
             .GetDefinitionsAsync(default);
 
-        metadata.Should().HaveCount(28 + 14);
+        metadata.Should().HaveCount(30 + 16);
+        metadata.Where(x => x.ActionCode == NgbPermissionActions.ViewWhereUsed).Should().HaveCount(4);
         metadata.First().ResourceCode.Should().Be("a-document");
         metadata.Should().Contain(x => x.DisplayName == "Z catalog: View Audit");
 

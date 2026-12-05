@@ -5,7 +5,7 @@ NuGet/npm dependencies through supported upgrade transitions. This page covers
 application creation, extension boundaries and the upgrade contract.
 
 New applications include the [AI Development Kit](../guides/ai-development-kit.md).
-For existing applications, this guide covers the **3.3.0 → 3.4.0** upgrade and
+For existing applications, this guide covers the **3.4.0 → 3.5.0** upgrade and
 the earlier supported transitions.
 
 ## Create an application
@@ -120,23 +120,37 @@ patch in that minor. Major upgrades require an explicit source range and migrati
 guide, including manual changes. No promise covers automatic compatibility of every
 historical application.
 
-The checked-in matrix selects **3.3.0 → 3.4.0**. Most runtime
+The checked-in matrix selects **3.4.0 → 3.5.0**. Most runtime
 packages have 3.0.0 as their major baseline. Attachments, Notes and Attachments.MinIO
 were first published at 3.1.0. MCP packages start at 3.3.0 and use that published
 version as their baseline. `NGB.Platform.Templates` was first published at 3.2.0;
 assembly compatibility and symbols do not apply to that content package. These exceptions are explicit in
 `packaging/nuget/baselines.json`; there are no blanket runtime exemptions.
 
-The tool also retains **3.1.0 → 3.2.0** and **3.2.0 → 3.3.0**. Historical matrices,
-baselines and frozen source fixtures remain unchanged. These adjacent transitions
-do not register a direct jump from 3.1.0 to 3.4.0.
+Applications on earlier releases can follow the registered steps in order:
+3.1.0 → 3.2.0 → 3.3.0 → 3.4.0 → 3.5.0. Each step has its own source fixture and target CLI.
+
+## Migrate 3.4.0 to 3.5.0
+
+Use the [AI Kit upgrade procedure](../guides/ai-development-kit.md#upgrade-the-platform-and-kit-together)
+to preview the 3.5.0 plan, review conflicts with locally edited Kit files and apply
+the coordinated SDK, UI, CLI and Kit update. Run the application's acceptance tests
+and follow the deployment procedure below.
+
+Existing document and report types can continue to use standard output. To add an
+XLSX layout, register a template in the module that owns the type. For users who
+need **Where used**, review the target type's **View Where Used** permission and
+read access to the referring objects. Active administrators receive the capability
+automatically. See [Output templates and Where used](../guides/output-templates-and-where-used.md).
 
 ## Migrate 3.3.0 to 3.4.0
 
-Follow the [AI Kit upgrade procedure](../guides/ai-development-kit.md#upgrade-the-platform-and-kit-together)
-to acquire the exact npm CLI without a platform checkout, preview conflicts and
-apply coordinated SDK/UI/CLI/Kit changes. Existing root instructions and
-application custom skills are preserved.
+Use the exact CLI for this transition. From the application directory, preview
+the plan, review it, then repeat the command with `--apply`.
+
+```sh
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app . --to 3.4.0
+```
 
 The upgrade validates isolated builds before committing a recoverable transaction.
 It does not run migrations, start services or introduce the new starter's tests
@@ -297,7 +311,7 @@ the clean-starter profile and registry smoke also use fresh download caches.
 | --- | --- |
 | clean-starter | Installed template, real login/role lifecycle/audit, admin contract, worker job, health/logs, migration sequencing; no MinIO |
 | generated-extension | Fresh generated app plus custom catalog, Runtime validator/handler, PostgreSQL provider and app migration |
-| core-upgrade | Frozen published 3.3.0 app upgraded to 3.4.0, maintenance stop, target migration on the same state, preserved data/grants/audit/history, continued custom behavior and queued-job idempotence |
+| core-upgrade | Frozen published 3.4.0 app upgraded to 3.5.0, maintenance stop, target migration on the same state, preserved data/grants/audit/history, continued custom behavior and queued-job idempotence |
 | notes-upgrade | Existing and new Notes, history and authorization; Attachments disabled and no MinIO |
 | attachments-upgrade | Existing/new attachment metadata and objects, matching download SHA-256, authorization and private MinIO |
 
@@ -324,7 +338,7 @@ their assertions do not turn every existing business feature into a certified
 external upgrade scenario.
 
 Documents, relationships, accounting, operational/reference registers, reporting and
-projections retain their broader regression suites. In 3.4.0, the maintainer runs
+projections retain their broader regression suites. The maintainer runs
 platform and application Backend/Frontend tests and full coverage independently.
 FULL Certification neither invokes these suites nor requires their reports.
 These product regressions also remain outside the generic AI Development Kit. The candidate's Compose

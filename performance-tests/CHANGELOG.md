@@ -4,7 +4,11 @@ This changelog covers the private performance test workspace, shared framework, 
 vertical scenario packages. Platform releases are documented in the
 [repository changelog](../CHANGELOG.md).
 
-## [Unreleased]
+## [Unreleased] — 3.5.0
+
+### Added
+
+- Trade scenarios measure template output and reference searches on saved records.
 
 ## [3.4.0] - 2026-11-29
 

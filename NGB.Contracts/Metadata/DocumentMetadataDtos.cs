@@ -17,7 +17,10 @@ public sealed record DocumentCapabilitiesDto(
     bool CanMarkForDeletion = true,
     bool SupportsActions = false,
     bool CanViewEffects = true,
-    bool CanViewFlow = true);
+    bool CanViewFlow = true)
+{
+    public bool CanPrint { get; init; } = true;
+}
 
 public sealed record DocumentPresentationDto(
     string? DisplayName = null,
@@ -36,4 +39,7 @@ public sealed record DocumentTypeMetadataDto(
     IReadOnlyList<PartMetadataDto>? Parts = null,
     IReadOnlyList<ActionMetadataDto>? Actions = null,
     DocumentPresentationDto? Presentation = null,
-    DocumentCapabilitiesDto? Capabilities = null);
+    DocumentCapabilitiesDto? Capabilities = null)
+{
+    public bool HasPrintTemplate { get; init; }
+}

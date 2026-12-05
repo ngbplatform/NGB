@@ -24,3 +24,5 @@ Start with the installed SDK version, existing definitions and provider registra
 
 Done: definition/storage/migration agree, real CRUD/filter paths and negative
 cases pass, and startup/repeated migration preserve existing records.
+
+For Where used, declare the lookup on the actual referencing field. Verify the owning catalog or document and the location name on a saved target. See [direct reference discovery](../../../ai/vendor/references/documents.md).

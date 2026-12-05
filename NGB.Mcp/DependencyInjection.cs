@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.TryAddScoped<ListRecordsTool>();
         services.TryAddScoped<GetRecordTool>();
         services.TryAddScoped<FlowTool>();
+        services.TryAddScoped<ReferenceUsageTool>();
         services.TryAddScoped<EffectsTool>();
         services.TryAddScoped<ListReportsTool>();
         services.TryAddScoped<ReportDefinitionTool>();

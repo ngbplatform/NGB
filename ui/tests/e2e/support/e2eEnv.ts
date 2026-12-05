@@ -93,3 +93,14 @@ export function resolvePlaywrightAuthFile(
   const fileName = suffix ? `e2e-user-${suffix}.json` : 'e2e-user.json'
   return path.join(uiWorkspaceDir, 'playwright', '.auth', fileName)
 }
+
+export function firefoxConnection() {
+  const wsEndpoint = process.env.NGB_E2E_FIREFOX_WS_ENDPOINT
+  if (!wsEndpoint) return {}
+
+  const endpoint = new URL(wsEndpoint)
+  if (endpoint.protocol !== 'ws:' || !['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname)) {
+    throw new Error('The Firefox test server must use a loopback WebSocket endpoint.')
+  }
+  return { connectOptions: { wsEndpoint, exposeNetwork: '<loopback>' } }
+}

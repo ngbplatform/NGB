@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using NGB.Application.Abstractions.Services;
 using NGB.Definitions;
 using NGB.Definitions.Catalogs;
 using NGB.Definitions.Catalogs.Validation;
@@ -13,6 +14,7 @@ using NGB.Persistence.Catalogs.Storage;
 using NGB.Persistence.Documents.Storage;
 using NGB.Runtime.Documents.Derivations;
 using NGB.Runtime.Internal;
+using NGB.Runtime.Output;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Runtime.Definitions.Validation;
@@ -55,6 +57,28 @@ internal sealed class DefinitionsValidationService(
 
         await using var scope = scopeFactory.CreateAsyncScope();
         var services = scope.ServiceProvider;
+
+        if (_registry.OutputTemplates.Count > 0)
+        {
+            services.GetRequiredService<OutputTemplateRegistry>();
+            var reportTemplates = _registry.OutputTemplates
+                .Where(template => template.Kind == OutputTemplateKind.ReportExport)
+                .ToArray();
+
+            if (reportTemplates.Length > 0)
+            {
+                var provider = services.GetRequiredService<IReportDefinitionProvider>();
+                var reports = await provider.GetAllDefinitionsAsync(ct);
+                var codes = reports
+                    .Select(report => report.ReportCode)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var template in reportTemplates.Where(template => !codes.Contains(template.Target)))
+                {
+                    errors.Add($"Output template '{template.Resource}' targets unknown report '{template.Target}'.");
+                }
+            }
+        }
 
         var documentStorages = DefinitionRuntimeBindingHelpers.ToReadOnlyList(services.GetServices<IDocumentTypeStorage>());
         var catalogStorages = DefinitionRuntimeBindingHelpers.ToReadOnlyList(services.GetServices<ICatalogTypeStorage>());

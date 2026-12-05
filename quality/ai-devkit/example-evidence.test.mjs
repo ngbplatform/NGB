@@ -54,6 +54,9 @@ function fixture() {
   }
   const example = { name: 'equipment-inspection', status: 'passed', suites: [suite],
     coverage: { passed: true, sourceFiles: { required: 9, missingFromReport: 0 }, failingFileCount: 0 } }
+  const published = trx(names.filter(name => name.startsWith('EquipmentInspection.IntegrationTests.OutputTemplateTests.')))
+  example.publishedTemplates = { path: 'equipment-inspection/published-templates.trx', sha256: digest(published) }
+  artifacts.set(example.publishedTemplates.path, published)
   const stage = '/isolated'
   const unit = { success: true, numTotalTests: 1, numPassedTests: 1, numFailedTests: 0, numPendingTests: 0, numTodoTests: 0,
     testResults: [{ status: 'passed', assertionResults: [{ status: 'passed' }] }] }
@@ -152,6 +155,14 @@ test('example binding rejects stale packages, inputs, raw reports and unexecuted
     value => { value.example.name = '../outside' },
     value => { value.report.examples.push(value.example) },
     value => { value.example.status = 'failed' },
+    value => { delete value.example.publishedTemplates },
+    value => { value.artifacts.delete(value.example.publishedTemplates.path) },
+    value => { value.example.publishedTemplates.sha256 = digest('different run') },
+    value => {
+      const otherSuite = trx(['Unrelated.Test'])
+      value.artifacts.set(value.example.publishedTemplates.path, otherSuite)
+      value.example.publishedTemplates.sha256 = digest(otherSuite)
+    },
     value => { value.example.coverage.passed = false },
     value => { value.example.coverage.sourceFiles.required = 0 },
     value => { value.example.coverage.sourceFiles.missingFromReport = 1 },

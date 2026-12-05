@@ -20,7 +20,7 @@ environments.
 
 ## Version and Compatibility
 
-Performance test suite version: **3.4.0**. Target platform: **NGB Platform 3.4.x**.
+Performance test suite version: **3.5.0**. Target platform: **NGB Platform 3.5.x**.
 The root workspace, shared framework, and all three vertical packages use a coordinated
 version aligned with the platform release line. They remain private packages with a
 separate build and test workflow. Trade and Agency Billing remain smoke scaffolds;

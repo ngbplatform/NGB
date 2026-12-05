@@ -571,6 +571,8 @@ function extractErrorMessages(error: unknown): string[] {
           ref="contentRef"
           :target="{ kind: 'GeneralJournalEntry', typeCode: 'general_journal_entry', id: currentId }"
           :show-actions="false"
+          :title="pageTitle"
+          @navigate="router.push($event)"
         />
         <button
           v-if="canShareLink"

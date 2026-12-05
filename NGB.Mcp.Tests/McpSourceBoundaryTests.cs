@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Options;
 using Moq;
+using NGB.Accounting.Documents;
+using NGB.Application.Abstractions.BusinessObjects;
 using NGB.Application.Abstractions.Services;
+using NGB.Contracts.BusinessObjects;
 using NGB.Mcp.Tools;
 using Xunit;
 
@@ -8,6 +11,33 @@ namespace NGB.Mcp.Tests;
 
 public sealed class McpSourceBoundaryTests
 {
+    [Theory]
+    [InlineData(BusinessObjectKind.CatalogItem, "sample.customer", McpSourceKind.Catalog)]
+    [InlineData(BusinessObjectKind.Document, "sample.order", McpSourceKind.Document)]
+    [InlineData(BusinessObjectKind.GeneralJournalEntry, AccountingDocumentTypeCodes.GeneralJournalEntry, McpSourceKind.GeneralJournalEntry)]
+    public async Task DirectUsageOnlyLinksTheAuthorizedOwnersReturnedOnThisPage(
+        BusinessObjectKind kind, string code, McpSourceKind expected)
+    {
+        var target = new BusinessObjectRef(BusinessObjectKind.CatalogItem, "sample.account", Guid.NewGuid());
+        var owner = new BusinessObjectRef(kind, code, Guid.NewGuid());
+        var service = new Mock<IReferenceUsageService>(MockBehavior.Strict);
+        var page = new ReferenceUsagePage([new(owner, "Owner", "Order 42", "Posted", [new("Customer", 1)])], null);
+        service.Setup(x => x.GetAsync(target, "Order", 5, null, default)).ReturnsAsync(page);
+        var links = new Mock<IMcpNgbLinkResolver>(MockBehavior.Strict);
+        var url = new Uri("https://ngb.example/owner");
+        links.Setup(x => x.Resolve(expected.ToCode(), code, owner.Id)).Returns(url);
+        var tool = new ReferenceUsageTool(service.Object, links.Object);
+        var request = new ReferenceUsageRequest(target, "Order", 5);
+
+        var data = await tool.ExecuteAsync(request, default);
+        var sources = await tool.GetSourcesAsync(request, data, default);
+
+        Assert.Same(page, data);
+        Assert.Equal(new McpReadSource(expected, code, owner.Id, "Order 42", url.AbsoluteUri), Assert.Single(sources));
+        service.VerifyAll();
+        links.VerifyAll();
+    }
+
     [Theory]
     [InlineData(McpSourceKind.Catalog)]
     [InlineData(McpSourceKind.Document)]

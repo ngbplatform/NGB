@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { planUpgrade, localNugetConfig, withManagedIgnores } from '../../../packaging/templates/content/infrastructure/ngb/contracts.mjs'
 import { digest, portablePath, replaceBlock } from '../../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
 import { customAdapters, installedManifest, validateInstalled } from '../../../packaging/templates/content/infrastructure/ngb/kit-plan.mjs'
+import release from '../../external-consumer/matrix.json' with { type: 'json' }
 
 export const collisionPath = 'ai/vendor/instructions.md'
 export const preservedPath = 'ai/custom/legacy-instructions.md'
@@ -22,8 +23,8 @@ export function inventory(files) {
 export function verifyPreview(before, after, preview) {
   assert.deepEqual(after, before, 'Upgrade preview changed the application.')
   assert.equal(preview.command, 'upgrade')
-  assert.equal(preview.sourceVersion, '3.3.0')
-  assert.equal(preview.targetVersion, '3.4.0')
+  assert.equal(preview.sourceVersion, release.source)
+  assert.equal(preview.targetVersion, release.target)
   assert.equal(preview.applied, false)
   assert.equal(preview.status, 'failed', 'The declared ownership collision must be reported.')
   assert.match(preview.plan.planSha256, /^[a-f0-9]{64}$/)
@@ -37,7 +38,7 @@ export function verifyPreview(before, after, preview) {
 }
 
 export function verifyUpgrade({ before, after, payload, tooling, version, integrity }) {
-  assert.equal(version, '3.4.0')
+  assert.equal(version, release.target)
   const beforeInventory = inventory(before)
   const afterInventory = inventory(after)
   for (const [path, content] of Object.entries(seedOverlay)) {
@@ -45,7 +46,7 @@ export function verifyUpgrade({ before, after, payload, tooling, version, integr
   }
   const texts = Object.fromEntries(Object.entries(before).map(([path, bytes]) => [path, bytes.toString('utf8')]))
   const dependencies = planUpgrade(texts, version)
-  assert.equal(dependencies.source, '3.3.0')
+  assert.equal(dependencies.source, release.source)
   const custom = customAdapters(Object.fromEntries(Object.entries(texts)
     .filter(([path]) => path.startsWith('ai/custom/skills/'))))
   const expected = { ...texts, ...dependencies.changes, ...tooling }
@@ -59,12 +60,15 @@ export function verifyUpgrade({ before, after, payload, tooling, version, integr
   expected['NuGet.Local.Config'] = localNugetConfig(texts['NuGet.Config'])
   assert.deepEqual(Object.keys(after).sort(), Object.keys(expected).sort(),
     'The upgrade added or removed files outside the declared migration contract.')
+  const applicationLocks = new Set(Object.keys(before)
+    .filter(path => path.endsWith('/packages.lock.json') && !Object.hasOwn(tooling, path)))
   for (const [path, content] of Object.entries(expected)) {
-    if (path.endsWith('/packages.lock.json') || path === 'web/package-lock.json') continue
-    assert.equal(after[path].toString('utf8'), content, `Upgrade content or preservation mismatch: ${path}`)
+    if (applicationLocks.has(path) || path === 'web/package-lock.json') continue
+    const expectedBytes = content === texts[path] ? before[path] : content
+    assert.ok(Buffer.from(after[path]).equals(Buffer.from(expectedBytes)), `Upgrade content or preservation mismatch: ${path}`)
   }
   validateInstalled(JSON.parse(after['ai/kit.json']), payload)
-  for (const path of Object.keys(before).filter(path => path.endsWith('/packages.lock.json'))) {
+  for (const path of applicationLocks) {
     const lock = JSON.parse(after[path])
     let found = false
     for (const framework of Object.values(lock.dependencies)) {
