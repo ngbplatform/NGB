@@ -14,6 +14,39 @@ public sealed class TradeDefinitionsContributor : IDefinitionsContributor
 {
     public void Contribute(DefinitionsBuilder builder)
     {
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.DocumentPrint,
+            TradeCodes.SalesInvoice,
+            "NGB.Trade.Documents.OutputTemplates.SalesInvoice.xlsx");
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.DocumentPrint,
+            TradeCodes.CustomerPayment,
+            "NGB.Trade.Documents.OutputTemplates.CustomerPayment.xlsx");
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.DocumentPrint,
+            TradeCodes.InventoryTransfer,
+            "NGB.Trade.Documents.OutputTemplates.InventoryTransfer.xlsx");
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.DocumentPrint,
+            TradeCodes.CustomerReturn,
+            "NGB.Trade.Documents.OutputTemplates.CustomerReturn.xlsx");
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.DocumentPrint,
+            TradeCodes.PurchaseReceipt,
+            "NGB.Trade.Documents.OutputTemplates.PurchaseReceipt.xlsx");
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.ReportExport,
+            TradeCodes.InventoryBalancesReport,
+            "NGB.Trade.Reports.OutputTemplates.InventoryBalances.xlsx");
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.ReportExport,
+            TradeCodes.CurrentItemPricesReport,
+            "NGB.Trade.Reports.OutputTemplates.CurrentItemPrices.xlsx");
+        builder.AddOutputTemplate<TradeDefinitionsContributor>(
+            OutputTemplateKind.ReportExport,
+            TradeCodes.SalesByCustomerReport,
+            "NGB.Trade.Reports.OutputTemplates.SalesByCustomer.xlsx");
+
         builder.AddCatalog(TradeCodes.Party, c => c.Metadata(BuildParty()));
         builder.AddCatalog(TradeCodes.Item, c => c.Metadata(BuildItem()));
         builder.AddCatalog(TradeCodes.Warehouse, c => c.Metadata(BuildWarehouse()));

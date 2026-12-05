@@ -84,7 +84,8 @@ public sealed partial class ReportXlsxExportService(TimeProvider? timeProvider =
         int rowIndex,
         int totalColumns,
         ICollection<string> merges,
-        ISet<string> occupied)
+        ISet<string> occupied,
+        ReportTemplateFormat? format = null)
     {
         var cells = new List<WorksheetCell>();
         var columnIndex = 1;
@@ -101,7 +102,8 @@ public sealed partial class ReportXlsxExportService(TimeProvider? timeProvider =
 
             var colSpan = Math.Max(1, cell.ColSpan);
             var rowSpan = Math.Max(1, cell.RowSpan);
-            var styleId = ResolveStyleId(row.RowKind, cell);
+            var styleId = format?.Style(row.RowKind, NormalizeValueType(cell.ValueType))
+                ?? ResolveStyleId(row.RowKind, cell);
             cells.Add(new WorksheetCell(columnIndex, ConvertValue(cell), styleId));
 
             if (colSpan > 1 || rowSpan > 1)
@@ -379,7 +381,7 @@ public sealed partial class ReportXlsxExportService(TimeProvider? timeProvider =
                 pane));
     }
 
-    private static XElement BuildColumnsXml(int columnCount)
+    private static XElement BuildColumnsXml(int columnCount, double[]? widths = null)
         => new(
             NsSpreadsheet + "cols",
             Enumerable.Range(1, Math.Max(1, columnCount))
@@ -387,7 +389,7 @@ public sealed partial class ReportXlsxExportService(TimeProvider? timeProvider =
                     NsSpreadsheet + "col",
                     new XAttribute("min", index),
                     new XAttribute("max", index),
-                    new XAttribute("width", index <= 2 ? "22" : "16"),
+                    new XAttribute("width", widths is null ? index <= 2 ? 22d : 16d : widths[Math.Min(index, widths.Length) - 1]),
                     new XAttribute("customWidth", "1"))));
 
     private static XElement BuildRowXml(WorksheetRow row)
