@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.5.0"
   },
-  "payloadSha256": "d9671df670775bfd5167fd3bd62fafcc9efff094e46d71cf6697155086e79332",
+  "payloadSha256": "52387063fd46f5f24ce4135d12ba05e06fc3018241f9ffb2cd778dbcf4b5d231",
   "capabilitySha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b",
   "files": [
     {
@@ -33,7 +33,7 @@
     {
       "path": ".agents/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "c3fb452689c2f61aa59514a666ed8abeb969a401847b24b0988dba6e2a6d03e3"
+      "sha256": "79d12e01dc38305b966bfe5d1a637fc3e21d8b73df069993a2df9bea711daf37"
     },
     {
       "path": ".agents/skills/ngb-content/SKILL.md",
@@ -48,7 +48,7 @@
     {
       "path": ".agents/skills/ngb-frontend/SKILL.md",
       "role": "file",
-      "sha256": "2fee6fab813c7a8e2d5186176d926cf29608e65eec8bf0f93c695c067f3f249c"
+      "sha256": "5ef64ff68234b6bfb9fcc67a4739f14ca981e5415e76d964c7d206255d2af28c"
     },
     {
       "path": ".agents/skills/ngb-kit-upgrade/SKILL.md",
@@ -113,7 +113,7 @@
     {
       "path": ".claude/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "c3fb452689c2f61aa59514a666ed8abeb969a401847b24b0988dba6e2a6d03e3"
+      "sha256": "79d12e01dc38305b966bfe5d1a637fc3e21d8b73df069993a2df9bea711daf37"
     },
     {
       "path": ".claude/skills/ngb-content/SKILL.md",
@@ -128,7 +128,7 @@
     {
       "path": ".claude/skills/ngb-frontend/SKILL.md",
       "role": "file",
-      "sha256": "2fee6fab813c7a8e2d5186176d926cf29608e65eec8bf0f93c695c067f3f249c"
+      "sha256": "5ef64ff68234b6bfb9fcc67a4739f14ca981e5415e76d964c7d206255d2af28c"
     },
     {
       "path": ".claude/skills/ngb-kit-upgrade/SKILL.md",
@@ -1318,7 +1318,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/src/EntityEditor.vue",
       "role": "file",
-      "sha256": "a8b4d6ee87719ac6175ab74143f16a870259a08a0e5584acb09624afa1b17adb"
+      "sha256": "da83b7365585e1d32d2ba8e3f24faf9552013a33d0eb5c0f5476e82d73099374"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/src/InspectionSourcePicker.vue",
@@ -1413,7 +1413,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/search-and-dependencies.spec.ts",
       "role": "file",
-      "sha256": "4ae0bf0b3915eaee90c816115f83dcdc2fbfba8a8021a21e2dfab69c6c5686dd"
+      "sha256": "047236cca4a1b895782a7eec0cccf5b569c6a65c38857199783d9c0fefcaab54"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/setup.mjs",
@@ -1508,7 +1508,7 @@
     {
       "path": "ai/vendor/references/application-generation.md",
       "role": "file",
-      "sha256": "8d8ed7af628b9a15255f66dd40f7d0147ad51e0074642726e53f4b1f14196008"
+      "sha256": "08c965d50f16abb4192ea840e5403c0e67537d9b4b86ea903090eb44327ba279"
     },
     {
       "path": "ai/vendor/references/application.md",
@@ -1723,7 +1723,7 @@
     {
       "path": "ai/vendor/references/frontend.md",
       "role": "file",
-      "sha256": "212cca023a85ea87a5512e0eca8d1578602fec6b346147527d34af7ecc6074d2"
+      "sha256": "4798340d91e8b18f55fa021d10303697fdf9af3b6b7069b48bd518b05439f358"
     },
     {
       "path": "ai/vendor/references/independent-reference-registers.md",
@@ -1818,7 +1818,7 @@
     {
       "path": "ai/vendor/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "cf76ae3b747d9036d01462151263f9205550e3e8506142543c4f4ed1066f722f"
+      "sha256": "683d2c3f20bd30dc43efeccbf7486f1e8dff70bdb2e502be61f2adfde6419c14"
     },
     {
       "path": "ai/vendor/skills/ngb-content/SKILL.md",
@@ -1833,7 +1833,7 @@
     {
       "path": "ai/vendor/skills/ngb-frontend/SKILL.md",
       "role": "file",
-      "sha256": "e13e0db1d7ecc299eb08aafb523498a6300691174ff01590365a92f1d3cd5d55"
+      "sha256": "6c47c4d8601ba4d6b53b2b419dc9f382376ee139d3b371c76fcff7a014c319e1"
     },
     {
       "path": "ai/vendor/skills/ngb-kit-upgrade/SKILL.md",

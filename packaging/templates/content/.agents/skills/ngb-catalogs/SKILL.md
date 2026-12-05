@@ -20,7 +20,8 @@ Start with the installed SDK version, existing definitions and provider registra
    `node infrastructure/ngb.mjs test` and
    `node infrastructure/ngb.mjs test --profile integration`.
 5. For UI changes, run `node infrastructure/ngb.mjs test --profile e2e` and check
-   that an unauthorized user is rejected by the backend as well as the UI.
+   the [record display name and standard actions in the drawer](../../../ai/vendor/references/frontend.md#catalog-drawer-headers-and-actions).
+   Check that an unauthorized user is rejected by the backend as well as the UI.
 
 Done: definition/storage/migration agree, real CRUD/filter paths and negative
 cases pass, and startup/repeated migration preserve existing records.

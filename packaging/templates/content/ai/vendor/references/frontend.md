@@ -73,6 +73,28 @@ for each authentication, access and failure case, so they do not depend on
 re-evaluating a cached browser module. Keep metadata capability assertions on
 this actual composition path; no frontend override may grant server-denied rights.
 
+## Catalog drawer headers and actions
+
+Pass the application editor to `NgbMetadataCatalogListPage`. The shared drawer
+uses the editor's `state` event for the catalog title and record display name.
+The configured editor reads the subtitle from `model.display`. The equipment
+example uses its `display` head field as the catalog presentation column.
+Its `flags` event controls the standard toolbar, including Open full page, Share
+link, Audit log and Mark for deletion or Unmark for deletion.
+
+In a Vue wrapper, set `defineOptions({ inheritAttrs: false })` and bind
+`v-bind="{ ...$attrs, ...props }"` to `NgbConfiguredEntityEditor`. This passes
+the parent listeners directly to the editor even when the wrapper renders a
+second component, such as a document status panel. If the wrapper declares any
+editor events with `defineEmits`, re-emit those events explicitly. Keep
+`defineExpose(forwardEntityEditorHandle(editor))` so the buttons can call the
+mounted editor. See the [configured editor example](../examples/equipment-inspection/web/src/EntityEditor.vue).
+
+Open a saved record from the catalog list in a browser test. Within the drawer
+header, assert the catalog title, the selected record's display name and the
+actions allowed for that user and record. Exercise the buttons through the
+drawer and check their effects.
+
 ## Document print preview
 
 Set `print: { openInNewTab: true }` in `configureNgbEditor`. When configuring

@@ -173,6 +173,7 @@ outcome and the actual test result:
 
 | Surface | Required evidence |
 | --- | --- |
+| Catalogs | Opening a saved row shows its display name beneath the catalog title. The [standard drawer actions](frontend.md#catalog-drawer-headers-and-actions) work for that record under the user's permissions. |
 | Reports | Every registered report executes through its authorized endpoint with valid parameters; known figures reconcile; grouped/detail drill-down and source navigation work in the browser |
 | Navigation | Dashboard is the first root link; the full product name is visible; document/report icons follow the convention; each click navigates once; all destinations resolve; Accounting/Setup & Controls are complete; forbidden items and direct requests are denied |
 | Documents | Head and Lines are entered through the browser, dependent values populate/recalculate, lookup choices respect the parent, and values survive save/reload; incomplete Draft and invalid Post differ; Post/Unpost/Repost, retry, competing operations and dependency rejection preserve all effects |
