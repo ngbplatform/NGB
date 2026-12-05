@@ -112,6 +112,12 @@ The SDK opens the saved document from the editor's Print action. The source tab
 keeps its route and edits, the preview provides Back and Print, and print media
 shows only the document sheet. Keep the ordinary authentication guard on this route.
 
+When metadata returns `hasPrintTemplate: true`, the shared print page fetches
+`GET /api/documents/{documentType}/{id}/print-preview` and renders its bound
+`sheet`. Otherwise it calls the configured document loader for the universal
+preview. Both paths print persisted data. Test auto-print after fonts and any
+embedded image are ready.
+
 ## Document Lines
 
 Generate the [interactive field dependencies](interactive-workflows.md) around the

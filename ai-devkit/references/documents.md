@@ -113,7 +113,7 @@ Use a single worksheet and workbook-scoped rectangular names beginning in column
 
 | Feature | Supported contract |
 | --- | --- |
-| Values and formats | Shared or inline plain text, typed values, the 1900 date system, built-in numeric and date formats, and common patterns such as `#,##0.00##`, `0%` and `yyyy-mm-dd`. |
+| Values and formats | Shared or inline plain text, typed values and the 1900 date system. Supported built-in format IDs are 0–4, 9, 10, 14, 21, 22 and 49. Supported custom patterns include `#,##0.00##`, `0%` and `yyyy-mm-dd`. |
 | Appearance | Visible rows, row heights, column widths, RGB colors, solid fills, borders, wrapping and horizontal alignment. Print represents each styled border edge with a single rule. The default dark font from theme color 1 is supported. |
 | Page setup | A4 or Letter, portrait or landscape, and margins in inches. |
 | Logo | One embedded PNG in an empty cell of the initial Header, with a one-cell anchor and zero offsets. Set the row height to fit. Use column A for a report. Maximum 512 KiB and 2048 pixels per dimension. |
@@ -123,7 +123,7 @@ Macros, external relationships, linked images, charts, rich text, conditional fo
 
 ### Incoming references
 
-Where used reads incoming catalog and document lookup fields and document relationships. A separate `view_where_used` permission applies to the target. The total and each group count refer to distinct matching source records across all pages. Verify a hidden source never appears in results, counts, search or continuations. For MCP use `ngb_where_used` with the same business object identity.
+Where used reads direct incoming catalog and document lookup fields and registered document relationships. A separate `view_where_used` permission applies to the target. The total and each group count refer to distinct matching source records across all pages. Verify a hidden source never appears in results, counts, search or continuations. The REST route `GET /api/business-objects/where-used` takes `kind`, `typeCode` and `objectId`. For MCP, pass `target: { kind, typeCode, id }` to `ngb_where_used`. Both accept `search`, `limit` (default 25, maximum 100) and `cursor`. The drawer displays the source and status. The API also supplies usage locations and occurrence counts.
 
 Declare a normal head or part lookup through its column's `Lookup`. For a stored document GUID that has no editor lookup, declare the destination explicitly. In this example the owning application also maintains a `based_on` relationship to the same source inspection.
 

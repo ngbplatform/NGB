@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.5.0"
   },
-  "payloadSha256": "52387063fd46f5f24ce4135d12ba05e06fc3018241f9ffb2cd778dbcf4b5d231",
+  "payloadSha256": "f3a452adc225ce2b7b96822e6f4f6e06039e8c6f08021d5d1b6271316b51ed97",
   "capabilitySha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b",
   "files": [
     {
@@ -1713,7 +1713,7 @@
     {
       "path": "ai/vendor/references/documents.md",
       "role": "file",
-      "sha256": "48a948de0e0210fcef306984033f3a7f366a465a866721d2133c061e109feb6e"
+      "sha256": "8678cc158f91426a758b87fd27a789ae2993c1c6bcfaa80c6c952ff076dfcb5b"
     },
     {
       "path": "ai/vendor/references/errors.md",
@@ -1723,7 +1723,7 @@
     {
       "path": "ai/vendor/references/frontend.md",
       "role": "file",
-      "sha256": "4798340d91e8b18f55fa021d10303697fdf9af3b6b7069b48bd518b05439f358"
+      "sha256": "b07506863750305403b7f6b5e07efa9dcd6cfadf70eaab5c8a6649596a56eccd"
     },
     {
       "path": "ai/vendor/references/independent-reference-registers.md",
@@ -1773,7 +1773,7 @@
     {
       "path": "ai/vendor/references/reporting.md",
       "role": "file",
-      "sha256": "cd35c3c41e87b50cce1f5fd26805a8a9bdc5cae5c3b4d090cf49f3d4a6950418"
+      "sha256": "c0a32df9137a5cf3e957b2c583ee28c290bef3a6183b4d608b21c9c3b5807d66"
     },
     {
       "path": "ai/vendor/references/security.md",

@@ -376,6 +376,7 @@ accept a nonempty `filters` dictionary. No generic record `sort` argument exists
 | Search | 20 / 50 results; 256 query characters; existing bounded type fan-out. |
 | Report execution | Explicit existing request, at most 200 rows; paging required, offset zero. |
 | Document flow | Depth 2 / 5; nodes 100 / 200. |
+| Where used | 25 / 100 referring records per page. Search accepts up to 256 characters. Pass `data.nextCursor` as `cursor` for the same target and search. |
 | Effects | 50 / 100 per section. |
 | Notes, Attachments and audit | 50 / 100 items. |
 | Work items | 30 / 100 items; `summaryOnly=true` returns the personal summary instead. |

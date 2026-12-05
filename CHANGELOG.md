@@ -10,7 +10,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 ### Added
 
 - Module-owned XLSX templates for document print previews and streaming report downloads. Trade includes five document layouts and three report layouts.
-- A **Where used** related view for saved documents and catalogs, with authorized direct references, search, continuation and a read-only `ngb_where_used` MCP tool.
+- A **Where used** related view for saved documents, catalog items and general journal entries. It has its own `view_where_used` permission, searchable direct references, collapsible groups and distinct record counts across all matching pages. REST and the read-only `ngb_where_used` MCP tool expose the same results.
 
 See the [template and reference guide](docs/guides/output-templates-and-where-used.md).
 
