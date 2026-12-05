@@ -247,6 +247,7 @@ Use Platform when you need responsibility boundaries, verified anchors, executio
 - [Add a Canonical Report](/guides/add-canonical-report-workflow)
 - [Add a Composable Report](/guides/add-composable-report-workflow)
 - [Document Actions and Work Center](/guides/document-actions-and-work-center)
+- [Output Templates and Reference Explorer](/guides/output-templates-and-where-used)
 - [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0)
 - [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0)
 
