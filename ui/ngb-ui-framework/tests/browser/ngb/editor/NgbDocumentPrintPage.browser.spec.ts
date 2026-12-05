@@ -528,7 +528,9 @@ describe('NgbDocumentPrintPage', () => {
   })
 
   it('renders the template through the existing preview and prints once after its fonts and logo are ready', async () => {
-    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+    const logo = document.createElement('canvas')
+    logo.width = 1
+    logo.height = 1
     const print = vi.spyOn(window, 'print').mockImplementation(() => {})
     mocks.metadataStore.ensureDocumentType.mockResolvedValueOnce({ documentType: 'pm.invoice', hasPrintTemplate: true })
     const style = {
@@ -540,7 +542,7 @@ describe('NgbDocumentPrintPage', () => {
       title: 'Invoice 543', document: null, sheet: {
         widths: [32, 16], styles: [style], page: { paper: 'A4', orientation: 'landscape', top: 1, left: .5, right: .5, bottom: 1 },
         sections: [{ header: [{ height: 25, cells: [cell] }], rows: [{ height: 20, cells: [
-          { ...cell, text: '', columnSpan: 1, image: { source: png, height: 1, width: 1, description: 'Company logo' } },
+          { ...cell, text: '', columnSpan: 1, image: { source: logo.toDataURL('image/png'), height: 1, width: 1, description: 'Company logo' } },
           { ...cell, text: '160.00', columnSpan: 1 },
         ] }] }],
       },
