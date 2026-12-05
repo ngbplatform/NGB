@@ -11,6 +11,7 @@ using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Common;
 using NGB.Contracts.Reporting;
 using NGB.Core.Security;
+using NGB.Runtime.Documents;
 using NGB.Runtime.Security;
 using NGB.Trade.Api.IntegrationTests.Infrastructure;
 using NGB.Trade.Runtime;
@@ -170,6 +171,38 @@ public sealed class TradeOutputAndReferencesTests(TradePostgresFixture fixture) 
         limited.Items.Select(x => x.Source).Should().Equal(second.Items.Single().Source);
         limited.NextCursor.Should().BeNull();
         (await usage.GetAsync(target, first.Items.Single().Display, 1, null, default)).Items.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Where_used_counts_one_payment_with_both_a_field_and_an_independent_relationship()
+    {
+        using var host = CreateHost();
+        await using var scope = host.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        await services.GetRequiredService<ITradeDemoSeedService>().EnsureDemoAsync();
+        var documents = services.GetRequiredService<IDocumentService>();
+        var payments = await documents.GetPageAsync(TradeCodes.CustomerPayment, new PageRequestDto(0, 10, null), default);
+        var payment = payments.Items.Single(item => item.Payload.Fields!["notes"].GetString() == "Northwind payment");
+        var invoiceId = payment.Payload.Fields!["sales_invoice_id"].GetProperty("id").GetGuid();
+
+        var lifecycle = services.GetRequiredService<IDocumentSystemLifecycleService>();
+        await lifecycle.UnpostAsync(TradeCodes.CustomerPayment, payment.Id, default);
+        var relationships = services.GetRequiredService<IDocumentRelationshipService>();
+        await relationships.CreateAsync(payment.Id, invoiceId, "created_from");
+
+        var usage = services.GetRequiredService<IReferenceUsageService>();
+        var target = new BusinessObjectRef(BusinessObjectKind.Document, TradeCodes.SalesInvoice, invoiceId);
+        var page = await usage.GetAsync(target, payment.Number, 1, null, default);
+
+        page.Total.Should().Be(1);
+        page.NextCursor.Should().BeNull();
+        var owner = page.Items.Should().ContainSingle().Which;
+        owner.Source.Id.Should().Be(payment.Id);
+        owner.Locations.Should().BeEquivalentTo(new[]
+        {
+            new ReferenceUsageLocation("Related Sales Invoice", 1),
+            new ReferenceUsageLocation("Created from", 1)
+        });
     }
 
     private IHost CreateHost()

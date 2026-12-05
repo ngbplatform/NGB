@@ -6,6 +6,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using NGB.Contracts.Documents;
 using NGB.Contracts.Metadata;
+using NGB.Contracts.Output;
 using NGB.Contracts.Services;
 using NGB.PropertyManagement.Api.IntegrationTests.Infrastructure;
 using Xunit;
@@ -67,6 +68,33 @@ public sealed class DocumentController_RouteContracts_P0Tests : IAsyncLifetime
         removedLegacyRoute.StatusCode.Should().BeOneOf(
             HttpStatusCode.NotFound,
             HttpStatusCode.MethodNotAllowed);
+    }
+
+    [Fact]
+    public async Task Print_Preview_Returns_The_Requested_Lease_Without_Caching()
+    {
+        using var factory = new PmApiFactory(_fixture);
+        using var client = CreateHttpsClient(factory);
+        var party = await CreatePartyAsync(client, "Print Tenant");
+        var building = await CreateBuildingAsync(client, "Print Building");
+        var unit = await CreateUnitAsync(client, building.Id, "101");
+        var lease = await CreateLeaseDraftAsync(client, unit.Id, party.Id, "2026-02-01", memo: "Print preview memo");
+        var route = $"/api/documents/{PropertyManagementCodes.Lease}/{lease.Id:D}/print-preview";
+
+        using var anonymous = factory.CreateAnonymousClient();
+        using var denied = await anonymous.GetAsync(route);
+        denied.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        using var response = await client.GetAsync(route);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Headers.CacheControl!.NoStore.Should().BeTrue();
+        var preview = await response.Content.ReadFromJsonAsync<DocumentPrintPreview>(Json);
+        preview.Should().NotBeNull();
+        preview!.Title.Should().Be(lease.Display);
+        preview.Sheet.Should().BeNull();
+        preview.Document.Should().NotBeNull();
+        preview.Document!.Id.Should().Be(lease.Id);
+        preview.Document.Payload.Fields!["memo"].GetString().Should().Be("Print preview memo");
     }
 
     [Fact]

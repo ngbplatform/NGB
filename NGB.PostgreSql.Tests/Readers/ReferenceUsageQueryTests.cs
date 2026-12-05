@@ -1,6 +1,8 @@
+using System.Data;
 using NGB.Contracts.BusinessObjects;
 using NGB.Persistence.BusinessObjects;
 using NGB.PostgreSql.Readers;
+using NGB.PostgreSql.Tests.TestDoubles;
 using Xunit;
 
 namespace NGB.PostgreSql.Tests.Readers;
@@ -24,7 +26,22 @@ public sealed class ReferenceUsageQueryTests
         Assert.Contains("h.\"name\"", sql);
         Assert.DoesNotContain("c.number", sql);
         Assert.Equal(after.Id, parameters.Get<Guid>("AfterId"));
-        Assert.Null(PostgresReferenceUsageReader.BuildQuery(Guid.NewGuid(), [], after, null, 20));
+    }
+
+    [Fact]
+    public async Task ReadWithoutVisibleSourcesReturnsAnEmptyPageWithoutOpeningTheConnection()
+    {
+        var connection = new RecordingDbConnection();
+        var reader = new PostgresReferenceUsageReader(new RecordingUnitOfWork(connection));
+
+        var page = await reader.ReadAsync(Guid.NewGuid(), [], null, null, 20, default);
+
+        Assert.Empty(page.Items);
+        Assert.Empty(page.Groups);
+        Assert.Equal(0, page.Total);
+        Assert.Null(page.NextCursor);
+        Assert.Equal(ConnectionState.Closed, connection.State);
+        Assert.Empty(connection.Commands);
     }
 
     private static ReferenceUsageSource Source(string typeCode)

@@ -141,9 +141,10 @@ internal sealed class PostgresReferenceUsageReader(IUnitOfWork uow) : IReference
         return (sql, parameters);
     }
 
-    private static ReferenceUsageItem ToItem(ReferenceUsageSource source, IEnumerable<UsageRow> rows)
+    private static ReferenceUsageItem ToItem(
+        ReferenceUsageSource source,
+        IGrouping<(int Source, Guid? Id), UsageRow> usageRows)
     {
-        var usageRows = rows as UsageRow[] ?? rows.ToArray();
         var first = usageRows.First();
         var mirrored = usageRows
             .Where(x => x.Field >= 0)
