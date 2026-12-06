@@ -41,6 +41,10 @@ export function inspectChange(before, after) {
       assert.match(hash, /^[a-f0-9]{64}$/, 'Invalid application file digest.')
     }
   }
+  const frontendPaths = new Set([...Object.keys(before), ...Object.keys(after)].filter(path => path.startsWith('web/')))
+  const frontendChanges = [...frontendPaths].filter(path => before[path] !== after[path]).sort()
+  assert.ok(frontendChanges.length === 0,
+    `new-catalog is a backend-only task. Changed frontend files: ${frontendChanges.join(', ')}`)
   for (const path of Object.keys(before)) {
     assert.ok(Object.hasOwn(after, path), `The agent removed a seed file: ${path}`)
     if (/\.(?:sql|csproj|props|targets|slnx|json|mjs|lock)$|(^|\/)(?:ai|\.agents|\.claude|\.codex)\/|(?:^|\/)NuGet\.Config$/i.test(path)) {
@@ -50,7 +54,7 @@ export function inspectChange(before, after) {
   const changed = Object.keys(after).filter(path => after[path] !== before[path]).sort()
   assert.ok(changed.length > 0, 'The agent made no application change.')
   for (const path of changed) {
-    assert.match(path, /\.(?:cs|sql|md)$/, 'This task does not require new executable/build/dependency configuration.')
+    assert.match(path, /\.(?:cs|sql|md)$/, `Unsupported file for the catalog task: ${path}. Expected C#, SQL or Markdown.`)
     assert.doesNotMatch(path, /(^|\/)(?:ai|\.agents|\.claude|\.codex)\/|(?:^|\/)(?:AGENTS|CLAUDE)\.md$/i,
       'The catalog task must not rewrite agent instructions.')
   }

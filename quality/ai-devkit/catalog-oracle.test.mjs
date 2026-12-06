@@ -70,3 +70,20 @@ test('catalog task requires metadata and a new migration while preserving SDK in
     assert.throws(() => inspectChange(value.before, value.after))
   }
 })
+
+test('catalog review identifies all frontend changes before backend acceptance', () => {
+  const { before, after } = inventories()
+  const menu = 'web/src/App.vue'
+  const unit = 'web/tests/unit/composition.spec.ts'
+  const readme = 'web/README.md'
+  before[menu] = firstHash
+  after[menu] = firstHash
+  assert.equal(inspectChange(before, after).changed.length, 2)
+
+  after[menu] = secondHash
+  after[unit] = secondHash
+  before[readme] = firstHash
+  assert.throws(() => inspectChange(before, after), {
+    message: `new-catalog is a backend-only task. Changed frontend files: ${readme}, ${menu}, ${unit}`,
+  })
+})
