@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Application.Abstractions",
   "version": "3.5.0",
-  "packageSha256": "634f94f6fbe642da4204160f4523934177f4071bcfadeb71a097f09e5d30eb74",
+  "packageSha256": "3565925fe0e2719d31689dc049244db89296e7c83c85a99eb07d57cd6fed9ac8",
   "assembly": {
     "name": "NGB.Application.Abstractions",
     "version": "3.0.0.0",
-    "sha256": "16a4a6ffed0b536c746412d773a3dfa7860c5f8906f36caf9b9b33eacd6426a9"
+    "sha256": "921cf21e5db2c12cd1ece38b73f9e5a416653ce3aede79ce83eae5aa64b9ae03"
   },
   "contractSha256": "28b3890d32fc40430c7eaac0f9f6043a3589aacfadd165b7fbf3f4182e36b440",
   "types": [

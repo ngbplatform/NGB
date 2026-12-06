@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Api",
   "version": "3.5.0",
-  "packageSha256": "b4f57718b5aa62fc6bbe2cc44824021ed5c4924da3b1c97b41032b493204de9c",
+  "packageSha256": "3fbd3d62f3bbffa7eb76b0ae02264eff70e38058c1aa4713bfb7fe50fcca8e46",
   "assembly": {
     "name": "NGB.Api",
     "version": "3.0.0.0",
-    "sha256": "dd7bcf49f2720cb48c0340afe54bc27b0132f87a673c4404ef3063e82650bb7d"
+    "sha256": "575e606247a45ead9104bbbb50c58e9b433f5994aff65ef0d968eba5dfe1214d"
   },
   "contractSha256": "619b2d0dc1d9b279a19706fe4e5af13c69d1aff0e128c769baf47ad92af2a4dc",
   "types": [

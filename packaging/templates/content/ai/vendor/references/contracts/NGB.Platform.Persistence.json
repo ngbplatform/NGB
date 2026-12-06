@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Persistence",
   "version": "3.5.0",
-  "packageSha256": "671236c71730482d0cb67c4ede060639d6c390d72c66a7e4be86aeea20e6529d",
+  "packageSha256": "cc0327683460058bdffa89c36831de929bd15fff3928bf71a51bae19c11deb53",
   "assembly": {
     "name": "NGB.Persistence",
     "version": "3.0.0.0",
-    "sha256": "97b85177102fa67231fb04ce5b51c46dc01b882b68d9b4e7dd98285a416dd895"
+    "sha256": "cbe79c3993674c760f903fca518705e5f300f4436f72daf2f048ea79d0226ffd"
   },
   "contractSha256": "f3eab1e579474991b3ad1e2a405b2ca8809e5a6acb3799380dbef5f2f972be02",
   "types": [

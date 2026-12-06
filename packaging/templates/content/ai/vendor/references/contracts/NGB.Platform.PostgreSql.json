@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.PostgreSql",
   "version": "3.5.0",
-  "packageSha256": "3407339a30eb41a4732f92ebbffc15975b1667f74f4f9a2ad239dc4331b7ccea",
+  "packageSha256": "200337e00c1a4b9af29f7012eb9605edc3ed3ae2351a97eecd262d8bf1d3ad05",
   "assembly": {
     "name": "NGB.PostgreSql",
     "version": "3.0.0.0",
-    "sha256": "4ef2b1e2c5bbb85de2984f8d2ab6162f96eaf67add70c7f4649ab25cab7106ce"
+    "sha256": "c0b8b870d18566f4b1b87899b083e687c5d0be48c553a4c1abcc444aefd118c7"
   },
   "contractSha256": "b64d8bfe4ed82c0dec8574a92bab502f5c66f411b0b240a1fe5518be41f7d0b1",
   "types": [

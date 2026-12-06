@@ -154,8 +154,21 @@ test definition ID. Require unique execution IDs and case names, complete counte
 and passing outcomes. Retain frozen source artifacts as their original bytes so
 the recorded source hashes match the files consumed by the evidence verifier.
 
-Run **AI Kit Certification** from the repository root after building the local
-NuGet/npm packages. The command seals the packages and prints the candidate directory.
+Run **AI Kit Certification** from the repository root with packages built from the
+current checkout. If sealing reports `Public contract drift`, it found a difference
+between a checked-in Kit reference and the metadata extracted from a local package.
+The reference includes the package and assembly hashes as well as the public API.
+Build the UI archive first because the template and CLI record its identity.
+
+```sh
+node ui/scripts/pack-platform-ui.mjs --local-candidate
+bash packaging/nuget/pack-platform.sh
+```
+
+The NuGet pack step refreshes artifact hashes after verifying the public contracts,
+then rebuilds the template and CLI. If it reports `Public contracts changed`,
+review the affected types or UI exports before updating the reference. After a
+successful pack, the following command seals the packages and prints the candidate directory.
 
 ```sh
 node quality/external-consumer/release.mjs certify-ai-kit
