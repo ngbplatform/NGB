@@ -127,9 +127,12 @@ copies that drop unrelated services; see the
 [report-seed menu correction](findings/report-seed-menu-2026-11-13.md).
 
 Codex discovery and development profiles use `ngb.config.json` as an additional
-native project-root marker for fresh applications without Git. The discovery
-sandbox permits the system OpenSSL configuration needed by Node.js; it still
-denies application writes and shell network. Discovery retains its 300-second
+native project-root marker for fresh applications without Git. Before each Codex
+discovery attempt, the runner verifies that the native sandbox can read the root
+instructions and application configuration from the selected working directory.
+The prompt identifies the readable application directory. The discovery sandbox
+permits the system OpenSSL configuration needed by Node.js and denies application
+writes and shell network. Discovery retains its 300-second
 and 100,000-token limits. Generated root instructions specify root-relative paths
 and a focused installed-version query instead of dumping the ownership manifest.
 

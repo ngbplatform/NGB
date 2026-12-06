@@ -106,7 +106,11 @@ if (script.startsWith('prepare-')) {
     attempt.state = 'failed'
     attempt.failure = 'Missing successful client output.'
     attempt.transcript = { path: prefix + '/transcript.jsonl' }
-    await save(join(output, attempt.transcript.path), JSON.stringify({ type: 'error', message: 'You have hit your usage limit.' }))
+    const message = 'You have hit your usage limit.'
+    const event = client === 'claude'
+      ? { type: 'result', subtype: 'error_during_execution', errors: [message] }
+      : { type: 'error', message }
+    await save(join(output, attempt.transcript.path), JSON.stringify(event))
     await save(join(output, prefix, 'attempt.json'), attempt)
     throw new Error('Provider usage unavailable')
   }
@@ -183,7 +187,9 @@ test('automatic matrix invokes both clients in both contexts and resumes across 
   for (const [phase, count] of [['inference', 24], ['review', 20], ['acceptance', 20], ['verify', 1]]) {
     assert.equal(calls.filter(row => row.phase === phase).length, count, phase)
   }
-  assert.equal(new Set(calls.filter(row => row.phase === 'inference').map(row => row.name)).size, 24)
+  const scenarios = calls.filter(row => row.phase === 'inference').map(row => row.name)
+  assert.equal(new Set(scenarios).size, 24)
+  assert.deepEqual(scenarios.map(name => name.split('/')[1]), [...Array(12).fill('claude'), ...Array(12).fill('codex')])
   await write('new-candidate/candidate.json', JSON.stringify({ manifestSha256: 'unchanged-candidate' }))
   const second = run({}, 'verification-resumed', 'new-candidate')
   assert.equal(second.status, 0, second.stderr)
@@ -438,7 +444,8 @@ test('a provider quota stop retains its attempt and resumes only on the next inv
   assert.notEqual(stopped.status, 0)
   assert.match(stopped.stderr, /Resume certify-ai-kit after access returns/)
   const state = await readJson(join(runRoot, 'state.json'))
-  const history = state.steps['codex/root/skill-discovery/inference']
+  const firstStep = 'claude/root/skill-discovery/inference'
+  const history = state.steps[firstStep]
   assert.equal(history.length, 1)
   assert.equal(history[0].status, 'waiting-for-access')
   assert.equal((await events()).filter(row => row.phase === 'inference').length, 1)
@@ -447,7 +454,7 @@ test('a provider quota stop retains its attempt and resumes only on the next inv
   const resumed = run()
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr)
   const completed = await readJson(join(runRoot, 'state.json'))
-  assert.deepEqual(completed.steps['codex/root/skill-discovery/inference'].map(row => row.status), ['waiting-for-access', 'passed'])
+  assert.deepEqual(completed.steps[firstStep].map(row => row.status), ['waiting-for-access', 'passed'])
   assert.equal((await events()).filter(row => row.phase === 'inference').length, 25)
 })
 

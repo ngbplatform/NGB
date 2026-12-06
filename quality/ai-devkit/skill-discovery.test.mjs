@@ -30,6 +30,13 @@ function fixture() {
   }
 }
 
+test('discovery requests root-relative paths for both instruction files and the skill', () => {
+  const { officialPath, customPath, documentSkill } = responseSchema.properties
+  for (const field of [officialPath, customPath, documentSkill.properties.path]) {
+    assert.match(field.description, /relative to the application root/)
+  }
+})
+
 test('discovery oracle accepts both installed adapters and the canonical skill', () => {
   const value = fixture()
   assert.equal(verifySkillDiscovery(value).length, 6)

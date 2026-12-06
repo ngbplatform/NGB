@@ -5,8 +5,8 @@
   "platform": "darwin",
   "architecture": "arm64",
   "clients": [
-    "codex",
-    "claude"
+    "claude",
+    "codex"
   ],
   "workingDirectories": [
     "root",
