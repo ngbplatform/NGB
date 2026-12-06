@@ -27,6 +27,7 @@ or [upgrade from 3.4.0 to 3.5.0](/architecture/external-app-upgrades#migrate-3-4
 - [Run locally](/start-here/run-locally)
 - [Create and upgrade an external application](/architecture/external-app-upgrades)
 - [Extend an external application](/guides/extend-external-application)
+- [Print templates, Excel report layouts and Where used](/guides/output-templates-and-where-used)
 - [Manual local runbook](/start-here/manual-local-runbook)
 - [Host composition](/start-here/host-composition)
 - [Reading path](/start-here/reading-path)
