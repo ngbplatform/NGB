@@ -93,6 +93,11 @@ guard tests; `CreateCompleteInspectionAsync` uses it too. Keep the generic
 `Payload`, `PostAsync` and action helpers transparent: they must not silently add
 fields that would conceal invalid input. Explicit incomplete Drafts, validation
 cases and frozen migration-baseline records retain their own inputs.
+In Playwright, `web/tests/e2e/inspection-post.ts` supplies the text fields for
+both `fillInspectionForPost` in the editor and `completeInspectionPayload` for
+API setup. Update those values when a text field becomes required for posting.
+Run both the Draft-to-Posted workflow and the Work Center withdrawal scenario.
+The latter posts through the editor before checking notifications in another tab.
 Search all successful Post paths, including tests outside the document's named
 test class, and run the affected regression classes. A guard or report test that
 fails while creating its setup has not exercised the invariant it claims to test.

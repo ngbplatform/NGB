@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, type Page } from '@playwright/test'
 import { test } from './browser'
 import { acceptanceProbe } from './acceptance'
+import { completeInspectionPayload } from './inspection-post'
 
 test.use({ timezoneId: 'America/New_York' })
 
@@ -29,9 +30,7 @@ async function seed(page: Page) {
   const code = `EQ-${randomUUID().slice(0, 8)}`
   const equipment = await send('/api/catalogs/example.equipment', { fields: { display: name, equipment_code: code } })
   const inspect = async (result: string) => {
-    const document = await send('/api/documents/example.inspection', {
-      fields: { equipment_id: equipment.id, result },
-    })
+    const document = await send('/api/documents/example.inspection', completeInspectionPayload(equipment.id, result))
     const path = `/api/documents/example.inspection/${document.id}`
     const state = await (await page.request.get(`${session.origin}${path}/editor-state`, { headers: session.headers })).json()
     await send(`${path}/actions/post`, { expectedVersion: state.documentVersion })
@@ -231,7 +230,7 @@ test('Document Flow shows both derivations and opens the original document from 
   const original = data.document.id
   const child = (await action(original, 'example.reinspect')).createdDocument.id
   const saved = await page.request.put(`${data.origin}${path}/${child}`, {
-    headers: data.headers, data: { fields: { equipment_id: data.equipment.id, result: 'Second check' } },
+    headers: data.headers, data: completeInspectionPayload(data.equipment.id, 'Second check'),
   })
   expect(saved.ok()).toBe(true)
   await action(child, 'post')
@@ -251,7 +250,7 @@ test('filtered report reconciles to its seeded records and excludes a second gro
   const proof = await acceptanceProbe(page, info)
   const data = await seed(page)
   const unrelated = await data.send('/api/catalogs/example.equipment', { fields: { display: 'Other group' } })
-  const other = await data.send('/api/documents/example.inspection', { fields: { equipment_id: unrelated.id, result: 'Other check' } })
+  const other = await data.send('/api/documents/example.inspection', completeInspectionPayload(unrelated.id, 'Other check'))
   const path = `/api/documents/example.inspection/${other.id}`
   const state = await page.request.get(`${data.origin}${path}/editor-state`, { headers: data.headers })
   await data.send(`${path}/actions/post`, { expectedVersion: (await state.json()).documentVersion })
@@ -330,9 +329,7 @@ test('a source selected on a manual draft creates, replaces and clears its visib
 test('two posting requests for one version commit a single change visible on reopening', async ({ page }, info) => {
   const proof = await acceptanceProbe(page, info)
   const data = await seed(page)
-  const draft = await data.send('/api/documents/example.inspection', {
-    fields: { equipment_id: data.equipment.id, result: 'Concurrent check' },
-  })
+  const draft = await data.send('/api/documents/example.inspection', completeInspectionPayload(data.equipment.id, 'Concurrent check'))
   const path = `/documents/example.inspection/${draft.id}`
   const state = () => page.request.get(`${data.origin}/api${path}/editor-state`, { headers: data.headers })
   const version = (await (await state()).json()).documentVersion
@@ -354,9 +351,7 @@ test('two posting requests for one version commit a single change visible on reo
 test('replaying a posting preserves its execution and rejects a changed request', async ({ page }, info) => {
   const proof = await acceptanceProbe(page, info)
   const data = await seed(page)
-  const draft = await data.send('/api/documents/example.inspection', {
-    fields: { equipment_id: data.equipment.id, result: 'Repeatable check' },
-  })
+  const draft = await data.send('/api/documents/example.inspection', completeInspectionPayload(data.equipment.id, 'Repeatable check'))
   const path = `/api/documents/example.inspection/${draft.id}`
   const editor = () => page.request.get(`${data.origin}${path}/editor-state`, { headers: data.headers })
   const version = (await (await editor()).json()).documentVersion

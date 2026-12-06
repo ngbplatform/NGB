@@ -47,9 +47,10 @@ and [visible flow relationships](../../../ai/vendor/references/documents.md#visi
    effects and preserved history independently of implementation details.
    For replay, use `InspectionRequests.AssertEquivalentJsonAsync` from the example
    to compare the complete response even when object properties change order.
-   When adding a Post requirement, update `CompleteInspectionPayload` and all
-   positive setup paths that depend on it, including reports, batch posting and
-   typed-storage guards. Preserve explicit incomplete Drafts and frozen migration
+   When adding a Post requirement, update `CompleteInspectionPayload` for backend
+   tests and the Playwright inputs in `web/tests/e2e/inspection-post.ts` for browser
+   forms and API setup. Exercise both the document editor and workflows that post
+   an inspection as a prerequisite. Preserve explicit incomplete Drafts and frozen migration
    setup; do not fill required fields automatically in generic HTTP/action helpers.
    Validate the migrated physical schema against metadata before lifecycle tests;
    follow [schema validation](../../../ai/vendor/references/persistence.md#typed-schema-validation-and-posted-document-guards).
