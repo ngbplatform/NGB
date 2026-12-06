@@ -8,6 +8,8 @@ not authorize changing the underlying business calculation.
 
 Every report needs meaningful drill-down. Follow the exact
 [time-field and action contracts](../../../ai/vendor/references/reporting.md#time-fields-and-drill-down).
+For paged composable reports, expand a group by passing its returned
+`ChildrenPath` as `GroupPath`. Verify source document links on the detail page.
 Execute every registered report through its endpoint with valid parameters;
 query-level aggregate tests alone do not exercise report definitions/rendering.
 

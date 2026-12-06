@@ -64,8 +64,8 @@ internal static class InspectionRequests
     internal static async Task<string> AssertErrorAsync(HttpResponseMessage response, HttpStatusCode status, string code)
     {
         Assert.Equal(status, response.StatusCode);
-        var error = await response.Content.ReadFromJsonAsync<JsonElement>();
-        var reason = error.GetProperty("error").GetProperty("code").GetString();
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var reason = problem.RootElement.GetProperty("error").GetProperty("code").GetString();
         Assert.Equal(code, reason);
         return reason!;
     }

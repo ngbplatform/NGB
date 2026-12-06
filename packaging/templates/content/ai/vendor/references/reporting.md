@@ -345,11 +345,18 @@ and row actions. Test returned actions and browser clicks, not just nonempty
 metadata or a filter dialog. Never attach a link to an arbitrary representative
 record as the drill-down for an aggregate.
 
-Detail capabilities and lookup metadata enable source navigation; they do not
-automatically create an aggregate-to-details action for an arbitrary grouping.
-Compose that action through a supported report executor, carrying the selected
-group as a filter and the detail layout into the destination report. Verify both
-steps separately; source links alone do not prove grouped drill-down.
+A paged composable report with row groups and detail fields returns one level
+per HTTP request, including when `ShowDetails` is true. Select the group row
+and send its returned `ChildrenPath` as the next request's `GroupPath`. Keep
+the layout, filters and parameters, and start the child page with an empty
+cursor. For nested groups, repeat until the response contains detail rows.
+Check the source document actions on those rows. The equipment inspection
+example exercises this sequence in
+[`InspectionReportTests`](../examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs).
+
+For navigation to a separate detail report, use a supported report executor
+to supply a report action carrying the selected group as a filter and the
+detail layout into the destination report. Verify the destination independently.
 
 Enumerate registered report definitions and execute every one through the
 permission-aware HTTP endpoint with valid required parameters. Use nonempty known

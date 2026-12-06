@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.5.0"
   },
-  "payloadSha256": "72aad47e349ad623895dc28c736d5f8cc960b48746e3c2b4d252686693df42b5",
+  "payloadSha256": "a1838ddbd3bd1e7be730355b0c37a2b27cf252edd812ac4f7f52442ef3218b75",
   "capabilitySha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b",
   "files": [
     {
@@ -78,7 +78,7 @@
     {
       "path": ".agents/skills/ngb-reporting/SKILL.md",
       "role": "file",
-      "sha256": "e0acd5046c7eec63fb7ecb05ac569e81488b97f88f7b5c8d8da2f1c3ace4dd52"
+      "sha256": "fca49eb0c608a2f71f6d1017483897e62ddb87ab86a955351fbb6c9967faa094"
     },
     {
       "path": ".agents/skills/ngb-security/SKILL.md",
@@ -158,7 +158,7 @@
     {
       "path": ".claude/skills/ngb-reporting/SKILL.md",
       "role": "file",
-      "sha256": "e0acd5046c7eec63fb7ecb05ac569e81488b97f88f7b5c8d8da2f1c3ace4dd52"
+      "sha256": "fca49eb0c608a2f71f6d1017483897e62ddb87ab86a955351fbb6c9967faa094"
     },
     {
       "path": ".claude/skills/ngb-security/SKILL.md",
@@ -473,7 +473,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentCatalogTests.cs",
       "role": "file",
-      "sha256": "a114a4d1f01d8236277ad9e82ddc162017b802d217fa31edbe340011e3b37ff6"
+      "sha256": "fd0300a1f0eb9b9d0622cd187fc292e0f8d438404b50f8e6ce4ec583acab3357"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentConditionHttpTests.cs",
@@ -558,12 +558,12 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs",
       "role": "file",
-      "sha256": "16bab7192b98c37ec0b43c23bbb7a2b7db634dd6949931bc2c0f4beb262e8e70"
+      "sha256": "cfa5cb495c40da7a53914308942cccb1789bdc8f3776c1dcdd5f8c9b1d9ca63a"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionRequests.cs",
       "role": "file",
-      "sha256": "da83410f5b00ffafc200d263a4383ce0e3d086be2e16d45bde5b06339a32219f"
+      "sha256": "6b86a4291c030cabc77a844d688aacb0592cf12eeaf7909978f6e64f6dfd7a5f"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionSourceTests.cs",
@@ -1778,7 +1778,7 @@
     {
       "path": "ai/vendor/references/reporting.md",
       "role": "file",
-      "sha256": "0c169ac933542f235d3e4dcf592717ed3591a879cbfedd3a78326ac819bb6255"
+      "sha256": "ffae0e6c7bbae90c3f9429102c293245e24af9f16bfdf3c7c8701c552f5c8113"
     },
     {
       "path": "ai/vendor/references/security.md",
@@ -1868,7 +1868,7 @@
     {
       "path": "ai/vendor/skills/ngb-reporting/SKILL.md",
       "role": "file",
-      "sha256": "8979ea8b0bdf50567377d87962e55240eb0ef09290b813e47bd64894c3ebe73b"
+      "sha256": "edef6e5f243ec490b946f6c28b102b74591272441a3f6ab14396549d8a657c88"
     },
     {
       "path": "ai/vendor/skills/ngb-security/SKILL.md",
