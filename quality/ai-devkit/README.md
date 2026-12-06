@@ -136,8 +136,11 @@ writes and shell network. Discovery retains its 300-second
 and 100,000-token limits. Generated root instructions specify root-relative paths
 and a focused installed-version query instead of dumping the ownership manifest.
 
-Development profiles restore exact dependencies before inference and provide an
-explicit offline build command. The Claude runner uses a short, private temporary
+Preparation runs `validate --profile build` on a copy of the starting application.
+Both development profiles restore dependencies before inference. The agent then
+builds the edited solution with `dotnet build --no-restore`. Repeating CLI build
+validation in the offline sandbox can stall while npm tries to reach the registry.
+The Claude runner uses a short, private temporary
 directory so its native Bash sandbox can compile the complete solution after the
 last edit. The profile denies local socket binding, which VSTest and Vitest need.
 Their test suites run independently after source review, together with the HTTP,
@@ -181,7 +184,9 @@ The command checks pinned Codex/Claude versions, subscription authentication and
 saved checkpoints. It runs all 24 client/context/task combinations, reviews generated
 source, executes independent acceptance and verifies the resulting evidence. The
 report is `certification/ai-kit/agents.json` inside the printed directory.
-The live-agent evaluation environment uses macOS arm64.
+On macOS arm64, the command runs the agent matrix under `caffeinate -i` to prevent
+idle system sleep while the attempt timers are running. The display can sleep,
+and macOS releases the assertion when the matrix process exits.
 
 You can launch certification with Node 26 on your PATH. The runner selects its
 pinned Node runtime for the certification process. Preflight looks for the exact

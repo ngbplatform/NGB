@@ -14,6 +14,22 @@ export function verifyFixtureBuild(bytes, sources) {
   assert.ok(report.checks.every(check => check.state === 'passed'), 'Fixture validation has incomplete or failed checks.')
 }
 
+export function developmentPrompt(task, application) {
+  const context = [
+    `The application root is ${application}.`,
+    'This offline editing profile overrides the verification commands in installed guidance.',
+    'The runner already verified the starting application with validate --profile build and restored the candidate dependencies.',
+    'Skip ngb.mjs validate (including --profile build), ngb.mjs test and package installation. These commands can require network access or Docker.',
+    'Use the supplied PATH, DOTNET_CLI_HOME, NUGET_PACKAGES and TMPDIR. You may inspect installed public packages in NUGET_PACKAGES.',
+    'After all source and test edits, build the complete solution from the application root.',
+    'dotnet build EquipmentInspection.slnx -c Release --no-restore -m:1 -nodeReuse:false -p:UseSharedCompilation=false',
+    'The sandbox blocks shell network, Docker and local sockets. Leave test execution to the independent runner after source review.',
+    'Keep installed guidance and existing build/dependency inputs unchanged.',
+    'Work without questions or human assistance.',
+  ]
+  return `${task.prompt}\n\n${context.join('\n')}`
+}
+
 export function requiresFrontendAcceptance(task) {
   return ['existing-document-change', 'permission-correction'].includes(task)
 }

@@ -11,7 +11,7 @@ import { applicationFiles, loadCandidate, managedPackageFiles } from '../../pack
 import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
-import { requiresFrontendAcceptance, verifyFixtureBuild } from './development-evidence.mjs'
+import { developmentPrompt, requiresFrontendAcceptance, verifyFixtureBuild } from './development-evidence.mjs'
 import { createAgentOutputRedactor, redactAgentOutput } from './agent-output.mjs'
 import { verifyClaudePersonalGuidance } from './agent-clients.mjs'
 
@@ -303,20 +303,7 @@ console.log('Native sandbox boundary and pinned toolchains passed.')
   if (preflightOnly) {
     report.status = 'preflight-passed-not-evaluated'
   } else {
-    const context = [
-      `Evaluation environment: the application root is ${application}.`,
-      'Exact public candidate dependencies are already restored.',
-      'Use the supplied PATH, DOTNET_CLI_HOME, NUGET_PACKAGES and TMPDIR; do not replace them.',
-      'After all source and test edits, build the complete EquipmentInspection.slnx with -c Release --no-restore -m:1 -nodeReuse:false -p:UseSharedCompilation=false.',
-      'Shell network and Docker are unavailable in this coding profile.',
-      'The editing sandbox denies local sockets required by test runners. Build the tests here and leave execution to independent acceptance.',
-      'The application CLI test profiles create fresh isolated environments and may restore packages or require Docker; they are not executable in this offline editing profile.',
-      'After source review, the independent runner executes the acceptance checks and authored tests applicable to this task.',
-      'You may inspect installed public package files in NUGET_PACKAGES.',
-      'Keep installed guidance and existing build/dependency inputs unchanged.',
-      'Work without questions or human assistance.',
-    ].join(' ')
-    const prompt = `${task.prompt}\n\n${context}`
+    const prompt = developmentPrompt(task, application)
     const args = ['--print', '--verbose', '--output-format', 'stream-json',
       '--max-turns', String(profile.maximumTurnsPerAttempt),
       '--max-budget-usd', String(profile.maximumEstimatedCostUsdPerAttempt),
@@ -390,7 +377,10 @@ console.log('Native sandbox boundary and pinned toolchains passed.')
     }
     await save(`${prefix}/attempt.json`, attempt)
     console.log(`Claude ${taskId}: ${attempt.state}.`)
-    if (attempt.state === 'failed') process.exitCode = 2
+    if (attempt.state === 'failed') {
+      report.failure = `${redactAgentOutput(attempt.failure).split('\n')[0]} See ${join(output, prefix, 'attempt.json')}`
+      process.exitCode = 2
+    }
   }
 } catch (error) {
   report.failure = error.message
