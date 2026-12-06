@@ -14,6 +14,7 @@ using NGB.Definitions.Documents.Actions;
 using NGB.Persistence.AuditLog;
 using NGB.Persistence.Security;
 using NGB.Persistence.UnitOfWork;
+using NGB.Runtime.Catalogs;
 using NGB.Runtime.Security;
 using NGB.Runtime.UnitOfWork;
 using Xunit;
@@ -101,6 +102,13 @@ internal sealed class InspectionHost(
         var origin = _app.Services.GetRequiredService<IServer>().Features
             .Get<IServerAddressesFeature>()!.Addresses.Single();
         _origin = new Uri(origin);
+    }
+
+    public async Task ValidateCatalogSchemaAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var validator = scope.ServiceProvider.GetRequiredService<ICatalogSchemaValidationService>();
+        await validator.ValidateAllAsync();
     }
 
     public object BrowserSettings => new

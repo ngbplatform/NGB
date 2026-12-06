@@ -10,7 +10,6 @@ using NGB.Persistence.Catalogs.Storage;
 using NGB.Persistence.Catalogs.Universal;
 using NGB.Persistence.UnitOfWork;
 using NGB.PostgreSql.Catalogs;
-using NGB.Runtime.Catalogs;
 using NGB.Tools.Exceptions;
 using Npgsql;
 using Xunit;
@@ -30,8 +29,7 @@ public sealed class CatalogPartsHierarchyTests
     {
         await using var host = CreateHost();
         await host.StartAsync();
-        await using var scope = host.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ICatalogSchemaValidationService>().ValidateAllAsync();
+        await host.ValidateCatalogSchemaAsync();
         if (username == "application-administrator")
         {
             await host.LinkUserAsync(username, true, InspectionHost.AdministratorRoleCode, "Application administrator");

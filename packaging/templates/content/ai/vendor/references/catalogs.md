@@ -30,9 +30,10 @@ Use PostgreSQL `text` for `ColumnType.String`, including fields with `MaxLength`
 The SDK schema validator rejects `varchar(n)` for that logical type. Use a
 `CHECK (char_length(column) <= limit)` for a database length limit and validate
 input through the application validator for HTTP 400. After migration and Setup,
-call `ICatalogSchemaValidationService.ValidateAllAsync()` in an application DI
-scope before CRUD tests; successful reads and writes alone do not prove schema
-compatibility. See [schema validation](persistence.md#typed-schema-validation-and-posted-document-guards).
+call `await host.ValidateCatalogSchemaAsync()` on the Equipment Inspection test
+host before exercising CRUD. It runs `ICatalogSchemaValidationService.ValidateAllAsync()`
+and awaits disposal of its DI scope. For other hosts, see
+[schema validation](persistence.md#typed-schema-validation-and-posted-document-guards).
 
 Distinguish the two public creation paths. `ICatalogService.CreateAsync` validates
 the request, creates a header through `ICatalogDraftService.CreateHeaderOnlyAsync`
