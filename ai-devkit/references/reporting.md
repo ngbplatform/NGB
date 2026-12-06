@@ -72,7 +72,9 @@ their original error classification.
 
 Use a distinct test identity for an ungranted reader, a display-name-only
 administrator and a registered application administrator. Link roles before each
-identity's first request. The example's `InspectionHost.LinkUserAsync` performs
+identity's first request. Select a seeded account or provision a custom username
+as described in the [test identity setup](testing.md#test-identities).
+The example's `InspectionHost.LinkUserAsync` performs
 initial repository setup; repeating it after a request does not implement the
 public role-change workflow or invalidate cached permissions. For intentional
 role changes, use the public security API as demonstrated by

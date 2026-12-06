@@ -515,12 +515,13 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
     {
         await using var host = new InspectionHost();
         await host.StartAsync();
-        await host.LinkUserAsync("application-administrator", true, InspectionHost.AdministratorRoleCode, "Renamed report administrators");
-        await host.LinkUserAsync("imitator", true, "example.report-observer", "Administrator");
-        using var admin = await host.CreateClientAsync("administrator");
-        using var applicationAdmin = await host.CreateClientAsync("application-administrator");
-        using var imitator = await host.CreateClientAsync("imitator");
-        using var reader = await host.CreateClientAsync("reader");
+        await host.LinkUserAsync(TestIdentity.Users.ApplicationAdministrator, true,
+            InspectionHost.AdministratorRoleCode, "Renamed report administrators");
+        await host.LinkUserAsync(TestIdentity.Users.Imitator, true, "example.report-observer", "Administrator");
+        using var admin = await host.CreateClientAsync(TestIdentity.Users.Administrator);
+        using var applicationAdmin = await host.CreateClientAsync(TestIdentity.Users.ApplicationAdministrator);
+        using var imitator = await host.CreateClientAsync(TestIdentity.Users.Imitator);
+        using var reader = await host.CreateClientAsync(TestIdentity.Users.Reader);
         using var anonymous = host.CreateAnonymousClient();
         var definitionPath = "/api/report-definitions/" + InspectionReports.Summary;
         var definition = await admin.GetFromJsonAsync<ReportDefinitionDto>(definitionPath, Json);
@@ -543,7 +544,7 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
 
         var linkedAdmin = await PostAsync<ReportExecutionResponseDto>(applicationAdmin, ExecutePath, Request());
         Assert.Empty(Groups(linkedAdmin.Sheet.Rows));
-        await host.DeactivateUserAsync("application-administrator");
+        await host.DeactivateUserAsync(TestIdentity.Users.ApplicationAdministrator);
         using var inactive = await applicationAdmin.PostAsJsonAsync(ExecutePath, Request());
         Assert.Equal(HttpStatusCode.Forbidden, inactive.StatusCode);
     }

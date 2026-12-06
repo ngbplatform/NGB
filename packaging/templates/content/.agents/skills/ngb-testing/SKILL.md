@@ -35,6 +35,9 @@ Reconcile registered documents and roles with named, executed acceptance scenari
    checks, and `test --profile unit|integration|e2e|all` for the needed execution.
 3. Define expected business/security outcomes independently of implementation.
    Use actual hosts/storage for persistence and permission claims.
+   For authenticated integration tests, check where the fixture provisions each
+   username before linking roles or creating a client. The Equipment Inspection
+   example exposes its seeded accounts in `TestIdentity.Users`.
    Compare JSON response values, including action replays, with semantic equality;
    serialized object property order is not an application contract.
    In browser bootstrap tests, call and await `startApplication` from

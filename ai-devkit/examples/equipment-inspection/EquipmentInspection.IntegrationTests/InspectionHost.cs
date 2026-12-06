@@ -132,6 +132,7 @@ internal sealed class InspectionHost(
     // testing role changes after an actor has already made an authenticated request.
     public async Task LinkUserAsync(string username, bool isActive, string roleCode, string roleName)
     {
+        var subject = _identity.Subject(username);
         await using var scope = _app!.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<IPlatformUserRepository>();
         var roles = scope.ServiceProvider.GetRequiredService<IPlatformRoleRepository>();
@@ -140,7 +141,7 @@ internal sealed class InspectionHost(
 
         await unitOfWork.ExecuteInUowTransactionAsync(async ct =>
         {
-            var user = await users.UpsertAsync(_identity.Subject(username), username + "@example.test",
+            var user = await users.UpsertAsync(subject, username + "@example.test",
                 username, isActive, ct);
             var role = await roles.GetByCodeAsync(roleCode, ct);
             if (role is null)
@@ -154,12 +155,13 @@ internal sealed class InspectionHost(
 
     public async Task DeactivateUserAsync(string username)
     {
+        var subject = _identity.Subject(username);
         await using var scope = _app!.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<IPlatformUserRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         await unitOfWork.ExecuteInUowTransactionAsync(async ct =>
         {
-            var user = await users.GetByAuthSubjectAsync(_identity.Subject(username), ct)
+            var user = await users.GetByAuthSubjectAsync(subject, ct)
                 ?? throw new InvalidOperationException("Link the test user before deactivation.");
             await users.SetActiveAsync(user.UserId, false, ct);
         });

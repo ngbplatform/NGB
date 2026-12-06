@@ -21,6 +21,15 @@ internal sealed class TestIdentity : IAsyncDisposable
 
     public const string ClientId = "ngb-test-client";
 
+    public static class Users
+    {
+        public const string Administrator = "administrator";
+        public const string ApplicationAdministrator = "application-administrator";
+        public const string Imitator = "imitator";
+        public const string InactiveAdministrator = "inactive-administrator";
+        public const string Reader = "reader";
+    }
+
     public string Password => _password;
 
     public IReadOnlyDictionary<string, string> AdministrationSettings => new Dictionary<string, string>
@@ -90,11 +99,11 @@ internal sealed class TestIdentity : IAsyncDisposable
             },
             users = new[]
             {
-                User("administrator", ["ngb-admin"]),
-                User("application-administrator", []),
-                User("imitator", []),
-                User("inactive-administrator", ["ngb-admin"]),
-                User("reader", []),
+                User(Users.Administrator, ["ngb-admin"]),
+                User(Users.ApplicationAdministrator, []),
+                User(Users.Imitator, []),
+                User(Users.InactiveAdministrator, ["ngb-admin"]),
+                User(Users.Reader, []),
                 new
                 {
                     username = "service-account-ngb-test-administration",
@@ -116,7 +125,17 @@ internal sealed class TestIdentity : IAsyncDisposable
         _created = true;
     }
 
-    public string Subject(string username) => _subjects[username];
+    public string Subject(string username)
+    {
+        if (_subjects.TryGetValue(username, out var subject))
+        {
+            return subject;
+        }
+
+        throw new InvalidOperationException(
+            $"The test realm has no seeded user '{username}'. Use a TestIdentity.Users name " +
+            "or include the username in additionalUsers when constructing TestIdentity.");
+    }
 
     public async Task<string> TokenAsync(string username)
     {

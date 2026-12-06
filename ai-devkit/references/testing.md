@@ -105,18 +105,6 @@ still checking values, missing members and array order. Keep explicit assertions
 for status, version and side effects. Do not require byte-for-byte response equality
 unless the public contract explicitly promises it.
 
-Create test identities and initial role links before their first request. To test
-changing an existing user's access, use the public user/role management API: it
-updates access versions as well as assignments. Direct repository setup does not
-reproduce that invalidation contract after permissions have been cached. Prefer
-separate fresh identities for independent positive/negative administrator cases,
-and keep role codes unique within the test database. Administrator behavior must
-still be based on registered codes, including after a display-name change.
-`InspectionHost.LinkUserAsync` is initial setup, not a role-change API. The
-report example uses different identities for a reader, a display-name-only
-administrator and a registered administrator, then verifies deactivation on the
-same administrator. Preserve that separation when adapting its tests.
-
 Keep negative HTTP cases individually identifiable through parameterized tests or
 an assertion message containing a synthetic case name. Derive expected statuses
 from the installed public behavior rather than assuming all invalid inputs map
@@ -145,3 +133,25 @@ Keep exact-match selectors and assert both the displayed numeric value and the
 saved API payload. If input is intermittent, retain the failing report and record
 the affected field's input events; a successful repetition alone does not identify
 the cause or turn the original failed candidate into a passing one.
+
+## Test identities
+
+Create test identities and initial role links before their first request. To test
+changing an existing user's access, use the public user/role management API: it
+updates access versions as well as assignments. Direct repository setup does not
+reproduce that invalidation contract after permissions have been cached. Prefer
+separate fresh identities for independent positive/negative administrator cases,
+and keep role codes unique within the test database. Administrator behavior must
+still be based on registered codes, including after a display-name change.
+
+In the Equipment Inspection example, the default host seeds the accounts listed in
+`TestIdentity.Users`. `Administrator` has the trusted Keycloak role. For the linked
+administrator case, pass `TestIdentity.Users.ApplicationAdministrator` to `InspectionHost.LinkUserAsync`
+with `InspectionHost.AdministratorRoleCode`. Use `Imitator` for a role with only the
+administrator display name and `Reader` for an ordinary caller. Pass the same
+username to `CreateClientAsync` and to any subsequent `DeactivateUserAsync` call.
+
+`LinkUserAsync` links an existing realm subject to a platform user and role. To
+use a custom username, construct `new TestIdentity(additionalUsers: [username])`,
+await `identity.StartAsync()`, then start `new InspectionHost(activeIdentity: identity)`.
+Dispose the host before the identity. `TestInfrastructureTests` exercises this setup.
