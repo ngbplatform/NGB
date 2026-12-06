@@ -47,6 +47,10 @@ An empty test discovery, omitted changed test file or failing authored test prev
 acceptance. Omitting this selection is useful for isolated oracle controls, but
 cannot satisfy the real development evaluation gate.
 
+The catalog and report tasks cover backend implementation and tests. Both prompts
+require the entire `web/` tree to be preserved. Review lists every added, removed
+or modified frontend file before running the backend checks.
+
 For document and permission tasks, `reviewedFrontendFiles` must list every changed
 TypeScript test source under `web/tests/`, in sorted order; use an empty array when
 none changed. Both tasks install the exact candidate UI package and execute the

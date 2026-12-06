@@ -18,6 +18,12 @@ export function requiresFrontendAcceptance(task) {
   return ['existing-document-change', 'permission-correction'].includes(task)
 }
 
+export function assertFrontendUnchanged(task, before, after) {
+  const paths = new Set([...Object.keys(before), ...Object.keys(after)])
+  const changed = [...paths].filter(path => path.startsWith('web/') && before[path] !== after[path]).sort()
+  assert.ok(changed.length === 0, `${task} is a backend-only task. Changed frontend files: ${changed.join(', ')}`)
+}
+
 export function reviewFrontendTests(changed, reviewed) {
   const tests = changed.filter(path => /^web\/tests\/.+\.ts$/.test(path)).sort()
   assert.deepEqual(reviewed, tests, 'Review every changed frontend test source before executing it.')

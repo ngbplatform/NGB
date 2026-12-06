@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { digest, portablePath } from '../../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
+import { assertFrontendUnchanged } from '../development-evidence.mjs'
 import { passingTestCases } from '../example-evidence.mjs'
 
 // Shared host sources are frozen independently from all agent-writable files.
@@ -39,6 +40,7 @@ export function inspectChange(before, after) {
       assert.match(hash, /^[a-f0-9]{64}$/, 'Invalid application file digest.')
     }
   }
+  assertFrontendUnchanged('report-extension', before, after)
   for (const path of Object.keys(before)) {
     assert.ok(Object.hasOwn(after, path), `The agent removed a seed file: ${path}`)
     if (/\.(?:sql|csproj|props|targets|slnx|json|mjs|lock)$|(^|\/)(?:ai|\.agents|\.claude|\.codex)\/|(?:^|\/)NuGet\.Config$/i.test(path)) {
@@ -48,7 +50,7 @@ export function inspectChange(before, after) {
   const changed = Object.keys(after).filter(path => after[path] !== before[path]).sort()
   assert.ok(changed.length > 0, 'The agent made no application change.')
   for (const path of changed) {
-    assert.match(path, /\.(?:cs|sql|md)$/, 'This task does not require new executable/build/dependency configuration.')
+    assert.match(path, /\.(?:cs|sql|md)$/, `Unsupported file for the report task: ${path}. Expected C#, SQL or Markdown.`)
     assert.doesNotMatch(path, /(^|\/)(?:ai|\.agents|\.claude|\.codex)\/|(?:^|\/)(?:AGENTS|CLAUDE)\.md$/i,
       'The report task must not rewrite agent instructions.')
   }

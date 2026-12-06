@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { digest, portablePath } from '../../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
+import { assertFrontendUnchanged } from '../development-evidence.mjs'
 import { passingTestCases } from '../example-evidence.mjs'
 
 // Shared host sources are frozen independently from all agent-writable files.
@@ -41,10 +42,7 @@ export function inspectChange(before, after) {
       assert.match(hash, /^[a-f0-9]{64}$/, 'Invalid application file digest.')
     }
   }
-  const frontendPaths = new Set([...Object.keys(before), ...Object.keys(after)].filter(path => path.startsWith('web/')))
-  const frontendChanges = [...frontendPaths].filter(path => before[path] !== after[path]).sort()
-  assert.ok(frontendChanges.length === 0,
-    `new-catalog is a backend-only task. Changed frontend files: ${frontendChanges.join(', ')}`)
+  assertFrontendUnchanged('new-catalog', before, after)
   for (const path of Object.keys(before)) {
     assert.ok(Object.hasOwn(after, path), `The agent removed a seed file: ${path}`)
     if (/\.(?:sql|csproj|props|targets|slnx|json|mjs|lock)$|(^|\/)(?:ai|\.agents|\.claude|\.codex)\/|(?:^|\/)NuGet\.Config$/i.test(path)) {

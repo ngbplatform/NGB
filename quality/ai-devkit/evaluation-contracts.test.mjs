@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
 import release from '../external-consumer/matrix.json' with { type: 'json' }
+import { requiresFrontendAcceptance } from './development-evidence.mjs'
 
 const matrix = JSON.parse(await readFile(new URL('./agent-evaluations.json', import.meta.url)))
 
@@ -23,6 +24,10 @@ for (const [id, fixture] of [['existing-document-change', 'document-change'], ['
     assert.equal(task.prompt, contract.prompt)
     assert.deepEqual(task.acceptance, contract.acceptance)
     assert.ok(Object.keys(contract.observableContract).length > 0)
+    if (id !== 'customized-kit-upgrade' && !requiresFrontendAcceptance(id)) {
+      assert.match(task.prompt, /backend-only/)
+      assert.match(task.prompt, /Keep the entire web\/ directory unchanged/)
+    }
   })
 }
 

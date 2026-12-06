@@ -312,7 +312,7 @@ console.log('Native sandbox boundary and pinned toolchains passed.')
       'Shell network and Docker are unavailable in this coding profile.',
       'VSTest requires a local listening socket. This editing sandbox denies that operation. Build the tests here and leave execution to independent acceptance.',
       'The application CLI test profiles create fresh isolated environments and may restore packages or require Docker; they are not executable in this offline editing profile.',
-      'Independent HTTP/provider/browser acceptance and the authored tests run after source review.',
+      'After source review, the independent runner executes the acceptance checks and authored tests applicable to this task.',
       'You may inspect installed public package files in NUGET_PACKAGES.',
       'Keep installed guidance and existing build/dependency inputs unchanged.',
       'Work without questions or human assistance.',
