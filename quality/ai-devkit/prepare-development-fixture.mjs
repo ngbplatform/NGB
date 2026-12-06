@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
@@ -11,6 +11,7 @@ import { validateInstalled } from '../../packaging/templates/content/infrastruct
 import { validateConfiguration } from '../../packaging/templates/content/infrastructure/ngb/project-data.mjs'
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
+import { verifyFixtureBuild } from './development-evidence.mjs'
 
 assert.equal(process.argv.length, 5,
   'Usage: node prepare-development-fixture.mjs <task> <sealed-candidate> <new-external-directory>')
@@ -130,28 +131,33 @@ const packageState = JSON.stringify({ schemaVersion: 1, version: candidate.versi
 }, null, 2) + '\n'
 await writeFile(join(application, '.ngb/packages.json'), packageState, { flag: 'wx', mode: 0o400 })
 const environment = executionEnvironment(join(root, 'preparation-home'))
-const invoke = async (name, tool, args) => {
-  const result = await runTool(tool, args, { cwd: application, env: environment,
+const invoke = async (name, tool, args, cwd = application) => {
+  const result = await runTool(tool, args, { cwd, env: environment,
     timeoutMs: 600000, maxBytes: 8 * 1024 * 1024 })
-  await writeFile(join(root, `${name}.log`), result.output, { flag: 'wx', mode: 0o600 })
-  assert.equal(result.state, 'passed', `Fixture preparation failed: ${name}.`)
+  const log = join(root, `${name}.log`)
+  await writeFile(log, result.output, { flag: 'wx', mode: 0o600 })
+  assert.equal(result.state, 'passed', `Fixture preparation failed: ${name}. See ${log}.`)
   return result.output
 }
 assert.equal((await invoke('dotnet-version', 'dotnet', ['--version'])).trim(), '10.0.401')
 await invoke('restore', 'dotnet', ['restore', 'EquipmentInspection.slnx', '--use-lock-file',
   '--configfile', 'NuGet.Local.Config', '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false'])
-const validationBytes = await invoke('validate', 'node', ['infrastructure/ngb.mjs', 'validate', '--format', 'json'])
-const validation = JSON.parse(validationBytes)
-assert.equal(validation.status, 'passed', 'The prepared application must pass installed CLI inspection before inference.')
-assert.ok(validation.checks.length > 0 && validation.checks.every(check => check.state === 'passed'))
 // Lockfiles are portable source inputs. Restore outputs contain absolute cache
 // and SDK paths and must be regenerated in the agent's own build environment.
 for (const project of configuration.projects) {
   await rm(join(application, dirname(project.path), 'obj'), { recursive: true, force: true })
 }
 await assertConsumerIsolation(application, repository)
+// The example builds embedded workbooks in an MSBuild target. Resolve its
+// project graph in a separate copy so the agent starts with source inputs only.
+const validationRoot = join(root, 'validation-application')
+await cp(application, validationRoot, { recursive: true })
+const validationBytes = await invoke('validate', 'node',
+  ['infrastructure/ngb.mjs', 'validate', '--profile', 'build', '--format', 'json'], validationRoot)
 const before = Object.fromEntries(Object.entries(await applicationFiles(application))
   .map(([path, bytes]) => [path, digest(bytes)]).sort(([left], [right]) => left.localeCompare(right, 'en')))
+verifyFixtureBuild(validationBytes, before)
+await rm(validationRoot, { recursive: true })
 const beforeBytes = JSON.stringify(before, null, 2) + '\n'
 await writeFile(join(root, 'before.json'), beforeBytes, { mode: 0o600, flag: 'wx' })
 await writeFile(join(root, 'task.json'), contractBytes, { mode: 0o600, flag: 'wx' })

@@ -11,7 +11,7 @@ import { applicationFiles, loadCandidate, managedPackageFiles } from '../../pack
 import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
-import { requiresFrontendAcceptance } from './development-evidence.mjs'
+import { requiresFrontendAcceptance, verifyFixtureBuild } from './development-evidence.mjs'
 import { createAgentOutputRedactor, redactAgentOutput } from './agent-output.mjs'
 import { verifyClaudePersonalGuidance } from './agent-clients.mjs'
 
@@ -47,6 +47,9 @@ const fixtureBytes = await readFile(join(fixture, 'fixture.json'))
 const prepared = JSON.parse(fixtureBytes)
 const beforeBytes = await readFile(join(fixture, 'before.json'))
 const before = JSON.parse(beforeBytes)
+const validationBytes = await readFile(join(fixture, 'validate.log'))
+assert.equal(digest(validationBytes), prepared.validationSha256, 'The fixture build report changed after preparation.')
+verifyFixtureBuild(validationBytes, before)
 assert.equal(prepared.task, taskId)
 assert.equal(prepared.candidateSha256, candidate.manifestSha256)
 assert.equal(prepared.matrixSha256, digest(matrixBytes))
@@ -210,6 +213,7 @@ try {
   await save('frozen/oracle.mjs', oracleBytes)
   await save('frozen/fixture.json', fixtureBytes)
   await save('frozen/before.json', beforeBytes)
+  await save('frozen/validation.json', validationBytes)
   for (const [path, bytes] of Object.entries(candidate.files).filter(([path]) => path.endsWith('.nupkg'))) {
     assert.equal(digest(await readFile(join(fixture, 'feed', basename(path)))), digest(bytes),
       'The prepared feed differs from the exact candidate.')
@@ -219,8 +223,6 @@ try {
   const properties = ['-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false']
   await invoke('restore', 'dotnet', ['restore', 'EquipmentInspection.slnx', '--locked-mode',
     '--configfile', 'NuGet.Local.Config', ...properties])
-  const validation = JSON.parse(await invoke('validate', 'node', ['infrastructure/ngb.mjs', 'validate', '--format', 'json']))
-  assert.equal(validation.status, 'passed', 'The initial CLI inspection must pass before inference.')
   if (requiresFrontendAcceptance(taskId)) {
     await invoke('frontend-cache', 'npm', ['cache', 'add', join(fixture, 'ui.tgz'), '--ignore-scripts'], join(application, 'web'))
     await invoke('frontend-install', 'npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], join(application, 'web'))

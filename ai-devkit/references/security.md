@@ -31,6 +31,14 @@ feature separately. For each UI action, assert the corresponding backend result.
 Changing a permission display name must not change access. Newly contributed
 permissions must be accessible to existing administrators without adding grants.
 
+`GET /api/security/me/access` represents the two administrator identities differently.
+For an active trusted Keycloak administrator, `CurrentAccessDto.IsBootstrapAdmin` is
+`true` and `Permissions` is empty. Before the identity is linked, `UserId` is
+`null`. For an active linked application administrator without the Keycloak admin
+role, `IsBootstrapAdmin` is `false` and `Permissions` includes the registered
+capabilities. To verify a capability for both identities, call the protected
+operation and assert its result. Use a limited identity to verify refusal.
+
 ## User and role administration
 
 Expose the existing `SecurityControllerBase` from an authorized application

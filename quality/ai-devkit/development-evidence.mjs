@@ -3,6 +3,17 @@ import { portablePath } from '../../packaging/templates/content/infrastructure/n
 import { browserTestCounts, frontendCoverage, frontendTestCounts } from '../../packaging/templates/content/infrastructure/ngb/evidence.mjs'
 import { passingBrowserCases } from './example-evidence.mjs'
 
+export function verifyFixtureBuild(bytes, sources) {
+  const report = JSON.parse(bytes)
+  assert.equal(report.command, 'validate')
+  assert.equal(report.status, 'passed', 'The fixture must pass installed CLI build validation before inference.')
+  assert.deepEqual(report.sourceInputs, sources, 'The build report must cover the exact initial application sources.')
+  for (const id of ['architecture.declarations', 'build.contracts', 'execution.inputs']) {
+    assert.equal(report.checks.find(check => check.id === id)?.state, 'passed', `Missing successful fixture check: ${id}.`)
+  }
+  assert.ok(report.checks.every(check => check.state === 'passed'), 'Fixture validation has incomplete or failed checks.')
+}
+
 export function requiresFrontendAcceptance(task) {
   return ['existing-document-change', 'permission-correction'].includes(task)
 }

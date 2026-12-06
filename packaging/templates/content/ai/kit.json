@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.5.0"
   },
-  "payloadSha256": "2135103d6fbdedaef2abf81e2f515116d913cbb53b6ece2c5daf810cdf59e869",
+  "payloadSha256": "16e22dafef32566db6db6c51bcb57dd587852defa90e0e7db3fda1f5d812c278",
   "capabilitySha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b",
   "files": [
     {
@@ -83,7 +83,7 @@
     {
       "path": ".agents/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "0e3920eb7b3959ba327333b2ed5aa94bd88a8535629c2ecb53631da480795786"
+      "sha256": "bb04393252e25ad541e5c75fa618e663450d09f09e827e58eadd274fb59d1a1f"
     },
     {
       "path": ".agents/skills/ngb-testing/SKILL.md",
@@ -163,7 +163,7 @@
     {
       "path": ".claude/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "0e3920eb7b3959ba327333b2ed5aa94bd88a8535629c2ecb53631da480795786"
+      "sha256": "bb04393252e25ad541e5c75fa618e663450d09f09e827e58eadd274fb59d1a1f"
     },
     {
       "path": ".claude/skills/ngb-testing/SKILL.md",
@@ -518,7 +518,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionAuthorizationTests.cs",
       "role": "file",
-      "sha256": "de4ed973beda458ea65ca4a2d7648c5d868b826cdfcd3c8c4514e4a7ab96387f"
+      "sha256": "b16a49e97126d94c818b6267fb995bcc4f968a030eb2fc486d96d07ee8591e61"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionCompositionTests.cs",
@@ -1778,7 +1778,7 @@
     {
       "path": "ai/vendor/references/security.md",
       "role": "file",
-      "sha256": "e7747866e387c07bdabcffee3fefd1d79d54c2afd6231dfb62a990545a41efff"
+      "sha256": "66aa16771b45a66b597cf6556b7db47de7978c35fe124593847b724018a51366"
     },
     {
       "path": "ai/vendor/references/server-acceptance.md",
@@ -1868,7 +1868,7 @@
     {
       "path": "ai/vendor/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "e6d8d3acffa0f4578ad355e5d587f23390fc427d07b269f7f2e1d00ae1eb95a6"
+      "sha256": "07f338993bf5c688c2cc8e61d0c052d9b4aa1254cc0751a8e8c943299fd3e3d3"
     },
     {
       "path": "ai/vendor/skills/ngb-testing/SKILL.md",

@@ -1,6 +1,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { frontendUnitFailure, requiresFrontendAcceptance, reviewFrontendTests, verifyAuthoredFrontend } from './development-evidence.mjs'
+import { frontendUnitFailure, requiresFrontendAcceptance, reviewFrontendTests, verifyAuthoredFrontend, verifyFixtureBuild } from './development-evidence.mjs'
+
+test('fixture validation requires resolved build checks for the same source inventory', () => {
+  const sources = { 'Example.csproj': 'project-hash' }
+  const checks = ['architecture.declarations', 'build.contracts', 'execution.inputs']
+    .map(id => ({ id, state: 'passed' }))
+  const report = { command: 'validate', status: 'passed', checks, sourceInputs: sources }
+  verifyFixtureBuild(JSON.stringify(report), sources)
+  for (const change of [
+    { status: 'failed' },
+    { sourceInputs: { 'Example.csproj': 'different-hash' } },
+    { checks: checks.filter(check => check.id !== 'build.contracts') },
+    { checks: [...checks, { id: 'build.frontend', state: 'not-run' }] },
+  ]) {
+    assert.throws(() => verifyFixtureBuild(JSON.stringify({ ...report, ...change }), sources))
+  }
+})
 
 test('frontend failures identify the failed assertions without dumping an entire JSON report', () => {
   assert.equal(frontendUnitFailure(null), null)

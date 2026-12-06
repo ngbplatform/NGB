@@ -19,6 +19,8 @@ Kit responsibility, not a required addition to the business specification. Follo
    Keep inactive-user and feature checks independent of administrator capability.
 4. Test anonymous, limited user, active linked administrator, trusted `ngb-admin`
    without a platform record, inactive user and disabled feature where applicable.
+   Exercise the protected operation for both administrator identities. An active
+   bootstrap administrator has `IsBootstrapAdmin = true` and an empty `Permissions` list.
 5. Run `node infrastructure/ngb.mjs test --profile integration` and
    `node infrastructure/ngb.mjs test --profile e2e` against disposable identity/storage.
 

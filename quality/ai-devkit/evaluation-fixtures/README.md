@@ -17,6 +17,9 @@ guidance, both agent adapters and CLI. The report seed adds its already implemen
 category prerequisite. The permission seed introduces two declared application
 configuration mistakes. Their hash-bound overlays are applied before capturing
 the trusted initial inventory. Neither fixture depends on a previous agent attempt.
+Preparation runs the installed CLI's build validation in a separate copy of the
+application. This resolves the MSBuild target that embeds the workbook fixtures.
+Both clients verify the build report against the initial source inventory before inference.
 The resulting directory contains `application/`, a candidate NuGet feed, UI archive,
 task contract and input receipt. Preparation alone does not invoke an agent.
 
