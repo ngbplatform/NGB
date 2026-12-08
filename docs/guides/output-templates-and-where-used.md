@@ -2,6 +2,8 @@
 
 Document **Print** and report **Download** use the XLSX layout registered by the owning module. Types without a registered layout use the universal print preview or XLSX export. **Where used** shows which saved records refer directly to the open record.
 
+<YouTubeVideo video-id="h72VRim9lnQ" title="Output Templates &amp; Reference Explorer" />
+
 ## Add a document print template
 
 For an application document called `shop.delivery`, create a workbook with one worksheet called `Delivery`. Enter the following cells. The example assumes the owning document metadata declares a part named `lines` with a decimal `quantity` column.
