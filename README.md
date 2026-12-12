@@ -58,7 +58,11 @@ Open the generated `FieldService` folder in your coding agent. It contains a
 working API, a Vue frontend with sign-in, and Kit guidance and examples matched
 to the installed SDK.
 
-[![Watch From Business Requirements to a Real App on YouTube](https://i.ytimg.com/vi/fEMJHnQRSz8/hqdefault.jpg)](https://youtu.be/fEMJHnQRSz8)
+### Video demonstration
+
+[![From Business Requirements to a Real App — NGB AI Development Kit](https://img.youtube.com/vi/fEMJHnQRSz8/maxresdefault.jpg)](https://youtu.be/fEMJHnQRSz8)
+
+[Watch the full demonstration on YouTube](https://youtu.be/fEMJHnQRSz8).
 
 ---
 
