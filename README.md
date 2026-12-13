@@ -33,11 +33,10 @@
 
 ---
 
-NGB helps .NET teams build business applications such as inventory systems,
-billing tools, and industry-specific software. For example, posting a sales
-invoice in Trade reduces stock at the selected warehouse. You can see the
-change in **Inventory Balances**, inspect the invoice's movements, and print
-the invoice from the same application.
+NGB provides a reusable foundation for building business applications across
+industries. Developers define business documents, workflows, and domain-specific
+rules, while the platform handles data persistence, transaction processing,
+audit history, reporting, security, and user interfaces.
 
 <details>
 <summary>Table of contents</summary>
