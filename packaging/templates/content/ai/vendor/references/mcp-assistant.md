@@ -1,6 +1,6 @@
 # Runtime MCP and AI Assistant integration
 
-Target: NGB 3.4.0, preserving the read-only runtime MCP contract introduced in 3.3.
+Target: NGB 3.5.0, preserving the read-only runtime MCP contract introduced in 3.3.
 Use [MCP](contracts/NGB.Platform.Mcp.json),
 [MCP hosting](contracts/NGB.Platform.Mcp.AspNetCore.json),
 [Assistant](contracts/NGB.Platform.AiAssistant.json) and
@@ -124,7 +124,7 @@ marking notifications read. Its DTO omits executable targets and primary actions
 These reads do not perform a lifecycle transition or a work-item command.
 
 The built-in General Journal Entry supports discovery, metadata, list, detail
-and compatibility `fetch` in 3.4.0. Metadata inspection does not require the
+and compatibility `fetch` in 3.5.0. Metadata inspection does not require the
 storage descriptor used by generic document CRUD. Detail reads reuse the existing
 `IAuthorizedGeneralJournalEntryReadService` and its current-user permission checks.
 No journal storage fields or lifecycle paths are added. See

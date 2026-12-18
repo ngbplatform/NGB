@@ -131,6 +131,17 @@ try {
       }
     }
     assert.ok(testProjects.length >= 2, 'An independent example requires unit and actual-provider integration suites.')
+    if (name === 'equipment-inspection') {
+      const assembly = 'EquipmentInspection.IntegrationTests'
+      const published = join(root, '.ngb/published-templates')
+      await invoke(`${name}.publish-templates`, ['publish', `${assembly}/${assembly}.csproj`,
+        '--no-build', '--no-restore', '-c', 'Release', '-p:IsPublishable=true', '--output', published], root)
+      const results = join(root, '.ngb/published-template-results')
+      await invoke(`${name}.test-published-templates`, ['vstest', join(published, `${assembly}.dll`),
+        `--TestCaseFilter:FullyQualifiedName~${assembly}.OutputTemplateTests.`,
+        '--Logger:trx;LogFileName=templates.trx', `--ResultsDirectory:${results}`], root)
+      result.publishedTemplates = await save(`${name}/published-templates.trx`, await readFile(join(results, 'templates.trx')))
+    }
     const settings = join(root, 'coverage.runsettings')
     await writeFile(settings, `<RunSettings><RunConfiguration><TreatNoTestsAsError>true</TreatNoTestsAsError></RunConfiguration>
 <xUnit><FailSkips>true</FailSkips></xUnit>

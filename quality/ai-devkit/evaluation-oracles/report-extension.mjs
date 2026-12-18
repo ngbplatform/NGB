@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { digest, portablePath } from '../../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
+import { assertFrontendUnchanged } from '../development-evidence.mjs'
 import { passingTestCases } from '../example-evidence.mjs'
 
 // Shared host sources are frozen independently from all agent-writable files.
 export const harnessSha256 = {
-  'AgentAcceptance.csproj': '278434490d506d1be70eab74a6944d4a1614ea51661e00bc8ca5140e4be42c6d',
+  'AgentAcceptance.csproj': 'c72685779fe388901ea244fdf90450aae3a397851ef952ca8b1b0529e685718f',
   'Controllers.cs': '81ce3d09eeae2a1db236373792ce45afd49e43e8aa02aa80b4ea26ed977cf7b9',
   'ReportAcceptance.cs': 'c10fb2e382200a2e194e3932df00a0f2908f56e5178c2508d228afbb18920fe3',
   'InspectionHost.cs': '308d11ba72002e3fe2e48a916a017f8276bdc20369ed06342ca4081481043929',
@@ -39,6 +40,7 @@ export function inspectChange(before, after) {
       assert.match(hash, /^[a-f0-9]{64}$/, 'Invalid application file digest.')
     }
   }
+  assertFrontendUnchanged('report-extension', before, after)
   for (const path of Object.keys(before)) {
     assert.ok(Object.hasOwn(after, path), `The agent removed a seed file: ${path}`)
     if (/\.(?:sql|csproj|props|targets|slnx|json|mjs|lock)$|(^|\/)(?:ai|\.agents|\.claude|\.codex)\/|(?:^|\/)NuGet\.Config$/i.test(path)) {
@@ -48,7 +50,7 @@ export function inspectChange(before, after) {
   const changed = Object.keys(after).filter(path => after[path] !== before[path]).sort()
   assert.ok(changed.length > 0, 'The agent made no application change.')
   for (const path of changed) {
-    assert.match(path, /\.(?:cs|sql|md)$/, 'This task does not require new executable/build/dependency configuration.')
+    assert.match(path, /\.(?:cs|sql|md)$/, `Unsupported file for the report task: ${path}. Expected C#, SQL or Markdown.`)
     assert.doesNotMatch(path, /(^|\/)(?:ai|\.agents|\.claude|\.codex)\/|(?:^|\/)(?:AGENTS|CLAUDE)\.md$/i,
       'The report task must not rewrite agent instructions.')
   }

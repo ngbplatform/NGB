@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { blockEnd, blockStart, digest, resolveConflicts } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
-import { materializeInitialKitUpgrade, planInitialKitUpgrade, toolingBaseline } from '../../packaging/templates/content/infrastructure/ngb/upgrade-plan.mjs'
+import { materializeInitialKitUpgrade, planInitialKitUpgrade, planInstalledKitUpgrade, toolingBaseline } from '../../packaging/templates/content/infrastructure/ngb/upgrade-plan.mjs'
 
 const baseline = JSON.parse(await readFile(new URL('../../ai-devkit/baselines/cli-3.3.0.json', import.meta.url), 'utf8'))
 
@@ -89,4 +89,32 @@ test('source integrity, tooling ownership and transition identity fail closed', 
     change(value)
     assert.throws(() => planInitialKitUpgrade(value))
   }
+})
+
+test('3.4.0 to 3.5.0 updates the installed Kit and compares custom files against their published bases', () => {
+  const previous = input()
+  const original = planInitialKitUpgrade(previous)
+  const local = { ...previous.current, ...materializeInitialKitUpgrade(original, previous.current) }
+  const payloadPath = 'infrastructure/ngb/kit-payload.json'
+  const previousTooling = { ...previous.tooling, [payloadPath]: JSON.stringify(previous.incoming) }
+  const incoming = structuredClone(previous.incoming)
+  incoming.version = incoming.source.version = '3.5.0'
+  incoming.files[1].content = 'Updated instructions for output templates.\n'
+  incoming.files[1].sha256 = digest(incoming.files[1].content)
+  const tooling = { ...previousTooling, [payloadPath]: JSON.stringify(incoming) }
+  const retiredTool = 'infrastructure/ngb/retired-helper.mjs'
+  previousTooling[retiredTool] = 'export const version = 1\n'
+  const current = { ...local, [payloadPath]: previousTooling[payloadPath], [retiredTool]: previousTooling[retiredTool] }
+  const options = { previousTooling, incoming, current, tooling, artifactIdentity: 'b'.repeat(64) }
+  const changes = materializeInitialKitUpgrade(planInstalledKitUpgrade(options), current)
+  assert.equal(changes[retiredTool], null)
+  assert.equal(JSON.parse(changes['ai/kit.json']).version, '3.5.0')
+  assert.equal(changes['ai/vendor/instructions.md'], incoming.files[1].content)
+  assert.equal(changes['AGENTS.md'], undefined)
+
+  const custom = { ...current, 'ai/vendor/instructions.md': 'Owner customization\n' }
+  const conflict = planInstalledKitUpgrade({ ...options, current: custom })
+  assert.equal(conflict.entries.find(entry => entry.path === 'ai/vendor/instructions.md').state, 'conflict')
+  assert.throws(() => materializeInitialKitUpgrade(conflict, custom), /unresolved conflicts/)
+  assert.throws(() => planInstalledKitUpgrade({ ...options, current: { ...current, 'ai/kit.json': null } }), /manifest/)
 })

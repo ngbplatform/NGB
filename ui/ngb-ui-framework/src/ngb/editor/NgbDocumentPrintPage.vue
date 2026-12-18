@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import NgbIcon from '../primitives/NgbIcon.vue';
@@ -23,6 +23,8 @@ import { getConfiguredNgbEditor, resolveNgbEditorPrintBehavior } from './config'
 import { resolveDocumentReopenTarget } from './documentNavigation';
 import { documentStatusLabel, normalizeDocumentStatusValue } from './documentStatus';
 import type { DocumentRecord } from './types';
+import { prepareDocumentPrint, type DocumentPrintPreview } from './documentPrint';
+import NgbTemplatePrintSheet from './NgbTemplatePrintSheet.vue';
 
 type PrintableFieldCell = {
   key: string;
@@ -58,7 +60,10 @@ const loading = ref(false);
 const error = ref<string | null>(null);
 const metadata = ref<DocumentTypeMetadata | null>(null);
 const documentRecord = ref<DocumentRecord | null>(null);
+const preview = ref<DocumentPrintPreview | null>(null);
 const autoPrintTriggered = ref(false);
+const printShell = ref<HTMLElement | null>(null);
+const printReady = ref(false);
 const printedAt = ref(new Date());
 let loadSequence = 0;
 let loadController: AbortController | null = null;
@@ -86,6 +91,7 @@ async function goBack(): Promise<void> {
 }
 
 const sheetTitle = computed(() => {
+  if (preview.value?.title) return preview.value.title;
   const display = String(documentRecord.value?.display ?? '').trim();
   if (display && display !== documentRecord.value?.id) return display;
 
@@ -204,14 +210,29 @@ watch(
 );
 
 watch(
-  () => [loading.value, error.value, autoPrintRequested.value, metadata.value?.documentType, documentRecord.value?.id] as const,
+  () => [loading.value, error.value, documentRecord.value, preview.value] as const,
   async () => {
-    if (!autoPrintRequested.value || autoPrintTriggered.value || loading.value || error.value || !metadata.value || !documentRecord.value) return;
-    autoPrintTriggered.value = true;
-    await nextTick();
-    window.setTimeout(() => {
-      window.print();
-    }, 120);
+    printReady.value = false;
+    if (loading.value || error.value || (!documentRecord.value && !preview.value?.sheet)) return;
+
+    const sequence = loadSequence;
+    try {
+      const images = Array.from(printShell.value!.querySelectorAll('img'));
+      await Promise.all([document.fonts.ready, ...images.map(image => image.decode())]);
+      if (sequence === loadSequence) printReady.value = true;
+    } catch {
+      if (sequence === loadSequence) error.value = 'Could not load the printable image.';
+    }
+  },
+  { flush: 'post' },
+);
+
+watch(
+  () => [printReady.value, autoPrintRequested.value, autoPrintTriggered.value] as const,
+  ([ready, requested, printed], _previous, onCleanup) => {
+    if (!ready || !requested || printed) return;
+    const timer = window.setTimeout(triggerPrint, 120);
+    onCleanup(() => window.clearTimeout(timer));
   },
 );
 
@@ -232,15 +253,22 @@ async function load() {
   error.value = null;
 
   try {
-    const [nextMetadata, nextDocument] = await Promise.all([
-      metadataStore.ensureDocumentType(requestedDocumentType),
-      editorConfig.loadDocumentById(requestedDocumentType, requestedDocumentId, { signal: controller.signal }),
-    ]);
+    const nextMetadata = await metadataStore.ensureDocumentType(requestedDocumentType);
+    if (sequence !== loadSequence) return;
+    if (nextMetadata.capabilities?.canPrint === false) throw new Error('You do not have permission to print this document.');
+
+    const result = nextMetadata.hasPrintTemplate
+      ? await prepareDocumentPrint(requestedDocumentType, requestedDocumentId, controller.signal)
+      : null;
+    const nextDocument = result ? result.document : await editorConfig.loadDocumentById(
+      requestedDocumentType, requestedDocumentId, { signal: controller.signal },
+    );
 
     if (sequence !== loadSequence) return;
     metadata.value = nextMetadata;
+    preview.value = result;
     documentRecord.value = nextDocument;
-    await prefetchLookupLabels(nextMetadata, nextDocument);
+    if (nextDocument) await prefetchLookupLabels(nextMetadata, nextDocument);
   } catch (cause) {
     if (sequence !== loadSequence) return;
     error.value = toErrorMessage(cause, 'Failed to load the print preview.');
@@ -251,6 +279,7 @@ async function load() {
 }
 
 function triggerPrint() {
+  autoPrintTriggered.value = true;
   window.print();
 }
 
@@ -380,13 +409,13 @@ async function prefetchLookupLabels(meta: DocumentTypeMetadata, doc: DocumentRec
 
       <div class="document-print-toolbar-title">Print preview</div>
 
-      <button class="document-print-toolbar-button" :disabled="loading || !!error" @click="triggerPrint">
+      <button class="document-print-toolbar-button" :disabled="!printReady || loading || !!error" @click="triggerPrint">
         <NgbIcon name="printer" :size="16" />
         <span>Print</span>
       </button>
     </div>
 
-    <main class="document-print-shell">
+    <main ref="printShell" class="document-print-shell">
       <div v-if="error" class="document-print-error">
         {{ error }}
       </div>
@@ -394,6 +423,8 @@ async function prefetchLookupLabels(meta: DocumentTypeMetadata, doc: DocumentRec
       <div v-else-if="loading" class="document-print-loading">
         Loading print preview...
       </div>
+
+      <NgbTemplatePrintSheet v-else-if="preview?.sheet" :sheet="preview.sheet" :title="sheetTitle" />
 
       <article v-else class="document-print-sheet">
         <header class="document-print-header">

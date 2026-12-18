@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, type Page } from '@playwright/test'
 import { test } from './browser'
 import { acceptanceProbe } from './acceptance'
+import { completeInspectionPayload } from './inspection-post'
 
 test.use({ timezoneId: 'America/New_York' })
 
@@ -29,9 +30,7 @@ async function seed(page: Page) {
   const code = `EQ-${randomUUID().slice(0, 8)}`
   const equipment = await send('/api/catalogs/example.equipment', { fields: { display: name, equipment_code: code } })
   const inspect = async (result: string) => {
-    const document = await send('/api/documents/example.inspection', {
-      fields: { equipment_id: equipment.id, result },
-    })
+    const document = await send('/api/documents/example.inspection', completeInspectionPayload(equipment.id, result))
     const path = `/api/documents/example.inspection/${document.id}`
     const state = await (await page.request.get(`${session.origin}${path}/editor-state`, { headers: session.headers })).json()
     await send(`${path}/actions/post`, { expectedVersion: state.documentVersion })
@@ -48,6 +47,41 @@ async function search(page: Page, value: string) {
   await input.fill(value)
   return page.getByRole('dialog')
 }
+
+test('a catalog drawer shows the selected record name and runs its standard actions', async ({ page, context }) => {
+  const { origin, headers } = await signIn(page)
+  const path = '/catalogs/example.equipment'
+  const name = `Workshop bench ${randomUUID()}`
+  const created = await page.request.post(`${origin}/api${path}`, {
+    headers,
+    data: { fields: { display: name } },
+  })
+  expect(created.ok(), await created.text()).toBe(true)
+  const { id } = await created.json()
+
+  await page.goto(`${origin}${path}?search=${encodeURIComponent(name)}`)
+  await page.getByText(name, { exact: true }).click()
+  const header = page.getByTestId('drawer-header')
+  await expect(header.getByRole('heading', { name: 'Equipment', exact: true })).toBeVisible()
+  await expect(header.getByText(name, { exact: true })).toBeVisible()
+
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+  await header.getByRole('button', { name: 'Share link', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`${origin}${path}?panel=edit&id=${id}`)
+
+  await header.getByRole('button', { name: 'Audit log', exact: true }).click()
+  const audit = page.getByRole('dialog', { name: 'Audit Log', exact: true })
+  await expect(audit.getByRole('cell', { name, exact: true })).toBeVisible()
+  await audit.getByRole('button', { name: 'Close', exact: true }).click()
+
+  await header.getByRole('button', { name: 'Mark for deletion', exact: true }).click()
+  const confirmation = page.getByRole('dialog', { name: 'Mark for deletion?', exact: true })
+  await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
+
+  await header.getByRole('button', { name: 'Open full page', exact: true }).click()
+  await expect(page).toHaveURL(url => url.pathname === `${path}/${id}`)
+  await expect(page.getByRole('textbox', { name: 'Equipment name', exact: true })).toHaveValue(name)
+})
 
 for (const mode of ['page', 'drawer'] as const) {
   test(`Print from the ${mode} opens a separate clean preview and preserves the working draft`, async ({ page }, info) => {
@@ -196,7 +230,7 @@ test('Document Flow shows both derivations and opens the original document from 
   const original = data.document.id
   const child = (await action(original, 'example.reinspect')).createdDocument.id
   const saved = await page.request.put(`${data.origin}${path}/${child}`, {
-    headers: data.headers, data: { fields: { equipment_id: data.equipment.id, result: 'Second check' } },
+    headers: data.headers, data: completeInspectionPayload(data.equipment.id, 'Second check'),
   })
   expect(saved.ok()).toBe(true)
   await action(child, 'post')
@@ -216,7 +250,7 @@ test('filtered report reconciles to its seeded records and excludes a second gro
   const proof = await acceptanceProbe(page, info)
   const data = await seed(page)
   const unrelated = await data.send('/api/catalogs/example.equipment', { fields: { display: 'Other group' } })
-  const other = await data.send('/api/documents/example.inspection', { fields: { equipment_id: unrelated.id, result: 'Other check' } })
+  const other = await data.send('/api/documents/example.inspection', completeInspectionPayload(unrelated.id, 'Other check'))
   const path = `/api/documents/example.inspection/${other.id}`
   const state = await page.request.get(`${data.origin}${path}/editor-state`, { headers: data.headers })
   await data.send(`${path}/actions/post`, { expectedVersion: (await state.json()).documentVersion })
@@ -295,9 +329,7 @@ test('a source selected on a manual draft creates, replaces and clears its visib
 test('two posting requests for one version commit a single change visible on reopening', async ({ page }, info) => {
   const proof = await acceptanceProbe(page, info)
   const data = await seed(page)
-  const draft = await data.send('/api/documents/example.inspection', {
-    fields: { equipment_id: data.equipment.id, result: 'Concurrent check' },
-  })
+  const draft = await data.send('/api/documents/example.inspection', completeInspectionPayload(data.equipment.id, 'Concurrent check'))
   const path = `/documents/example.inspection/${draft.id}`
   const state = () => page.request.get(`${data.origin}/api${path}/editor-state`, { headers: data.headers })
   const version = (await (await state()).json()).documentVersion
@@ -319,9 +351,7 @@ test('two posting requests for one version commit a single change visible on reo
 test('replaying a posting preserves its execution and rejects a changed request', async ({ page }, info) => {
   const proof = await acceptanceProbe(page, info)
   const data = await seed(page)
-  const draft = await data.send('/api/documents/example.inspection', {
-    fields: { equipment_id: data.equipment.id, result: 'Repeatable check' },
-  })
+  const draft = await data.send('/api/documents/example.inspection', completeInspectionPayload(data.equipment.id, 'Repeatable check'))
   const path = `/api/documents/example.inspection/${draft.id}`
   const editor = () => page.request.get(`${data.origin}${path}/editor-state`, { headers: data.headers })
   const version = (await (await editor()).json()).documentVersion

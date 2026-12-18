@@ -184,7 +184,10 @@ async function build(version) {
   run('dotnet', ['restore', `${project}.slnx`, '--configfile', 'NuGet.Config', '--packages', cache,
     ...(version === sourceVersion || (!extension && !upgrade) ? ['--locked-mode'] : ['--force-evaluate']), '--verbosity', 'minimal'], application,
     { NUGET_HTTP_CACHE_PATH: downloads.nugetHttp })
-  run('dotnet', ['build', `${project}.slnx`, '--no-restore', '-c', 'Release', '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false', '--verbosity', 'minimal'])
+  // A local candidate can share its source commit timestamp and DLL size with the previous package.
+  // Rebuild the upgraded hosts so the SDK copies every dependency from the target restore.
+  const rebuild = upgrade && version === targetVersion ? ['--no-incremental'] : []
+  run('dotnet', ['build', `${project}.slnx`, '--no-restore', ...rebuild, '-c', 'Release', '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false', '--verbosity', 'minimal'])
   const npmCache = downloads.npm
   if (version === targetVersion && !registryOnly) run('npm', ['cache', 'add', join(feed, `ngbplatform-ui-${targetVersion}.tgz`), '--cache', npmCache])
   run('npm', ['ci', '--workspaces=false', '--cache', npmCache, '--registry', 'https://registry.npmjs.org'], join(application, 'web'))

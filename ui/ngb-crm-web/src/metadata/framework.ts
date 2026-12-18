@@ -11,6 +11,8 @@ import {
   type MetadataFormBehavior,
 } from '@ngbplatform/ui'
 
+import { catalogCollectionTitle, documentCollectionTitle } from '../utils/entityCollectionTitles'
+
 import { getCRMLookupHint } from '../lookup/hints'
 import { findDisplayField, isFieldHidden, isFieldReadonly } from './formBehavior'
 
@@ -62,6 +64,8 @@ export const crmMetadataFormBehavior: MetadataFormBehavior = {
 
 export function createCRMMetadataConfig(): MetadataFrameworkConfig {
   return {
+    catalogCollectionTitle,
+    documentCollectionTitle,
     loadCatalogTypeMetadata: async (catalogType) => normalizeCRMCatalogMetadata(await getCatalogTypeMetadata(catalogType)),
     loadDocumentTypeMetadata: getDocumentTypeMetadata,
     formBehavior: crmMetadataFormBehavior,

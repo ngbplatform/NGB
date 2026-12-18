@@ -54,6 +54,25 @@ public sealed class ReportStreamingExport_P0Tests
         var workbook = XDocument.Load(workbookStream);
         workbook.Descendants(ns + "sheet").Should().HaveCount(3);
         workbook.Descendants(ns + "sheet").Select(s => s.Attribute("name")!.Value).Should().OnlyHaveUniqueItems().And.OnlyContain(n => n.Length <= 31);
+        using var propertiesStream = archive.GetEntry("docProps/app.xml")!.Open();
+        var properties = XElement.Load(propertiesStream);
+        var titles = properties.Element(properties.Name.Namespace + "TitlesOfParts")!.Elements().Single();
+        Assert.Equal(3, (int)titles.Attribute("size")!);
+        Assert.Equal(workbook.Descendants(ns + "sheet").Select(sheet => (string)sheet.Attribute("name")!),
+            titles.Elements().Select(title => title.Value));
+        using var relationshipsStream = archive.GetEntry("xl/_rels/workbook.xml.rels")!.Open();
+        var targets = XElement.Load(relationshipsStream).Elements()
+            .ToDictionary(link => (string)link.Attribute("Id")!, link => (string)link.Attribute("Target")!);
+        using var contentTypesStream = archive.GetEntry("[Content_Types].xml")!.Open();
+        var overrides = XElement.Load(contentTypesStream).Elements().Attributes("PartName").Select(name => name.Value).ToHashSet();
+        XNamespace relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+        foreach (var sheet in workbook.Descendants(ns + "sheet"))
+        {
+            var path = "xl/" + targets[(string)sheet.Attribute(relationships + "id")!];
+            Assert.NotNull(archive.GetEntry(path));
+            Assert.Contains("/" + path, overrides);
+        }
+
         var amounts = new List<decimal>();
         for (var i = 1; i <= 3; i++)
         {

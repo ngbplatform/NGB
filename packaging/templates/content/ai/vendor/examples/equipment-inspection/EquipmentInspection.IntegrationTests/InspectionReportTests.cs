@@ -9,7 +9,9 @@ using EquipmentInspection.Definitions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NGB.Application.Abstractions.Services;
+using NGB.Contracts.Common;
 using NGB.Contracts.Documents;
+using NGB.Contracts.Metadata;
 using NGB.Contracts.Reporting;
 using NGB.Contracts.Security;
 using NGB.Contracts.Services;
@@ -357,6 +359,47 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public async Task Expanding_a_filtered_result_group_opens_its_contributing_inspections()
+    {
+        await using var host = new InspectionHost();
+        await host.StartAsync();
+        using var admin = await host.CreateClientAsync("administrator");
+        var equipment = await SeedAsync(admin);
+        var request = Request() with
+        {
+            Filters = Filter("equipment_id", new[] { equipment }),
+            Layout = new ReportLayoutDto(
+                RowGroups: [new ReportGroupingDto("result")],
+                DetailFields: ["inspection_display"],
+                Measures: [new ReportMeasureSelectionDto("inspection_count", ReportAggregationKind.Count)],
+                ShowDetails: true,
+                ShowSubtotals: false)
+        };
+
+        var root = await PostAsync<ReportExecutionResponseDto>(admin, ExecutePath, request);
+        var passed = Assert.Single(root.Sheet.Rows, row => row.RowKind == ReportRowKind.Group && row.Cells[0].Display == "Passed");
+        Assert.NotEmpty(passed.ChildrenPath!);
+        Assert.DoesNotContain(root.Sheet.Rows, row => row.RowKind == ReportRowKind.Detail);
+
+        var children = await PostAsync<ReportExecutionResponseDto>(admin, ExecutePath, request with { GroupPath = passed.ChildrenPath });
+        var rows = children.Sheet.Rows.Where(row => row.RowKind == ReportRowKind.Detail).ToArray();
+        Assert.Equal(2, rows.Length);
+        var documents = new HashSet<Guid>();
+        foreach (var row in rows)
+        {
+            var cell = Assert.Single(row.Cells, cell => cell.Action?.Kind == ReportCellActionKinds.OpenDocument);
+            var action = cell.Action!;
+            Assert.Equal(EquipmentDefinitions.InspectionCode, action.DocumentType);
+            var source = await admin.GetFromJsonAsync<DocumentDto>($"/api/documents/{action.DocumentType}/{action.DocumentId}", Json);
+            Assert.Equal(action.DocumentId, source!.Id);
+            Assert.True(documents.Add(source.Id));
+            Assert.Equal(DocumentStatus.Posted, source.Status);
+            Assert.Equal("Passed", source.Payload.Fields!["result"].GetString());
+            Assert.Equal(equipment, source.Payload.Fields["equipment_id"].Deserialize<RefValueDto>(Json)!.Id);
+        }
+    }
+
+    [Fact]
     public async Task Posted_results_are_aggregated_in_postgres_and_paged_without_duplicates()
     {
         await using var host = new InspectionHost();
@@ -515,12 +558,13 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
     {
         await using var host = new InspectionHost();
         await host.StartAsync();
-        await host.LinkUserAsync("application-administrator", true, InspectionHost.AdministratorRoleCode, "Renamed report administrators");
-        await host.LinkUserAsync("imitator", true, "example.report-observer", "Administrator");
-        using var admin = await host.CreateClientAsync("administrator");
-        using var applicationAdmin = await host.CreateClientAsync("application-administrator");
-        using var imitator = await host.CreateClientAsync("imitator");
-        using var reader = await host.CreateClientAsync("reader");
+        await host.LinkUserAsync(TestIdentity.Users.ApplicationAdministrator, true,
+            InspectionHost.AdministratorRoleCode, "Renamed report administrators");
+        await host.LinkUserAsync(TestIdentity.Users.Imitator, true, "example.report-observer", "Administrator");
+        using var admin = await host.CreateClientAsync(TestIdentity.Users.Administrator);
+        using var applicationAdmin = await host.CreateClientAsync(TestIdentity.Users.ApplicationAdministrator);
+        using var imitator = await host.CreateClientAsync(TestIdentity.Users.Imitator);
+        using var reader = await host.CreateClientAsync(TestIdentity.Users.Reader);
         using var anonymous = host.CreateAnonymousClient();
         var definitionPath = "/api/report-definitions/" + InspectionReports.Summary;
         var definition = await admin.GetFromJsonAsync<ReportDefinitionDto>(definitionPath, Json);
@@ -543,7 +587,7 @@ public sealed class InspectionReportTests(ITestOutputHelper output)
 
         var linkedAdmin = await PostAsync<ReportExecutionResponseDto>(applicationAdmin, ExecutePath, Request());
         Assert.Empty(Groups(linkedAdmin.Sheet.Rows));
-        await host.DeactivateUserAsync("application-administrator");
+        await host.DeactivateUserAsync(TestIdentity.Users.ApplicationAdministrator);
         using var inactive = await applicationAdmin.PostAsJsonAsync(ExecutePath, Request());
         Assert.Equal(HttpStatusCode.Forbidden, inactive.StatusCode);
     }

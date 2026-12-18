@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using NGB.Contracts.Security;
 using Xunit;
 using static EquipmentInspection.IntegrationTests.InspectionRequests;
 
@@ -14,13 +15,29 @@ public sealed class InspectionAuthorizationTests
     {
         await using var host = new InspectionHost();
         await host.StartAsync();
-        if (username == "application-administrator")
+        var isBootstrapAdmin = username == "administrator";
+        if (!isBootstrapAdmin)
         {
             await host.LinkUserAsync(username, true, InspectionHost.AdministratorRoleCode,
                 "Renamed equipment supervisors");
         }
 
         using var admin = await host.CreateClientAsync(username);
+        var access = (await admin.GetFromJsonAsync<CurrentAccessDto>("/api/security/me/access"))!;
+        Assert.True(access.IsAuthenticated);
+        Assert.True(access.IsActive);
+        Assert.Equal(isBootstrapAdmin, access.IsBootstrapAdmin);
+        if (isBootstrapAdmin)
+        {
+            Assert.Null(access.UserId);
+            Assert.Empty(access.Permissions);
+        }
+        else
+        {
+            Assert.NotNull(access.UserId);
+            Assert.Contains(new PermissionAssignmentDto("document", "example.inspection", "approve"), access.Permissions);
+        }
+
         using var permission = await admin.GetAsync("/api/example-access/registered-permission");
         await EnsureSuccessAsync(permission);
         Assert.True(await permission.Content.ReadFromJsonAsync<bool>());

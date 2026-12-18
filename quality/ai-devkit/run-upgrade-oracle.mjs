@@ -9,12 +9,14 @@ import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, assertOutsideRepository, verifyFrozenFixture } from '../external-consumer/contracts.mjs'
 import { inventory, seedOverlay, verifyPreview, verifyUpgrade } from './evaluation-oracles/customized-kit-upgrade.mjs'
+import release from '../external-consumer/matrix.json' with { type: 'json' }
 
 assert.equal(process.argv.length, 7,
   'Usage: node run-upgrade-oracle.mjs <candidate> <application> <trusted-fixture-directory> <new-output> <reviewed-tree-sha256>')
 assert.match(process.version, /^v24\./)
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const candidate = await loadCandidate(resolve(process.argv[2]))
+assert.equal(candidate.version, release.target)
 const application = await realpath(resolve(process.argv[3]))
 assertOutsideRepository(repository, application)
 const fixtureRoot = await realpath(resolve(process.argv[4]))
@@ -25,9 +27,9 @@ const fixtureBytes = await readFile(join(fixtureRoot, 'fixture.json'))
 const fixture = JSON.parse(fixtureBytes)
 assert.equal(fixture.task, 'customized-kit-upgrade')
 assert.equal(fixture.candidateSha256, candidate.manifestSha256)
-const sourceBytes = await readFile(join(repository, 'quality/upgrade-certification/source-3.3.0.json'))
+const sourceBytes = await readFile(join(repository, release.sourceManifest))
 assert.equal(fixture.sourceFixtureSha256, digest(sourceBytes))
-const frozen = join(repository, 'quality/upgrade-certification/fixtures/3.3.0')
+const frozen = join(repository, release.sourceFixture)
 await verifyFrozenFixture(frozen, JSON.parse(sourceBytes))
 const before = { ...await applicationFiles(frozen), ...seedOverlay }
 const beforeBytes = await readFile(join(fixtureRoot, 'before.json'))

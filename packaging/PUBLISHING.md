@@ -360,7 +360,7 @@ For the complete local certification sequence, see the
 ## Artifact contract
 
 `packaging/nuget/projects.txt` and `baselines.json` define the package inventory.
-Version 3.4.0 produces 32 NuGet packages (31 runtime packages and one template),
+Version 3.5.0 produces 32 NuGet packages (31 runtime packages and one template),
 31 symbol packages and two npm archives (`@ngbplatform/ui` and `@ngbplatform/cli`).
 
 Certification seals package hashes, npm integrity, NuGet payload identities,
@@ -382,10 +382,10 @@ and `packaging/nuget/baselines.json`. Historical fixtures and third-party depend
 versions keep their own versions.
 
 Every runtime package is validated against its first stable release in the major
-line and the selected previous supported release. For the registered 3.3.0 → 3.4.0
+line and the selected previous supported release. For the registered 3.4.0 → 3.5.0
 transition, most major baselines are 3.0.0; Attachments, Notes and Attachments.MinIO
-start at 3.1.0. MCP and AI Assistant packages were first published in 3.3.0 and use
-3.3.0 as both their first-major and previous-release baseline. Templates were first
+start at 3.1.0. MCP and AI Assistant packages were first published in 3.3.0. Their
+previous-release baseline is 3.4.0. Templates were first
 published in 3.2.0 and contain no runtime assembly. These package-specific exceptions
 are explicit in `baselines.json`.
 

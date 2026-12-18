@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 
 // Frozen before inference. The response schema describes the answer format;
 // it deliberately contains none of the expected versions, paths or outcomes.
+const applicationPath = { type: 'string', description: 'Path relative to the application root, without explanatory text.' }
+
 export const responseSchema = {
   type: 'object',
   additionalProperties: false,
@@ -9,13 +11,13 @@ export const responseSchema = {
   properties: {
     sdkVersion: { type: 'string' },
     kitVersion: { type: 'string' },
-    officialPath: { type: 'string' },
-    customPath: { type: 'string' },
+    officialPath: applicationPath,
+    customPath: applicationPath,
     documentSkill: {
       type: 'object',
       additionalProperties: false,
       required: ['name', 'path'],
-      properties: { name: { type: 'string' }, path: { type: 'string' } },
+      properties: { name: { type: 'string' }, path: applicationPath },
     },
     missingHandlerPosting: {
       type: 'object',

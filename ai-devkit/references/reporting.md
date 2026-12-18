@@ -1,6 +1,6 @@
 # Reporting, datasets, paging and exports
 
-Target: NGB 3.4.0. Public contracts live in
+Target: NGB 3.5.0. Public contracts live in
 [application services](contracts/NGB.Platform.Application.Abstractions.json),
 [Contracts](contracts/NGB.Platform.Contracts.json),
 [Runtime](contracts/NGB.Platform.Runtime.json) and
@@ -72,7 +72,9 @@ their original error classification.
 
 Use a distinct test identity for an ungranted reader, a display-name-only
 administrator and a registered application administrator. Link roles before each
-identity's first request. The example's `InspectionHost.LinkUserAsync` performs
+identity's first request. Select a seeded account or provision a custom username
+as described in the [test identity setup](testing.md#test-identities).
+The example's `InspectionHost.LinkUserAsync` performs
 initial repository setup; repeating it after a request does not implement the
 public role-change workflow or invalidate cached permissions. For intentional
 role changes, use the public security API as demonstrated by
@@ -163,6 +165,12 @@ the existing report pipeline. The independent report scenarios verify their
 public business results. That evidence does not certify a replacement database
 provider, every low-level query shape or unbounded materialization. Use explicit
 pages/streams and the existing bounded readers for application-specific work.
+
+## XLSX layout resources
+
+Register an embedded workbook against the report code using `DefinitionsBuilder.AddOutputTemplate<TModule>` and `OutputTemplateKind.ReportExport`. The static `Header` is required and may contain literal text, `{{Title}}` and `{{Subtitle}}`. The one-cell areas `ReportHeader`, `ReportGroup`, `ReportDetail`, `ReportSubtotal` and `ReportTotal` each contain `{{value}}`. These styles follow the report's actual columns and row kinds. Exercise a download from the report screen, then verify the resulting workbook against a known grouped dataset and a changed layout.
+
+The exporter streams the selected report execution with its parameters, filters, variant, column order and grouping. A full-width title merge follows the actual column count. Headers repeat when rows spill onto a new worksheet. Check numeric and date cell types as well as displayed values and grand totals. The report executor supplies the business calculations. Omitting the registration selects the universal export. A registered invalid workbook produces a configuration error. The [workbook contract](documents.md#workbook-contract-for-print-and-report-export) gives the embedding example, supported formatting, restrictions and size limits.
 
 ## Definition enrichment and execution boundaries
 
@@ -337,11 +345,18 @@ and row actions. Test returned actions and browser clicks, not just nonempty
 metadata or a filter dialog. Never attach a link to an arbitrary representative
 record as the drill-down for an aggregate.
 
-Detail capabilities and lookup metadata enable source navigation; they do not
-automatically create an aggregate-to-details action for an arbitrary grouping.
-Compose that action through a supported report executor, carrying the selected
-group as a filter and the detail layout into the destination report. Verify both
-steps separately; source links alone do not prove grouped drill-down.
+A paged composable report with row groups and detail fields returns one level
+per HTTP request, including when `ShowDetails` is true. Select the group row
+and send its returned `ChildrenPath` as the next request's `GroupPath`. Keep
+the layout, filters and parameters, and start the child page with an empty
+cursor. For nested groups, repeat until the response contains detail rows.
+Check the source document actions on those rows. The equipment inspection
+example exercises this sequence in
+[`InspectionReportTests`](../examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs).
+
+For navigation to a separate detail report, use a supported report executor
+to supply a report action carrying the selected group as a filter and the
+detail layout into the destination report. Verify the destination independently.
 
 Enumerate registered report definitions and execute every one through the
 permission-aware HTTP endpoint with valid required parameters. Use nonempty known

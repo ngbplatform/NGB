@@ -63,6 +63,15 @@ Interactive lifecycle and derivation actions go through `IDocumentActionQuerySer
 trusted seeders, migrators, and background workflows. See
 [Document Actions and Work Center API](/reference/document-actions-work-center-api).
 
+## Print previews and incoming references
+
+| Request | Application service | Required grants |
+| --- | --- | --- |
+| `GET /api/documents/{documentType}/{id}/print-preview` | `IDocumentPrintService.PrepareAsync` returns a bound sheet or the saved document for universal printing. | `view` and `print` on the document type |
+| `GET /api/business-objects/where-used` | `IReferenceUsageService.GetAsync` pages direct referring records and returns counts across all matching pages. | `view` and `view_where_used` on the target type, plus `view` on each returned source type |
+
+The [Output Templates and Reference Explorer guide](/guides/output-templates-and-where-used) covers the query parameters, response fields and equivalent MCP call.
+
 ## Host-level integrations visible in PM
 
 The verified PM API program wires in:

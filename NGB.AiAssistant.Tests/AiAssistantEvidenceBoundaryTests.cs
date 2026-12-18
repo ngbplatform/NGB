@@ -95,6 +95,27 @@ public sealed class AiAssistantEvidenceBoundaryTests
     }
 
     [Fact]
+    public void CompactionPreservesEarlierToolCallsAndTheirResultsWhenALaterUserTurnNeedsSpace()
+    {
+        var call = new FunctionCallContent("read-1", "read", new Dictionary<string, object?>());
+        var messages = new List<ChatMessage>
+        {
+            new(ChatRole.System, "Instructions"),
+            new(ChatRole.User, "Find the invoice"),
+            new(ChatRole.Assistant, [call]),
+            new(ChatRole.Tool, [new FunctionResultContent("read-1", "Invoice found")]),
+            new(ChatRole.Assistant, new string('x', 8000) + "Which date?"),
+            new(ChatRole.User, "Today")
+        };
+
+        Assert.True(AiAssistantContextBudget.Fit(messages, 3500));
+        Assert.Same(call, Assert.Single(messages[2].Contents));
+        Assert.Equal("read-1", Assert.IsType<FunctionResultContent>(Assert.Single(messages[3].Contents)).CallId);
+        Assert.EndsWith("Which date?", messages[4].Text);
+        Assert.Equal("Today", messages[^1].Text);
+    }
+
+    [Fact]
     public void ValueBudgetRetainsEarlierValuesWhenLaterEvidenceDoesNotFit()
     {
         var values = new AiAssistantValues();

@@ -79,11 +79,13 @@ test fixtures or reference projects from the NGB checkout.
 | Job longer than the Hangfire storage lease | `BackgroundJobsTests`: two worker compositions sharing PostgreSQL, overlap refused before/after expiry, successful acquisition after completion |
 | Draft action version versus save concurrency | `DraftSaveBoundaryTests`: stale action refused after save; stale Draft/catalog saves still accepted by the existing contract |
 | Generic payload date versus registry date | `DraftSaveBoundaryTests`: payload changes leave the registry date unchanged until the existing trusted header service is called |
+| Embedded print and report templates | `OutputTemplateTests` run against the published fixture assembly. Through HTTP they check saved print values, regrouped counts, the grand total, detail column order and numeric Excel dates with a date format. |
+| Incoming references | The same published fixture checks a head lookup, two matching checklist rows out of three, the restricted reader's HTTP 403 and the universal print form. |
 
 The RR fixture starts from embedded SQL up to `2026_11_08_0100`, without altering
 applied checksums or enabling out-of-order migration. This proves the new migration
-against that persisted layout; it does not replace the separate frozen 3.3.0
-application upgrade profiles. Retain those fixtures unchanged.
+against that persisted layout. The separate application upgrade profiles use the
+frozen source registered in the [release matrix](../external-consumer/matrix.json).
 
 Capability acceptance entries bind these cases to their executable names. The two
 generic-save/date limitations are deliberately passing characterizations of missing
@@ -104,7 +106,7 @@ node quality/ai-devkit/certify.mjs upgrade "$ngb_candidate"
 ```
 
 The final profile requires all three candidate-bound persisted reports. It checks
-the frozen 3.3.0 source, coordinated versions, root/custom instruction preservation,
+the frozen v3.4.0 source for the v3.5.0 candidate, coordinated versions, root/custom instruction preservation,
 both custom-skill adapters, conflict/failure recovery and continued application
 operation. A successful file upgrade alone does not prove database preservation.
 
@@ -125,14 +127,20 @@ copies that drop unrelated services; see the
 [report-seed menu correction](findings/report-seed-menu-2026-11-13.md).
 
 Codex discovery and development profiles use `ngb.config.json` as an additional
-native project-root marker for fresh applications without Git. The discovery
-sandbox permits the system OpenSSL configuration needed by Node.js; it still
-denies application writes and shell network. Discovery retains its 300-second
+native project-root marker for fresh applications without Git. Before each Codex
+discovery attempt, the runner verifies that the native sandbox can read the root
+instructions and application configuration from the selected working directory.
+The prompt identifies the readable application directory. The discovery sandbox
+permits the system OpenSSL configuration needed by Node.js and denies application
+writes and shell network. Discovery retains its 300-second
 and 100,000-token limits. Generated root instructions specify root-relative paths
 and a focused installed-version query instead of dumping the ownership manifest.
 
-Development profiles restore exact dependencies before inference and provide an
-explicit offline build command. The Claude runner uses a short, private temporary
+Preparation runs `validate --profile build` on a copy of the starting application.
+Both development profiles restore dependencies before inference. The agent then
+builds the edited solution with `dotnet build --no-restore`. Repeating CLI build
+validation in the offline sandbox can stall while npm tries to reach the registry.
+The Claude runner uses a short, private temporary
 directory so its native Bash sandbox can compile the complete solution after the
 last edit. The profile denies local socket binding, which VSTest and Vitest need.
 Their test suites run independently after source review, together with the HTTP,
@@ -152,8 +160,21 @@ test definition ID. Require unique execution IDs and case names, complete counte
 and passing outcomes. Retain frozen source artifacts as their original bytes so
 the recorded source hashes match the files consumed by the evidence verifier.
 
-Run **AI Kit Certification** from the repository root after building the local
-NuGet/npm packages. The command seals the packages and prints the candidate directory.
+Run **AI Kit Certification** from the repository root with packages built from the
+current checkout. If sealing reports `Public contract drift`, it found a difference
+between a checked-in Kit reference and the metadata extracted from a local package.
+The reference includes the package and assembly hashes as well as the public API.
+Build the UI archive first because the template and CLI record its identity.
+
+```sh
+node ui/scripts/pack-platform-ui.mjs --local-candidate
+bash packaging/nuget/pack-platform.sh
+```
+
+The NuGet pack step refreshes artifact hashes after verifying the public contracts,
+then rebuilds the template and CLI. If it reports `Public contracts changed`,
+review the affected types or UI exports before updating the reference. After a
+successful pack, the following command seals the packages and prints the candidate directory.
 
 ```sh
 node quality/external-consumer/release.mjs certify-ai-kit
@@ -163,7 +184,9 @@ The command checks pinned Codex/Claude versions, subscription authentication and
 saved checkpoints. It runs all 24 client/context/task combinations, reviews generated
 source, executes independent acceptance and verifies the resulting evidence. The
 report is `certification/ai-kit/agents.json` inside the printed directory.
-The live-agent evaluation environment uses macOS arm64.
+On macOS arm64, the command runs the agent matrix under `caffeinate -i` to prevent
+idle system sleep while the attempt timers are running. The display can sleep,
+and macOS releases the assertion when the matrix process exits.
 
 You can launch certification with Node 26 on your PATH. The runner selects its
 pinned Node runtime for the certification process. Preflight looks for the exact

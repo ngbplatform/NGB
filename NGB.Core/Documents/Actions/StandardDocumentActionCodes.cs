@@ -9,6 +9,7 @@ public static class StandardDocumentActionCodes
     public const string UnmarkForDeletionValue = "unmark_for_deletion";
     public const string ViewEffectsValue = "view_effects";
     public const string ViewFlowValue = "view_flow";
+    public const string ViewWhereUsedValue = "view_where_used";
     public const string ViewAuditValue = "view_audit";
     public const string PrintValue = "print";
     
@@ -19,6 +20,7 @@ public static class StandardDocumentActionCodes
     public static readonly DocumentActionCode UnmarkForDeletion = new(UnmarkForDeletionValue);
     public static readonly DocumentActionCode ViewEffects = new(ViewEffectsValue);
     public static readonly DocumentActionCode ViewFlow = new(ViewFlowValue);
+    public static readonly DocumentActionCode ViewWhereUsed = new(ViewWhereUsedValue);
     public static readonly DocumentActionCode ViewAudit = new(ViewAuditValue);
     public static readonly DocumentActionCode Print = new(PrintValue);
 }

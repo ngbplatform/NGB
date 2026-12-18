@@ -11,4 +11,7 @@ public sealed record DocumentTypeMetadata(
     IReadOnlyList<DocumentTableMetadata> Tables,
     DocumentPresentationMetadata? Presentation = null,
     DocumentMetadataVersion? Version = null,
-    IReadOnlyList<DocumentListFilterMetadata>? ListFilters = null);
+    IReadOnlyList<DocumentListFilterMetadata>? ListFilters = null)
+{
+    public bool HasPrintTemplate { get; init; }
+}

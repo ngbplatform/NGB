@@ -235,6 +235,7 @@ public sealed partial class AssistantMcpTransportTests
         [
             Tool("custom_read"),
             Tool(McpToolNames.ListNotes),
+            Tool(McpToolNames.WhereUsed),
             Tool(McpToolNames.ExecuteReport),
             Tool(McpToolNames.ListRecords),
             Tool(McpToolNames.GetMetadata),

@@ -95,7 +95,9 @@ test('API compatibility rejects missing references, failed processes and zero-ex
 
 async function releaseFixture(t, { kit = false } = {}) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'ngb-seal-process-')))
-  const version = kit ? '3.4.0' : '3.2.0'
+  const matrixPath = kit ? 'quality/external-consumer/matrix.json' : 'quality/external-consumer/history/matrix-3.2.0.json'
+  const matrix = JSON.parse(await readFile(join(repository, matrixPath), 'utf8'))
+  const version = matrix.target
   t.after(() => rm(root, { recursive: true, force: true }))
   const save = async (path, bytes) => {
     const destination = join(root, path)
@@ -108,14 +110,14 @@ async function releaseFixture(t, { kit = false } = {}) {
     'execution.mjs', 'environment.mjs', 'toolchain.json', 'matrix.json', 'source-files.mjs',
   ]) {
     const path = `quality/external-consumer/${name}`
-    const source = name === 'matrix.json' && !kit ? 'quality/external-consumer/history/matrix-3.2.0.json' : path
+    const source = name === 'matrix.json' ? matrixPath : path
     await cp(join(repository, source), join(root, path))
   }
   await save('quality/ai-devkit/certification-data.mjs',
     await readFile(join(repository, 'quality/ai-devkit/certification-data.mjs')))
   await symlink(join(repository, 'quality/node_modules'), join(root, 'quality/node_modules'))
   await save('.gitignore', 'artifacts/\nquality/node_modules\n')
-  await save(`quality/upgrade-certification/source-${kit ? '3.3.0' : '3.1.0'}.json`, '{}')
+  await save(matrix.sourceManifest, '{}')
   await save('packaging/nuget/baselines.json', JSON.stringify({
     schemaVersion: 1, target: version, packages: [
       { id: 'NGB.Platform.Templates', kind: 'template' },

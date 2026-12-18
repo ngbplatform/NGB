@@ -26,6 +26,7 @@ const props = withDefaults(defineProps<{
   mode: EditorMode;
   canBack?: boolean;
   title: string;
+  objectDisplay?: string | null;
   subtitle?: string;
   documentStatusLabel?: string;
   documentStatusTone?: 'neutral' | 'success' | 'warn';
@@ -86,6 +87,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   (e: 'back'): void;
+  (e: 'navigate', path: string): void;
   (e: 'close'): void;
   (e: 'action', action: string): void;
   (e: 'closeAuditLog'): void;
@@ -104,7 +106,12 @@ const contentRef = ref<InstanceType<typeof NgbObjectContent> | null>(null);
 
 const moreActionGroups = computed(() => {
   const groups = [...props.documentMoreActionGroups];
-  const contentGroups = getContentActionGroups();
+  const contentGroups = getContentActionGroups().filter(group => {
+    const index = groups.findIndex(existing => existing.key === group.key);
+    if (index < 0) return true;
+    groups[index] = { ...groups[index], items: [...groups[index].items, ...group.items] };
+    return false;
+  });
   const trailingActions = groups.findIndex(group => group.key === 'actions' || group.key === 'danger-zone');
   groups.splice(trailingActions < 0 ? groups.length : trailingActions, 0, ...contentGroups);
   return groups;
@@ -180,6 +187,8 @@ function normalizeBannerText(value: string | null | undefined): string {
       ref="contentRef"
       :target="{ kind: kind === 'catalog' ? 'CatalogItem' : 'Document', typeCode: entityTypeCode, id: auditEntityId }"
       :show-actions="false"
+      :title="objectDisplay || auditEntityTitle || title"
+      @navigate="emit('navigate', $event)"
     />
 
     <div :class="mode === 'page' ? 'min-h-0 flex-1 overflow-auto p-6' : 'px-5 py-4'">

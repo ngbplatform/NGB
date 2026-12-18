@@ -17,6 +17,9 @@ guidance, both agent adapters and CLI. The report seed adds its already implemen
 category prerequisite. The permission seed introduces two declared application
 configuration mistakes. Their hash-bound overlays are applied before capturing
 the trusted initial inventory. Neither fixture depends on a previous agent attempt.
+Preparation runs the installed CLI's build validation in a separate copy of the
+application. This resolves the MSBuild target that embeds the workbook fixtures.
+Both clients verify the build report against the initial source inventory before inference.
 The resulting directory contains `application/`, a candidate NuGet feed, UI archive,
 task contract and input receipt. Preparation alone does not invoke an agent.
 
@@ -43,6 +46,10 @@ tests and the selected integration classes after the independent harness passes.
 An empty test discovery, omitted changed test file or failing authored test prevents
 acceptance. Omitting this selection is useful for isolated oracle controls, but
 cannot satisfy the real development evaluation gate.
+
+The catalog and report tasks cover backend implementation and tests. Both prompts
+require the entire `web/` tree to be preserved. Review lists every added, removed
+or modified frontend file before running the backend checks.
 
 For document and permission tasks, `reviewedFrontendFiles` must list every changed
 TypeScript test source under `web/tests/`, in sorted order; use an empty array when
@@ -85,9 +92,9 @@ Test credentials exist only for that disposable realm. The oracle requires exact
 successful browser case identities as well as API results.
 
 `prepare-upgrade-evaluation.mjs <candidate> <new-external-directory>` prepares the
-verified frozen 3.3.0 application and a declared ownership collision. It supplies
+verified frozen 3.4.0 application and a declared ownership collision. It supplies
 the exact target CLI outside the application, captures an independent read-only
-preview and leaves the application at 3.3.0. The agent must preserve the collided
+preview and leaves the application at 3.4.0. The agent must preserve the collided
 instructions under `ai/custom/legacy-instructions.md` and resolve the incoming
 official file through the hash-bound CLI plan. Resolution files stay outside the
 application so the preservation contract has no arbitrary executable additions.

@@ -15,12 +15,14 @@ internal sealed class BusinessObjectResolver(
     INgbAccessChecker access)
     : IBusinessObjectResolver
 {
+    private const int MaxTypeCodeLength = 200;
+
     public async Task<ResolvedBusinessObject> ResolveAsync(BusinessObjectRef target, CancellationToken ct)
     {
         if (!Enum.IsDefined(target.Kind))
             throw new BusinessObjectException("business_object.unsupported_kind", "Unsupported business object kind.");
 
-        if (target.Id == Guid.Empty || string.IsNullOrWhiteSpace(target.TypeCode) || target.TypeCode.Length > 200)
+        if (!HasIdAndTypeCode(target))
             throw new BusinessObjectException("business_object.invalid_reference", "A valid object ID and canonical type code are required.");
 
         var journal = target.TypeCode == AccountingDocumentTypeCodes.GeneralJournalEntry;
@@ -65,6 +67,10 @@ internal sealed class BusinessObjectResolver(
             throw new BusinessObjectException("business_object.not_found", "Business object was not found.", NgbErrorKind.NotFound);
         }
     }
+
+    internal static bool HasIdAndTypeCode(BusinessObjectRef target) => target.Id != Guid.Empty
+        && !string.IsNullOrWhiteSpace(target.TypeCode)
+        && target.TypeCode.Length <= MaxTypeCodeLength;
 
     private static void RequireCanonical(string supplied, string canonical)
     {

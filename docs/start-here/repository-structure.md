@@ -80,6 +80,7 @@ NGB/
 │  └─ docker-compose.trade.yml
 │
 ├─ Packages and external applications
+│  ├─ ai-devkit/
 │  ├─ packaging/nuget
 │  ├─ packaging/templates
 │  ├─ packaging/PUBLISHING.md
@@ -96,6 +97,7 @@ NGB/
 │  ├─ NGB.*.Tests / NGB.*.IntegrationTests
 │  ├─ ui/**/tests / ui/tests
 │  ├─ quality/ai-assistant
+│  ├─ quality/ai-devkit
 │  ├─ quality/mcp
 │  ├─ quality/integration
 │  ├─ quality/coverage
@@ -103,7 +105,8 @@ NGB/
 │  ├─ quality/upgrade-certification
 │  ├─ quality/mutation
 │  ├─ run-backend-full-coverage.sh
-│  └─ run-frontend-full-coverage.sh
+│  ├─ run-frontend-full-coverage.sh
+│  └─ run-full-quality.sh
 │
 └─ Documentation and CI
    ├─ docs/
@@ -203,9 +206,14 @@ matching local workspace. The other demo web applications use the workspace sour
 See [external applications and upgrades](/architecture/external-app-upgrades)
 for installation from NuGet and npm.
 
-`quality/` contains MCP, assistant, integration, coverage, package-consumer,
+`ai-devkit/` contains the [AI Development Kit](/guides/ai-development-kit)
+instructions, skills, references, and examples. `quality/ai-devkit/` verifies the
+Kit contracts and runs the Claude Code and Codex scenarios.
+
+`quality/` also contains MCP, assistant, integration, coverage, package-consumer,
 upgrade and mutation verification tooling. The root full-coverage scripts produce
-reports under `artifacts/coverage/`. Generated artifacts are ignored by Git.
+reports under `artifacts/coverage/`. `run-full-quality.sh` combines both coverage
+runs with browser, tooling, and performance tooling checks.
 The separate `performance-tests` workspace contains k6 scenarios and diagnostics.
 
 ## Recommended code-reading order

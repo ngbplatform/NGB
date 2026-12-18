@@ -1,6 +1,6 @@
 # Application errors and HTTP boundaries
 
-Target: NGB 3.4.0. Use the public
+Target: NGB 3.5.0. Use the public
 [Tools error contracts](contracts/NGB.Platform.Tools.json) and
 [ASP.NET Core hosting contracts](contracts/NGB.Platform.Hosting.AspNetCore.json).
 

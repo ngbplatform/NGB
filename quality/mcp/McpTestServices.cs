@@ -51,6 +51,7 @@ internal static class McpTestServices
         services.AddScoped(_ => Mock.Of<IAuditLogQueryService>());
         services.AddScoped(_ => Mock.Of<IWorkCenterQueryService>());
         services.AddScoped(_ => Mock.Of<IBusinessObjectContentSummaryService>());
+        services.AddScoped(_ => Mock.Of<IReferenceUsageService>());
         services.AddScoped(_ => Mock.Of<INoteService>());
         services.AddScoped(_ => Mock.Of<IAttachmentService>());
         services.AddScoped(_ => Mock.Of<INgbFeatureService>());

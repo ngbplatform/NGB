@@ -90,6 +90,23 @@ test('report oracle freezes shared harness sources and requires all independent 
   assert.throws(() => verifyChange({ ...inventories(), harnessFiles, trx: report(undefined, 'Failed') }), /must pass/)
 })
 
+test('report review identifies frontend changes even when the file extension is allowed for backend work', () => {
+  const { before, after } = inventories()
+  const menu = 'web/src/App.vue'
+  const unit = 'web/tests/unit/composition.spec.ts'
+  const readme = 'web/README.md'
+  before[menu] = firstHash
+  after[menu] = firstHash
+  assert.equal(inspectChange(before, after).changed.length, 2)
+
+  after[menu] = secondHash
+  after[unit] = secondHash
+  before[readme] = firstHash
+  assert.throws(() => inspectChange(before, after), {
+    message: `report-extension is a backend-only task. Changed frontend files: ${readme}, ${menu}, ${unit}`,
+  })
+})
+
 test('report task requires provider-neutral metadata and provider-owned execution while preserving SDK inputs and instructions', () => {
   for (const change of [
     value => { value.before = {} },

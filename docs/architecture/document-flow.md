@@ -71,6 +71,8 @@ That consistency is one of the platform’s main explainability wins.
 
 ## Related pages
 
+To find which saved documents and catalog items refer directly to a record, open **Where used**. Field references and registered incoming document relationships are visible with the target's `view_where_used` grant and read access to both types. Opening Document Flow uses the separate `view_flow` grant. See [Find direct references](/guides/output-templates-and-where-used#find-direct-references).
+
 - [Documents](/architecture/documents)
 - [Derive](/architecture/derive)
 - [Accounting Effects](/architecture/accounting-effects)

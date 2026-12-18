@@ -6,7 +6,7 @@
         <IsTestProject>true</IsTestProject>
         <IsPackable>false</IsPackable>
         <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
-        <NgbPlatformVersion>3.4.0</NgbPlatformVersion>
+        <NgbPlatformVersion>3.5.0</NgbPlatformVersion>
         <AgentApplicationRoot Condition="'$(AgentApplicationRoot)' == ''">../application</AgentApplicationRoot>
     </PropertyGroup>
 

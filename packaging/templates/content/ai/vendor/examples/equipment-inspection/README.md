@@ -103,7 +103,7 @@ Migration acceptance also starts from the four frozen application migrations in
 `MigrationFixtures/Baseline`, creates real equipment and an inspection through
 public services, and upgrades to the checklist schema. It verifies preserved
 records/audit, repeat execution, checksum rejection and recovery with the original
-scripts. This is an application-schema upgrade on SDK 3.4.0. The separate Migrator
+scripts. The frozen application schema comes from SDK 3.4.0 and is exercised on SDK 3.5.0. The separate Migrator
 process runs from its own build output, where all of its runtime dependencies are
 present; its copied DLL in a test project's output is not a standalone deployment.
 
@@ -120,7 +120,7 @@ subject, reopens the posted document and compares the downloaded attachment byte
 
 Copy this directory to a temporary directory outside your application before
 building. The installed `ai/vendor/` tree is immutable guidance. Use the exact
-3.4.0 packages from NuGet and npm and a fresh package cache.
+3.5.0 packages from NuGet and npm and a fresh package cache.
 
 ```sh
 dotnet restore EquipmentInspection.slnx --configfile NuGet.Config --packages .packages
@@ -191,12 +191,10 @@ results, overall and per-type bounds, query validation, source availability and
 current-user `view` plus `lookup` permissions. `SearchPipelineContractTests` verifies
 sequential source execution, cancellation and command-palette scope parsing.
 
-The built-in General Journal Entry cannot use generic document lookup in 3.4.0:
-its metadata lacks the required `display` column. The limitation test verifies
-`UnavailableSources=["documents"]` and `Truncated=true`, while the typed journal
-API remains usable. Application-document scope excludes that journal kind. Keep
-incomplete search results explicit; do not modify platform metadata to conceal
-this limitation. See [composition and search contracts](../../references/application.md).
+The General Journal Entry uses its typed search reader. The journal-only scope
+queries that reader, while the application-document scope excludes the journal kind.
+`SearchHttpTests` checks both scopes and the generic lookup restriction.
+See [composition and search contracts](../../references/application.md).
 
 ### Notes and parent audit
 

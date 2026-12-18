@@ -100,6 +100,17 @@ export function bindExampleAcceptance({ payload, report, candidateSha256, runner
     assert.ok(!names.has(example.name), 'Duplicate example evidence.')
     names.add(example.name)
     assert.equal(example.status, 'passed', 'Example did not pass.')
+    if (example.name === 'equipment-inspection') {
+      const source = 'examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputTemplateTests.cs'
+      const required = checks.filter(check => check.source === source).flatMap(check => check.cases)
+      assert.ok(required.length > 0, 'Missing acceptance cases for the published template fixture.')
+      const artifact = example.publishedTemplates
+      assert.equal(artifact?.path, `${example.name}/published-templates.trx`, 'Missing published template report.')
+      const bytes = artifacts.get(artifact.path)
+      assert.ok(bytes && digest(bytes) === artifact.sha256, 'Published template report is missing or changed.')
+      const executed = passingTestCases(bytes.toString('utf8'))
+      for (const name of required) assert.ok(executed.includes(name), `Missing published template case: ${name}`)
+    }
     assert.ok(example.coverage.passed && example.coverage.sourceFiles.required > 0
       && example.coverage.sourceFiles.missingFromReport === 0 && example.coverage.failingFileCount === 0,
     'Example source coverage is incomplete.')

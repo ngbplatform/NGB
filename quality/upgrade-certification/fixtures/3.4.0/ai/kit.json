@@ -1,0 +1,1840 @@
+{
+  "schemaVersion": 1,
+  "version": "3.4.0",
+  "versions": {
+    "sdk": "3.4.0",
+    "ui": "3.4.0",
+    "template": "3.4.0",
+    "cli": "3.4.0",
+    "kit": "3.4.0"
+  },
+  "source": {
+    "package": "NGB.Platform.Templates",
+    "version": "3.4.0"
+  },
+  "payloadSha256": "2b3b97806560f1aedc8e0d781188e52e605b520dc312946f1391fa1a0963d548",
+  "capabilitySha256": "750c59faeeff60ea7b174935bb61dd7f5f87d0a65dbd7cdbe676160f77c41e28",
+  "files": [
+    {
+      "path": ".agents/skills/ngb-accounting/SKILL.md",
+      "role": "file",
+      "sha256": "183a8ac57dcf8138505cdcd7f1b492d7612fb8dd1554cdb90e8245ef3186a99e"
+    },
+    {
+      "path": ".agents/skills/ngb-application/SKILL.md",
+      "role": "file",
+      "sha256": "49b8c80e4b332c277409f255e40115911892d3f453a01acaad0ee70662c4c3a7"
+    },
+    {
+      "path": ".agents/skills/ngb-background-jobs/SKILL.md",
+      "role": "file",
+      "sha256": "3f6d349d4a78359863a02a7fa0da60a94497f858616f2d963b141a82eb15740c"
+    },
+    {
+      "path": ".agents/skills/ngb-catalogs/SKILL.md",
+      "role": "file",
+      "sha256": "82a9f39813397341d9322b97d76f8a9dfff9622c7546bd8e31dae569fd72ae1c"
+    },
+    {
+      "path": ".agents/skills/ngb-content/SKILL.md",
+      "role": "file",
+      "sha256": "a1fd41048e23f57762b472651762b6a1b48f70970a914a6a659e9d324bd0df9e"
+    },
+    {
+      "path": ".agents/skills/ngb-documents/SKILL.md",
+      "role": "file",
+      "sha256": "fe190a68c2544fc6fc7c7f64835acf6154f1f65efb0387c9c4dba2eb9cbf1724"
+    },
+    {
+      "path": ".agents/skills/ngb-frontend/SKILL.md",
+      "role": "file",
+      "sha256": "2fee6fab813c7a8e2d5186176d926cf29608e65eec8bf0f93c695c067f3f249c"
+    },
+    {
+      "path": ".agents/skills/ngb-kit-upgrade/SKILL.md",
+      "role": "file",
+      "sha256": "806c27239a1948e00354afc3edf0295a9424ce636a1f8076dcf1aec3b88d2e35"
+    },
+    {
+      "path": ".agents/skills/ngb-mcp-assistant/SKILL.md",
+      "role": "file",
+      "sha256": "c0af92f4c49128f871d10c6593e6c7cd3e18f29a8539381b74ef94576341e2ce"
+    },
+    {
+      "path": ".agents/skills/ngb-persistence/SKILL.md",
+      "role": "file",
+      "sha256": "739ab61f4f29f820dbab950a64e28a761bf6894dddd2e4fb8d0e658a46ebb877"
+    },
+    {
+      "path": ".agents/skills/ngb-registers/SKILL.md",
+      "role": "file",
+      "sha256": "413de7907c9296df218324c85803ab71e2ac6be4ccf7efa7c88f1f94b5b1bbf1"
+    },
+    {
+      "path": ".agents/skills/ngb-release/SKILL.md",
+      "role": "file",
+      "sha256": "214bdd47825ce0d2270627e540790123b099a1daab744e468112197009b84eb8"
+    },
+    {
+      "path": ".agents/skills/ngb-reporting/SKILL.md",
+      "role": "file",
+      "sha256": "be22cb7607ce21b1cba00d34dc294ffc47a5ac5857cd475cd2c19077e21abe04"
+    },
+    {
+      "path": ".agents/skills/ngb-security/SKILL.md",
+      "role": "file",
+      "sha256": "dd956f8210975ee8f119bf1ac09262d71a5d06a3b96e6cc396bf4d888a563f05"
+    },
+    {
+      "path": ".agents/skills/ngb-testing/SKILL.md",
+      "role": "file",
+      "sha256": "b89bb8a4b3f3c23fa41be7736f7d2ef3ba96aae8d41b2e0385d944703c571875"
+    },
+    {
+      "path": ".agents/skills/ngb-work-center/SKILL.md",
+      "role": "file",
+      "sha256": "8e4d1e04b2c23617f50fedf652368e58e13615b383b66e31fb0edb2c754458ae"
+    },
+    {
+      "path": ".claude/skills/ngb-accounting/SKILL.md",
+      "role": "file",
+      "sha256": "183a8ac57dcf8138505cdcd7f1b492d7612fb8dd1554cdb90e8245ef3186a99e"
+    },
+    {
+      "path": ".claude/skills/ngb-application/SKILL.md",
+      "role": "file",
+      "sha256": "49b8c80e4b332c277409f255e40115911892d3f453a01acaad0ee70662c4c3a7"
+    },
+    {
+      "path": ".claude/skills/ngb-background-jobs/SKILL.md",
+      "role": "file",
+      "sha256": "3f6d349d4a78359863a02a7fa0da60a94497f858616f2d963b141a82eb15740c"
+    },
+    {
+      "path": ".claude/skills/ngb-catalogs/SKILL.md",
+      "role": "file",
+      "sha256": "82a9f39813397341d9322b97d76f8a9dfff9622c7546bd8e31dae569fd72ae1c"
+    },
+    {
+      "path": ".claude/skills/ngb-content/SKILL.md",
+      "role": "file",
+      "sha256": "a1fd41048e23f57762b472651762b6a1b48f70970a914a6a659e9d324bd0df9e"
+    },
+    {
+      "path": ".claude/skills/ngb-documents/SKILL.md",
+      "role": "file",
+      "sha256": "fe190a68c2544fc6fc7c7f64835acf6154f1f65efb0387c9c4dba2eb9cbf1724"
+    },
+    {
+      "path": ".claude/skills/ngb-frontend/SKILL.md",
+      "role": "file",
+      "sha256": "2fee6fab813c7a8e2d5186176d926cf29608e65eec8bf0f93c695c067f3f249c"
+    },
+    {
+      "path": ".claude/skills/ngb-kit-upgrade/SKILL.md",
+      "role": "file",
+      "sha256": "806c27239a1948e00354afc3edf0295a9424ce636a1f8076dcf1aec3b88d2e35"
+    },
+    {
+      "path": ".claude/skills/ngb-mcp-assistant/SKILL.md",
+      "role": "file",
+      "sha256": "c0af92f4c49128f871d10c6593e6c7cd3e18f29a8539381b74ef94576341e2ce"
+    },
+    {
+      "path": ".claude/skills/ngb-persistence/SKILL.md",
+      "role": "file",
+      "sha256": "739ab61f4f29f820dbab950a64e28a761bf6894dddd2e4fb8d0e658a46ebb877"
+    },
+    {
+      "path": ".claude/skills/ngb-registers/SKILL.md",
+      "role": "file",
+      "sha256": "413de7907c9296df218324c85803ab71e2ac6be4ccf7efa7c88f1f94b5b1bbf1"
+    },
+    {
+      "path": ".claude/skills/ngb-release/SKILL.md",
+      "role": "file",
+      "sha256": "214bdd47825ce0d2270627e540790123b099a1daab744e468112197009b84eb8"
+    },
+    {
+      "path": ".claude/skills/ngb-reporting/SKILL.md",
+      "role": "file",
+      "sha256": "be22cb7607ce21b1cba00d34dc294ffc47a5ac5857cd475cd2c19077e21abe04"
+    },
+    {
+      "path": ".claude/skills/ngb-security/SKILL.md",
+      "role": "file",
+      "sha256": "dd956f8210975ee8f119bf1ac09262d71a5d06a3b96e6cc396bf4d888a563f05"
+    },
+    {
+      "path": ".claude/skills/ngb-testing/SKILL.md",
+      "role": "file",
+      "sha256": "b89bb8a4b3f3c23fa41be7736f7d2ef3ba96aae8d41b2e0385d944703c571875"
+    },
+    {
+      "path": ".claude/skills/ngb-work-center/SKILL.md",
+      "role": "file",
+      "sha256": "8e4d1e04b2c23617f50fedf652368e58e13615b383b66e31fb0edb2c754458ae"
+    },
+    {
+      "path": "AGENTS.md",
+      "role": "block",
+      "sha256": "e31aea8c211db1b14759287db12bbf220332edf0e5591661eec1876e6da66788"
+    },
+    {
+      "path": "ai/vendor/capability-registry.json",
+      "role": "file",
+      "sha256": "750c59faeeff60ea7b174935bb61dd7f5f87d0a65dbd7cdbe676160f77c41e28"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/ai/application-upgrade.json",
+      "role": "file",
+      "sha256": "08ff7c8940f3de6cba5e9d059b87c4489f4a380e5e56ac9b9b7713b4374bff84"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/Directory.Build.props",
+      "role": "file",
+      "sha256": "b0853a38ea5b4598e2cbae5792c06944f56b4b0cc3bd5373c51709cb2925bdd0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/ApplicationRoles.cs",
+      "role": "file",
+      "sha256": "a78ff7030169d69e26659f98e83dbe4f973e043676a70a67cc9812573fdbeff6"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/CatalogCodeSearch.cs",
+      "role": "file",
+      "sha256": "64e4e5c6924ab210d6511672d3597ec80c419d913a786ecdf88c326386e66d12"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/Controllers.cs",
+      "role": "file",
+      "sha256": "28aa0355de260f9557d059a721e27d60f98ebaf59b7826d28e20a30dbed6f75a"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/EquipmentAssistant.cs",
+      "role": "file",
+      "sha256": "56d31e6eb9f22149e446d260da01da7a38fa70e4a8bf3b4e0372630aca1be64e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/EquipmentInspection.Api.csproj",
+      "role": "file",
+      "sha256": "52bb0b723990b90c016e157da84d8ee3ab2ff9a6f3384988c070439bc604e38e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/EquipmentReadTool.cs",
+      "role": "file",
+      "sha256": "c98f19b329e1c5713c4d0218442bb50d9cd13ac8043ed803e1fb92e6cb42cf7a"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/EquipmentReadToolContributor.cs",
+      "role": "file",
+      "sha256": "07879e3f87e8970e3e20f1b24ef54f97f532f910f1c3844ef2c1a45335f2c4c6"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/EquipmentSearchController.cs",
+      "role": "file",
+      "sha256": "0c2e3ccb9184ecd46906196af93fd0ae604de5db5e3069c5a19f9507b8e6116d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/InspectionDashboardController.cs",
+      "role": "file",
+      "sha256": "08a9d6224642cec76859bfd5a69e732bda2174a61e08f006c4ce3c0e6c0ec9ff"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/InspectionSourcesController.cs",
+      "role": "file",
+      "sha256": "7ddc579ff9edfb93a0d8bf3dcae2aa1d38ad7c8be4e4b3d94ddf8d41941826b8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/Program.cs",
+      "role": "file",
+      "sha256": "28c60b81abd69360670ce13c085caaaaa4acc321a7377105f7a63ae5bce10e67"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.BackgroundJobs/appsettings.json",
+      "role": "file",
+      "sha256": "6140a86c1e3f69f8032d3f35f5aac776357dc35d8c8d3766f9a064d2cf78cf65"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.BackgroundJobs/EquipmentInspection.BackgroundJobs.csproj",
+      "role": "file",
+      "sha256": "64d36b12a48418942505ce57f963e8392d055090af9b6b499698489054ae3d80"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.BackgroundJobs/OperationalConsoleConfiguration.cs",
+      "role": "file",
+      "sha256": "21e4d18dab002090853307500919cbee4e11225f39aa09ff669bfeefb77cdaab"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.BackgroundJobs/Program.cs",
+      "role": "file",
+      "sha256": "9faeb39f4dadfd442012ced74f1f4d6ba88f2e94d8e1a466d809a5388a4fb85b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/ChecklistDefinitions.cs",
+      "role": "file",
+      "sha256": "ac36374bb44d4f8d281ea7c6b6de9aeab1378276142b6f56d44e764eaa3a9ed0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/EquipmentConditionDefinitions.cs",
+      "role": "file",
+      "sha256": "04a25b923b5e7040aabc66cf7880f092d6e6024ef7500f058af9ce4288cb71e5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/EquipmentDefinitions.cs",
+      "role": "file",
+      "sha256": "6b82fe6e841600e656724fe5c2d39acaafb7d3f2b130ef71126f2cf46cb26ce5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/EquipmentInspection.Definitions.csproj",
+      "role": "file",
+      "sha256": "82fc86293a941645d565ae653775361c7e290cbc0e6e3c86422f53f2a71b4490"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/EquipmentServiceDefinitions.cs",
+      "role": "file",
+      "sha256": "068f2cf093ee2279530c6399bd46ccd6393dc2903df70eb1f5fe9782be85da65"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/EquipmentUsageDefinitions.cs",
+      "role": "file",
+      "sha256": "4cb3f85668626696498f3a27560a766d1cf9e84a4f460a2f748ca8957d0d9f3a"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/IChecklistReader.cs",
+      "role": "file",
+      "sha256": "68375a51a8e42f75c02650d0e268b29640b62cc38a36c0bd2ef92ecf86a05c5c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/IEquipmentConditionReader.cs",
+      "role": "file",
+      "sha256": "846b8df40c9dde642438b532687f58fb748a5ab6536126519828ec61a7f562a1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/IEquipmentServiceReader.cs",
+      "role": "file",
+      "sha256": "4a7691b42357a41bb598659039704fd761b341b02f175c522a71671d961513e3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/IEquipmentUsageReader.cs",
+      "role": "file",
+      "sha256": "f9d5ce01fdb2c643b1614caaae6525e2b17f28ab3b4135ab0846e48f7b337a03"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/IInspectionReader.cs",
+      "role": "file",
+      "sha256": "873bc0e938edd1a237cac7c1cc5371bf61b7f8bca93d2bfed62bc7b490b1bfa7"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/IInspectionSourceReader.cs",
+      "role": "file",
+      "sha256": "b557bdd99e29b90f5f1e79c394110ca4136958d2bff8c93b58e3bcc61dfd63b8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/InspectionActions.cs",
+      "role": "file",
+      "sha256": "c38ca8ffb24a96108a0f6615d687afbbc52df8f0549632ed92ff485d8c3ef8a2"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/InspectionReports.cs",
+      "role": "file",
+      "sha256": "4fb863ebc45f5a67499ecc5fa0f9908adc3ea3eae6317a8b1ee838b31b54eb0e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/InspectionSourceUnavailableException.cs",
+      "role": "file",
+      "sha256": "ecddeff0b6b06aadf82acf7f7b2c19adb39bcc9736ba1650c3b3c91966bbb647"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/InspectionWorkCenterDefinitions.cs",
+      "role": "file",
+      "sha256": "0e72d6c4853996c882c9c9e9b9e2e327b0bfb5afeb3a5c59f530eb6194b3c5f9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/AccountingPeriodHttpTests.cs",
+      "role": "file",
+      "sha256": "4e717e51bbf50c213daa2f6885a26f7c49014f842e59b5fd6d6c389f451ae523"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/AccountingPostingValidatorTests.cs",
+      "role": "file",
+      "sha256": "1f9c0197aee0318307732f259f76bcd91d96ce62980f1ae2d14824d71bab2d5f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/AccountingRebuildTests.cs",
+      "role": "file",
+      "sha256": "0693ad5688154c84a7b63aa35d7470f6b35912676c5c380aa857ec88a0499533"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ApiCompositionTests.cs",
+      "role": "file",
+      "sha256": "c37a1695531810141f98fcdf667864062402ca1fd6008351edd5dbc99a4e8211"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/AssistantConfigurationTests.cs",
+      "role": "file",
+      "sha256": "9d5f4abe9e77f74b49efee9c968dbd082218f4c76e3d1992667d408859e2bc03"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/AssistantHttpTests.cs",
+      "role": "file",
+      "sha256": "1e6d60706fd07f9f6601b1f51db10e415382c8590c2ebfb704378244b5e74993"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/AssistantProviderFixture.cs",
+      "role": "file",
+      "sha256": "a4f8d3fd9508c6ed5e45c66b760575848b05eec725943e1aa9c9e1a2359d96b7"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/AttachmentsHttpTests.cs",
+      "role": "file",
+      "sha256": "2337bd0dff86668cfbe18403e7781d14e22c51a1ac190a1d492aca8f2c1453e5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/BackgroundJobsTests.cs",
+      "role": "file",
+      "sha256": "7586ce83f53ebb4c435b0f71761d6453ac195454842402eabe8a5dd753f122c4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/BackupRestoreTests.cs",
+      "role": "file",
+      "sha256": "43ef15616468bd025d54bb712cf4eff1478ca337f1eba7f03a101b961bc6b0a9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/BrowserTestHost.cs",
+      "role": "file",
+      "sha256": "ef748167b23407c95c0bfa3acba20cae6b2b52651d0c862f9bc879a003b2d2a1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/BuiltInMaintenanceJobsTests.cs",
+      "role": "file",
+      "sha256": "669f8850c9ddb24afd6ec4ef52357574f51d3d557cac333c95b5af26a896a7e0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogCompositionTests.cs",
+      "role": "file",
+      "sha256": "e2921838fb53eddf709789c43f9a70c60a4a9a138e636b3f7823be26e48f8903"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogPartsHierarchyTests.cs",
+      "role": "file",
+      "sha256": "d0d9095d32a3fe92ebadbe97a3c37afb178094b703469be8a17efe251f4df024"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ChartOfAccountsHttpTests.cs",
+      "role": "file",
+      "sha256": "788253117366c54c1cbe94edb5becdbd21916ee02ab83308394afa4381fd485f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ChecklistHttpTests.cs",
+      "role": "file",
+      "sha256": "b637c8abb885995a46bc315b208ced8b0536df509e4b39a6fa61758b568dfba3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/Controllers.cs",
+      "role": "file",
+      "sha256": "81ce3d09eeae2a1db236373792ce45afd49e43e8aa02aa80b4ea26ed977cf7b9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/CustomOperationalRegisterProjectorTests.cs",
+      "role": "file",
+      "sha256": "d97a8f37a22b80b5ec7b01dfc979c00465a7a192a3cb5ab5c57c6951f650333f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/DatedWorkflowTests.cs",
+      "role": "file",
+      "sha256": "0c94edde2f9924cbbb34d967634bb628bde8b1d0ea58b14d7b15002fd092d6f7"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/DocumentBatchTests.cs",
+      "role": "file",
+      "sha256": "b901cf6c16e13c3ef19e267330332316479259680eaad9b0f0feeb8f24ddb68f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/DocumentDrivenReferenceRegisterTests.cs",
+      "role": "file",
+      "sha256": "7bfbb2e281c96858e6a4d14c15809fd99dede4c4954468c152ac5a20cc984bbd"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/DocumentListFilterTests.cs",
+      "role": "file",
+      "sha256": "10308854b88df533f54d705ba3c02ce1410b7b778ceb3ed0c3dd155acab5cf4e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/DocumentRelationshipBatchTests.cs",
+      "role": "file",
+      "sha256": "3ebe3cddbea4ebec966db0fee8497cbb1e1ac0398ecb18dd42490b06101d952d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/DraftSaveBoundaryTests.cs",
+      "role": "file",
+      "sha256": "dd91025c86b1189b544c545363e022f52bafe3515560dca423ec3d715eb8f036"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentCatalogTests.cs",
+      "role": "file",
+      "sha256": "a114a4d1f01d8236277ad9e82ddc162017b802d217fa31edbe340011e3b37ff6"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentConditionHttpTests.cs",
+      "role": "file",
+      "sha256": "b2cbf2c5bfc54482b45a34f5e5b237088edcdde8f055301e7accbef922606a07"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentInspection.IntegrationTests.csproj",
+      "role": "file",
+      "sha256": "00260dda7d795c488d5f8be5b33587b4a2069def594e05b795705d61c4ab38a5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentServiceHttpTests.cs",
+      "role": "file",
+      "sha256": "58e2f74b2e65ca03c8e8135b9100b8b06fe4f870a0a48cb2c23cac4ab9d66c27"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentUsageHttpTests.cs",
+      "role": "file",
+      "sha256": "2c61ee374dc9f02c3132aeb086cc846c1992f4410144a82f71cf5e3300fed2e4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ErrorBoundaryContractTests.cs",
+      "role": "file",
+      "sha256": "d69e19fff9082368a41edbdce9c181995da457d29baa15f8304785970dfb160d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/FinancialStatementsHttpTests.cs",
+      "role": "file",
+      "sha256": "0ce3ba0ff5aaf54659a075469430cdb8db45c935d312bdc2ff87eeee53290c58"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/GeneralJournalHttpTests.cs",
+      "role": "file",
+      "sha256": "d2793dbfbb40ea645e786f5b07cf103ac31aa89a0ac3f252fe7d0fed92031c1c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/IndependentReferenceRegisterTests.cs",
+      "role": "file",
+      "sha256": "29fedb2e589378dde00b747d49bfb7be9e703209ee2d30efba14794c5ec88566"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionAuthorizationTests.cs",
+      "role": "file",
+      "sha256": "de4ed973beda458ea65ca4a2d7648c5d868b826cdfcd3c8c4514e4a7ab96387f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionCompositionTests.cs",
+      "role": "file",
+      "sha256": "992d81f748fdc92ffbc0b42e8bd3a7772ef7f25d7fa232ad5edb75e698b705ca"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionDeferralHttpTests.cs",
+      "role": "file",
+      "sha256": "8cc0218707c4a5b6e0f565594698e1963d71cfa2cf10537dccd8c3b58c942ba4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionDeletionTests.cs",
+      "role": "file",
+      "sha256": "fe3cab16d746b21415c61b4f256d0620d76838ba2a3c266b7beba06f5c9e5cf8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionHost.cs",
+      "role": "file",
+      "sha256": "916d22202676bf387f733bcfdada1cf112e2900729b86970f9c4d62c6dd1674c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionHttpTests.cs",
+      "role": "file",
+      "sha256": "afd780b6cb75e83baee437168da24a0f8d79eff836f2b391dd0ff1c45c76a812"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionLifecycleTests.cs",
+      "role": "file",
+      "sha256": "595b3e744d88ef256f8805a50948fe2193d13e7e9443c99ec643c27a1a90dad8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionPermissionSource.cs",
+      "role": "file",
+      "sha256": "0f1355c5f82d4d9f549ec47cb54a170ba26e98864a6f63ac1d49d088b453f115"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs",
+      "role": "file",
+      "sha256": "28cc70917162f3ec50c6c6c31b1c55c0b1e639e70abdeb861ed625b257a53d93"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionRequests.cs",
+      "role": "file",
+      "sha256": "da83410f5b00ffafc200d263a4383ce0e3d086be2e16d45bde5b06339a32219f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionSourceTests.cs",
+      "role": "file",
+      "sha256": "d3ff80c828a3f06f59188eb8eb1abfc55aba7183839e733cb68e3927785ac09e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionTestFramework.cs",
+      "role": "file",
+      "sha256": "267559c3226061f76a68f1bade467ebc5add323f1d84dc9cbf60d2cccee5f32d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/JsonResponseTests.cs",
+      "role": "file",
+      "sha256": "9c13075f574512af72f43e9387b470aed6893ca93f36b5fd1aa9ab158e1244f7"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/LedgerReportsHttpTests.cs",
+      "role": "file",
+      "sha256": "36f387829d77a754d3261ff5f23041ea9ded8445d10755048fd870b8d4adda2b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/MainMenuHttpTests.cs",
+      "role": "file",
+      "sha256": "d3a674a8a49964bbfb94f3598a0b3f5b1ae2a8dd3e1787c08c073211bed69da1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/McpBuiltInReadTests.cs",
+      "role": "file",
+      "sha256": "35446be7a801247f81fb466a3c058fcfeb2073c4fe97b10224feedec1508bd2c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/McpHttpTests.cs",
+      "role": "file",
+      "sha256": "23854d42e55621467c34db26613e7247b730b558a545c8caffe93d8958d2a110"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/MigrationBaseline.cs",
+      "role": "file",
+      "sha256": "a55d6e897a687d450cb024d1233ec83cf7109c9b92efa36a27616c3a07d93a12"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/MigrationHttpTests.cs",
+      "role": "file",
+      "sha256": "91ac11e00352d416d7f0e2703775a54b95f7385a9ebd168374257d866fcf70f8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/NotesHttpTests.cs",
+      "role": "file",
+      "sha256": "b08076e8d64573926f5e135b95bc1286020edf0ff9d317f177a600a2f26af3b7"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OperationalConsoleConfigurationTests.cs",
+      "role": "file",
+      "sha256": "55de4992924be90fc42387e39bf0b9c31007101bc2821139efde0db36851e1b2"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OperationalConsoleLoginTests.cs",
+      "role": "file",
+      "sha256": "d41c1f848ff8f2543a45d2cfe87d1397c81103d6f1fa7391314186736a1ee05d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OperationalRegisterAdministrationTests.cs",
+      "role": "file",
+      "sha256": "322a2367bca0e8d436091e773f4469540bf3900d586930b0fae5318afcb07ce1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OperationalRegisterDimensionPagingTests.cs",
+      "role": "file",
+      "sha256": "e15eaf1842acef3dd74517a0ec32d09c2114ca4858b81ed17d3278727fefe9c2"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutboxDeliveryTests.cs",
+      "role": "file",
+      "sha256": "3c8b60c8cc35cb272af2edd3ccdc5d3fb201dcc9b96385e2c811a6973a783d38"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/PostgresCompositionTests.cs",
+      "role": "file",
+      "sha256": "46c4082b8043d912a9f021349a46de5bfa40dd7736d8be88a0f40c0621dbc4e1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReferenceFieldBrowserFixture.cs",
+      "role": "file",
+      "sha256": "86f5fa7fc6ed47b01a6fe4fdafad600213df27f00c53451167ac809c972a9fef"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReferenceRegisterAdministrationTests.cs",
+      "role": "file",
+      "sha256": "48b7493b0c9310c4d9fe53bc4f426f1ce1d90ac780532528af71391e0c9a9fab"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReferenceRegisterUpgradeTests.cs",
+      "role": "file",
+      "sha256": "e6c183dbdd14ca806f4590e32a56ccd635aa392032fc7cd4eddcda6c643b002c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReportAdmissionTests.cs",
+      "role": "file",
+      "sha256": "ac4899d5ea4c205177fe68ad71a84091e58e892d38fbef3ccfc0cb1000f7ef08"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReportDefinitionEnrichmentTests.cs",
+      "role": "file",
+      "sha256": "158c26a1d00d3ad9bd93c58485e971fa8191f4d545371b4ceb8f6b1ff4b0b84f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReportDimensionScopeTests.cs",
+      "role": "file",
+      "sha256": "aa0abc18d206ca9cad1ccc1a7196dcf7c7c8190c00b21aa1873d1d8b7d73beaf"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReportStreamingExtensionTests.cs",
+      "role": "file",
+      "sha256": "e927faf7709bea7db70a029e664865aba49bb519f31f282ce5835ef994b3834d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReportStreamingTests.cs",
+      "role": "file",
+      "sha256": "ec02d0efe412ddc1f010373c47f49a2f1a8a4dab422383f3a17282de20f6cc53"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ReportVariantHttpTests.cs",
+      "role": "file",
+      "sha256": "ccd009f3964710c705f5bdfbc557cbf624c758e63ba7fcda109ce203518a3809"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/RoleReuseTests.cs",
+      "role": "file",
+      "sha256": "beb73b9b9a48a3cd951c53c57385f39e0b5f34a60fc5f769498c7ebf0202e261"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/SearchHttpTests.cs",
+      "role": "file",
+      "sha256": "b110980b46663692efc055ca0590696f149d09be0da1aea515ed998b08d734c1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/SearchPipelineContractTests.cs",
+      "role": "file",
+      "sha256": "5d6de13d90ed0b0b3c190382e91ce991d620c050ee55d20ec952891b5cd75b04"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/SecurityAdministrationHttpTests.cs",
+      "role": "file",
+      "sha256": "fe1b0bf4204316f8fd1128b44dcca23553bff3628b6bb2bbc0aad16e2471fed0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/SpecializedReportHttpTests.cs",
+      "role": "file",
+      "sha256": "c0e9dc331ff9fcf18725ae2164a9c5e9248c6b4311762126258ec5eb0bd4c69a"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestAttachmentStorage.cs",
+      "role": "file",
+      "sha256": "323aee36989efe97d1c660b967be65a6a0276d812a62610979c36e7495e7b9f4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestIdentity.cs",
+      "role": "file",
+      "sha256": "e4c658970cc35293ac6edc4282bd1dea43d86e47b72883cbcf9984c949f56211"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestInfrastructure.cs",
+      "role": "file",
+      "sha256": "703c68481a93887487fa2bb8c482ab28ab40a95fe0f099bfdf243b1ce9ec5409"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestInfrastructureTests.cs",
+      "role": "file",
+      "sha256": "9bcc37bc32a2778edab308bb9d71cf5a641a5a416c6e4fad007375c36ce3c1fc"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TypedDocumentGuardTests.cs",
+      "role": "file",
+      "sha256": "e7cc24708512f5da3f1a11f8f9b49288e4f84b9ed5a61d0e8e4948a8abf0eb1f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/WatchdogHttpTests.cs",
+      "role": "file",
+      "sha256": "efe6cb953672effb313460c5344831e2620ba8122854e9f4343b3bc7f9c02fe9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/WorkCenterHttpTests.cs",
+      "role": "file",
+      "sha256": "94c87af249062a8b112cd902ad2d0b74d628c5ae1df13da9f428f3e6d45874c3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/WorkCenterMaintenanceTests.cs",
+      "role": "file",
+      "sha256": "08c5c37e4455fbc08b33ecdd7d10ac7ea95256f9f4d19fd5703d07b27104478d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/WorkCenterOutboxTests.cs",
+      "role": "file",
+      "sha256": "f7817ecba1f9a0be4a4a4ae5660a9556ce4c5c6757c966eee580c2a1468892ea"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/xunit.runner.json",
+      "role": "file",
+      "sha256": "4c6b75069fcaa8bccb4c75005f468e033bfb541b75232521e4246e41de65c51b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Migrator/EquipmentInspection.Migrator.csproj",
+      "role": "file",
+      "sha256": "0c436ae58eeef9b493a15f9f2cd06262e8ea3dffdd93c1382e46606fbcedc33b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Migrator/Program.cs",
+      "role": "file",
+      "sha256": "70918f7010dc1ca7455712b8f639eac22b55afc39fb9782062aea9b84b1f6463"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/ChecklistReader.cs",
+      "role": "file",
+      "sha256": "f8f5813a9d99e4b3acdba5c9646023a85729dc13c5400e3be963f94e34d568a6"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/ChecklistStorage.cs",
+      "role": "file",
+      "sha256": "b23ccd0f7dfa744004f39c914f123c697e4195607c566fe3e40e0b6504bf24a0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/ChecklistStorageDefinitions.cs",
+      "role": "file",
+      "sha256": "a3c4cc80e8a2717b558eadc7fdacfb8ccfd8f702337aa4e22dd021eaaee761e6"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_10_25_0100__equipment_inspection.sql",
+      "role": "file",
+      "sha256": "1375d3e597df664563cf89bef747b1edc62745e56f55926ebffc014e7da56079"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_10_28_0100__equipment_usage.sql",
+      "role": "file",
+      "sha256": "405ec459ca55321838b3c5deb87287e96b829aefcb7253496917a322fc8334f4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_10_28_0200__equipment_condition.sql",
+      "role": "file",
+      "sha256": "4332afd9e566c06da194246256d2f978ef4989e089580a502fcde0c489609a6d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_10_28_0300__equipment_service.sql",
+      "role": "file",
+      "sha256": "f860fd18c666a87ad5ff70d31d5580e2bb8a7edb77ce43b6c18b6ccbb08f7fe2"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_10_30_0100__inspection_checklist.sql",
+      "role": "file",
+      "sha256": "6188e897283671ebb1a199f2dfea120647fd950ac327d7875ade0c12a9a84d3c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_11_01_0100__typed_document_guards.sql",
+      "role": "file",
+      "sha256": "858c6da3c3b889e0a17f7b909b0429a70a2cb553fc6eaea0672f42cd86334843"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_11_01_0200__metadata_string_columns.sql",
+      "role": "file",
+      "sha256": "0ed3ff8e8c17df2ba174b3fa6ec2dbc4e3c26fb521540a82a53b6ecfeaea6ea1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_11_01_0300__checklist_document_reference.sql",
+      "role": "file",
+      "sha256": "579ae798bed56cc9dde8c213bd792975e2309915ad5ea1bbefd1de06f24ecb22"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_11_19_0100__equipment_search_code.sql",
+      "role": "file",
+      "sha256": "c17747aebb93868f4341f60f5a7f74ad3bfcd06d05de777a00255db5bdf074b0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_11_20_0100__inspection_source_relationship.sql",
+      "role": "file",
+      "sha256": "386e3294042199e17914348ba1b1bf358a62ef0f9c0426c57d328c5efbf343d9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_11_25_0100__service_pricing_date.sql",
+      "role": "file",
+      "sha256": "cab1dc6c065c37a2e430644d02875bf78d691cfae4f0d33d49fd7d5388f9dcd3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentConditionReader.cs",
+      "role": "file",
+      "sha256": "577ab8e5e63dce93126ebcef8943fd9e24de144192995a2ee5f62fe160eda8e9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentInspection.PostgreSql.csproj",
+      "role": "file",
+      "sha256": "bfc6e1fbba78ec688ef70fe7b0743d2c3ade6d11a9f194dcc8b2267a77bb5e8b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentMigrationPack.cs",
+      "role": "file",
+      "sha256": "f7afa9c8701b9f76fb87d4f8a2dd31baf0c6cde8b6a32c7d634ec5e409c82a1c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentPersistence.cs",
+      "role": "file",
+      "sha256": "47ef02ff9f08f88b68d294919ce8c7130ae308b8ab7bc43e344d3f4f4914e4b7"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentServiceReader.cs",
+      "role": "file",
+      "sha256": "5a3a121b6bb6b6078625b713dd96dc386cfb560274de6d1ad80480e64d761ed9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentUsageReader.cs",
+      "role": "file",
+      "sha256": "ec6dbed63f33f2dc78269a62e63a0b185dadc07ecd2a0af0d819394e27db233b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/InspectionReader.cs",
+      "role": "file",
+      "sha256": "6d3213a831be7669b4915a8c637c30e05ccce297ef575f07f55f4c8d1e6b32f0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/InspectionReportDataset.cs",
+      "role": "file",
+      "sha256": "f5e6b6b6e363bae598089c7981825a593fc62e65cfc0d90f75185ee6a915d21c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/InspectionSourceReader.cs",
+      "role": "file",
+      "sha256": "11ab56adc0c4c62a97be14da23b5eb7621e70a8de82d7143b251ce75822cf93d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/ChecklistApprovalPolicy.cs",
+      "role": "file",
+      "sha256": "53fb55103b4e12a70cf579f8b316ae73f81968519a659d852b468b7523aced62"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/ChecklistDraftValidator.cs",
+      "role": "file",
+      "sha256": "fa58f8ffc639904541328ed209526647fe5a1dcf7a4c568ee59618353dc5b682"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/ChecklistPayloadValidator.cs",
+      "role": "file",
+      "sha256": "7a4e39b40de75ecd60db1ff1bf04837356a121ee2ce96e47d680ff821f538eea"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/ChecklistPostValidator.cs",
+      "role": "file",
+      "sha256": "96ef81b9282c8ea35b6b75450ddbebb7f945ebf03fcb8a4b67daaee2b91f3b9e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/ChecklistRuntimeDefinitions.cs",
+      "role": "file",
+      "sha256": "e4ad951a06f0599326d24cf6943b4f2ce9bd3931b845c661060f56966e9163cc"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/ChecklistWorkflowPostingHandler.cs",
+      "role": "file",
+      "sha256": "b328b9dec95135ce5c304db58d1c2955d08e3f2c0a3f26e714999492a0ce672b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentCatalogRuntimeDefinitions.cs",
+      "role": "file",
+      "sha256": "3c5c46027618c3555c3dbfd6c7e0d3959afec28cbffec7c2ef82bc9e83f564bb"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentConditionDefaults.cs",
+      "role": "file",
+      "sha256": "21e3c238392bd71b935ce2f922ded1fd48b1ac5314926342ce3e3a1f0b1e9b09"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentConditionPostingHandler.cs",
+      "role": "file",
+      "sha256": "45a45ee4b7d2fdefeb602f4fb4401007079c659bfc1ee51b0ae3948b6e6a8a97"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentConditionPostValidator.cs",
+      "role": "file",
+      "sha256": "d7f5f0c3a3068448008a59c671cca4cbb8053b27428f7ab1f09b62d6ad254a05"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentConditionRuntimeDefinitions.cs",
+      "role": "file",
+      "sha256": "2361a9f758feae07e24aee313e50bc422184037b527db5cb5da7e1c7f9029bec"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentDefaults.cs",
+      "role": "file",
+      "sha256": "0f3c7c3278235c8949c0bb7b47f3b9f16f3695769f15085149a73268bead5050"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentInspection.Runtime.csproj",
+      "role": "file",
+      "sha256": "4b5c9c645542f224fd62ad31c41347b4f27cebb58901590e08367f983042bf0a"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentMainMenuContributor.cs",
+      "role": "file",
+      "sha256": "08ef1301d16857990a9eff3e8c4694369ee9d701642f1ef8ec8c46368bfa8788"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentNameValidator.cs",
+      "role": "file",
+      "sha256": "6f34f92dd66602aa0c562aef0365b4aa1a15c38bf547c423cd3150d772ffc31b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentRuntime.cs",
+      "role": "file",
+      "sha256": "5692c0dbab2e866a93661a5c4dc514be10581eccab1786b10a04c09d327a029f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentServiceDefaults.cs",
+      "role": "file",
+      "sha256": "ddc1891b79cb008321079fc53ea2c9ba3ee89b21a871cc5b1b4b40e4b1729028"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentServicePostingHandler.cs",
+      "role": "file",
+      "sha256": "47cdf82f815bb0e1d6aee2e529bb89ac8d5d5e9826ff57112218900d551c3cdd"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentServicePostValidator.cs",
+      "role": "file",
+      "sha256": "0a41c2ca9eb32d8d52c3749557058458e19b08ce1b3915b58c5b8a5820a5f9cc"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentServiceRuntimeDefinitions.cs",
+      "role": "file",
+      "sha256": "ac9cb391e59062c15d1f11682aeab2bff5d26973c5e17d2aaa654d2f507ed473"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentUsagePostingHandler.cs",
+      "role": "file",
+      "sha256": "9ef75749a3e362cea9e03526928182b437a6e0c72bdda9d1e8f416a48f44e6ca"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentUsagePostValidator.cs",
+      "role": "file",
+      "sha256": "ea4a729dd27e6fdd4207b2b53b1e2c3c90b65d351e820d12197b9769d4970788"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/EquipmentUsageRuntimeDefinitions.cs",
+      "role": "file",
+      "sha256": "3660993f6a7f65ca9c4ba103c3ca568dd3c13e79545f1766b7e3ec77813f6f21"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionActionContext.cs",
+      "role": "file",
+      "sha256": "fe08e6e79f7c638f647464b3f529811ed6d884014b8732d15f4e9f2d10486162"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionDeferralAuthorization.cs",
+      "role": "file",
+      "sha256": "13a0a91798de8147106c1f66450b752f7d4829ef1042d94146770ee5ab107d5b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionDeferralAvailability.cs",
+      "role": "file",
+      "sha256": "ce9649f2cecdb6b872246fbe1bf1041db4094884f7dd541f851585443dd52db1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionDeferralDefinitions.cs",
+      "role": "file",
+      "sha256": "1d6b258909d6f5c040114c0e06da8639fb61ac500502347d02a6e030508890c0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionDeferralHandler.cs",
+      "role": "file",
+      "sha256": "16ce2d1ec834568739555bd45492430c843abe8514ea6887ec20e7cf8b3dcc9b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionDerivationDefinitions.cs",
+      "role": "file",
+      "sha256": "be189388fbcbdd9f6c81234742b49b5272768a425b474a357ce8c79d6a0c6808"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionNumberingPolicy.cs",
+      "role": "file",
+      "sha256": "93021c8e51f3bb05ff8ac94773cbccdae023e1a0043fe0035d46c4be2e477c0b"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionOutcomeReportDefinition.cs",
+      "role": "file",
+      "sha256": "f5c39f7554825ec99d735416637682577f1b4e4490e6adac08181ab0801694ba"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionOutcomeReportExecutor.cs",
+      "role": "file",
+      "sha256": "b8b90cd72887107f16900acac7a95bd5a0d28cb7af6ece408c56700effb5e568"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionPostValidator.cs",
+      "role": "file",
+      "sha256": "206496fb83943bfc378d5e5366c988981b3127b40596e26dbbf92e7529ce489e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionReportDefinitions.cs",
+      "role": "file",
+      "sha256": "6d272bad477be50ca6d9a4a88ece98ed8761cfd314f1d2844b5bc964a28ebe48"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionRuntimeDefinitions.cs",
+      "role": "file",
+      "sha256": "d73fb806a87f030b6f304ddc5cada6b0b4c3f401fedfb99f3e6528ee1008f91f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionWithdrawalPolicy.cs",
+      "role": "file",
+      "sha256": "2a19a20541706b9c38fb9123faa09e4cd110f8ce21253c7047b8df9ab1019a28"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionWorkflowDefinitions.cs",
+      "role": "file",
+      "sha256": "76dd8d2be33a92a8b35fe0715dab7f14959c9474fb4b8d30690926c72c165482"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/InspectionWorkflowPostingHandler.cs",
+      "role": "file",
+      "sha256": "cba1ee71a665b24d8a540ad547f273f687cd9fc878bf40c4d8429410a3b9ea90"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Runtime/ReinspectionSourceValidator.cs",
+      "role": "file",
+      "sha256": "fb515ed6a4c2ca7635532d3a152d974204701bd8941a1ae49ae5f2324a1a3ec4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Setup/EquipmentInspection.Setup.csproj",
+      "role": "file",
+      "sha256": "9e11e6b818373f28aef91011261b43698a6f8a30da88ddd521bc85a97f2a53b0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Setup/Program.cs",
+      "role": "file",
+      "sha256": "6fd61816e869244554a7c0c9ea7948dc9bb6cafdcf7d37e8fe2d2581da96085d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.slnx",
+      "role": "file",
+      "sha256": "dcf4caab1a9ffb13cfa1cc9400a266c54b30f77dbdf02a8fe04bca3d4c72085a"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/ChecklistContractTests.cs",
+      "role": "file",
+      "sha256": "fbd8c9ac164f676a1a851cce4276b7cac9671ec261c241c0c85d0ee91f2856ab"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/EquipmentCatalogContractTests.cs",
+      "role": "file",
+      "sha256": "2a60f2409ee9f054416756ad06623e141b2084ffa34334b807ced181350536a0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/EquipmentConditionTests.cs",
+      "role": "file",
+      "sha256": "c2f0a83ce46721d5c29b0aed921a96c84d0bf5f6f17b440ec11f2ab4cac0a9b9"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/EquipmentInspection.Tests.csproj",
+      "role": "file",
+      "sha256": "3e8168f988b5a7a55118aa5e52da54ecde0b71ef180925ca78da9c39340953ea"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/EquipmentServiceTests.cs",
+      "role": "file",
+      "sha256": "d20f7a750dddbb6a92d9d35348de26e7b892b587cdac59ddcf0b75acee3b784f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/EquipmentUsageTests.cs",
+      "role": "file",
+      "sha256": "2cd69e6a84ea309db432e7e2765e71f3490890ed7ef00c3a6b1a90c50e461aa6"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/InspectionCompositionContractTests.cs",
+      "role": "file",
+      "sha256": "9118111913003c78cbba71dff8bf4300aaba71a6c855686e96a85c7f4f81cca5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/InspectionContractTests.cs",
+      "role": "file",
+      "sha256": "dab30bb42d05c420186bad9dab783989a7b07f087dc762e2ab3b1dbf1c5e4bb6"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/InspectionDeferralTests.cs",
+      "role": "file",
+      "sha256": "c207d053a89487f5fd3a250d64a856747a1a403822218aaf95b121c9705e2bdc"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/InspectionWithdrawalTests.cs",
+      "role": "file",
+      "sha256": "696b193037a843326bca237a0fe42df4c40c607787566b23d4d90e1470cba860"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Tests/MainMenuContractTests.cs",
+      "role": "file",
+      "sha256": "f6add4ee41d4a831bb33485e3820eade6d08f9e585b3b5a48b03c28aa9b946a5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/baseline.json",
+      "role": "file",
+      "sha256": "6773182a64d3886eb42385b97be8432ff02c66aed26a0f25e299ee9e41f11872"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/Baseline/db/migrations/V2026_10_25_0100__equipment_inspection.sql",
+      "role": "file",
+      "sha256": "1375d3e597df664563cf89bef747b1edc62745e56f55926ebffc014e7da56079"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/Baseline/db/migrations/V2026_10_28_0100__equipment_usage.sql",
+      "role": "file",
+      "sha256": "405ec459ca55321838b3c5deb87287e96b829aefcb7253496917a322fc8334f4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/Baseline/db/migrations/V2026_10_28_0200__equipment_condition.sql",
+      "role": "file",
+      "sha256": "4332afd9e566c06da194246256d2f978ef4989e089580a502fcde0c489609a6d"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/Baseline/db/migrations/V2026_10_28_0300__equipment_service.sql",
+      "role": "file",
+      "sha256": "f860fd18c666a87ad5ff70d31d5580e2bb8a7edb77ce43b6c18b6ccbb08f7fe2"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/Baseline/EquipmentInspection.MigrationBaseline.csproj",
+      "role": "file",
+      "sha256": "308806a1a95775ae183eff6488a5e47410150aebfab7c38e8b2caaf8961c52bf"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/ChecksumDrift/db/migrations/V2026_10_25_0100__equipment_inspection.sql",
+      "role": "file",
+      "sha256": "9da04db39825848cedf42bbb2102f992851fe028ae830e2076e425e8e031bd93"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/ChecksumDrift/EquipmentInspection.MigrationChecksumDrift.csproj",
+      "role": "file",
+      "sha256": "308806a1a95775ae183eff6488a5e47410150aebfab7c38e8b2caaf8961c52bf"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/MigrationFixtures/README.md",
+      "role": "file",
+      "sha256": "c00ee9164f18b8cee6e789aca91599e1af44d4dce8032d2b028016f9661aa9f3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/NuGet.Config",
+      "role": "file",
+      "sha256": "f446a5ce16f63e64f3f948e560866e87d8d90a01093467d38f043f1137dbbd23"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/README.md",
+      "role": "file",
+      "sha256": "b0d6e40d236ba6768108ffb27e236c5c04a88035f20333c9f7c25958c9fc6613"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/TemporalFixtures/work-calendar.sql",
+      "role": "file",
+      "sha256": "c1569497f88efb64cd7e780637b138c8d3d8a9088a94828316de6b9b612e83d5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/index.html",
+      "role": "file",
+      "sha256": "4a475f78aac5b0f859c3b925f48c279223112d7c9087e9930513fdeeeb9dcac3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/package-lock.json",
+      "role": "file",
+      "sha256": "bfcc6947750d5be8b6c682900d0c3debd0defc0953c9abfad135560ab57405a1"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/package.json",
+      "role": "file",
+      "sha256": "d674585aa56f9717f3ecf2eb3202a133ea430286dd8fef386cd5139bbec820c8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/playwright.config.ts",
+      "role": "file",
+      "sha256": "a61edd4b6451685057da1621699fcc1f00031c07b2c7cbd6fadcabebfcb3b9a3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/postcss.config.js",
+      "role": "file",
+      "sha256": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/public/runtime-config.js",
+      "role": "file",
+      "sha256": "5678353bf05d25710956d34a68fd4402de7ae8e9c1179f1ed75d96bd50138c30"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/App.vue",
+      "role": "file",
+      "sha256": "5f69ece669db2880167d23ed413c01465e56cabd43945a8c1f53852969a510be"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/bootstrap.ts",
+      "role": "file",
+      "sha256": "e7ecd1e79c39525b2eb768438fe81d35940be438a5310685be5a5a2c2015efb0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/DerivedLinesEditor.vue",
+      "role": "file",
+      "sha256": "a7cf8dc6c4c6eb7c160892f215827949e2c378b3468b3652dd7e5f25028d5965"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/editor.ts",
+      "role": "file",
+      "sha256": "6e692198493527e624cf389226aac8c7b0f2b63ecb4e85f2deccffea5a0668ec"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/EntityEditor.vue",
+      "role": "file",
+      "sha256": "a8b4d6ee87719ac6175ab74143f16a870259a08a0e5584acb09624afa1b17adb"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/InspectionSourcePicker.vue",
+      "role": "file",
+      "sha256": "eb969ce75fa2b111af420614263ff3f6a8c62577572d2bf29823a07b7dda86aa"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/LineReferenceSummary.vue",
+      "role": "file",
+      "sha256": "1625ca44a7bba360d34364f665efaa928da51c8032527a562bf941b5a787710c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/main.ts",
+      "role": "file",
+      "sha256": "b60ab9f5e762fcf632ab1d6e9a75477984e2909af067b166c4f9b1f557f17cd2"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/metadata.ts",
+      "role": "file",
+      "sha256": "9cf6fdc47b4aed2ab41b7cc684e1f4aa3fff4241393d18fd22d9932ce567f760"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/pages/CatalogPage.vue",
+      "role": "file",
+      "sha256": "b727b9b29714442af83d1a5907032c8aa73448946ac84a8f46896bdffad8a198"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/pages/InspectionDashboardPage.vue",
+      "role": "file",
+      "sha256": "5121af375451a0dc1cfae2feae7f85061815659e5ea2c8b8f30b772c7ec206d4"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/pages/InspectionPage.vue",
+      "role": "file",
+      "sha256": "6722b5f5076a2fe668131c61f151795f7fb4e33cfca18289212aa75a8f6dbbef"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/pages/NotFoundPage.vue",
+      "role": "file",
+      "sha256": "3751e49ec5fefc97f638d67f9db0d91179d0f6414d733f932d2403f8fb796d88"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/PriceAdjustment.vue",
+      "role": "file",
+      "sha256": "6a1f4a68954d171bd772f8f89a7c93ba230245f12cc8be0b4f00ded5e16e3d99"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/QuotedLinesEditor.vue",
+      "role": "file",
+      "sha256": "ccb7db051e8d65d2a21137476066e0bb6fb76a0b175401cd7d780230386ef457"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/router.ts",
+      "role": "file",
+      "sha256": "86ac6b48d1a29214e8247f2f51936efb33d75b3cd8187bc55b0ba36e7fcb5992"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/src/search.ts",
+      "role": "file",
+      "sha256": "e73bf52ed7d7a202fedfd7b2d80c6089c5de1ba1a47c89f8dc68dec55d802f0e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tailwind.config.js",
+      "role": "file",
+      "sha256": "560aa00dad12695bb74339e507b8fda806bd1dd4ef6eef3b927b6856dcfafa18"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/acceptance.ts",
+      "role": "file",
+      "sha256": "dfcbd01b9925dee3b728450d12f0415b7e113b277120385fea380259e0fb8a3e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/browser.ts",
+      "role": "file",
+      "sha256": "4db3bdc852eaf837867612e1278aa7d505996f5fe8a1ff3172ae3fbf71162ad0"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/fixtures/quoted-service.html",
+      "role": "file",
+      "sha256": "41b074abfb39be5b24d2d46e9db6554e9ec8a5e82a050943d9ccf81a5e95ebf5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/fixtures/QuotedServiceForm.vue",
+      "role": "file",
+      "sha256": "4b5cfb0d7638c6cf2098f87683b47e0e471e569ee30911a7918586b979c9f066"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/inspection.spec.ts",
+      "role": "file",
+      "sha256": "9b7c39e3a8c3318fe149c93b75cef786c402f9c3f9460737d5c742203b7c8c5f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/search-and-dependencies.spec.ts",
+      "role": "file",
+      "sha256": "4ae0bf0b3915eaee90c816115f83dcdc2fbfba8a8021a21e2dfab69c6c5686dd"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/setup.mjs",
+      "role": "file",
+      "sha256": "cde4b1a20e576667416682550f581cfd8f6f7f926d49b373518ef430ecb66936"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/source-eligibility.spec.ts",
+      "role": "file",
+      "sha256": "81a85caac74d7090a9d56e56f8b4eed531c2a5899cde3857921689b0a53112d8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/bootstrap.spec.ts",
+      "role": "file",
+      "sha256": "d5b1d2509ee550f2b6974a3463417197b10580ec5775d200d59899e19cc015de"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/composition.spec.ts",
+      "role": "file",
+      "sha256": "6b46ac632e892d269d6850b1792e98a6c3d32a51b35cb61774cc049251b4c30c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/dashboard.spec.ts",
+      "role": "file",
+      "sha256": "12d2f04b290771d015f370df75a136cf6651f65973b10285f888cab67583226c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/derived-lines.spec.ts",
+      "role": "file",
+      "sha256": "fff024beb92c1744b07dc6c215ca7a36852584053828e8d5db3071d75e5893f5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/line-reference-summary.spec.ts",
+      "role": "file",
+      "sha256": "4bb958e8782ef64fbb91f51db03944307fff27b616f8e308c98436c4fd5ce940"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/main.spec.ts",
+      "role": "file",
+      "sha256": "94c6c1d536f16a1c194325b0317a119f449d279c18f6c67b961fec522dc6253a"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/price-adjustment.spec.ts",
+      "role": "file",
+      "sha256": "4505a198e953e9670272c00ea2cfca2f9a0362d9e2475b9f06164686a2e7c13f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/quoted-lines.spec.ts",
+      "role": "file",
+      "sha256": "2839005f55352e11dd5c6a2c6b7ab29040ae524b508d2270f724ccc6c0e71c8f"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/search.spec.ts",
+      "role": "file",
+      "sha256": "0d70a81b871fed18559a28b7bbda74e85de56cc9d3e81405ff87b2e5aad9613c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/source-picker.spec.ts",
+      "role": "file",
+      "sha256": "87682eff1c81674752bcf6b3623c426db9e8322be667a6b7db6008aa5900206e"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/tsconfig.json",
+      "role": "file",
+      "sha256": "07de7754dea490d894db4651ca4ff3127e422cab398a96343e6a5615a1f47ff8"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/vite.config.ts",
+      "role": "file",
+      "sha256": "699463b4f2ba0aa3512fef2043c6ceb717d1e1bb00d28f3b9d9ba6f061ded48c"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/web/vitest.config.ts",
+      "role": "file",
+      "sha256": "be9e717979f267fcbd5417cf2e9ab40d30498e31576d1aa9d3037cc2a2e5b20f"
+    },
+    {
+      "path": "ai/vendor/instructions.md",
+      "role": "file",
+      "sha256": "b1b9647309c16beff2b31204c6af72c3efa02abff9443d3315390edc3023b4c2"
+    },
+    {
+      "path": "ai/vendor/known-limitations.json",
+      "role": "file",
+      "sha256": "ab1934866286d7358c264941bc0778f345a37cb7cec258779ab95fd5535bc2b1"
+    },
+    {
+      "path": "ai/vendor/references/accounting.md",
+      "role": "file",
+      "sha256": "9671b8d75a6bcdc3bce5b4254a9332a35c16086e77a59df7203cfa7aefa6b451"
+    },
+    {
+      "path": "ai/vendor/references/application-generation.md",
+      "role": "file",
+      "sha256": "8d8ed7af628b9a15255f66dd40f7d0147ad51e0074642726e53f4b1f14196008"
+    },
+    {
+      "path": "ai/vendor/references/application.md",
+      "role": "file",
+      "sha256": "23501cbea0e1f461b2b1f1b25ba6483f0bd503f7e236c24df5abf5b0fadbf4d0"
+    },
+    {
+      "path": "ai/vendor/references/background-jobs.md",
+      "role": "file",
+      "sha256": "ec7e4277d51eb5570b8e8314808c945b5520f5b3e9b7b0200236d3856cbeb054"
+    },
+    {
+      "path": "ai/vendor/references/browser-acceptance.md",
+      "role": "file",
+      "sha256": "142bd97d16b187e1c9e4b154b65264a5627a142e38ab9e5b93463880887597d8"
+    },
+    {
+      "path": "ai/vendor/references/business-outcome-checks.md",
+      "role": "file",
+      "sha256": "03bb2839d05eca9f851c6d41dab3515923ac52911b33cd8f40e7621217a2b734"
+    },
+    {
+      "path": "ai/vendor/references/catalogs.md",
+      "role": "file",
+      "sha256": "b7555926e472cd7c9bea939e7bb50ebc74c3fe29d8073b889810336d5549be11"
+    },
+    {
+      "path": "ai/vendor/references/content.md",
+      "role": "file",
+      "sha256": "ed1859b25277f750fa67906a147fc149777a90dce173f4136928205029cf572a"
+    },
+    {
+      "path": "ai/vendor/references/contracts/index.json",
+      "role": "file",
+      "sha256": "a4ddb82192740df545966c543507d2ba447397dbfb7234f01925304f9156e0fd"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Accounting.json",
+      "role": "file",
+      "sha256": "5f1421e1ec5a6d074d8307dc1c7b0b41597ec671e3a03db30358ddc2ef38e2bc"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Anthropic.json",
+      "role": "file",
+      "sha256": "6dca81d859df992117e236c933aabc4e9e878f34f931323e396fa0b005c97ff4"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.AspNetCore.json",
+      "role": "file",
+      "sha256": "c20e75bf6716142bf7397e33ab20dfad824f46851f78c442215d0661112817b7"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Bedrock.json",
+      "role": "file",
+      "sha256": "fdb66ed03cc1fff10833c30701f04d242fa6454b46fd36bc28756cfd1a7fc10d"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.json",
+      "role": "file",
+      "sha256": "d62b8bde1e6074ef5021d06b4c757b47af7077663fb1f0288c44640563de70d3"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Ollama.json",
+      "role": "file",
+      "sha256": "bf4409c02744917a6906d1d9e7b64e06bd1f463beda7861619bbe7e75c3e2721"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.OpenAI.json",
+      "role": "file",
+      "sha256": "94b836ed78e3095b616246047a3e862437243b5da8b12ee0aa8f7c98b5409b2a"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Api.json",
+      "role": "file",
+      "sha256": "0bfb01be2496ad48b5e829525044c1f2963c4fec3a1f25e6ade91fd7e3c8a92e"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Application.Abstractions.json",
+      "role": "file",
+      "sha256": "dc89f22ef96bef57a79e0b0428454c54f0435f083cd7a8d76ab9a0055611b145"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Attachments.json",
+      "role": "file",
+      "sha256": "f95b89b61b82e91c1606237005738945aa3d877d4c49b59ef35115ac769c1a6f"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Attachments.MinIO.json",
+      "role": "file",
+      "sha256": "9fb84815a16b24b8ed41c02d84b1c43f37e0a079de50db4447a6dba52bee9146"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.BackgroundJobs.json",
+      "role": "file",
+      "sha256": "ab8fc9ed7341a1ae82d1cc79934a6d64a1217d7a05017f46d2f040677b217f3c"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.BackgroundJobs.PostgreSql.json",
+      "role": "file",
+      "sha256": "3baa1ad7e2aa293933bafa68eee540ee3ec4a1ede413c22ffaf4c48f7b365f17"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Contracts.json",
+      "role": "file",
+      "sha256": "a11cb0433352c555e6f8a199965565f34783bf7eccd6244da0d829544d618e24"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Core.json",
+      "role": "file",
+      "sha256": "55a21585d5b2bf698d3b4085fd1bf1ef0c8a6be4bd571a63bdbb64a7db15c949"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Definitions.json",
+      "role": "file",
+      "sha256": "2c8a7925ec96b02db8fcf49a62feffabd0857462fb7856e58fd8dcb8751d57cf"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Hosting.AspNetCore.json",
+      "role": "file",
+      "sha256": "a27cdccb8f763e92f5e76da2ba8f1fa21f8d82aae83fe0b09bc5ef0c0caefb58"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Mcp.AspNetCore.json",
+      "role": "file",
+      "sha256": "cc95234f343e8dfc2d143a135424c74d4980f54de01157a23fe65efc9897db7c"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Mcp.json",
+      "role": "file",
+      "sha256": "a3585064993c493d12420e43b6c292f9435de2aedd2ed8fb5c951ab4a7ec5a8a"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Metadata.json",
+      "role": "file",
+      "sha256": "f5581fea4988eb77543984f2e837d1a7265fcf8bd472ee4fd1f11bc40009e1db"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Migrator.Core.json",
+      "role": "file",
+      "sha256": "6943e7d26385cac5cef990c8756a38ce8e58c9c93b65436faca2b80de788d7b7"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Notes.json",
+      "role": "file",
+      "sha256": "8d14596caa2b0f908ebbbf8a62c50b3ea5af80f041067b9deba563950d3827df"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.OperationalRegisters.json",
+      "role": "file",
+      "sha256": "546381ff76f23280211528472c8c489c3c737888582407e9c1e8a1e380adeecc"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Persistence.json",
+      "role": "file",
+      "sha256": "597469d3baa1c550df5de29f737bac81d112db23ffa80aa3bdc1029bf56a9ba3"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.PostgreSql.AspNetCore.json",
+      "role": "file",
+      "sha256": "60b08e541a441a6f0ef61d995c5677a10f957244d10f1f252fa5fc533667258c"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.PostgreSql.json",
+      "role": "file",
+      "sha256": "dfd4f85a52bdfa1bbab8a59576e88baa13ce072ddbd156d74c1e155668cd04a9"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.ReferenceRegisters.json",
+      "role": "file",
+      "sha256": "3329d8370118c4a15858a83265bbcf391b70a3779830b3252e935472db6b5ea7"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Runtime.Hosting.json",
+      "role": "file",
+      "sha256": "b9edbc77d6eacac183a85b3e2df1a9d366ff983138980a98c93b06d79918e9c6"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Runtime.json",
+      "role": "file",
+      "sha256": "b52ac181c5d7e51c151b01c9f8752cea102c35dc5ac744d346b52ce2d6b7cfbe"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Tools.json",
+      "role": "file",
+      "sha256": "e6aabf1e566e2a2b4ffd17b42b8cbc8f29d619166206786ccc62b1d3fddce6b4"
+    },
+    {
+      "path": "ai/vendor/references/contracts/NGB.Platform.Watchdog.json",
+      "role": "file",
+      "sha256": "621cda5a1e557be7f1d5b40202b3aaecf21c5521e7fa3e8590a42368a02bacdb"
+    },
+    {
+      "path": "ai/vendor/references/contracts/ui.json",
+      "role": "file",
+      "sha256": "09e80c04d6ce6e02bb3762d29c693a9326f26239b1cd48adb8d82f66fc898fe7"
+    },
+    {
+      "path": "ai/vendor/references/custom-document-actions.md",
+      "role": "file",
+      "sha256": "888c274186bf75b048ac183e967446604e0a790eaef3130733fd6e086261e0b0"
+    },
+    {
+      "path": "ai/vendor/references/documents.md",
+      "role": "file",
+      "sha256": "984abf7efb1a02bb5a18f66e2e9dc977ae7ac6689f9ffea1c3825aabc7d101a9"
+    },
+    {
+      "path": "ai/vendor/references/errors.md",
+      "role": "file",
+      "sha256": "f56f8c6dfd66e24afdad3f0218f73347ee33a946c5e21edaa383cf498a34d9ae"
+    },
+    {
+      "path": "ai/vendor/references/frontend.md",
+      "role": "file",
+      "sha256": "16b4c4618507e97185af8a6f1406d191a0b3a53c6b11c73a382a85b19ffde277"
+    },
+    {
+      "path": "ai/vendor/references/independent-reference-registers.md",
+      "role": "file",
+      "sha256": "12cbc3569bd2db272fc7f7258108ef5f9ed47d0a8b0fb46490e09dd5ee6e27ee"
+    },
+    {
+      "path": "ai/vendor/references/interactive-workflows.md",
+      "role": "file",
+      "sha256": "8b970e7c8b608ec51de2668552a352b15a0dc1ffa068e7682b2bf63338ae4615"
+    },
+    {
+      "path": "ai/vendor/references/mcp-assistant.md",
+      "role": "file",
+      "sha256": "afa7de092857f9bab51371f4cebc7c22c93260c88c65489547c31b1ed106a270"
+    },
+    {
+      "path": "ai/vendor/references/menu-icons.json",
+      "role": "file",
+      "sha256": "8d7d08ad066105df89bef1b7cbfb4fcd0580587ab76fe9d9b506011af27f3361"
+    },
+    {
+      "path": "ai/vendor/references/partial-adjustment.mjs",
+      "role": "file",
+      "sha256": "1463b3803f160511389e6e4a1331a72759cd3cd71b7509f7fa54016784d3e75d"
+    },
+    {
+      "path": "ai/vendor/references/persistence.md",
+      "role": "file",
+      "sha256": "1546c02aeaa7c8fe06c49c839a48cae7b192c04d03170513ec42b898148c5a73"
+    },
+    {
+      "path": "ai/vendor/references/recovery.md",
+      "role": "file",
+      "sha256": "62b73395cf5864f8aa878bf3557fdc546b42663918b8aac216631ed82df7e62c"
+    },
+    {
+      "path": "ai/vendor/references/registers.md",
+      "role": "file",
+      "sha256": "e286e114e694b3dc130a3472ce57117ac9b686f5efcc7c67641634978063775f"
+    },
+    {
+      "path": "ai/vendor/references/release.md",
+      "role": "file",
+      "sha256": "bc770d8ff7159e730b3407bdd50ce890f1bb176454e37a68c49c94dba64ea3c1"
+    },
+    {
+      "path": "ai/vendor/references/reporting.md",
+      "role": "file",
+      "sha256": "62a1ce3b752d4a4746190318fb53d7955c48a84835664092b93e4a8601826db2"
+    },
+    {
+      "path": "ai/vendor/references/security.md",
+      "role": "file",
+      "sha256": "580443d0e81a296f61c43bac95b7618cd74f9e2228dbb615badab9b959d9202c"
+    },
+    {
+      "path": "ai/vendor/references/server-acceptance.md",
+      "role": "file",
+      "sha256": "d9b82990a3dbb07e087be06824e22abcdf28809a258521899e7a11f6fd092648"
+    },
+    {
+      "path": "ai/vendor/references/testing.md",
+      "role": "file",
+      "sha256": "3f5456d3f8354d1c7a75b7ead9d7bfe4bc622ec924c342b741c294fd17fcb158"
+    },
+    {
+      "path": "ai/vendor/references/upgrades.md",
+      "role": "file",
+      "sha256": "45d2fe7d682795ca392da68209ad6ea0fae73942ae78a655c441d1b62107cc98"
+    },
+    {
+      "path": "ai/vendor/references/work-center.md",
+      "role": "file",
+      "sha256": "dfc4f4c89750108432b5087b8b6558839e9507064e8cb0c2fbe07b8b15e89839"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-accounting/SKILL.md",
+      "role": "file",
+      "sha256": "c943e117013f21f4ff903b358354b5bbdd1075574da4b18b82c098a9225a3cb7"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-application/SKILL.md",
+      "role": "file",
+      "sha256": "aed3bab8aeddf62ff501704e07d0f9f613c2f6c856cc1862b101a46cabc3b1e7"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-background-jobs/SKILL.md",
+      "role": "file",
+      "sha256": "521804d383cfa99fb42c3a7c6994f55bd9ad2bfa9eca1a72c503b74ad1180791"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-catalogs/SKILL.md",
+      "role": "file",
+      "sha256": "f4b1b63c1d1d48e95659758ed8b8a6ac37d358bff5f0beb062181d83d5ca8431"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-content/SKILL.md",
+      "role": "file",
+      "sha256": "3773396f29e4908d2ebfffd53212d77c31b805e7d9691755f89f4046638ff307"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-documents/SKILL.md",
+      "role": "file",
+      "sha256": "7513ee1aa8c3fb163d4d9e226ab25edc2cf79e64273702357dd9599921218998"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-frontend/SKILL.md",
+      "role": "file",
+      "sha256": "e13e0db1d7ecc299eb08aafb523498a6300691174ff01590365a92f1d3cd5d55"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-kit-upgrade/SKILL.md",
+      "role": "file",
+      "sha256": "d5496ef1644fd72c8e1ea04a7f8ef99ff068fa9edadb88c78015bedd88e0774b"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-mcp-assistant/SKILL.md",
+      "role": "file",
+      "sha256": "908904c8c43d6f93baaa87f373af624b2502b047733a573db5798aa92d87995e"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-persistence/SKILL.md",
+      "role": "file",
+      "sha256": "9ce68ea08b6a86d47545ccf89f025fe2df1c1c4b6f46c3946bbf322c5a1f8c6b"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-registers/SKILL.md",
+      "role": "file",
+      "sha256": "b982ad9501bc8930eb5bf1261194bee23729d5c6bde993a7b4c050c9e6521d8f"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-release/SKILL.md",
+      "role": "file",
+      "sha256": "41e09bfb19417a8172d9c43ba56d4e15cbff88db147a6233967afa951280be62"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-reporting/SKILL.md",
+      "role": "file",
+      "sha256": "9922547a81e29716a8550a14c51b01e7576577391afd80c09d67e832e60bbce6"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-security/SKILL.md",
+      "role": "file",
+      "sha256": "7962708796c1e33b0501f0978589c14f3045d33ed032350670d73a178afb4483"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-testing/SKILL.md",
+      "role": "file",
+      "sha256": "fd0741912ff06b58b8a68494e06bdb3c25981881bdb61d6e519f9d9d35a6b9df"
+    },
+    {
+      "path": "ai/vendor/skills/ngb-work-center/SKILL.md",
+      "role": "file",
+      "sha256": "ac38dfe10da6608be86d3d8f38dfff627d1c0c68a95a0488375410eeee7a4e72"
+    },
+    {
+      "path": "CLAUDE.md",
+      "role": "block",
+      "sha256": "c2889cff06129b381fe837a3837de6fbcafdec6df3e60c404d9ca5756cec79d8"
+    }
+  ],
+  "custom": []
+}

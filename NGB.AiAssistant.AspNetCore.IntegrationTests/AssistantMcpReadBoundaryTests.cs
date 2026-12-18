@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.AI;
+using NGB.Contracts.Reporting;
 using NGB.Mcp;
 using Xunit;
 
@@ -7,6 +8,64 @@ namespace NGB.AiAssistant.AspNetCore.IntegrationTests;
 
 public sealed partial class AssistantMcpTransportTests
 {
+    [Fact]
+    public async Task DirectUsagePreservesTheTargetAndReturnsOnlyTheSourcesFromTheAuthorizedRead()
+    {
+        var record = Guid.NewGuid();
+        var owner = Guid.NewGuid();
+        await using var fixture = await TransportFixture.CreateAsync();
+        fixture.Handler.ToolResult = Envelope(new
+        {
+            items = new[] { new { source = new { kind = "document", typeCode = "example.order", id = owner },
+                display = "SO-42", locations = new[] { new { label = "Customer", occurrences = 1 } } } },
+            nextCursor = "next"
+        });
+        await using var session = await fixture.Factory.OpenAsync(default);
+        var target = new { kind = "catalogItem", typeCode = "example.customer", id = record };
+        var tool = session.Tools.Single(tool => tool.Name == McpToolNames.WhereUsed);
+        var result = Assert.IsType<AiAssistantToolResult>(await tool.InvokeAsync(new AIFunctionArguments
+        {
+            ["target"] = target, ["search"] = "SO", ["limit"] = 2
+        }));
+
+        Assert.False(result.IsError);
+        var call = Assert.Single(fixture.Handler.Calls).GetProperty("arguments");
+        Assert.Equal(record, call.GetProperty("target").GetProperty("id").GetGuid());
+        Assert.Equal("SO", call.GetProperty("search").GetString());
+        Assert.Equal(2, call.GetProperty("limit").GetInt32());
+        var data = JsonSerializer.SerializeToElement(result.Data);
+        Assert.Equal(owner, data.GetProperty("items")[0].GetProperty("source").GetProperty("id").GetGuid());
+        Assert.Equal("Customer", data.GetProperty("items")[0].GetProperty("locations")[0].GetProperty("label").GetString());
+        Assert.Equal("next", data.GetProperty("nextCursor").GetString());
+    }
+
+    [Theory]
+    [InlineData("full")]
+    [InlineData("totals")]
+    public async Task A_provider_nested_projection_preserves_the_filter_and_stays_outside_the_business_request(string view)
+    {
+        await using var fixture = await TransportFixture.CreateAsync();
+        fixture.Handler.ToolResult = Envelope(new ReportExecutionResponseDto(new([], []), 0, 10, 0, false, null));
+        await using var session = await fixture.Factory.OpenAsync(default);
+        var tool = session.Tools.Single(item => item.Name == McpToolNames.ExecuteReport);
+        var arguments = new AIFunctionArguments
+        {
+            ["reportCode"] = "sample.results",
+            ["request"] = new { resultView = view, parameters = new { day = "2026-10-01" } }
+        };
+
+        var result = Assert.IsType<AiAssistantToolResult>(await tool.InvokeAsync(arguments));
+        Assert.False(result.IsError);
+        var criteria = Assert.Single(fixture.Handler.Calls).GetProperty("arguments").GetProperty("request");
+        Assert.Equal("2026-10-01", criteria.GetProperty("parameters").GetProperty("day").GetString());
+        Assert.False(criteria.TryGetProperty("resultView", out _));
+        Assert.Equal(view, JsonSerializer.SerializeToElement(result.Data).GetProperty("resultView").GetString());
+
+        Assert.True(((IAiAssistantPagedTool)tool).TryReducePage(arguments, out var reduced));
+        Assert.Equal(view, JsonSerializer.SerializeToElement(reduced["resultView"]).GetString());
+        Assert.False(JsonSerializer.SerializeToElement(reduced["request"]).TryGetProperty("resultView", out _));
+    }
+
     [Fact]
     public async Task RecordListsRequireMetadataForTheExactKindAndType()
     {

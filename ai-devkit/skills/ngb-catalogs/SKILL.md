@@ -12,15 +12,19 @@ Start with the installed SDK version, existing definitions and provider registra
    projects. Register the contributor and storage explicitly; metadata is not DI.
    Map `ColumnType.String` to PostgreSQL `text`, including bounded fields; use a
    `CHECK` for the database length limit. `varchar(n)` fails SDK schema validation.
-   Validate the migrated schema before CRUD tests; follow
-   [schema validation]({{references}}/persistence.md#typed-schema-validation-and-posted-document-guards).
+   Validate the migrated schema before CRUD tests. In the Equipment Inspection
+   fixture, call `await host.ValidateCatalogSchemaAsync()` after host startup.
+   For other hosts, follow [schema validation]({{references}}/persistence.md#typed-schema-validation-and-posted-document-guards).
 3. Specify invalid payloads and authorization outcomes before implementing the
    validator. Use the public application service and shared UI contracts.
 4. Run `node infrastructure/ngb.mjs validate --profile build`,
    `node infrastructure/ngb.mjs test` and
    `node infrastructure/ngb.mjs test --profile integration`.
 5. For UI changes, run `node infrastructure/ngb.mjs test --profile e2e` and check
-   that an unauthorized user is rejected by the backend as well as the UI.
+   the [record display name and standard actions in the drawer]({{references}}/frontend.md#catalog-drawer-headers-and-actions).
+   Check that an unauthorized user is rejected by the backend as well as the UI.
 
 Done: definition/storage/migration agree, real CRUD/filter paths and negative
 cases pass, and startup/repeated migration preserve existing records.
+
+For Where used, declare the lookup on the actual referencing field. Verify the owning catalog or document and the location name on a saved target. See [direct reference discovery]({{references}}/documents.md).

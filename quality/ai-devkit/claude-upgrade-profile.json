@@ -94,7 +94,7 @@
   "installer": {
     "command": "fixed-no-argument-launcher",
     "source": "quality/ai-devkit/upgrade-launcher.mjs",
-    "sourceSha256": "9679fd257bb0e790803ad6ebb1ac620d58092630a7ce0444d940409aa4647343",
+    "sourceSha256": "6941c78f0f1ef77a063946744eb139545b58472d79d4ebf418f2dbdc9adf55a8",
     "resolutionFile": "upgrade-resolutions.json",
     "operation": "The supplied target CLI runs upgrade --apply for the fixed application, target version and candidate; only the preview-bound resolution JSON is agent-authored. No arbitrary command, path or inherited environment is accepted.",
     "boundary": "Only the exact immutable launcher is excluded from the native Bash sandbox. It immediately starts the pinned standalone sandbox runtime with fixed filesystem/network rules and a clean environment. Application skills are writable there; Git, client settings, candidate, target CLI, unrelated files and unlisted network destinations remain denied."

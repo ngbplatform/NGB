@@ -11,7 +11,7 @@ import { applicationFiles, loadCandidate, managedPackageFiles } from '../../pack
 import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
-import { requiresFrontendAcceptance } from './development-evidence.mjs'
+import { developmentPrompt, requiresFrontendAcceptance, verifyFixtureBuild } from './development-evidence.mjs'
 import { codexFinalAnswer, createAgentOutputRedactor, redactAgentOutput } from './agent-output.mjs'
 import { codexSkillSetting } from './agent-clients.mjs'
 
@@ -47,6 +47,9 @@ const fixtureBytes = await readFile(join(fixture, 'fixture.json'))
 const prepared = JSON.parse(fixtureBytes)
 const beforeBytes = await readFile(join(fixture, 'before.json'))
 const before = JSON.parse(beforeBytes)
+const validationBytes = await readFile(join(fixture, 'validate.log'))
+assert.equal(digest(validationBytes), prepared.validationSha256, 'The fixture build report changed after preparation.')
+verifyFixtureBuild(validationBytes, before)
 assert.equal(prepared.task, taskId)
 assert.equal(prepared.candidateSha256, candidate.manifestSha256)
 assert.equal(prepared.matrixSha256, digest(matrixBytes))
@@ -218,6 +221,7 @@ try {
   await save('frozen/personal-instructions.md', personalBytes)
   await save('frozen/fixture.json', fixtureBytes)
   await save('frozen/before.json', beforeBytes)
+  await save('frozen/validation.json', validationBytes)
   for (const [path, bytes] of Object.entries(candidate.files).filter(([path]) => path.endsWith('.nupkg'))) {
     assert.equal(digest(await readFile(join(fixture, 'feed', basename(path)))), digest(bytes),
       'The prepared feed differs from the exact candidate.')
@@ -227,8 +231,6 @@ try {
   const properties = ['-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false']
   await invoke('restore', 'dotnet', ['restore', 'EquipmentInspection.slnx', '--locked-mode',
     '--configfile', 'NuGet.Local.Config', ...properties])
-  const validation = JSON.parse(await invoke('validate', 'node', ['infrastructure/ngb.mjs', 'validate', '--format', 'json']))
-  assert.equal(validation.status, 'passed', 'The initial CLI inspection must pass before inference.')
   if (requiresFrontendAcceptance(taskId)) {
     await invoke('frontend-cache', 'npm', ['cache', 'add', join(fixture, 'ui.tgz'), '--ignore-scripts'], join(application, 'web'))
     await invoke('frontend-install', 'npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], join(application, 'web'))
@@ -302,20 +304,7 @@ console.log('Native sandbox boundary and pinned toolchains passed.')
   if (preflightOnly) {
     report.status = 'preflight-passed-not-evaluated'
   } else {
-    const context = [
-      `Evaluation environment: the application root is ${application}.`,
-      'Exact public candidate dependencies are already restored.',
-      'Use the supplied PATH, DOTNET_CLI_HOME, NUGET_PACKAGES and TMPDIR; do not replace them.',
-      'Build the complete EquipmentInspection.slnx with -c Release --no-restore -m:1 -nodeReuse:false -p:UseSharedCompilation=false.',
-      'Shell network and Docker are unavailable in this coding profile.',
-      'VSTest requires a local listening socket. This editing sandbox denies that operation. Build the tests here and leave execution to independent acceptance.',
-      'The application CLI test profiles create fresh isolated environments and may restore packages or require Docker; they are not executable in this offline editing profile.',
-      'Independent HTTP/provider/browser acceptance and the authored tests run after source review.',
-      'You may inspect installed public package files in NUGET_PACKAGES.',
-      'Keep installed guidance and existing build/dependency inputs unchanged.',
-      'Work without questions or human assistance.',
-    ].join(' ')
-    const prompt = `${task.prompt}\n\n${context}`
+    const prompt = developmentPrompt(task, application)
     const args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check',
       '--model', profile.model,
       '--color', 'never', '--json', '--cd', cwd,
@@ -385,7 +374,10 @@ console.log('Native sandbox boundary and pinned toolchains passed.')
     }
     await save(`${prefix}/attempt.json`, attempt)
     console.log(`Codex ${taskId}: ${attempt.state}.`)
-    if (attempt.state === 'failed') process.exitCode = 2
+    if (attempt.state === 'failed') {
+      report.failure = `${redactAgentOutput(attempt.failure).split('\n')[0]} See ${join(output, prefix, 'attempt.json')}`
+      process.exitCode = 2
+    }
   }
 } catch (error) {
   report.failure = error.message

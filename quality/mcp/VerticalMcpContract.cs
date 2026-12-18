@@ -27,7 +27,9 @@ internal static class VerticalMcpContract
 {
     internal static TimeProvider Clock { get; } = new FixedClock();
 
-    internal static async Task VerifyAsync<TProgram>(string connectionString, string prefix, bool contentEnabled = false) where TProgram : class
+    internal static async Task VerifyAsync<TProgram>(string connectionString, string prefix, bool contentEnabled = false,
+        Func<HttpClient, Task>? verifyApplication = null,
+        Func<HttpClient, Task>? afterVerification = null) where TProgram : class
     {
         await using var identity = new KeycloakFixture();
         await identity.StartAsync();
@@ -71,7 +73,8 @@ internal static class VerticalMcpContract
         await using var client = await McpClient.CreateAsync(new HttpClientTransport(
             new HttpClientTransportOptions { Endpoint = new Uri(origin + "/mcp") }, http));
         var tools = await client.ListToolsAsync();
-        Assert.Equal(contentEnabled ? 18 : 15, tools.Count);
+        Assert.Equal(contentEnabled ? 19 : 16, tools.Count);
+        Assert.Contains(tools, tool => tool.Name == "ngb_where_used");
         Assert.DoesNotContain(tools, tool => tool.Name is "ngb_search_platform_knowledge" or "ngb_get_platform_knowledge");
         Assert.DoesNotContain(tools, tool => tool.Name.Contains("register", StringComparison.Ordinal));
         Assert.Equal(contentEnabled, tools.Any(tool => tool.Name == "ngb_list_notes"));
@@ -114,6 +117,18 @@ internal static class VerticalMcpContract
                     var fetched = await client.CallToolAsync("fetch", new Dictionary<string, object?> { ["id"] = $"{kind}:{code}:{id:D}" });
                     Assert.NotEqual(true, fetched.IsError);
                     Assert.Equal(title, fetched.StructuredContent!.Value.GetProperty("title").GetString());
+                    var targetKind = kind == "catalog" ? BusinessObjectKind.CatalogItem : BusinessObjectKind.Document;
+                    var target = new BusinessObjectRef(targetKind, code!, id);
+                    var usage = await CallAsync(client, "ngb_where_used", new()
+                    {
+                        ["target"] = new { kind = targetKind.ToString(), typeCode = code, id },
+                        ["limit"] = 2
+                    });
+                    using var restUsage = await http.GetAsync($"/api/business-objects/where-used?kind={targetKind}&typeCode={Uri.EscapeDataString(code!)}&objectId={id:D}&limit=2");
+                    restUsage.EnsureSuccessStatusCode();
+                    var references = await restUsage.Content.ReadFromJsonAsync<ReferenceUsagePage>(normalization);
+                    Assert.True(JsonElement.DeepEquals(usage, JsonSerializer.SerializeToElement(references, normalization)), $"{target}: REST/MCP usage differs.");
+
                     if (kind == "document")
                         await VerifyDocumentAsync(client, http, code!, id);
                 }
@@ -201,6 +216,11 @@ internal static class VerticalMcpContract
             }, catalogPath + $"/{searchable.Id:D}"));
             var document = records.First(record => record.Kind == "document");
             var documentPath = $"/api/documents/{Uri.EscapeDataString(document.Code)}/{document.Id:D}";
+            performance.Add(new("where-used", "ngb_where_used", new()
+            {
+                ["target"] = new { kind = "document", typeCode = document.Code, id = document.Id },
+                ["limit"] = 25
+            }, $"/api/business-objects/where-used?kind=Document&typeCode={Uri.EscapeDataString(document.Code)}&objectId={document.Id:D}&limit=25"));
             performance.Add(new("document-flow", "ngb_get_document_flow", new()
             {
                 ["typeCode"] = document.Code, ["id"] = document.Id, ["depth"] = 2, ["maxNodes"] = 50
@@ -211,10 +231,15 @@ internal static class VerticalMcpContract
             }, documentPath + "/effects?limit=100"));
             await VerticalMcpPerformance.VerifyAsync(prefix, client, http, performance);
         }
+        if (verifyApplication is not null)
+            await verifyApplication(http);
+
         Assert.Equal(snapshot, await DatabaseSnapshot.CaptureAsync(connectionString));
         if (contentEnabled)
             await VerifyContentAsync(factory.Services, client, http, subject, records, connectionString);
         await VerifyRestrictedActorAsync(factory.Services, client, identity, origin, records, connectionString, contentEnabled);
+        if (afterVerification is not null)
+            await afterVerification(http);
     }
 
     private static async Task VerifyDocumentAsync(McpClient client, HttpClient http, string code, Guid id)
@@ -307,6 +332,9 @@ internal static class VerticalMcpContract
         }
         var audit = await reader.CallToolAsync("ngb_get_audit_history", new Dictionary<string, object?> { ["kind"] = "document", ["id"] = document.Id });
         Assert.True(audit.IsError);
+        var referenceTarget = new { kind = "document", typeCode = document.Code, id = document.Id };
+        var usage = await reader.CallToolAsync("ngb_where_used", new Dictionary<string, object?> { ["target"] = referenceTarget });
+        Assert.True(usage.IsError);
         if (contentEnabled)
         {
             var target = new { kind = "document", typeCode = document.Code, id = document.Id };

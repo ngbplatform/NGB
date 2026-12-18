@@ -32,6 +32,8 @@ public sealed class ChecklistDefinitions : IDefinitionsContributor
                     [
                         new("document_id", ColumnType.Guid, Required: true),
                         new("line_no", ColumnType.Int32, Required: true, UiLabel: "Line"),
+                        new("equipment_id", ColumnType.Guid, UiLabel: "Equipment",
+                            Lookup: new CatalogLookupSourceMetadata(EquipmentDefinitions.EquipmentCode)),
                         new("description", ColumnType.String, MaxLength: TextMaxLength, UiLabel: "Check"),
                         new("passed", ColumnType.Boolean, UiLabel: "Passed")
                     ],

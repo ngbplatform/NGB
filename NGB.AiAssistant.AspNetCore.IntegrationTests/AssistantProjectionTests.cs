@@ -80,6 +80,9 @@ public sealed class AssistantProjectionTests
 
         Assert.Equal(complete, types.TryGetProperty("typeCounts", out var counts));
         Assert.Equal(complete, summaries.TryGetProperty("count", out var count));
+        Assert.False(summaries.TryGetProperty("inventory", out _));
+        Assert.Equal(offset, summaries.GetProperty("offset").GetInt32());
+        Assert.Equal(hasMore, summaries.GetProperty("hasMore").GetBoolean());
         if (complete)
         {
             Assert.Equal(1, counts.GetProperty("catalog").GetInt32());
@@ -131,6 +134,20 @@ public sealed class AssistantProjectionTests
         Assert.Equal("Unavailable", cell.GetProperty("display").GetString());
         Assert.Equal("string", cell.GetProperty("valueType").GetString());
         Assert.Equal("full", result.GetProperty("resultView").GetString());
+    }
+
+    [Fact]
+    public void SingleRowSummaryPreservesTheMeasureSeparatelyFromThePaginationCount()
+    {
+        var report = new ReportExecutionResponseDto(new(
+            [new("count", "Inspections", "int")],
+            [new(ReportRowKind.Detail, [new(JsonSerializer.SerializeToElement(292), "292", "int")])]),
+            0, 10, 1, false, null);
+
+        var result = Project(McpToolNames.ExecuteReport, report);
+
+        Assert.Equal(1, result.GetProperty("totalReportRows").GetInt32());
+        Assert.Equal(292, result.GetProperty("rows")[0].GetProperty("cells")[0].GetProperty("value").GetInt32());
     }
 
     [Fact]

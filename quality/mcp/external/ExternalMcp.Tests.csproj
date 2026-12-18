@@ -15,9 +15,9 @@
 
     <ItemGroup>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
-        <PackageReference Include="NGB.Platform.Api" Version="[3.4.0]" />
-        <PackageReference Include="NGB.Platform.Mcp.AspNetCore" Version="[3.4.0]" />
-        <PackageReference Include="NGB.Platform.PostgreSql" Version="[3.4.0]" />
+        <PackageReference Include="NGB.Platform.Api" Version="[3.5.0]" />
+        <PackageReference Include="NGB.Platform.Mcp.AspNetCore" Version="[3.5.0]" />
+        <PackageReference Include="NGB.Platform.PostgreSql" Version="[3.5.0]" />
         <PackageReference Include="ModelContextProtocol" Version="2.3.1" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
         <PackageReference Include="xunit" Version="2.9.3" />

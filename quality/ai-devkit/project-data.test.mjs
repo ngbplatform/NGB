@@ -63,6 +63,17 @@ test('XML character references decode once and project paths still undergo valid
     '<Project><ProjectReference Include="&#46;&#46;/&#46;&#46;/outside.csproj" /></Project>'))
 })
 
+test('quoted MSBuild item transforms preserve the whole attribute and leave targets unresolved', () => {
+  const transform = "@(WorkbookPart->'%(Filename)%(Extension)')"
+  const xml = `<Project><Target Name="Zip"><Copy SourceFiles='a>b' DestinationFiles="${transform}" /></Target></Project>`
+  const copy = readProjectXml(xml).children[0].children[0]
+  assert.deepEqual(copy.attributes, { SourceFiles: 'a>b', DestinationFiles: transform })
+  assert.deepEqual(projectReferences('Fixture.csproj', xml).unevaluated, ['Target'])
+  for (const invalid of ['<Project Value="a<b" />', '<Project Value="a>b />', "<Project Value='a>b />"]) {
+    assert.throws(() => readProjectXml(invalid))
+  }
+})
+
 test('declared project edges are normalized and unresolved MSBuild constructs are explicit', () => {
   const facts = projectReferences('App.Runtime/App.Runtime.csproj', `<Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>

@@ -166,6 +166,7 @@ export type DocumentCapabilities = {
   supportsActions?: boolean
   canViewEffects?: boolean
   canViewFlow?: boolean
+  canPrint?: boolean
 }
 
 export type DocumentPresentation = {
@@ -178,6 +179,7 @@ export type DocumentPresentation = {
 
 export type DocumentTypeMetadata = {
   documentType: string
+  hasPrintTemplate?: boolean
   displayName: string
   kind: EntityKind
   icon?: string | null

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, devices } from '@playwright/test'
 
 import { PM_WEB_DEV_HOST, PM_WEB_DEV_PORT } from './devServer.config'
-import { loadE2eEnv, resolvePlaywrightAuthFile } from '../tests/e2e/support/e2eEnv'
+import { firefoxConnection, loadE2eEnv, resolvePlaywrightAuthFile } from '../tests/e2e/support/e2eEnv'
 
 const uiWorkspaceDir = fileURLToPath(new URL('..', import.meta.url))
 const e2eHost = process.env.PM_WEB_E2E_HOST?.trim() || PM_WEB_DEV_HOST
@@ -64,6 +64,7 @@ export default defineConfig({
       testMatch: /auth\.setup\.ts/,
       use: {
         ...devices['Desktop Firefox'],
+        ...firefoxConnection(),
       },
     },
     {
@@ -117,6 +118,7 @@ export default defineConfig({
       use: {
         storageState: firefoxAuthFile,
         ...devices['Desktop Firefox'],
+        ...firefoxConnection(),
         viewport: { width: 1440, height: 900 },
       },
     },

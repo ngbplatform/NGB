@@ -1,9 +1,9 @@
 {
   "schemaVersion": 4,
-  "source": "3.3.0",
-  "target": "3.4.0",
-  "sourceFixture": "quality/upgrade-certification/fixtures/3.3.0",
-  "sourceManifest": "quality/upgrade-certification/source-3.3.0.json",
+  "source": "3.4.0",
+  "target": "3.5.0",
+  "sourceFixture": "quality/upgrade-certification/fixtures/3.4.0",
+  "sourceManifest": "quality/upgrade-certification/source-3.4.0.json",
   "baselines": "packaging/nuget/baselines.json",
   "infrastructure": {
     "postgres": "postgres:18.3-alpine",
@@ -45,7 +45,7 @@
   "profiles": {
     "clean-starter": {
       "source": null,
-      "target": "3.4.0",
+      "target": "3.5.0",
       "minio": false,
       "assertions": [
         "isolation",
@@ -60,7 +60,7 @@
     },
     "generated-extension": {
       "source": null,
-      "target": "3.4.0",
+      "target": "3.5.0",
       "minio": false,
       "assertions": [
         "isolation",
@@ -75,8 +75,8 @@
       ]
     },
     "core-upgrade": {
-      "source": "3.3.0",
-      "target": "3.4.0",
+      "source": "3.4.0",
+      "target": "3.5.0",
       "minio": false,
       "assertions": [
         "coordinatedCliKitUpgrade",
@@ -97,8 +97,8 @@
       ]
     },
     "notes-upgrade": {
-      "source": "3.3.0",
-      "target": "3.4.0",
+      "source": "3.4.0",
+      "target": "3.5.0",
       "minio": false,
       "assertions": [
         "coordinatedCliKitUpgrade",
@@ -121,8 +121,8 @@
       ]
     },
     "attachments-upgrade": {
-      "source": "3.3.0",
-      "target": "3.4.0",
+      "source": "3.4.0",
+      "target": "3.5.0",
       "minio": true,
       "assertions": [
         "coordinatedCliKitUpgrade",
@@ -386,7 +386,7 @@
       "blocks": "candidate",
       "command": "node quality/ai-devkit/certify.mjs upgrade <candidate>",
       "assertions": [
-        "frozen-3.3-source",
+        "frozen-3.4-source",
         "coordinated-cli-kit-upgrade",
         "customization-preservation",
         "rollback-and-recovery"

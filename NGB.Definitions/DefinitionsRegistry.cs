@@ -27,6 +27,8 @@ public sealed class DefinitionsRegistry(
     private readonly IReadOnlyDictionary<string, DocumentDerivationDefinition> _documentDerivations = documentDerivations
         ?? throw new NgbArgumentRequiredException(nameof(documentDerivations));
 
+    public IReadOnlyList<OutputTemplateDefinition> OutputTemplates { get; internal init; } = [];
+
     public IEnumerable<DocumentTypeDefinition> Documents => _documents.Values;
     public IEnumerable<CatalogTypeDefinition> Catalogs => _catalogs.Values;
     public IEnumerable<DocumentRelationshipTypeDefinition> DocumentRelationshipTypes => _documentRelationshipTypes.Values;

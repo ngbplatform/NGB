@@ -88,6 +88,7 @@ public sealed class PermissionAwareDocumentServiceFullCoverageTests
             Key("doc", NgbPermissionActions.MarkForDeletion),
             Key("doc", NgbPermissionActions.ViewEffects),
             Key("doc", NgbPermissionActions.ViewFlow),
+            Key("doc", NgbPermissionActions.Print),
             Key("doc", "custom"));
         var noActions = Metadata("doc", capabilities: null, actions: null);
         var emptyActions = Metadata("doc", new DocumentCapabilitiesDto(SupportsActions: true), []);
@@ -104,7 +105,7 @@ public sealed class PermissionAwareDocumentServiceFullCoverageTests
                 CanMarkForDeletion: false,
                 SupportsActions: false,
                 CanViewEffects: false,
-                CanViewFlow: false)
+                CanViewFlow: false) { CanPrint = false }
         };
 
         PermissionAwareDocumentService.ApplyCapabilities(noActions, allowAll).Should().Match<DocumentTypeMetadataDto>(x =>
@@ -116,7 +117,7 @@ public sealed class PermissionAwareDocumentServiceFullCoverageTests
         PermissionAwareDocumentService.ApplyCapabilities(actions, allowAll).Actions
             .Should().ContainSingle(x => x.Code == "custom");
         PermissionAwareDocumentService.ApplyCapabilities(restricted, allowAll).Capabilities
-            .Should().Be(new DocumentCapabilitiesDto(false, false, false, false, false, false, false, false, false, false));
+            .Should().Be(new DocumentCapabilitiesDto(false, false, false, false, false, false, false, false, false, false) { CanPrint = false });
     }
 
     [Fact]

@@ -135,7 +135,7 @@ internal sealed class McpToolSessionFactory(
             AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            var requested = new Dictionary<string, object?>(arguments, StringComparer.Ordinal);
+            var requested = NormalizeArguments(arguments);
 
             if (tool.Name == McpToolNames.ExecuteReport
                 && requested.ContainsKey("resultView")
@@ -211,6 +211,7 @@ internal sealed class McpToolSessionFactory(
             }
 
             if (tool.Name is McpToolNames.ListRecords
+                or McpToolNames.WhereUsed
                 or McpToolNames.ListNotes
                 or McpToolNames.ListAttachments
                 or McpToolNames.GetAuditHistory)
@@ -328,13 +329,13 @@ internal sealed class McpToolSessionFactory(
         public bool TryReducePage(AIFunctionArguments arguments, out AIFunctionArguments reduced)
         {
             reduced = new AIFunctionArguments(arguments);
-            var requested = new Dictionary<string, object?>(arguments, StringComparer.Ordinal);
+            var submitted = NormalizeArguments(arguments);
 
             if (tool.Name == McpToolNames.ExecuteReport
-                && _continuations.TryResolve(requested, out requested)
+                && _continuations.TryResolve(submitted, out var requested)
                 && requested.TryGetValue("request", out var resolved)
                 && JsonSerializer.SerializeToNode(resolved, Json) is JsonObject selection
-                && arguments.TryGetValue("request", out var value)
+                && submitted.TryGetValue("request", out var value)
                 && JsonSerializer.SerializeToNode(value, Json) is JsonObject report)
             {
                 var limit = JsonSerializer.SerializeToElement(
@@ -344,12 +345,31 @@ internal sealed class McpToolSessionFactory(
 
                 // Reduce the effective page while retaining the model's continuation handle.
                 report["limit"] = Math.Max(1, size / 2);
-                reduced["request"] = report;
+                reduced = new AIFunctionArguments(submitted) { ["request"] = report };
 
                 return true;
             }
 
             return false;
+        }
+
+        private Dictionary<string, object?> NormalizeArguments(AIFunctionArguments arguments)
+        {
+            var requested = new Dictionary<string, object?>(arguments, StringComparer.Ordinal);
+
+            // Some providers place the assistant's evidence projection inside the report criteria.
+            // Move only that unambiguous adapter option. The application still validates every selection field.
+            if (tool.Name == McpToolNames.ExecuteReport
+                && !requested.ContainsKey("resultView")
+                && requested.TryGetValue("request", out var value)
+                && JsonSerializer.SerializeToNode(value, Json) is JsonObject report
+                && report.Remove("resultView", out var view))
+            {
+                requested["resultView"] = view;
+                requested["request"] = report;
+            }
+
+            return requested;
         }
 
         private static JsonElement CreateSchema(McpClientTool tool)
@@ -362,7 +382,8 @@ internal sealed class McpToolSessionFactory(
             {
                 ["type"] = "string",
                 ["enum"] = new JsonArray("full", "totals"),
-                ["description"] = "Use totals when the question needs only existing report total/subtotal rows; "
+                ["description"] = "Optional top-level argument alongside reportCode and request. Omit it for breakdowns. "
+                    + "Use totals when the question needs only existing report total/subtotal rows; "
                     + "detail rows are omitted without calculating new totals. Omit request.limit to use the maximum permitted page size. "
                     + "Follow nextCursor until the requested total is returned. "
                     + "Use full (default) for entries or category breakdowns. Continuations retain this view."

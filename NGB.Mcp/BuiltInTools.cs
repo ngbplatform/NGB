@@ -56,6 +56,12 @@ internal static class BuiltInTools
             + "Document numbers and display names are not record IDs. Search for them first.",
             []);
 
+        builder.Add<ReferenceUsageRequest, ReferenceUsagePage, ReferenceUsageTool>(
+            McpToolNames.WhereUsed,
+            "Find authorized objects that directly use a saved record. Each source appears once with its usage locations. "
+            + "Follow the cursor for additional sources. Requires view_where_used on the target and view on both objects.",
+            []);
+
         builder.Add<FlowRequest, FlowResult, FlowTool>(
             McpToolNames.GetDocumentFlow,
             "Read a bounded graph containing only permitted, reachable objects and their declared relationships. "

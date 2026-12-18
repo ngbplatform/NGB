@@ -60,7 +60,7 @@ function readXml(source, maxBytes, maxTokens, description) {
   assert.ok(!/<!|<\?/.test(text), 'XML directives and DTDs are not supported by inspection.')
   const root = { name: '#document', attributes: {}, children: [], text: '' }
   const stack = [root]
-  const tokens = text.match(/<[^>]*>|[^<]+/g) ?? []
+  const tokens = text.match(/<(?:[^<>"']|"[^"<]*"|'[^'<]*')*>|[^<]+/g) ?? []
   assert.equal(tokens.join(''), text, 'Malformed project XML.')
   assert.ok(tokens.length <= maxTokens, `${description} exceeds its token limit.`)
   for (const token of tokens) {
@@ -75,7 +75,7 @@ function readXml(source, maxBytes, maxTokens, description) {
       stack.pop()
       continue
     }
-    const start = token.match(/^<([A-Za-z_][A-Za-z0-9_.-]*)(\s[^<>]*?)?\s*(\/?)>$/)
+    const start = token.match(/^<([A-Za-z_][A-Za-z0-9_.-]*)(\s[^<]*?)?(\/?)>$/)
     assert.ok(start, 'Unsupported project XML element.')
     const attributes = {}
     const remaining = (start[2] ?? '').replace(/([A-Za-z_][A-Za-z0-9_.:-]*)\s*=\s*("[^"]*"|'[^']*')/g,

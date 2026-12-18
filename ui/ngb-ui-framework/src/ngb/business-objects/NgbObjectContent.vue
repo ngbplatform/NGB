@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, toRef, useId, watch } from 'vue'
 import NgbDrawer from '../components/NgbDrawer.vue'
+import NgbReferenceUsageSidebar from './NgbReferenceUsageSidebar.vue'
 import NgbButton from '../primitives/NgbButton.vue'
 import NgbIcon from '../primitives/NgbIcon.vue'
 import { useAccessStore } from '../security/useAccessStore'
@@ -12,11 +13,20 @@ import type { DocumentHeaderActionGroup } from '../editor/types'
 
 const props = withDefaults(defineProps<{
   target: BusinessObjectRef
+  title?: string
   showActions?: boolean
 }>(), {
   showActions: true,
 })
+const emit = defineEmits<{ navigate: [path: string] }>()
+const usageOpen = ref(false)
 const access = useAccessStore()
+const canViewUsage = computed(() => {
+  const kind = props.target.kind === 'CatalogItem' ? 'catalog' : 'document'
+  const prefix = `${kind}.${props.target.typeCode}.`
+  return access.isActive && (access.current?.isBootstrapAdmin ||
+    (access.hasPermission(prefix + 'view') && access.hasPermission(prefix + 'view_where_used')))
+})
 const features = useFeatureStore()
 const capabilities = computed(() => ({
   attachments: features.isEnabled(NGB_FEATURES.attachments),
@@ -57,11 +67,21 @@ const actionGroups = computed<DocumentHeaderActionGroup[]>(() => {
     items.push({ key: 'content.retryFeatures', title: 'Retry available features', icon: 'refresh' })
   }
 
-  return items.length ? [{ key: 'attachments-and-notes', label: 'Attachments & Notes', items }] : []
+  const groups: DocumentHeaderActionGroup[] = []
+  if (canViewUsage.value) {
+    groups.push({ key: 'related-views', label: 'Related views', items: [
+      { key: 'where-used', title: 'Where used', icon: 'search' },
+    ] })
+  }
+  if (items.length) groups.push({ key: 'attachments-and-notes', label: 'Attachments & Notes', items })
+  return groups
 })
 
 function handleAction(action: string): boolean {
   switch (action) {
+    case 'where-used':
+      usageOpen.value = canViewUsage.value === true
+      return true
     case 'content.attachments':
     case 'content.notes': {
       const capability = action === 'content.attachments' ? 'attachments' : 'notes'
@@ -118,6 +138,13 @@ function size(bytes: number): string {
 </script>
 
 <template>
+  <NgbReferenceUsageSidebar
+    v-if="usageOpen && canViewUsage"
+    :target="target"
+    :title="title || target.typeCode"
+    @close="usageOpen = false"
+    @navigate="(path) => { usageOpen = false; emit('navigate', path) }"
+  />
   <div v-if="showActions && (visibleCapabilities.length || features.error)" class="flex shrink-0 items-center gap-2" data-testid="object-content-actions">
     <button v-for="capability in visibleCapabilities" :key="capability"
       class="ngb-iconbtn relative" :disabled="!allowed(capability, 'read')"

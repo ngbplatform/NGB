@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  Built for modular business systems with catalogs, documents, lifecycle actions, operational and reference registers, audit history, reporting, metadata-driven UI, and optional accounting.
+  Define business documents in .NET and use the shared Vue UI to enter, post, and trace them through registers and reports.
 </p>
 
 <p align="center">
@@ -33,807 +33,340 @@
 
 ---
 
-## Build your first vertical with the AI Development Kit
+NGB provides a reusable foundation for building business applications across
+industries. Developers define business documents, workflows, and domain-specific
+rules, while the platform handles data persistence, transaction processing,
+audit history, reporting, security, and user interfaces.
 
-If you know .NET and have a business process in mind, start with the
-**AI Development Kit** introduced in NGB 3.4.0. Give Codex or Claude Code
-one rule from that business to implement and test.
+<details>
+<summary>Table of contents</summary>
 
-> Our technicians inspect equipment. Let them save an unfinished inspection as a
-> draft. They can post it only after selecting the equipment and recording a result.
-> Add tests for both cases.
+- [Build your first application with AI](#build-your-first-application-with-ai)
+- [Live demos](#live-demos)
+- [Core capabilities](#core-capabilities)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Getting started](#getting-started)
+- [Testing and quality](#testing-and-quality)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [License](#license)
 
-**[Create your first vertical with the AI Development Kit](docs/guides/ai-development-kit.md)**
+</details>
 
-With the .NET 10 SDK, install the template from NuGet and create your application.
+## Build your first application with AI
+
+The **AI Development Kit** ships with the NGB application template. It gives
+Codex and Claude Code project instructions, skills, SDK references, and working
+examples for the installed platform version. The generated application uses
+published NuGet and npm packages, so you can start without cloning NGB.
+
+### Quick start
+
+Install the .NET 10 SDK, Node.js 24.19.x with npm, and Docker with Compose v2.
+Start Docker, then run these commands in the directory where you keep your projects.
 
 ```sh
 dotnet new install NGB.Platform.Templates
 dotnet new ngb -n FieldService
 cd FieldService
 node infrastructure/configure.mjs administrator@example.com
+node infrastructure/ngb.mjs start
 ```
 
-Open the generated `FieldService` folder in your coding agent. It contains a
-working API, a Vue frontend with sign-in, and Kit guidance and examples matched
-to the installed SDK.
+Open [http://localhost:5182](http://localhost:5182) and sign in with
+`administrator@example.com` and the `BOOTSTRAP_PASSWORD` from `FieldService/.env`.
+You can create a role under **Roles** and inspect its audit history.
 
-[![Watch From Business Requirements to a Real App on YouTube](https://i.ytimg.com/vi/fEMJHnQRSz8/hqdefault.jpg)](https://youtu.be/fEMJHnQRSz8)
+Open the `FieldService` folder in Codex or Claude Code. Describe the first
+workflow you want to add, who can perform it, and how to verify the result.
+The [AI Development Kit guide](docs/guides/ai-development-kit.md) walks through
+an equipment inspection from the initial request to browser verification.
 
----
+### Video demonstration
 
-## Table of Contents
+Watch how a business requirements document becomes a working tool rental
+application with rental agreements, returns, payments, and reports.
 
-<details>
-<summary>Browse the sections in this README</summary>
+[![From Business Requirements to a Real App — NGB AI Development Kit](https://img.youtube.com/vi/fEMJHnQRSz8/maxresdefault.jpg)](https://youtu.be/fEMJHnQRSz8)
 
-- [Build your first vertical with the AI Development Kit](#build-your-first-vertical-with-the-ai-development-kit)
-- [What is NGB Platform](#what-is-ngb-platform)
-- [Why NGB exists](#why-ngb-exists)
-- [Who NGB is for](#who-ngb-is-for)
-- [What you can build with NGB](#what-you-can-build-with-ngb)
-- [Core capabilities](#core-capabilities)
-- [MCP Server + AI Assistant](#mcp-server--ai-assistant)
-- [Live demos](#live-demos)
-- [Architecture overview](#architecture-overview)
-- [Architecture flow](#architecture-flow)
-- [Monorepo structure](#monorepo-structure)
-- [Technology stack](#technology-stack)
-- [Performance testing](#performance-testing)
-- [Getting started](#getting-started)
-- [Design principles](#design-principles)
-- [Why Apache 2.0](#why-apache-20)
-- [Contributing](#contributing)
-- [License](#license)
-- [Links](#links)
-
-</details>
-
----
-
-## What is NGB Platform
-
-**NGB Platform** is an open-source platform for building **document-driven business applications** and **industry-specific vertical solutions** on **.NET** and **PostgreSQL**
-
-NGB provides a production-oriented foundation for systems built around:
-
-- catalogs and business documents;
-- posting and accounting effects;
-- operational and reference registers;
-- metadata-driven forms and lists;
-- auditability and explainability;
-- reporting and analytical views;
-- vertical solutions built on a shared platform core.
-
-NGB is not a low-code toy and not a monolithic ERP bundle. It is a **platform for building serious line-of-business systems** with a clear architecture, strong domain conventions, and a practical path from framework to real vertical applications.
-
----
-
-## Why NGB exists
-
-Business software is usually forced into one of two extremes:
-
-- **generic web frameworks**, which are flexible but leave the hardest business architecture problems unsolved;
-- **large ERP products**, which are powerful but heavy, inflexible, and difficult to adapt cleanly.
-
-NGB exists to offer a third path:
-
-- a **modular platform** instead of one-off project scaffolding;
-- a **business-application architecture** instead of generic MVC plumbing;
-- a **document-driven business foundation** instead of ad-hoc CRUD screens and one-off workflow logic;
-- **accounting capabilities** when a vertical needs financial posting and reporting;
-- a **shared platform core + vertical solutions** model instead of duplicating infrastructure across products.
-
-The goal is simple: help developers and product teams build production-grade business systems faster, with fewer architectural compromises and a stronger long-term foundation.
-
----
-
-## Who NGB is for
-
-NGB is designed for:
-
-- **software engineers and architects** building serious business applications;
-- **product teams** creating vertical SaaS or internal business platforms;
-- **consultancies and implementation teams** building industry-specific solutions;
-- **founders** who need a reusable platform for multiple business products;
-- **teams that want source code ownership** instead of vendor lock-in.
-
-NGB is especially relevant when your solution includes one or more of the following:
-
-- business documents with lifecycle and posting;
-- accounting logic or financial statements;
-- operational balances or register-style state tracking;
-- metadata-driven UI and dynamic forms;
-- auditable history and explainable system behavior;
-- multiple industry solutions sharing one platform base.
-
----
-
-## What you can build with NGB
-
-NGB is designed for building serious business software.
-
-It is well suited for applications where business documents, workflows, accounting, reporting, auditability, and domain-specific rules are core architectural concerns rather than secondary features.
-
-With NGB, teams can build:
-
-- vertical business applications;
-- finance and operations platforms;
-- accounting-enabled SaaS products;
-- internal enterprise systems;
-- industry-specific ERP-style solutions;
-- workflow-heavy back-office applications;
-- custom business platforms with strong domain modeling;
-- long-lived systems that require explainability, consistency, and extensibility.
-
-The demo solutions included in this repository show a few possible applications of the platform, but they do not limit the range of systems that can be built with NGB.
-
----
-
-## Core capabilities
-
-### Platform foundation
-
-- Modular architecture built for shared platform capabilities and vertical extensions.
-- Clear separation between core domain, runtime, infrastructure, application hosts, and industry solutions.
-
-### Business application model
-
-- Metadata-driven catalogs and documents.
-- Universal patterns for lists, forms, payloads, actions, and UI metadata.
-- Consistent lifecycle model for business objects and business documents.
-- Document Actions and Work Center for authorized business actions and personal tasks.
-- Optional Attachments & Notes with parent-record authorization and a MinIO storage adapter.
-
-### Accounting and register engine
-
-- Production-oriented accounting foundation.
-- Operational registers and reference registers as first-class platform concepts.
-- Append-only business history and effect-oriented modeling.
-- Support for posting flows, balances, turnovers, and financial reporting.
-
-### Reporting and analysis
-
-- Platform reporting contracts and execution model.
-- Interactive reporting surface for business and accounting scenarios.
-- Report definitions, filters, grouping, exports, and vertical reports.
-
-### Operations and platform services
-
-- PostgreSQL as the system of record.
-- Background jobs infrastructure.
-- Database migration tooling.
-- Watchdog / health surface.
-- Structured observability hooks.
-- SSO integration through Keycloak.
-- Role-based application authorization with Keycloak identity integration, NGB-managed roles and permissions, backend-enforced access checks, and permission-aware menu/metadata/report filtering. See [Security and Permissions](docs/platform/security-and-permissions.md).
-
-### Frontend and UX foundation
-
-- Shared UI framework.
-- Metadata-driven web applications for vertical solutions.
-- Custom branding and authentication theme support.
-
----
-
-## MCP Server + AI Assistant
-
-NGB includes a shared, opt-in MCP Server and AI Assistant for all four verticals
-and the application starter.
-
-- **MCP Server** runs inside the existing API host and exposes authorized reads:
-  metadata, records, reports, document flow and effects, audit history, Work Center,
-  notes and attachment metadata. It uses the current application user's permissions.
-- **AI Assistant** uses those reads through the official MCP client. Its panel,
-  animated activity indicator, resizable desktop width and **?** button toggle
-  belong to the shared `@ngbplatform/ui` package.
-- **Model providers** are selected in API composition through `IChatClient`:
-  native Ollama, OpenAI-compatible Chat Completions, Anthropic or Amazon Bedrock.
-  Provider credentials stay on the server; conversations remain in browser memory.
-- **Vertical extensions** expose existing authorized capabilities through MCP
-  contributors. Report calculations, business rules and authorization remain in
-  the application services. The assistant has no write or arbitrary SQL tools.
-
-Enable MCP with `FeatureManagement:Mcp` and the assistant with
-`FeatureManagement:AiAssistant`; the assistant requires both. The checked-in
-local `.env.*` files enable MCP and leave AI Assistant disabled. All four API
-hosts currently register Ollama; another provider requires changing the API
-registration and its dependencies, not the UI.
-
-See the [MCP Server guide](docs/guides/mcp-server.md) for tools, authentication and
-extensions, and the [AI Assistant guide](docs/guides/ai-assistant.md) for setup,
-providers, limits and troubleshooting. Package consumers such as CRM must update
-the [UI and API packages together](docs/guides/ai-assistant.md#update-ui-and-api-together).
-
----
+[Watch the full demonstration on YouTube](https://youtu.be/fEMJHnQRSz8) ·
+[Explore the Tool Rental Management source code](https://github.com/ngbplatform/ToolRentalManagement)
 
 ## Live demos
 
-### 🔑 Demo access
+Sign in to any of the four demos as Alex Carter, the demo administrator.
+Use `alex.carter@demo.ngbplatform.com` and the password `DemoAdmin!2026`.
 
-The demo applications include a preconfigured administrator account for evaluation purposes.
+| Application | What to explore |
+| --- | --- |
+| [Trade](https://trade-demo.ngbplatform.com) | Open a sales invoice, inspect inventory movements, and run **Inventory Balances**. |
+| [Property Management](https://pm-demo.ngbplatform.com) | Follow a lease through rent charges and payments, or trace a maintenance request to a work order. |
+| [Agency Billing](https://ab-demo.ngbplatform.com) | Compare a client contract, recorded hours, and the resulting sales invoice. |
+| [CRM](https://crm-demo.ngbplatform.com) | Follow a lead through qualification and conversion, then review opportunities and quotes. |
 
-**Default demo user**
+## Core capabilities
 
-- **Name:** Alex Carter
-- **Role:** Admin
-- **Email:** alex.carter@demo.ngbplatform.com
-- **Password:** `DemoAdmin!2026`
+### Business documents and catalogs
 
-This account is intended for demo and evaluation use only.
+Define catalogs, document fields, line items, and actions in .NET. The shared UI
+uses the metadata to render lists, editors, and lookups. Application code
+supplies validation and posting rules. For example, a draft can be incomplete
+while posting requires a valid customer and invoice lines.
 
-### Explore NGB through live demo solutions
+[Document actions](docs/architecture/document-actions.md) control which operations
+are available on each record. The [Work Center](docs/architecture/work-center.md)
+collects tasks and notifications for the signed-in user and their roles.
 
-- **Property Management** — https://pm-demo.ngbplatform.com
-- **Trade** — https://trade-demo.ngbplatform.com
-- **Agency Billing** — https://ab-demo.ngbplatform.com
-- **CRM** — https://crm-demo.ngbplatform.com
+### Accounting and registers
 
-The repository currently contains the platform core and source code for the demo solutions in this monorepo. Live demos are intended to show how one platform can support multiple business domains with a shared architectural base.
+| Business question | NGB capability |
+| --- | --- |
+| How many units were in each warehouse at month-end? | [Operational registers](docs/architecture/operational-registers.md) calculate balances and turnovers from movements. |
+| Which price applied on the invoice date? | [Reference registers](docs/architecture/reference-registers.md) resolve values effective at a point in time. |
+| Which entries did this document produce? | [Accounting](docs/architecture/accounting-effects.md) links ledger entries to their source documents when the application uses financial posting. |
 
----
+### Reporting and output templates
 
-## Architecture overview
+Users can filter, group, and drill into [reports](docs/architecture/reporting.md).
+A module can register an XLSX workbook to format a document's **Print** preview
+or a report's **Download**. Report exports follow the user's selected columns
+and grouping. Types without a template use the standard layout.
 
-NGB follows a **layered platform architecture** built around reusable platform hosts, shared contracts and metadata, a central execution core, specialized business engines, and PostgreSQL-based persistence.
+Trade includes [five document templates and three report templates](docs/guides/output-templates-and-where-used.md#included-trade-workbooks).
+The [Output Templates guide](docs/guides/output-templates-and-where-used.md)
+shows how to define repeating rows, totals, and formatting in Excel.
 
-At the top level, vertical application hosts compose reusable API, background-processing, health,
-and migration capabilities. Provider-neutral hosting behavior lives in dedicated hosting adapters;
-PostgreSQL-specific web and Hangfire integration lives in provider adapters. These layers do not
-implement business behavior themselves. They expose the platform through shared contracts,
-abstractions, and runtime orchestration.
+### Document Flow and Reference Explorer
 
-At the center of the platform is **NGB.Runtime**. It acts as the execution core that coordinates catalogs, documents, posting, reporting, validation, and workflow behavior. Rather than scattering business logic across hosts, NGB concentrates orchestration in the runtime layer and delegates specialized responsibilities to dedicated platform engines.
+Use [Document Flow](docs/architecture/document-flow.md) to follow the chain of
+documents behind a transaction, such as a charge, payment, and settlement.
 
-Those engines include **NGB.Accounting**, **NGB.OperationalRegisters**, **NGB.ReferenceRegisters**, and the business audit log. Together they provide the core business mechanics of the platform: ledger semantics, register-based state handling, reference-state projection, and append-only auditability.
+Use **More actions → Related views → Where used** to find records that directly
+reference a saved catalog item, document, or general journal entry. For example,
+open a warehouse to see which transfers refer to it. Search and group totals
+include only records the user can read. [Reference Explorer](docs/guides/output-templates-and-where-used.md#find-direct-references)
+has its own `view_where_used` permission.
 
-Persistence and database interaction are handled through **NGB.PostgreSql**, which serves as the
-platform’s infrastructure bridge for readers, writers, and migrations. **NGB.Hosting.AspNetCore**
-and **NGB.Runtime.Hosting** own provider-neutral host integration, while
-**NGB.PostgreSql.AspNetCore** and **NGB.BackgroundJobs.PostgreSql** own PostgreSQL-specific host
-adapters. Platform data is stored in **PostgreSQL**, while authentication is integrated with
-**Keycloak**.
+### Attachments and Notes
 
-### High-level architecture
+[Attachments and Notes](docs/architecture/attachments-and-notes.md) let users
+add files and comments to saved records. Access follows the parent record.
+PostgreSQL stores notes and file metadata, and the MinIO adapter stores file
+contents in a private bucket. The parent audit history records changes.
+
+### Security and permissions
+
+Keycloak provides sign-in. NGB roles control what users can see and do.
+The API enforces permissions, and the UI uses them to show available menus,
+actions, and reports. Active administrators receive all registered permissions.
+[Security and permissions](docs/platform/security-and-permissions.md) explains
+role assignment, administrator access, and feature flags.
+
+### MCP Server and AI Assistant
+
+The optional [MCP Server](docs/guides/mcp-server.md) exposes read-only tools
+through the application API. Clients can inspect metadata, records, reports,
+document effects, and audit history. The `ngb_where_used` tool returns the same
+visible references as the UI for the current user.
+
+The [AI Assistant](docs/guides/ai-assistant.md) uses those tools inside the web
+application. It requires both MCP and the assistant feature to be enabled.
+The API host selects the model provider and holds its credentials. Available
+adapters include Ollama, OpenAI-compatible Chat Completions, Anthropic, and
+Amazon Bedrock.
+
+## Architecture
+
+The Trade API host combines the shared platform with Trade's business rules
+and storage adapters. `NGB.Runtime` coordinates validation and posting. It
+accesses storage through interfaces defined in `NGB.Persistence` and
+implemented by `NGB.PostgreSql`.
+
+Each arrow below points from a project to a direct dependency. The diagram
+shows selected references from the Trade API.
 
 ```mermaid
 flowchart TB
-    classDef host fill:#fff4e5,stroke:#c77d1a,stroke-width:1.5px,color:#111827;
-    classDef surface fill:#eef4ff,stroke:#2f5fb3,stroke-width:1.5px,color:#111827;
-    classDef runtime fill:#eafaf1,stroke:#1f8f57,stroke-width:1.8px,color:#111827;
-    classDef engine fill:#f3ecff,stroke:#7c3aed,stroke-width:1.5px,color:#111827;
-    classDef infra fill:#f7f7f7,stroke:#6b7280,stroke-width:1.5px,color:#111827;
-    classDef external fill:#ffffff,stroke:#9ca3af,stroke-width:1.2px,color:#111827;
-
-    subgraph HOSTS["Host Composition"]
-        API["NGB.Api<br/>API controllers and endpoints"]
-        HOSTING["NGB.Hosting.AspNetCore<br/>Provider-neutral web hosting"]
-        RTHOST["NGB.Runtime.Hosting<br/>Runtime host lifecycle"]
-        BG["NGB.BackgroundJobs<br/>Provider-neutral scheduling"]
-        WD["NGB.Watchdog<br/>Health / operability hosting"]
-        MIG["NGB.Migrator.Core<br/>Schema deployment"]
-    end
-
-    subgraph SURFACE["Contracts, Metadata, and Platform Surface"]
-        CONTRACTS["NGB.Contracts<br/>Public DTOs and API contracts"]
-        APPABS["NGB.Application.Abstractions<br/>Application-facing interfaces"]
-        DEFINITIONS["NGB.Definitions<br/>Catalogs, documents, reports, behaviors"]
-        METADATA["NGB.Metadata<br/>Metadata model and descriptors"]
-        CORE["NGB.Core<br/>Common primitives and shared foundation"]
-    end
-
-    subgraph EXECUTION["Execution Core"]
-        RUNTIME["NGB.Runtime<br/>Orchestration of catalogs, documents,<br/>posting, reporting, validation, and workflow"]
-    end
-
-    subgraph ENGINES["Business Engines"]
-        ACCOUNTING["NGB.Accounting<br/>Ledger and posting semantics"]
-        OR["NGB.OperationalRegisters<br/>Operational register engine"]
-        RR["NGB.ReferenceRegisters<br/>Reference register engine"]
-        AUDIT["Business AuditLog<br/>Append-only audit trail"]
-    end
-
-    subgraph INFRA["Persistence and Integration"]
-        PG["NGB.PostgreSql<br/>Persistence, readers, writers, migrations support"]
-        PGWEB["NGB.PostgreSql.AspNetCore<br/>PostgreSQL HTTP and health adapters"]
-        BGPG["NGB.BackgroundJobs.PostgreSql<br/>PostgreSQL Hangfire adapter"]
-    end
-
-    subgraph EXTERNAL["External Systems"]
-        DB[("PostgreSQL")]
-        KC["Keycloak"]
-    end
-
-    API --> CONTRACTS
-    API --> APPABS
-    API --> HOSTING
-    RTHOST --> RUNTIME
-    BG --> HOSTING
-    BG --> RUNTIME
-    BGPG -. selected by application host .-> BG
-    WD --> HOSTING
-    MIG --> PG
-    PGWEB --> PG
-    PGWEB --> HOSTING
-
-    CONTRACTS --> RUNTIME
-    APPABS --> RUNTIME
-    DEFINITIONS --> RUNTIME
-    METADATA --> RUNTIME
-    CORE --> RUNTIME
-
-    RUNTIME --> ACCOUNTING
-    RUNTIME --> OR
-    RUNTIME --> RR
-    RUNTIME --> AUDIT
-    RUNTIME --> PG
-
-    ACCOUNTING --> PG
-    OR --> PG
-    RR --> PG
-    AUDIT --> PG
-
-    HOSTING -. authentication .-> KC
-
-    PG --> DB
-
-    class API,HOSTING,RTHOST,BG,WD,MIG host;
-    class CONTRACTS,APPABS,DEFINITIONS,METADATA,CORE surface;
-    class RUNTIME runtime;
-    class ACCOUNTING,OR,RR,AUDIT engine;
-    class PG,PGWEB,BGPG infra;
-    class DB,KC external;
+    Host["NGB.Trade.Api"] --> Api["NGB.Api"]
+    Host --> Rules["NGB.Trade.Runtime"]
+    Host --> Storage["NGB.Trade.PostgreSql"]
+    Api --> Runtime["NGB.Runtime"]
+    Rules --> Runtime
+    Storage --> Provider["NGB.PostgreSql"]
+    Runtime --> Persistence["NGB.Persistence"]
+    Provider --> Persistence
 ```
 
-### Architectural layers
-
-1. **Host Composition**
-   Reusable API, background-jobs, health, migration, generic-host, and ASP.NET Core adapters composed
-   by vertical entry points.
-
-2. **Contracts, Metadata, and Platform Surface**  
-   Shared DTOs, application abstractions, metadata, definitions, and common primitives that define how the platform is described and consumed.
-
-3. **Execution Core**  
-   The central orchestration layer implemented by **NGB.Runtime**.
-
-4. **Business Engines**  
-   Specialized engines for accounting, operational registers, reference registers, and append-only audit logging.
-
-5. **Persistence and Integration**  
-   PostgreSQL-based infrastructure and explicit provider adapters, plus integration with external
-   systems such as PostgreSQL and Keycloak.
-
----
-
-## Architecture flow
-
-The following diagram shows the typical business flow through NGB.
-
-```mermaid
-sequenceDiagram
-    participant User as User
-    participant Web as Vertical Web App
-    participant Api as Vertical API Host
-    participant Rt as NGB Runtime
-    participant Def as Definitions / Metadata
-    participant Acc as Accounting / Registers
-    participant Pg as PostgreSQL
-    participant Rpt as Reporting
-
-    User->>Web: Create or edit business document
-    Web->>Api: Submit document payload + action
-    Api->>Rt: Execute platform document flow
-    Rt->>Def: Resolve metadata, rules, actions, UI behavior
-    Rt->>Pg: Persist business document state
-    Rt->>Acc: Produce posting and business effects when applicable
-    Acc->>Pg: Append accounting, operational, and reference effects
-    Pg-->>Rt: Commit durable business state
-    Rt-->>Api: Return document, status, metadata, effects
-    Api-->>Web: Return UI-ready response
-    Web-->>User: Render document and actions
-
-    User->>Web: Run operational or financial report
-    Web->>Api: Execute report
-    Api->>Rt: Resolve report definition and execution plan
-    Rt->>Rpt: Build dataset, grouping, layout, and interactions
-    Rpt->>Pg: Read source data and aggregates
-    Pg-->>Rpt: Return result set
-    Rpt-->>Api: Return report sheet + interactive targets
-    Api-->>Web: Return report response
-    Web-->>User: Render report, drilldowns, exports, navigation
-```
-
----
-
-## Monorepo structure
-
-This repository is organized as a **single monorepo**. The headings below are
-logical groups, not physical directories: backend `NGB.*` project directories
-live at the repository root. `NGB.sln` contains the backend library, host and test
-projects; frontend, packaging and verification tooling have their own entry points.
+See [Layering and dependencies](docs/architecture/layering-and-dependencies.md)
+for the full context and [Runtime request flow](docs/architecture/runtime-request-flow.md#architecture-flow)
+to follow a document action and a report request through the system.
 
 <details>
-<summary>View the repository tree</summary>
+<summary>Repository structure</summary>
 
-```text
-NGB/
-│
-├─ Backend solution and shared build configuration
-│  ├─ NGB.sln
-│  ├─ Directory.Build.props
-│  └─ NuGet.config
-│
-├─ Platform core
-│  ├─ NGB.Core
-│  ├─ NGB.Metadata
-│  ├─ NGB.Definitions
-│  ├─ NGB.Contracts
-│  ├─ NGB.Application.Abstractions
-│  ├─ NGB.Runtime
-│  ├─ NGB.Runtime.Hosting
-│  ├─ NGB.Accounting
-│  ├─ NGB.OperationalRegisters
-│  ├─ NGB.ReferenceRegisters
-│  ├─ NGB.Hosting.AspNetCore
-│  ├─ NGB.Api
-│  ├─ NGB.BackgroundJobs
-│  ├─ NGB.BackgroundJobs.PostgreSql
-│  ├─ NGB.Watchdog
-│  ├─ NGB.PostgreSql
-│  ├─ NGB.PostgreSql.AspNetCore
-│  ├─ NGB.Persistence
-│  ├─ NGB.Tools
-│  └─ NGB.Migrator.Core
-│
-├─ Shared content services
-│  ├─ NGB.Attachments
-│  ├─ NGB.Attachments.MinIO
-│  └─ NGB.Notes
-│
-├─ MCP Server and AI Assistant
-│  ├─ NGB.Mcp
-│  ├─ NGB.Mcp.AspNetCore
-│  ├─ NGB.AiAssistant
-│  ├─ NGB.AiAssistant.AspNetCore
-│  ├─ NGB.AiAssistant.Ollama
-│  ├─ NGB.AiAssistant.OpenAI
-│  ├─ NGB.AiAssistant.Anthropic
-│  └─ NGB.AiAssistant.Bedrock
-│
-├─ Vertical solutions
-│  ├─ NGB.AgencyBilling.*
-│  ├─ NGB.CRM.*
-│  ├─ NGB.PropertyManagement.*
-│  └─ NGB.Trade.*
-│
-├─ UI workspace
-│  ├─ ui/ngb-ui-framework
-│  ├─ ui/ngb-agency-billing-web
-│  ├─ ui/ngb-crm-web
-│  ├─ ui/ngb-property-management-web
-│  ├─ ui/ngb-trade-web
-│  ├─ ui/ngb-auth-theme
-│  └─ ui/scripts
-│
-├─ Docker environments
-│  ├─ docker/
-│  ├─ docker-compose.ab.yml
-│  ├─ docker-compose.crm.yml
-│  ├─ docker-compose.pm.yml
-│  └─ docker-compose.trade.yml
-│
-├─ Packages and external applications
-│  ├─ packaging/nuget
-│  ├─ packaging/templates
-│  ├─ packaging/PUBLISHING.md
-│  └─ ngb.mjs
-│
-├─ Performance tests
-│  ├─ performance-tests/ngb-performance-tests-framework
-│  ├─ performance-tests/ngb-property-management-perf
-│  ├─ performance-tests/ngb-trade-perf
-│  ├─ performance-tests/ngb-agency-billing-perf
-│  └─ performance-tests/scripts
-│
-├─ Tests and verification
-│  ├─ NGB.*.Tests / NGB.*.IntegrationTests
-│  ├─ ui/**/tests / ui/tests
-│  ├─ quality/ai-assistant
-│  ├─ quality/mcp
-│  ├─ quality/integration
-│  ├─ quality/coverage
-│  ├─ quality/external-consumer
-│  ├─ quality/upgrade-certification
-│  ├─ quality/mutation
-│  ├─ run-backend-full-coverage.sh
-│  └─ run-frontend-full-coverage.sh
-│
-└─ Documentation and CI
-   ├─ docs/
-   └─ .github/workflows/
-```
+| Location | Contents |
+| --- | --- |
+| [NGB.sln](NGB.sln) | Platform libraries, demo applications, hosts, and backend tests |
+| [ui/](ui/) | Shared Vue components, four web applications, and the Keycloak theme |
+| [ai-devkit/](ai-devkit/) | Kit instructions, skills, examples, and public SDK references |
+| [packaging/](packaging/) | NuGet packages, application template, and publishing instructions |
+| [quality/](quality/) | Integration fixtures, coverage checks, and release verification |
+| [quality/ai-devkit/](quality/ai-devkit/) | Kit contract checks and real-agent evaluations |
+| [performance-tests/](performance-tests/) | Grafana k6 workloads and analysis tools |
+| [docs/](docs/) | VitePress documentation and developer guides |
+
+Property Management, Trade, and Agency Billing reference platform projects
+directly. CRM consumes versioned NuGet packages and builds its standalone web
+image with the published `@ngbplatform/ui` package. The
+[repository map](docs/start-here/repository-structure.md) lists the projects
+and explains their responsibilities.
 
 </details>
 
-Each vertical has a definition project plus Runtime, PostgreSQL, API, Migrator,
-BackgroundJobs, Watchdog and test projects. PM, Trade and Agency Billing consume
-platform source projects and the shared UI workspace. CRM consumes the platform's
-NuGet packages and declares a versioned `@ngbplatform/ui` dependency, while retaining
-project references within its own vertical. Its isolated Docker web build consumes
-the UI package; a root UI workspace install can link the matching local workspace.
-
-The package inventory is maintained in
-[`packaging/nuget/projects.txt`](packaging/nuget/projects.txt). Generated packages,
-coverage reports and verification output go under ignored `artifacts/` directories.
-See [Repository Structure](docs/start-here/repository-structure.md) and
-[Platform Projects](docs/reference/platform-projects.md) for navigation by responsibility.
-
----
-
 ## Technology stack
 
-NGB is built with a practical, production-oriented stack:
-
-- **Backend:** .NET 10
-- **Database:** PostgreSQL
-- **Schema versioning:** Evolve
-- **Authentication / SSO:** Keycloak
-- **Background jobs:** Hangfire-based job infrastructure
-- **Logging / observability:** Serilog + Seq-friendly structured logging setup
-- **Frontend:** Vue 3 + Vite + Tailwind CSS + shared UI workspace
-- **MCP / AI:** official MCP SDK + `Microsoft.Extensions.AI` with replaceable model adapters
-- **Containerized local environments:** Docker Compose
-
----
-
-## Performance testing
-
-NGB includes a reusable Grafana k6 + TypeScript performance testing framework under [`performance-tests`](./performance-tests).
-
-The framework validates platform-level behavior and vertical-specific workloads with realistic business scenarios such as metadata and menu loading, document reads, document lifecycle operations, posting, audit reads, accounting effects, document flow, report execution, capacity staircases, breakpoint discovery, and opt-in write-heavy pressure.
-
-Property Management has the full scenario suite; Trade and Agency Billing currently
-provide smoke scaffolds. Destructive write-heavy profiles are opt-in and excluded
-from the normal `pm:all` chain.
-
-See:
-
-- [`performance-tests/README.md`](./performance-tests/README.md)
-- [`performance-tests/ngb-performance-tests-framework/README.md`](./performance-tests/ngb-performance-tests-framework/README.md)
-- [Performance Testing docs](./docs/platform/performance-testing.md)
-
----
+| Area | Technologies |
+| --- | --- |
+| API and business logic | .NET 10, ASP.NET Core, C# |
+| Data and migrations | PostgreSQL, Npgsql, Dapper, Evolve |
+| Web client | Vue 3, TypeScript, Vite, Tailwind CSS |
+| Identity and file storage | Keycloak, MinIO |
+| Background jobs, logs, and health | Hangfire, Serilog, Seq, Watchdog |
+| AI integration | MCP C# SDK, Microsoft.Extensions.AI |
+| Local environments | Docker Compose |
 
 ## Getting started
 
-### Create a new application
+### Create an application
 
-Follow the [AI Development Kit quickstart](docs/guides/ai-development-kit.md) to create your application and build its first workflow.
-For service addresses and startup troubleshooting, see the [application setup guide](docs/architecture/external-app-upgrades.md#create-an-application).
+Use the [quick start](#quick-start) to run an independent application from the
+latest stable template. You can also [add a catalog and a validation rule](docs/guides/extend-external-application.md)
+directly in .NET. See [application setup and first login](docs/architecture/external-app-upgrades.md#create-an-application)
+for service addresses and startup checks.
 
 ### Upgrade an existing application
 
-Follow the [3.3.0 → 3.4.0 upgrade guide](docs/architecture/external-app-upgrades.md#migrate-330-to-340)
-for the current transition, preview/apply commands, application validation, backups
-and database migration. The guide also retains the registered 3.1.0 → 3.2.0 and
-3.2.0 → 3.3.0 paths; it does not define a direct 3.1.0 → 3.4.0 upgrade. Installing
-a newer template does not update an existing application.
+For the **3.4.0 → 3.5.0** transition, run the target CLI from the application
+root once the target packages are published. Preview the plan first.
 
-Run the 3.4.0 CLI directly from npm to preview the upgrade. Review the plan
-before running the second command to apply it.
-
-```bash
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app ../MyApplication --to 3.4.0
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app ../MyApplication --to 3.4.0 --apply
+```sh
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0
 ```
 
-The [AI Development Kit guide](docs/guides/ai-development-kit.md) describes official
-and application-owned instructions, validation, testing and coordinated updates.
+Review the changes and resolve any local Kit conflicts before applying the plan.
 
-The following sections cover the bundled demos and development in this repository.
+```sh
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0 --apply
+```
 
-<details>
-<summary>Set up the repository and run a demo locally</summary>
+Test the updated application, then follow the [upgrade and deployment guide](docs/architecture/external-app-upgrades.md#migrate-340-to-350)
+for backup and migration. For earlier releases, follow the
+[supported transitions](docs/architecture/external-app-upgrades.md#compatibility-and-supported-transitions)
+in order.
 
-### Prerequisites
+### Develop the platform locally
 
-You should have the following installed:
+Use this checkout to work on the platform or its four demo applications.
+Install the .NET 10 SDK, Node.js 24.19.x with npm, Docker Compose v2 with Linux
+containers, and Bash. On Windows, use WSL2 for the shell scripts.
 
-- .NET 10 SDK for local backend builds
-- Docker with Linux containers and Docker Compose v2
-- Node.js 24.19.x and npm for platform package tooling and local frontend development
-- Bash for package tooling (WSL2 on Windows); PowerShell certificate setup is shown below
-
-### Clone the repository
-
-```bash
+```sh
 git clone https://github.com/ngbplatform/NGB.git
 cd NGB
 ```
 
-### 🔒 HTTPS certificates
+<details>
+<summary>Run a demo with Docker Compose</summary>
 
-The Docker Compose setup mounts ASP.NET certificates from `${HOME}/.aspnet/https` and expects
-`servercert.pfx`. Trust and export a development certificate; the export password must match
-`ASPNET_CERT_PASS` in the selected `.env.*` file:
+[Trust and export the HTTPS certificate](docs/start-here/run-locally.md#https-certificates)
+to `$HOME/.aspnet/https/servercert.pfx`. Use the `ASPNET_CERT_PASS` value from
+the selected demo's `.env.*` file. Then run one of the following from the
+repository root.
 
-```bash
-dotnet dev-certs https --trust
-mkdir -p "$HOME/.aspnet/https"
-dotnet dev-certs https --export-path "$HOME/.aspnet/https/servercert.pfx" --password "<ASPNET_CERT_PASS>"
-```
+| Demo | Start command | Web address |
+| --- | --- | --- |
+| Property Management | `docker compose -f docker-compose.pm.yml --env-file .env.pm up --build` | http://localhost:5173 |
+| Trade | `docker compose -f docker-compose.trade.yml --env-file .env.trade up --build` | http://localhost:5174 |
+| Agency Billing | `docker compose -f docker-compose.ab.yml --env-file .env.ab up --build` | http://localhost:5175 |
+| CRM | [Build with registry packages and start CRM](docs/start-here/run-locally.md#start-crm) | http://localhost:5176 |
 
-### ⚠️ Windows note
-
-Docker Compose reads the `HOME` environment variable. PowerShell's `$HOME` variable alone does not
-set it for child processes. In the same PowerShell session used to run Compose:
-
-```powershell
-$env:HOME = $env:USERPROFILE.Replace('\', '/')
-New-Item -ItemType Directory -Force "$env:HOME/.aspnet/https" | Out-Null
-dotnet dev-certs https --trust
-dotnet dev-certs https --export-path "$env:HOME/.aspnet/https/servercert.pfx" --password "<ASPNET_CERT_PASS>"
-```
-
-For Compose launched by an IDE, also configure `HOME` in that run configuration or persist it as a
-user environment variable and restart the IDE.
-
-### Run the Property Management demo locally
-
-```bash
-docker compose -f docker-compose.pm.yml --env-file .env.pm up --build
-```
-
-### Run the Trade demo locally
-
-```bash
-docker compose -f docker-compose.trade.yml --env-file .env.trade up --build
-```
-
-### Run the Agency Billing demo locally
-
-```bash
-docker compose -f docker-compose.ab.yml --env-file .env.ab up --build
-```
-
-### Run the CRM demo locally
-
-Follow the [CRM startup instructions](docs/start-here/run-locally.md#start-crm)
-to build the demo with NuGet.org and npm dependencies and start its services.
+See [Run locally](docs/start-here/run-locally.md) for service endpoints, Windows
+setup, and instructions for running individual hosts in an IDE.
 
 </details>
 
-### Build the .NET solution
+For a released version, restore the solution from NuGet.org and build it.
 
-Restore the solution's package dependencies from NuGet.org.
-
-```bash
+```sh
 dotnet restore NGB.sln --configfile NuGet.Registry.Config
 dotnet build NGB.sln --no-restore
 ```
 
-### Run backend tests
+CRM requires the platform packages matching the checkout. For a branch ahead
+of the published packages, [prepare local artifacts](packaging/PUBLISHING.md#prepare-local-artifacts)
+and use `dotnet restore NGB.sln` with the repository's `NuGet.config` before building.
 
-Start Docker for the integration tests' isolated dependency containers. See
-[integration-test execution](quality/integration/README.md) for fixture behavior
-and concurrency settings. Native Ollama checks are opt-in and are described in
-the [AI Assistant verification guide](docs/guides/ai-assistant.md#verification).
+## Testing and quality
 
-```bash
+Run backend tests from the repository root after the build. Docker must be
+running for the [integration tests](quality/integration/README.md).
+
+```sh
 dotnet test NGB.sln --no-restore
 ```
 
-### Run frontend workspace tests
+The frontend suite checks types, public API compatibility, unit tests, browser
+components, and end-to-end workflows. The [content tests](docs/architecture/attachments-and-notes.md#validation)
+also use .NET and Docker.
 
-```bash
+```sh
 cd ui
 npm ci
 npx playwright install
 npm run test:all
+cd ..
 ```
 
-The full frontend gate includes type checks, API compatibility, unit tests, browser
-component tests and Playwright E2E. The content E2E host also requires .NET and
-Docker; see the [Attachments & Notes validation prerequisites](docs/architecture/attachments-and-notes.md#validation).
+<details>
+<summary>Coverage, performance, and certification</summary>
 
-### Full coverage reports
+Run the coverage scripts from the repository root. Both enforce 100% coverage
+thresholds. Each writes `coverage-summary.json` and `report/index.html` under
+`artifacts/coverage/backend-full/` or `artifacts/coverage/frontend-full/`.
 
-From the repository root, after restoring dependencies and setting up the test prerequisites:
-
-```bash
+```sh
 ./run-backend-full-coverage.sh
 ./run-frontend-full-coverage.sh
 ```
 
-`NGB_BACKEND_COVERAGE_JOBS` and `NGB_FRONTEND_COVERAGE_JOBS` control concurrent test
-projects. The defaults are 2 and 1 respectively. Each runner replaces its previous
-output under `artifacts/coverage/backend-full` or `artifacts/coverage/frontend-full`,
-including `coverage-summary.json` and `report/index.html`. These commands enforce
-100% coverage thresholds; they do not imply that the current checkout passes them.
+Set `NGB_BACKEND_COVERAGE_JOBS` and `NGB_FRONTEND_COVERAGE_JOBS` to control
+concurrency. The defaults are 2 and 1 respectively.
 
----
+- [run-full-quality.sh](run-full-quality.sh) combines both coverage runs with
+  cross-browser and tooling checks. See the [prerequisites](packaging/PUBLISHING.md#when-to-run-full-quality-locally).
+- [Performance testing](performance-tests/README.md) covers k6 workloads for
+  Property Management and smoke scenarios for Trade and Agency Billing.
+- [FULL Certification](quality/external-consumer/README.md#run-a-new-candidate)
+  checks a packaged candidate against independent applications and upgrades.
+- [AI Kit Certification](quality/external-consumer/README.md#ai-kit-certification)
+  runs the development scenarios with Claude Code and Codex.
 
-## Design principles
+</details>
 
-NGB is built around a few strong principles:
+## Documentation
 
-### 1. Platform first
-
-Shared cross-cutting capabilities belong in the platform, not duplicated across solutions.
-
-### 2. Vertical-ready architecture
-
-Industry solutions should extend the platform cleanly without turning the platform into vertical-specific code.
-
-### 3. Accounting-aware business design
-
-Accounting, registers, balances, and reporting are not afterthoughts. They are core platform concerns.
-
-### 4. Metadata-driven UI and behavior
-
-The platform should describe forms, lists, actions, and interactions as reusable metadata wherever that makes sense.
-
-### 5. Durable system of record
-
-PostgreSQL is the authoritative source of business truth.
-
-### 6. Auditability and explainability
-
-Business systems should make it possible to understand what happened, why it happened, and what effects were produced.
-
-### 7. Production-minded engineering
-
-The goal is not a demo-first framework. The goal is a reusable foundation for real business software.
-
----
-
-## Why Apache 2.0
-
-NGB Platform is released under the **Apache License 2.0**.
-
-This license was chosen to make the platform easy to adopt, easy to evaluate, and practical for real engineering teams. It allows commercial use, modification, and redistribution while preserving license and copyright notices.
-
-See the [LICENSE](LICENSE) file for details.
-
----
+- [Documentation home](https://docs.ngbplatform.com) and [platform introduction video](https://youtu.be/jeZZZaD8OoM)
+- [Developer workflows](docs/guides/developer-workflows.md) and [platform extension points](docs/guides/platform-extension-points.md)
+- [Public API reference](docs/reference/platform-api-surface.md) and [platform projects](docs/reference/platform-projects.md)
+- [Changelog](CHANGELOG.md) and [release instructions](packaging/PUBLISHING.md)
 
 ## Contributing
 
-Contributions, discussions, issues, and pull requests are welcome.
-
-If you want to explore NGB, the best starting points are:
-
-- the live demos;
-- the platform core projects in the solution;
-- the vertical solutions in `NGB.PropertyManagement.*`, `NGB.Trade.*`, `NGB.AgencyBilling.*`, and `NGB.CRM.*`;
-- the shared UI workspace under `ui/`.
-
-Suggested contribution areas:
-
-- documentation and developer onboarding;
-- platform features and infrastructure improvements;
-- UI/UX improvements;
-- new demo scenarios and example solutions;
-- test coverage and reliability improvements.
-
----
+See the [contribution guide](CONTRIBUTING.md) for the development workflow
+and how to propose changes. Report security issues through the
+[security policy](SECURITY.md).
 
 ## License
 
-Licensed under the **Apache License 2.0**.
-
-See:
-
-- [LICENSE](LICENSE)
-- https://www.apache.org/licenses/LICENSE-2.0
-
----
-
-## Links
-
-- **Website:** https://ngbplatform.com
-- **Docs:** https://docs.ngbplatform.com
-- [NGB Platform introduction on YouTube](https://youtu.be/jeZZZaD8OoM)
-- [Live demos](#live-demos)
-- [Contributing guide](CONTRIBUTING.md)
+NGB Platform is licensed under the [Apache License 2.0](LICENSE).

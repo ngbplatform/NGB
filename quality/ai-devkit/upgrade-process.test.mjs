@@ -20,7 +20,7 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const application = join(root, 'application')
   await cp(join(repository, 'quality/upgrade-certification/fixtures/3.3.0'), application, { recursive: true })
-  const source = await applicationFiles(join(repository, 'packaging/templates/content'))
+  const source = await applicationFiles(join(repository, 'quality/upgrade-certification/fixtures/3.4.0'))
   const files = cliFiles()
   for (const [path, bytes] of Object.entries(source)) {
     if (/^infrastructure\/(?:ngb\.mjs|configuration\.mjs|ngb\/|validation\/)/.test(path)) files[`package/${path}`] = bytes

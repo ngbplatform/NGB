@@ -38,7 +38,7 @@ business completeness before posting. Preserve reversal history, concurrency
 and idempotency.
 For document input limits, follow the document skill's payload validation path:
 metadata `MaxLength` and SQL constraints alone do not provide HTTP 400 validation
-on Draft create/update in SDK 3.4.0.
+on Draft create/update in SDK 3.5.0.
 
 Enforce permissions in backend services and keep UI behavior consistent. Active
 administrators receive all registered capabilities. Use registered application

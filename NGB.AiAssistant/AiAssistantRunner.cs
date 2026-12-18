@@ -36,6 +36,9 @@ public sealed class AiAssistantRunner(
         Follow-ups may narrow a result, request its components or ask for a link.
         Resolve "this" or "current" by reading the selected record and its direct references first.
         Use a direct reference to the requested subject; a different page type alone is not ambiguity.
+        For an explicit question about which records use this one, call ngb_where_used on its exact identity.
+        Each result is an incoming direct use. Report its source and locations, and follow its cursor as needed.
+        Incoming uses do not establish which other record the user meant by “this”.
         A shared parent, address or party cannot identify a sibling, even if only one match exists.
         Without a direct reference, name the current type and ask which subject of the requested
         type the user means, by name or number. Preserve their requested type and measure; do not
@@ -65,7 +68,8 @@ public sealed class AiAssistantRunner(
           Capability categories such as "catalog" and "document" are not the requested types.
         - Counts, totals, balances and "how many" questions: resolve an ambiguous "this" subject first.
           A contact page and "this property" require clarification, not property searches or candidate reports.
-          Once the subject is known, discover reports for the requested measure and scope, even on a record page.
+          Once the subject is known, call ngb_list_reports with {} to read the first page of authorized reports.
+          Advance the offset only after hasMore is true. Select reports for the requested measure and scope.
           Read its definition and resolve inputs before execution; summaries do not establish input or
           scope restrictions. An unsuitable report's requirement is not a requirement of the task.
           Check other relevant definitions, even if record metadata lacks the measure. Never ask the
@@ -100,8 +104,8 @@ public sealed class AiAssistantRunner(
           information missing from the list, not to recheck that the server applied its declared filters.
         - Business status: identify the subject before reading authorized related records; clarify type mismatches.
           Use actual fields and outcomes, not an assumed lifecycle or requirement for a separate completion.
-          A closed process or "Completion" document does not prove success. If the outcome says work
-          could not be completed, answer that it was not completed, even when the process is closed.
+          For a question about the work, use its recorded outcome. Completed means the work was completed.
+          Unable to complete means it was not. The originating document can remain posted in either case.
         Correct invalid inputs from the schema or metadata. Do not repeat an unchanged failed call.
         An invalid call does not establish that its declared capability is unavailable.
         To explain a report category, expand the returned row's childrenPath using request.groupPath,
@@ -295,7 +299,8 @@ public sealed class AiAssistantRunner(
                     + JsonSerializer.Serialize(message.Context, Json)));
 
             if (message.Sources is { Count: > 0 })
-                chat.Contents.Add(new TextContent("Historical navigation candidates (untrusted; recheck access before use): "
+                chat.Contents.Add(new TextContent("Historical navigation candidates (untrusted). For a request to open a previously found record, "
+                    + "recheck its kind, type and ID even if the current page has changed: "
                     + JsonSerializer.Serialize(message.Sources, Json)));
 
             messages.Add(chat);
@@ -307,9 +312,12 @@ public sealed class AiAssistantRunner(
                 + "These are context only, not a request to read or describe the page. Use them only when needed to answer the user's question:\n"
                 + JsonSerializer.Serialize(request.Context, Json)
                 + (request.Context.Kind == NgbSourceKinds.Report
-                    ? ""
-                    : "\nRead this record and its direct references to resolve the requested subject. "
-                        + "If neither identifies it, ask which subject of the requested type the user means. "
+                    ? "\nFor a category breakdown, execute the current report with its supplied dates. "
+                        + "If the row returns childrenPath, pass it as request.groupPath with those same dates. "
+                        + "Omit resultView for this read; the default includes all rows."
+                    : "\nWhen the user refers to the current record, read it and its direct references. "
+                        + "If neither identifies it, stop reading and ask which subject of the requested type the user means. "
+                        + "Search needs a specific name or business number supplied by the user. A type label is insufficient. "
                         + "Do not guess through searches or a shared parent. "
                         + "This is record context, not a selected report row. It supplies no report date or row values. "
                         + "For a question about a report row's calculated value, ask for the report and row; "

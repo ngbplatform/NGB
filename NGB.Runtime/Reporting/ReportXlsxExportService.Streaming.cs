@@ -1,8 +1,8 @@
 using System.IO.Compression;
-using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using NGB.Contracts.Reporting;
+using NGB.Runtime.Output;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Runtime.Reporting;
@@ -14,20 +14,22 @@ public sealed partial class ReportXlsxExportService
         ReportSheetDto template,
         IAsyncEnumerable<ReportSheetRowDto> rows,
         CancellationToken ct)
-        => WriteXlsxAsync(output, template, rows, 1_048_576, ct);
+        => WriteXlsxAsync(output, template, rows, XlsxFormat.MaxWorksheetRows, ct);
 
     internal async Task WriteXlsxAsync(
         Stream output,
         ReportSheetDto template,
         IAsyncEnumerable<ReportSheetRowDto> rows,
         int rowsPerWorksheet,
-        CancellationToken ct)
+        CancellationToken ct,
+        ReportTemplateFormat? format = null)
     {
         var headers = template.HeaderRows?.Count > 0
             ? template.HeaderRows
             : [BuildFlatHeaderRow(template.Columns)];
 
-        if (rowsPerWorksheet <= headers.Count)
+        var headerCount = headers.Count + (format?.Heading.Count ?? 0);
+        if (rowsPerWorksheet <= headerCount)
             throw new ArgumentOutOfRangeException(nameof(rowsPerWorksheet));
 
         await using var bufferedOutput = new AsyncExportBuffer(output, ct);
@@ -43,17 +45,17 @@ public sealed partial class ReportXlsxExportService
 
             var sheetNumber = titles.Count + 1;
             var suffix = sheetNumber == 1 ? "" : $" ({sheetNumber})";
-            titles.Add(title[..Math.Min(title.Length, 31 - suffix.Length)] + suffix);
+            titles.Add(title[..Math.Min(title.Length, XlsxFormat.MaxWorksheetNameLength - suffix.Length)] + suffix);
 
-            await using var entry = await archive.CreateEntry($"xl/worksheets/sheet{sheetNumber}.xml", CompressionLevel.Fastest).OpenAsync(ct);
-            await using var writer = XmlWriter.Create(entry, new XmlWriterSettings { Async = true, Encoding = new UTF8Encoding(false), CloseOutput = false });
+            await using var entry = await archive.CreateEntry(WorksheetPath(sheetNumber), CompressionLevel.Fastest).OpenAsync(ct);
+            await using var writer = XmlWriter.Create(entry, new XmlWriterSettings { Async = true, Encoding = Utf8, CloseOutput = false });
             await writer.WriteStartDocumentAsync();
-            await writer.WriteStartElementAsync(null, "worksheet", NsSpreadsheet.NamespaceName);
+            await writer.WriteStartElementAsync(null, WorksheetElement, NsSpreadsheet.NamespaceName);
 
             var merges = new List<string>();
 
-            var mergeOptions = new FileStreamOptions 
-            { 
+            var mergeOptions = new FileStreamOptions
+            {
                 Mode = FileMode.CreateNew,
                 Access = FileAccess.ReadWrite,
                 Share = FileShare.None,
@@ -64,22 +66,63 @@ public sealed partial class ReportXlsxExportService
                 mergeOptions.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
             await using var mergeFile = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()), mergeOptions);
-            await using var mergeWriter = new StreamWriter(mergeFile, new UTF8Encoding(false), leaveOpen: true);
+            await using var mergeWriter = new StreamWriter(mergeFile, Utf8, leaveOpen: true);
 
             var occupied = new HashSet<string>();
-            var worksheet = new WorksheetExport([], merges, template.Columns.Count, headers.Count, CountFrozenColumns(template.Columns));
+            var worksheet = new WorksheetExport([], merges, template.Columns.Count, headerCount, CountFrozenColumns(template.Columns));
 
             await BuildSheetViews(worksheet).WriteToAsync(writer, ct);
-            await BuildColumnsXml(template.Columns.Count).WriteToAsync(writer, ct);
-            await writer.WriteStartElementAsync(null, "sheetData", NsSpreadsheet.NamespaceName);
+            await BuildColumnsXml(template.Columns.Count, format?.Template.Widths).WriteToAsync(writer, ct);
+            await writer.WriteStartElementAsync(null, SheetDataElement, NsSpreadsheet.NamespaceName);
 
             var index = 1;
 
+            if (format is not null)
+            {
+                foreach (var heading in format.Heading)
+                {
+                    var xml = CreateRow(index);
+                    SetRowHeight(xml, heading.Height);
+
+                    foreach (var cell in heading.Cells.Where(c => c.Column <= template.Columns.Count))
+                    {
+                        var value = cell.Parameter switch
+                        {
+                            OutputTemplateSyntax.Title => template.Meta?.Title,
+                            OutputTemplateSyntax.Subtitle => template.Meta?.Subtitle,
+                            _ => cell.Text
+                        };
+
+                        var fullWidth = cell.Column == 1 && cell.ColumnSpan == format.Template.Widths.Length;
+                        var end = fullWidth
+                            ? template.Columns.Count
+                            : Math.Min(template.Columns.Count, cell.Column + cell.ColumnSpan - 1);
+
+                        if (end > cell.Column || cell.RowSpan > 1)
+                            merges.Add(GetRangeReference(cell.Column, index, end, index + cell.RowSpan - 1));
+
+                        if (cell.ScalarType is not null)
+                        {
+                            var scalar = CreateCell(cell.Column, index, (uint)cell.Style);
+                            AddScalarValue(scalar, cell.ScalarType, cell.ScalarValue);
+                            xml.Add(scalar);
+                        }
+                        else
+                        {
+                            xml.Add(BuildCellXml(new(cell.Column, CellExportValue.InlineString(value ?? ""), (uint)cell.Style), index));
+                        }
+                    }
+
+                    await xml.WriteToAsync(writer, ct);
+                    index++;
+                }
+            }
+
             foreach (var header in headers)
             {
-                await BuildRowXml(BuildWorksheetRow(header, index++, template.Columns.Count, merges, occupied)).WriteToAsync(writer, ct);
+                await WriteRowAsync(header);
             }
-            
+
             foreach (var merge in merges)
             {
                 await mergeWriter.WriteLineAsync(merge.AsMemory(), ct);
@@ -87,7 +130,7 @@ public sealed partial class ReportXlsxExportService
 
             merges.Clear();
             occupied.Clear();
-            
+
             while (hasRow && index <= rowsPerWorksheet)
             {
                 ct.ThrowIfCancellationRequested();
@@ -96,7 +139,7 @@ public sealed partial class ReportXlsxExportService
                 if (row.Cells.Any(c => c.RowSpan > 1))
                     throw new NgbInvariantViolationException("Report data rows must not span multiple rows.");
 
-                await BuildRowXml(BuildWorksheetRow(row, index++, template.Columns.Count, merges, occupied)).WriteToAsync(writer, ct);
+                await WriteRowAsync(row);
                 foreach (var merge in merges)
                 {
                     await mergeWriter.WriteLineAsync(merge.AsMemory(), ct);
@@ -115,70 +158,77 @@ public sealed partial class ReportXlsxExportService
             {
                 mergeFile.Position = 0;
                 using var mergeReader = new StreamReader(mergeFile, leaveOpen: true);
-                await writer.WriteStartElementAsync(null, "mergeCells", NsSpreadsheet.NamespaceName);
+                await writer.WriteStartElementAsync(null, MergeCellsElement, NsSpreadsheet.NamespaceName);
 
                 while (await mergeReader.ReadLineAsync(ct) is { } merge)
                 {
-                    await new XElement(NsSpreadsheet + "mergeCell", new XAttribute("ref", merge)).WriteToAsync(writer, ct);
+                    await MergeCell(merge).WriteToAsync(writer, ct);
                 }
 
                 await writer.WriteEndElementAsync();
             }
 
+            if (format is not null)
+            {
+                var page = format.Template.Page;
+                await new XElement(NsSpreadsheet + "pageMargins",
+                        new XAttribute("top", page.Top),
+                        new XAttribute("left", page.Left),
+                        new XAttribute("bottom", page.Bottom),
+                        new XAttribute("right", page.Right),
+                        new XAttribute("header", 0),
+                        new XAttribute("footer", 0))
+                    .WriteToAsync(writer, ct);
+
+                await new XElement(NsSpreadsheet + "pageSetup",
+                        new XAttribute("orientation", page.Orientation),
+                        new XAttribute("paperSize", page.Paper == "A4" ? XlsxFormat.A4PaperCode : XlsxFormat.LetterPaperCode))
+                    .WriteToAsync(writer, ct);
+
+                if (format.Template.Image is not null)
+                {
+                    var drawing = new XElement(NsSpreadsheet + XlsxFormat.DrawingRelationship,
+                        new XAttribute(XlsxFormat.OfficeRelationships + "id", XlsxFormat.FirstRelationshipId));
+                    await drawing.WriteToAsync(writer, ct);
+                }
+            }
+
             await writer.WriteEndElementAsync();
             await writer.WriteEndDocumentAsync();
             await writer.FlushAsync();
+
+            Task WriteRowAsync(ReportSheetRowDto row)
+            {
+                var xml = BuildRowXml(BuildWorksheetRow(row, index++, template.Columns.Count, merges, occupied, format));
+                if (format is not null)
+                    SetRowHeight(xml, format.Height(row.RowKind));
+
+                return xml.WriteToAsync(writer, ct);
+            }
         } while (hasRow);
 
-        var workbook = XDocument.Parse(BuildWorkbookXml(titles[0]));
-        workbook.Root!.Element(NsSpreadsheet + "sheets")!.ReplaceNodes(titles.Select((t, i)
-            => new XElement(NsSpreadsheet + "sheet",
-                new XAttribute("name", t),
-                new XAttribute("sheetId", i + 1),
-                new XAttribute(NsRel + "id", $"rId{i + 1}"))));
-
-        var relationships = XDocument.Parse(BuildWorkbookRelationshipsXml());
-        relationships.Root!.ReplaceNodes(titles.Select((_, i)
-            => new XElement(NsPackageRel + "Relationship",
-                new XAttribute("Id", $"rId{i + 1}"),
-                new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"),
-                new XAttribute("Target", $"worksheets/sheet{i + 1}.xml"))));
-        relationships.Root.Add(
-            new XElement(NsPackageRel + "Relationship",
-            new XAttribute("Id", $"rId{titles.Count + 1}"),
-            new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"),
-            new XAttribute("Target", "styles.xml")));
-
-        var contentTypes = XDocument.Parse(BuildContentTypesXml());
-        for (var i = 2; i <= titles.Count; i++)
+        if (format?.Template.Image is { } logo)
         {
-            contentTypes.Root!.Add(
-                new XElement(NsContentTypes + "Override",
-                    new XAttribute("PartName", $"/xl/worksheets/sheet{i}.xml"),
-                    new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml")));
+            await using var entry = await archive.CreateEntry(LogoPath).OpenAsync(ct);
+            await entry.WriteAsync(logo.Bytes, ct);
         }
 
-        await WriteEntryAsync(archive, "[Content_Types].xml", ToXmlString(contentTypes), ct);
-        await WriteEntryAsync(archive, "_rels/.rels", BuildRootRelationshipsXml(), ct);
-        await WriteEntryAsync(archive, "docProps/core.xml", BuildCoreXml(template.Meta?.Title ?? title), ct);
-        await WriteEntryAsync(archive, "xl/workbook.xml", ToXmlString(workbook), ct);
-        await WriteEntryAsync(archive, "xl/_rels/workbook.xml.rels", ToXmlString(relationships), ct);
-        await WriteEntryAsync(archive, "xl/styles.xml", BuildStylesXml(), ct);
-        
-        var app = XDocument.Parse(BuildAppXml(title));
-        var vt = XNamespace.Get("http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes");
-        app.Descendants(vt + "i4").Single().Value = titles.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var titleVector = app.Root!.Element(NsExtended + "TitlesOfParts")!.Element(vt + "vector")!;
-        titleVector.SetAttributeValue("size", titles.Count);
-        titleVector.ReplaceNodes(titles.Select(t => new XElement(vt + "lpstr", t)));
+        foreach (var (path, content) in BuildWorkbookParts(titles, template.Meta?.Title ?? title, format, headerCount))
+        {
+            await WriteEntryAsync(archive, path, content, ct);
+        }
+    }
 
-        await WriteEntryAsync(archive, "docProps/app.xml", ToXmlString(app), ct);
+    private static void SetRowHeight(XElement row, double height)
+    {
+        row.SetAttributeValue("ht", height);
+        row.SetAttributeValue("customHeight", 1);
     }
 
     private static async Task WriteEntryAsync(ZipArchive archive, string path, string content, CancellationToken ct)
     {
         await using var entry = await archive.CreateEntry(path, CompressionLevel.Fastest).OpenAsync(ct);
-        await using var writer = new StreamWriter(entry, new UTF8Encoding(false), leaveOpen: true);
+        await using var writer = new StreamWriter(entry, Utf8, leaveOpen: true);
         await writer.WriteAsync(content.AsMemory(), ct);
         await writer.FlushAsync(ct);
     }

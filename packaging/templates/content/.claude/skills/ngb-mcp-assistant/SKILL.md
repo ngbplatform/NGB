@@ -19,3 +19,5 @@ implementation. A desired conversation does not authorize a new platform capabil
 
 Done: the adapter exposes only existing supported reads and respects current-user
 access. Report unsupported requests with the relevant public contract limitation.
+
+Use ngb_where_used for direct incoming references. Pass a saved business object identity and preserve the application service’s authorization, search and continuation rules. See [direct reference discovery](../../../ai/vendor/references/documents.md).

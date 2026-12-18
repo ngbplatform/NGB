@@ -1,6 +1,6 @@
 # Attachments, notes and audit
 
-Target: NGB 3.4.0. Inspect [Attachments](contracts/NGB.Platform.Attachments.json),
+Target: NGB 3.5.0. Inspect [Attachments](contracts/NGB.Platform.Attachments.json),
 [MinIO adapter](contracts/NGB.Platform.Attachments.MinIO.json),
 [Notes](contracts/NGB.Platform.Notes.json) and
 [application services](contracts/NGB.Platform.Application.Abstractions.json).

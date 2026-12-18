@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { test as base } from './browser'
 import type { ReportExecutionRequestDto } from '@ngbplatform/ui/contracts'
 import { acceptanceProbe } from './acceptance'
+import { inspectionPostTextFields } from './inspection-post'
 
 const test = base.extend<{ diagnostics: void }>({
   locale: 'en-US',
@@ -54,6 +55,24 @@ async function signIn(page: Page, username: string): Promise<void> {
 
 function field(page: Page, key: string) {
   return page.locator(`[data-validation-key="${key}"]`).locator('input, textarea').first()
+}
+
+async function fillInspectionForPost(page: Page, equipmentName: string, result: string): Promise<void> {
+  const equipment = field(page, 'equipment_id')
+  await equipment.fill(equipmentName)
+  const option = page.getByRole('option', { name: equipmentName, exact: true })
+  await option.click()
+  await expect(option).toHaveCount(0)
+  await expect(equipment).toHaveValue(equipmentName)
+
+  for (const [key, value] of Object.entries(inspectionPostTextFields(result))) {
+    const input = field(page, key)
+    await input.click()
+    await expect(input).toBeFocused()
+    await input.fill(value)
+    await input.press('Tab')
+    await expect(input).toHaveValue(value)
+  }
 }
 
 async function enterNumber(page: Page, key: string, value: string): Promise<void> {
@@ -288,16 +307,7 @@ test('administrator creates equipment, saves an incomplete Draft, completes and 
   await expect(page.getByText('Posted', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Post', exact: true })).toBeEnabled()
 
-  const equipmentLookup = field(page, 'equipment_id')
-  await equipmentLookup.fill(equipmentName)
-  await page.getByRole('option', { name: equipmentName }).click()
-  await expect(page.getByRole('option', { name: equipmentName })).toHaveCount(0)
-  await expect(equipmentLookup).toHaveValue(equipmentName)
-  await field(page, 'result').click()
-  await expect(field(page, 'result')).toBeFocused()
-  await field(page, 'result').fill('All checks passed')
-  await field(page, 'result').blur()
-  await expect(field(page, 'result')).toHaveValue('All checks passed')
+  await fillInspectionForPost(page, equipmentName, 'All checks passed')
   const saved = page.waitForResponse(response => response.url().endsWith(`/api/documents/example.inspection/${draft.id}`)
     && response.request().method() === 'PUT')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -684,16 +694,7 @@ test('withdrawal reaches another tab through SignalR and Work Center preferences
 
   await page.goto(`${origin}/documents/example.inspection/new`)
   await field(page, 'display').fill('Withdrawal review inspection')
-  await field(page, 'equipment_id').fill(equipmentName)
-  await page.getByRole('option', { name: equipmentName, exact: true }).click()
-  await expect(page.getByRole('option', { name: equipmentName, exact: true })).toHaveCount(0)
-  await expect(field(page, 'equipment_id')).toHaveValue(equipmentName)
-  const result = field(page, 'result')
-  await result.click()
-  await expect(result).toBeFocused()
-  await result.fill('Passed before withdrawal')
-  await result.press('Tab')
-  await expect(result).toHaveValue('Passed before withdrawal')
+  await fillInspectionForPost(page, equipmentName, 'Passed before withdrawal')
   const saved = page.waitForResponse(response => new URL(response.url()).pathname
     === '/api/documents/example.inspection' && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Save', exact: true }).click()

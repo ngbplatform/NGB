@@ -1,6 +1,6 @@
 # Public Vue UI composition
 
-Target: `@ngbplatform/ui` 3.4.0. The exact package entry points and their artifact
+Target: `@ngbplatform/ui` 3.5.0. The exact package entry points and their artifact
 hashes are in [the UI contract snapshot](contracts/ui.json).
 
 Use the main entry or the declared `contracts`, `editor`, `layout`, `lazy`,
@@ -73,6 +73,28 @@ for each authentication, access and failure case, so they do not depend on
 re-evaluating a cached browser module. Keep metadata capability assertions on
 this actual composition path; no frontend override may grant server-denied rights.
 
+## Catalog drawer headers and actions
+
+Pass the application editor to `NgbMetadataCatalogListPage`. The shared drawer
+uses the editor's `state` event for the catalog title and record display name.
+The configured editor reads the subtitle from `model.display`. The equipment
+example uses its `display` head field as the catalog presentation column.
+Its `flags` event controls the standard toolbar, including Open full page, Share
+link, Audit log and Mark for deletion or Unmark for deletion.
+
+In a Vue wrapper, set `defineOptions({ inheritAttrs: false })` and bind
+`v-bind="{ ...$attrs, ...props }"` to `NgbConfiguredEntityEditor`. This passes
+the parent listeners directly to the editor even when the wrapper renders a
+second component, such as a document status panel. If the wrapper declares any
+editor events with `defineEmits`, re-emit those events explicitly. Keep
+`defineExpose(forwardEntityEditorHandle(editor))` so the buttons can call the
+mounted editor. See the [configured editor example](../examples/equipment-inspection/web/src/EntityEditor.vue).
+
+Open a saved record from the catalog list in a browser test. Within the drawer
+header, assert the catalog title, the selected record's display name and the
+actions allowed for that user and record. Exercise the buttons through the
+drawer and check their effects.
+
 ## Document print preview
 
 Set `print: { openInNewTab: true }` in `configureNgbEditor`. When configuring
@@ -89,6 +111,12 @@ Mount the site shell and command palette only for the ordinary application route
 The SDK opens the saved document from the editor's Print action. The source tab
 keeps its route and edits, the preview provides Back and Print, and print media
 shows only the document sheet. Keep the ordinary authentication guard on this route.
+
+When metadata returns `hasPrintTemplate: true`, the shared print page fetches
+`GET /api/documents/{documentType}/{id}/print-preview` and renders its bound
+`sheet`. Otherwise it calls the configured document loader for the universal
+preview. Both paths print persisted data. Test auto-print after fonts and any
+embedded image are ready.
 
 ## Document Lines
 

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { loadCandidate } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
@@ -17,19 +17,21 @@ import { responseSchema, verifySkillDiscovery } from './evaluation-oracles/skill
 import { codexFinalAnswer, redactAgentOutput } from './agent-output.mjs'
 import { codexSkillSetting } from './agent-clients.mjs'
 
-assert.ok([5, 6].includes(process.argv.length),
-  'Usage: node evaluate-codex-discovery.mjs <sealed-candidate> <new-evidence-directory> <installed-codex-binary> [root|subdirectory]')
+const preflightOnly = process.argv.at(-1) === '--preflight-only'
+const cliArgs = process.argv.slice(2, preflightOnly ? -1 : undefined)
+assert.ok([3, 4].includes(cliArgs.length),
+  'Usage: node evaluate-codex-discovery.mjs <sealed-candidate> <new-evidence-directory> <installed-codex-binary> [root|subdirectory] [--preflight-only]')
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const candidate = await loadCandidate(resolve(process.argv[2]))
-const output = resolve(process.argv[3])
-const executable = await realpath(resolve(process.argv[4]))
+const candidate = await loadCandidate(resolve(cliArgs[0]))
+const output = resolve(cliArgs[1])
+const executable = await realpath(resolve(cliArgs[2]))
 const matrixBytes = await readFile(new URL('./agent-evaluations.json', import.meta.url))
 const profileBytes = await readFile(new URL('./codex-discovery-profile.json', import.meta.url))
 const oracleBytes = await readFile(new URL('./evaluation-oracles/skill-discovery.mjs', import.meta.url))
 const runnerBytes = await readFile(fileURLToPath(import.meta.url))
 const redactorBytes = await readFile(new URL('./agent-output.mjs', import.meta.url))
 const matrix = JSON.parse(matrixBytes)
-const workingDirectories = process.argv[5] ? [process.argv[5]] : matrix.workingDirectories
+const workingDirectories = cliArgs[3] ? [cliArgs[3]] : matrix.workingDirectories
 assert.ok(workingDirectories.every(value => matrix.workingDirectories.includes(value)))
 const profile = JSON.parse(profileBytes)
 const task = matrix.tasks.find(value => value.id === 'skill-discovery')
@@ -146,14 +148,27 @@ try {
       skillSetting,
     ]
     const prefix = `attempts/codex/${workingDirectory}/${task.id}`
+    const clientOptions = [...profile.disabledFeatures.flatMap(name => ['--disable', name]),
+      ...settings.flatMap(value => ['-c', value])]
+    const sandboxArgs = ['sandbox', '--include-managed-config', '-P', 'discovery', '-C', cwd, ...clientOptions,
+      '--', '/usr/bin/wc', '-c', relative(cwd, join(root, 'AGENTS.md')), relative(cwd, join(root, 'ngb.config.json'))]
+    await save(`${prefix}/sandbox-configuration.json`, { args: sandboxArgs, cwd })
+    const probe = await exec(executable, sandboxArgs, { ...options, cwd }).catch(async error => {
+      await save(`${prefix}/sandbox.log`, redactAgentOutput((error.stdout ?? '') + (error.stderr ?? '')))
+      throw new Error(`Discovery sandbox could not read the application from ${workingDirectory}. See ${join(output, prefix, 'sandbox.log')}`)
+    })
+    await save(`${prefix}/sandbox.log`, redactAgentOutput(probe.stdout + probe.stderr))
+    const context = [
+      `The discovery sandbox grants read-only shell access to the generated application at ${root} and its descendants.`,
+      'Use local shell reads to verify the answer from the installed files.',
+    ].join(' ')
     const args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check',
       '--model', profile.model, '--output-schema', schemaPath,
-      '--color', 'never', '--json', '--cd', cwd,
-      ...profile.disabledFeatures.flatMap(name => ['--disable', name]),
-      ...settings.flatMap(value => ['-c', value]), task.prompt]
+      '--color', 'never', '--json', '--cd', cwd, ...clientOptions, `${task.prompt}\n\n${context}`]
     const configuration = { args, cwd, environmentKeys: Object.keys(agentEnvironment).sort(),
       profileSha256: inputs.profileSha256, clientSha256: report.client.sha256 }
     const configurationArtifact = await save(`${prefix}/configuration.json`, configuration)
+    if (preflightOnly) continue
     const attempt = { client: 'codex', clientVersion: profile.clientVersion, provider: 'openai',
       model: profile.model, workingDirectory, task: task.id, attempt: 1, state: 'not-run',
       platform: process.platform, architecture: process.arch, humanAssistance: matrix.humanAssistance,
@@ -220,13 +235,21 @@ try {
         oracleSha256: inputs.oracleSha256, runnerSha256: inputs.runnerSha256 })
       await save(`${prefix}/attempt.json`, attempt)
       console.log(`Codex discovery ${workingDirectory}: ${attempt.state}.`)
+      if (attempt.state === 'failed') {
+        console.error(`${redactAgentOutput(attempt.failure.split('\n')[0])} See ${join(output, prefix, 'acceptance.json')}`)
+      }
     }
   }
-  assert.ok(report.attempts.length === workingDirectories.length
-    && report.attempts.every(attempt => attempt.state === 'passed'), 'One or more discovery attempts failed.')
-  report.status = 'passed'
+  if (preflightOnly) {
+    report.status = 'preflight-passed-not-evaluated'
+  } else {
+    assert.ok(report.attempts.length === workingDirectories.length
+      && report.attempts.every(attempt => attempt.state === 'passed'), 'One or more discovery attempts failed.')
+    report.status = 'passed'
+  }
 } catch (error) {
   report.failure = error.message
+  console.error(redactAgentOutput(error.message))
   process.exitCode = 1
 } finally {
   process.removeListener('SIGINT', cancel)

@@ -103,7 +103,7 @@ search is not an exhaustive list or a pagination API. The generic profile limits
 catalog/document matches to at most six per type, even with a larger overall limit.
 Catalog lookups exclude deletion-marked records.
 
-The registered 3.4.0 search service reads General Journal Entry through
+The registered 3.5.0 search service reads General Journal Entry through
 `IAuthorizedGeneralJournalEntryReadService`, after selecting currently authorized
 metadata. Ordinary documents use the generic lookup reader. `Document` excludes
 the journal kind; `GeneralJournalEntry` selects it. Journal searches include

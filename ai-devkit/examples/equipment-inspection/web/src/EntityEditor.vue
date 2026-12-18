@@ -4,6 +4,8 @@ import { NgbConfiguredEntityEditor, type ConfiguredEntityEditorProps, type Entit
 import { forwardEntityEditorHandle } from '@ngbplatform/ui/editor'
 import { editorConfiguration } from './editor'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<ConfiguredEntityEditorProps>(), {
   canBack: undefined,
   navigateOnCreate: undefined,
@@ -13,5 +15,9 @@ defineExpose(forwardEntityEditorHandle(editor))
 </script>
 
 <template>
-  <NgbConfiguredEntityEditor ref="editor" v-bind="props" :configuration="editorConfiguration" />
+  <NgbConfiguredEntityEditor
+    ref="editor"
+    v-bind="{ ...$attrs, ...props }"
+    :configuration="editorConfiguration"
+  />
 </template>

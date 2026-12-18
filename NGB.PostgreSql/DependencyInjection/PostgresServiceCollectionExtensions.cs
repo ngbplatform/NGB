@@ -6,6 +6,7 @@ using NGB.Application.Abstractions.Services;
 using NGB.Persistence.Accounts;
 using NGB.Persistence.Attachments;
 using NGB.Persistence.AuditLog;
+using NGB.Persistence.BusinessObjects;
 using NGB.Persistence.Catalogs;
 using NGB.Persistence.Catalogs.Enrichment;
 using NGB.Persistence.Catalogs.Universal;
@@ -205,6 +206,7 @@ public static class PostgresServiceCollectionExtensions
         services.TryAddScoped<IDocumentActionExecutionRepository, PostgresDocumentActionExecutionRepository>();
         services.TryAddScoped<IDocumentReader, PostgresDocumentReader>();
         services.TryAddScoped<IDocumentDisplayReader, PostgresDocumentDisplayReader>();
+        services.TryAddScoped<IReferenceUsageReader, PostgresReferenceUsageReader>();
         services.TryAddScoped<IDocumentPartsReader, PostgresDocumentPartsReader>();
         services.TryAddScoped<IDocumentPartsWriter, PostgresDocumentPartsWriter>();
         services.TryAddScoped<IDocumentWriter, PostgresDocumentWriter>();

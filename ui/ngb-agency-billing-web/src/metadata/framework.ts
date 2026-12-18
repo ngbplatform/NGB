@@ -11,6 +11,8 @@ import {
   type MetadataFrameworkConfig,
 } from '@ngbplatform/ui'
 
+import { catalogCollectionTitle, documentCollectionTitle } from '../utils/entityCollectionTitles'
+
 import { getAgencyBillingLookupHint } from '../lookup/hints'
 import { findDisplayField, isFieldHidden, isFieldReadonly } from './formBehavior'
 
@@ -71,6 +73,8 @@ export const agencyBillingMetadataFormBehavior: MetadataFormBehavior = {
 
 export function createAgencyBillingMetadataConfig(): MetadataFrameworkConfig {
   return {
+    catalogCollectionTitle,
+    documentCollectionTitle,
     loadCatalogTypeMetadata: async (catalogType) => normalizeAgencyBillingCatalogMetadata(await getCatalogTypeMetadata(catalogType)),
     loadDocumentTypeMetadata: getDocumentTypeMetadata,
     formBehavior: agencyBillingMetadataFormBehavior,

@@ -45,6 +45,8 @@ Account Card and General Ledger encode their inner continuations with the shared
 
 ## Export
 
+When a module registers a `ReportExport` workbook for the report code, the XLSX writer applies its heading and row styles to the columns and row kinds the streaming executor produces. The same registration supports different valid layouts and variants. See the [workbook contract](/guides/output-templates-and-where-used#workbook-contract).
+
 `POST /api/reports/{reportCode}/export/xlsx` validates the request and establishes the first row/template before sending the HTTP response. `ReportDownloadService` resolves the definition, variant and filter scope before opening the export read session. All subsequent report-row reads share one read-only repeatable-read transaction until the download is disposed. The XLSX is written to the response as rows arrive. Account Card, General Ledger and Maintenance Queue declare their main SQL once and fetch batches of 500 through transaction-scoped `NO SCROLL` cursors. They do not rerun the full selection for each batch. Document and dimension labels are resolved in batches. Disconnects, explicit cancellation and the export deadline cancel source reads and release the transaction. An error after headers aborts the download.
 
 XLSX rows and ZIP output are streamed with bounded buffers. Worksheets split at Excel's row limit. XLSX merge references are spooled to a temporary file with `DeleteOnClose` and owner-only permissions on Unix, because merge metadata follows sheet data in the format; it is disposed within the request. No completed workbook is retained on the server and no file store or cleanup job is required.

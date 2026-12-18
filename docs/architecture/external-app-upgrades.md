@@ -5,15 +5,16 @@ NuGet/npm dependencies through supported upgrade transitions. This page covers
 application creation, extension boundaries and the upgrade contract.
 
 New applications include the [AI Development Kit](../guides/ai-development-kit.md).
-For existing applications, this guide covers the **3.3.0 → 3.4.0** upgrade and
+For existing applications, this guide covers the **3.4.0 → 3.5.0** upgrade and
 the earlier supported transitions.
 
 ## Create an application
 
 ### From published packages
 
-Run these commands in the directory that should contain your new application.
-The install command selects the latest stable template from NuGet.
+Install the .NET 10 SDK, Node.js 24.19.x with npm, and Docker with Compose v2.
+Start Docker and run these commands in the directory that should contain your
+new application. The install command selects the latest stable template from NuGet.
 
 ```sh
 dotnet new install NGB.Platform.Templates
@@ -23,23 +24,42 @@ node infrastructure/configure.mjs administrator@example.com
 node infrastructure/ngb.mjs start
 ```
 
-Use .NET 10, Docker Compose v2 and Node 24.19.x. The initializer writes random
-secrets to an ignored, private `.env` and refuses to replace an existing file.
-Open `http://localhost:5182`, using the configured email and `BOOTSTRAP_PASSWORD`
-from the application's `.env`. Check `docker compose ps -a`, `docker compose logs
-migrator` and `http://localhost:5181/health` before using the app. The Migrator must
-exit with code 0. Keycloak is on port 5180 and the worker dashboard is at
-`http://localhost:5184/hangfire`.
+Run `configure.mjs` once. It writes the administrator email and generated
+credentials to a private, Git-ignored `.env` file and refuses to overwrite it.
+On first startup, Compose runs the Migrator before starting the API and worker.
+Check `docker compose ps -a` and `docker compose logs migrator` if startup stalls.
+The Migrator must exit with code 0.
 
 ### Starter contents and first login
 
-The starter contains API, Migrator, Background Jobs and Vue projects, unit/integration
-tests, the assembly inspection helper, and AI Kit instructions/skills/references.
-Its runtime services include Keycloak and PostgreSQL. It provides login, the platform shell, users, roles, permission editing,
-audit history, Work Center, health endpoints and a real worker. It includes no
-business vertical, empty extension projects, Watchdog, Seq, MinIO or pgAdmin.
-`platform.schema.validate` is the initial registered job. Logs go to stdout.
-Notes and Attachments are disabled by default; Notes do not require object storage.
+Open `http://localhost:5182` and sign in with the configured
+email and `BOOTSTRAP_PASSWORD` from the application's `.env`. Under **Roles**,
+create a role, edit its permissions, and inspect the changes in its audit history.
+
+The starter includes the API, Migrator, Background Jobs, Watchdog, Vue frontend,
+tests, assembly inspection helper, and AI Development Kit. The local Compose
+deployment exposes the following services on the loopback interface.
+
+| Service | Local address |
+| --- | --- |
+| Web application | `http://localhost:5182` |
+| API health | `http://localhost:5181/health` |
+| Background Jobs | `http://localhost:5184/hangfire` |
+| Watchdog | `http://localhost:5185/health-ui` |
+| Keycloak | `http://localhost:5180/admin/` |
+| Seq | `http://localhost:5183` |
+| pgAdmin | `http://localhost:5186` |
+| PostgreSQL | `localhost:5187` |
+| MinIO S3 API and console | `http://localhost:5188` and `http://localhost:5189` |
+
+Run the registered `platform.schema.validate` job from the worker dashboard.
+Watchdog monitors the application hosts and web client. The API, worker, and
+Watchdog send logs to Seq and standard output.
+
+Notes and Attachments are enabled by default for supported saved records.
+PostgreSQL stores notes and attachment metadata. Compose initializes a private
+MinIO bucket for file content. Set `FEATURE_NOTES=false` or
+`FEATURE_ATTACHMENTS=false` in `.env` and redeploy to disable either feature.
 
 From the application directory, `docker compose stop` stops the local services and
 `docker compose start` resumes the existing containers with their saved data. To
@@ -120,23 +140,37 @@ patch in that minor. Major upgrades require an explicit source range and migrati
 guide, including manual changes. No promise covers automatic compatibility of every
 historical application.
 
-The checked-in matrix selects **3.3.0 → 3.4.0**. Most runtime
+The checked-in matrix selects **3.4.0 → 3.5.0**. Most runtime
 packages have 3.0.0 as their major baseline. Attachments, Notes and Attachments.MinIO
 were first published at 3.1.0. MCP packages start at 3.3.0 and use that published
 version as their baseline. `NGB.Platform.Templates` was first published at 3.2.0;
 assembly compatibility and symbols do not apply to that content package. These exceptions are explicit in
 `packaging/nuget/baselines.json`; there are no blanket runtime exemptions.
 
-The tool also retains **3.1.0 → 3.2.0** and **3.2.0 → 3.3.0**. Historical matrices,
-baselines and frozen source fixtures remain unchanged. These adjacent transitions
-do not register a direct jump from 3.1.0 to 3.4.0.
+Applications on earlier releases can follow the registered steps in order:
+3.1.0 → 3.2.0 → 3.3.0 → 3.4.0 → 3.5.0. Each step has its own source fixture and target CLI.
+
+## Migrate 3.4.0 to 3.5.0
+
+Use the [AI Kit upgrade procedure](../guides/ai-development-kit.md#upgrade-the-platform-and-kit-together)
+to preview the 3.5.0 plan, review conflicts with locally edited Kit files and apply
+the coordinated SDK, UI, CLI and Kit update. Run the application's acceptance tests
+and follow the deployment procedure below.
+
+Existing document and report types can continue to use standard output. To add an
+XLSX layout, register a template in the module that owns the type. For users who
+need **Where used**, review the target type's **View Where Used** permission and
+read access to the referring objects. Active administrators receive the capability
+automatically. See [Output templates and Where used](../guides/output-templates-and-where-used.md).
 
 ## Migrate 3.3.0 to 3.4.0
 
-Follow the [AI Kit upgrade procedure](../guides/ai-development-kit.md#upgrade-the-platform-and-kit-together)
-to acquire the exact npm CLI without a platform checkout, preview conflicts and
-apply coordinated SDK/UI/CLI/Kit changes. Existing root instructions and
-application custom skills are preserved.
+Use the exact CLI for this transition. From the application directory, preview
+the plan, review it, then repeat the command with `--apply`.
+
+```sh
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.4.0 -- ngb upgrade --app . --to 3.4.0
+```
 
 The upgrade validates isolated builds before committing a recoverable transaction.
 It does not run migrations, start services or introduce the new starter's tests
@@ -297,7 +331,7 @@ the clean-starter profile and registry smoke also use fresh download caches.
 | --- | --- |
 | clean-starter | Installed template, real login/role lifecycle/audit, admin contract, worker job, health/logs, migration sequencing; no MinIO |
 | generated-extension | Fresh generated app plus custom catalog, Runtime validator/handler, PostgreSQL provider and app migration |
-| core-upgrade | Frozen published 3.3.0 app upgraded to 3.4.0, maintenance stop, target migration on the same state, preserved data/grants/audit/history, continued custom behavior and queued-job idempotence |
+| core-upgrade | Frozen published 3.4.0 app upgraded to 3.5.0, maintenance stop, target migration on the same state, preserved data/grants/audit/history, continued custom behavior and queued-job idempotence |
 | notes-upgrade | Existing and new Notes, history and authorization; Attachments disabled and no MinIO |
 | attachments-upgrade | Existing/new attachment metadata and objects, matching download SHA-256, authorization and private MinIO |
 
@@ -324,7 +358,7 @@ their assertions do not turn every existing business feature into a certified
 external upgrade scenario.
 
 Documents, relationships, accounting, operational/reference registers, reporting and
-projections retain their broader regression suites. In 3.4.0, the maintainer runs
+projections retain their broader regression suites. The maintainer runs
 platform and application Backend/Frontend tests and full coverage independently.
 FULL Certification neither invokes these suites nor requires their reports.
 These product regressions also remain outside the generic AI Development Kit. The candidate's Compose

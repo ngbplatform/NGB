@@ -129,11 +129,12 @@ internal static class McpAssistantProjection
             },
             scope = "Required filters restrict the report scope. Do not omit them or substitute a different scope. "
                 + "A requirement of this report is not necessarily a requirement of the user's task. "
-                + "If this scope or measure does not match the question, inspect other relevant reports. "
-                + "Once the report listing is complete and relevant definitions have been checked, if none supports "
-                + "the requested measure and subject, stop and explain that limitation in at most two business-language "
-                + "sentences. Omit unrelated report requirements and internal field names or flags. Do not search for substitute "
-                + "records, enumerate business records or read document effects to reconstruct an unsupported measure. "
+                + "If this scope or measure differs, check any remaining relevant definitions from the report listing. "
+                + "A listing from offset zero with hasMore=false already contains every authorized report. "
+                + "Metadata, keyword search and larger page sizes cannot reveal additional reports. "
+                + "If none of those definitions supports the requested measure for this subject, end the turn with "
+                + "a short explanation in business language. Omit unrelated report requirements and internal field names or flags. "
+                + "Do not search for substitute records, enumerate business records or read document effects to reconstruct an unsupported measure. "
                 + "When the user asks for all records, a mandatory single-record filter is a scope mismatch, "
                 + "not missing user input. Do not ask the user to choose one record or substitute that record's total. "
                 + "Each lookup needs an identity of its declared kind and type. A current-page ID from another type "
@@ -157,8 +158,9 @@ internal static class McpAssistantProjection
                 : null,
             evidence = "Items and typeCounts describe available type definitions, not stored business records. "
                 + "They cannot establish a record count, an empty selection or a business total. "
-                + "For a list request, read the matching type's metadata next, then map every criterion to "
-                + "its declared filters. A supplied ID belongs to its stated entity, not the type being listed."
+                + "To list matching records, call ngb_get_metadata for the listed type, then ngb_list_records. "
+                + "Pass a related ID and date supplied by the user directly as declared string filters. "
+                + "Those values do not require a separate record lookup."
         };
 
     private static object Reports(ReportsResult page)
@@ -187,8 +189,8 @@ internal static class McpAssistantProjection
             result.Truncated,
             result.UnavailableSources,
             evidence = "These matches establish record identities, not business measures or calculated states. "
-                + "For a request only to find a record or give its link, a matching identity and display are sufficient: "
-                + "answer from this result without fetching record details or adding unrequested fields. "
+                + "For a request to find a record, return its matching business display as plain text. "
+                + "Use its verified link when the user asks to open it. Both requests can be answered from this result. "
                 + "When a supplied name or number has no match, do not substitute the current page's record "
                 + "or another search hit. Report only what this search establishes, preserving its completeness limits. "
                 + "For a business count, balance or total, use the matching identity as input to an existing report: "
@@ -298,20 +300,18 @@ internal static class McpAssistantProjection
             criteria = arguments,
             report.Offset,
             report.Limit,
-            report.Total,
+            totalReportRows = report.Total,
             report.HasMore,
             report.NextCursor,
-            evidence = "Rows and totals apply only to the criteria of this execution. Empty rows do not "
-                + "by themselves establish a zero balance; use an explicit measure or a definition that "
-                + "establishes that meaning. Partial detail rows cannot establish a complete aggregate. "
-                + "A total for one related record does not establish a total for its parent or all records. "
-                + "When hasMore is true, continue with nextCursor if the requested rows or measure are still missing. "
-                + "A report may return its grand total only on the last page. Missing totals on an earlier page do not mean they are unsupported.",
+            evidence = "totalReportRows counts report rows. Read the requested measure from its cells, including detail cells in summary reports. "
+                + "Results apply to the execution criteria. Empty rows alone do not prove zero. Partial detail or one related record "
+                + "cannot establish a population total. When hasMore is true, follow nextCursor for missing rows or a final-page total.",
             resultView = totalsOnly ? "totals" : "full",
             omittedRows = totalsOnly ? report.Sheet.Rows.Count - rows.Count : (int?)null,
             projection = totalsOnly
                 ? "Only existing total/subtotal rows are shown. Other rows were omitted, not absent. "
-                    + "Paging describes the complete application report. No totals were calculated by the assistant adapter."
+                    + "Paging describes the complete application report. If no total row was returned and the report itself provides "
+                    + "the requested measure, start a full view with the same criteria to read its measure cells."
                 : null,
             report.Sheet.Meta?.Title,
             report.Sheet.Meta?.Subtitle,

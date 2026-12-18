@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "version": "3.4.0",
+  "version": "3.5.0",
   "versions": {
-    "sdk": "3.4.0",
-    "ui": "3.4.0",
-    "template": "3.4.0",
-    "cli": "3.4.0",
-    "kit": "3.4.0"
+    "sdk": "3.5.0",
+    "ui": "3.5.0",
+    "template": "3.5.0",
+    "cli": "3.5.0",
+    "kit": "3.5.0"
   },
   "source": {
     "package": "NGB.Platform.Templates",
-    "version": "3.4.0"
+    "version": "3.5.0"
   },
-  "payloadSha256": "e109a7a848744cc7ed0ef21e5248343e2accccb02b697dfbb4c387b2756ec166",
-  "capabilitySha256": "750c59faeeff60ea7b174935bb61dd7f5f87d0a65dbd7cdbe676160f77c41e28",
+  "payloadSha256": "a1838ddbd3bd1e7be730355b0c37a2b27cf252edd812ac4f7f52442ef3218b75",
+  "capabilitySha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b",
   "files": [
     {
       "path": ".agents/skills/ngb-accounting/SKILL.md",
@@ -33,7 +33,7 @@
     {
       "path": ".agents/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "82a9f39813397341d9322b97d76f8a9dfff9622c7546bd8e31dae569fd72ae1c"
+      "sha256": "24de9a12bf946dcb8c852b06d66d36e830e16dfd34d98cd29b132fadd7e6b892"
     },
     {
       "path": ".agents/skills/ngb-content/SKILL.md",
@@ -43,12 +43,12 @@
     {
       "path": ".agents/skills/ngb-documents/SKILL.md",
       "role": "file",
-      "sha256": "fe190a68c2544fc6fc7c7f64835acf6154f1f65efb0387c9c4dba2eb9cbf1724"
+      "sha256": "830853ce2ec60b2d25402ab8460f8c26e191349d560355180f394010811df01e"
     },
     {
       "path": ".agents/skills/ngb-frontend/SKILL.md",
       "role": "file",
-      "sha256": "2fee6fab813c7a8e2d5186176d926cf29608e65eec8bf0f93c695c067f3f249c"
+      "sha256": "5ef64ff68234b6bfb9fcc67a4739f14ca981e5415e76d964c7d206255d2af28c"
     },
     {
       "path": ".agents/skills/ngb-kit-upgrade/SKILL.md",
@@ -58,7 +58,7 @@
     {
       "path": ".agents/skills/ngb-mcp-assistant/SKILL.md",
       "role": "file",
-      "sha256": "c0af92f4c49128f871d10c6593e6c7cd3e18f29a8539381b74ef94576341e2ce"
+      "sha256": "3bdc6d80bce48009a4740bc1e2044171df90a491ae426fd3b930a09387f8f5ab"
     },
     {
       "path": ".agents/skills/ngb-persistence/SKILL.md",
@@ -78,17 +78,17 @@
     {
       "path": ".agents/skills/ngb-reporting/SKILL.md",
       "role": "file",
-      "sha256": "be22cb7607ce21b1cba00d34dc294ffc47a5ac5857cd475cd2c19077e21abe04"
+      "sha256": "fca49eb0c608a2f71f6d1017483897e62ddb87ab86a955351fbb6c9967faa094"
     },
     {
       "path": ".agents/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "dd956f8210975ee8f119bf1ac09262d71a5d06a3b96e6cc396bf4d888a563f05"
+      "sha256": "bb04393252e25ad541e5c75fa618e663450d09f09e827e58eadd274fb59d1a1f"
     },
     {
       "path": ".agents/skills/ngb-testing/SKILL.md",
       "role": "file",
-      "sha256": "b89bb8a4b3f3c23fa41be7736f7d2ef3ba96aae8d41b2e0385d944703c571875"
+      "sha256": "bcc1f190a42a3b668551b8f36ebc6950c1498f4db1dd50c6d6a058f2d0bc4490"
     },
     {
       "path": ".agents/skills/ngb-work-center/SKILL.md",
@@ -113,7 +113,7 @@
     {
       "path": ".claude/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "82a9f39813397341d9322b97d76f8a9dfff9622c7546bd8e31dae569fd72ae1c"
+      "sha256": "24de9a12bf946dcb8c852b06d66d36e830e16dfd34d98cd29b132fadd7e6b892"
     },
     {
       "path": ".claude/skills/ngb-content/SKILL.md",
@@ -123,12 +123,12 @@
     {
       "path": ".claude/skills/ngb-documents/SKILL.md",
       "role": "file",
-      "sha256": "fe190a68c2544fc6fc7c7f64835acf6154f1f65efb0387c9c4dba2eb9cbf1724"
+      "sha256": "830853ce2ec60b2d25402ab8460f8c26e191349d560355180f394010811df01e"
     },
     {
       "path": ".claude/skills/ngb-frontend/SKILL.md",
       "role": "file",
-      "sha256": "2fee6fab813c7a8e2d5186176d926cf29608e65eec8bf0f93c695c067f3f249c"
+      "sha256": "5ef64ff68234b6bfb9fcc67a4739f14ca981e5415e76d964c7d206255d2af28c"
     },
     {
       "path": ".claude/skills/ngb-kit-upgrade/SKILL.md",
@@ -138,7 +138,7 @@
     {
       "path": ".claude/skills/ngb-mcp-assistant/SKILL.md",
       "role": "file",
-      "sha256": "c0af92f4c49128f871d10c6593e6c7cd3e18f29a8539381b74ef94576341e2ce"
+      "sha256": "3bdc6d80bce48009a4740bc1e2044171df90a491ae426fd3b930a09387f8f5ab"
     },
     {
       "path": ".claude/skills/ngb-persistence/SKILL.md",
@@ -158,17 +158,17 @@
     {
       "path": ".claude/skills/ngb-reporting/SKILL.md",
       "role": "file",
-      "sha256": "be22cb7607ce21b1cba00d34dc294ffc47a5ac5857cd475cd2c19077e21abe04"
+      "sha256": "fca49eb0c608a2f71f6d1017483897e62ddb87ab86a955351fbb6c9967faa094"
     },
     {
       "path": ".claude/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "dd956f8210975ee8f119bf1ac09262d71a5d06a3b96e6cc396bf4d888a563f05"
+      "sha256": "bb04393252e25ad541e5c75fa618e663450d09f09e827e58eadd274fb59d1a1f"
     },
     {
       "path": ".claude/skills/ngb-testing/SKILL.md",
       "role": "file",
-      "sha256": "b89bb8a4b3f3c23fa41be7736f7d2ef3ba96aae8d41b2e0385d944703c571875"
+      "sha256": "bcc1f190a42a3b668551b8f36ebc6950c1498f4db1dd50c6d6a058f2d0bc4490"
     },
     {
       "path": ".claude/skills/ngb-work-center/SKILL.md",
@@ -183,17 +183,17 @@
     {
       "path": "ai/vendor/capability-registry.json",
       "role": "file",
-      "sha256": "750c59faeeff60ea7b174935bb61dd7f5f87d0a65dbd7cdbe676160f77c41e28"
+      "sha256": "f4c54fd3fbe61c3f3d0fc7f90033f24e79e4cc548306f910a1d9382a5908697b"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/ai/application-upgrade.json",
       "role": "file",
-      "sha256": "08ff7c8940f3de6cba5e9d059b87c4489f4a380e5e56ac9b9b7713b4374bff84"
+      "sha256": "9070bdb29ad4c6967e311c1aed9f94e00b87b25c9a19a8a06c93b7e16164ce5a"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/Directory.Build.props",
       "role": "file",
-      "sha256": "b0853a38ea5b4598e2cbae5792c06944f56b4b0cc3bd5373c51709cb2925bdd0"
+      "sha256": "56cc43c6bdeb0e4ed7e428769b8d193517cd56e09d4131a4f8cc2f2772b3a197"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Api/ApplicationRoles.cs",
@@ -273,7 +273,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/ChecklistDefinitions.cs",
       "role": "file",
-      "sha256": "ac36374bb44d4f8d281ea7c6b6de9aeab1378276142b6f56d44e764eaa3a9ed0"
+      "sha256": "38048fc4c72b10f5dd3bcc2cb246e1229c4aff3638660c2f68158086b10d0042"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.Definitions/EquipmentConditionDefinitions.cs",
@@ -418,7 +418,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogPartsHierarchyTests.cs",
       "role": "file",
-      "sha256": "d0d9095d32a3fe92ebadbe97a3c37afb178094b703469be8a17efe251f4df024"
+      "sha256": "57d55fb8b169adeeef5501d1f0c0608870b76645125eac2b9fc9fc9246b2223e"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/ChartOfAccountsHttpTests.cs",
@@ -473,7 +473,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentCatalogTests.cs",
       "role": "file",
-      "sha256": "a114a4d1f01d8236277ad9e82ddc162017b802d217fa31edbe340011e3b37ff6"
+      "sha256": "fd0300a1f0eb9b9d0622cd187fc292e0f8d438404b50f8e6ce4ec583acab3357"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentConditionHttpTests.cs",
@@ -483,7 +483,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentInspection.IntegrationTests.csproj",
       "role": "file",
-      "sha256": "00260dda7d795c488d5f8be5b33587b4a2069def594e05b795705d61c4ab38a5"
+      "sha256": "5d3e3003101c4546be55670732a598c3bdbe4f830082cf93f13b4dbffec65bdf"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/EquipmentServiceHttpTests.cs",
@@ -518,7 +518,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionAuthorizationTests.cs",
       "role": "file",
-      "sha256": "de4ed973beda458ea65ca4a2d7648c5d868b826cdfcd3c8c4514e4a7ab96387f"
+      "sha256": "b16a49e97126d94c818b6267fb995bcc4f968a030eb2fc486d96d07ee8591e61"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionCompositionTests.cs",
@@ -538,7 +538,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionHost.cs",
       "role": "file",
-      "sha256": "916d22202676bf387f733bcfdada1cf112e2900729b86970f9c4d62c6dd1674c"
+      "sha256": "d6ed32d5c83dbccde364bc783ecd8838f47eb7c4a50e9a58932bb14bbb8a1a7a"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionHttpTests.cs",
@@ -558,12 +558,12 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionReportTests.cs",
       "role": "file",
-      "sha256": "28cc70917162f3ec50c6c6c31b1c55c0b1e639e70abdeb861ed625b257a53d93"
+      "sha256": "cfa5cb495c40da7a53914308942cccb1789bdc8f3776c1dcdd5f8c9b1d9ca63a"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionRequests.cs",
       "role": "file",
-      "sha256": "da83410f5b00ffafc200d263a4383ce0e3d086be2e16d45bde5b06339a32219f"
+      "sha256": "6b86a4291c030cabc77a844d688aacb0592cf12eeaf7909978f6e64f6dfd7a5f"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/InspectionSourceTests.cs",
@@ -639,6 +639,51 @@
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutboxDeliveryTests.cs",
       "role": "file",
       "sha256": "3c8b60c8cc35cb272af2edd3ccdc5d3fb201dcc9b96385e2c811a6973a783d38"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Common/_rels/.rels",
+      "role": "file",
+      "sha256": "a9306161b7b09da358b74971c93a880d581f1f71f1dfaf4984200e6fe6f94ffb"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Common/ContentTypes.xml",
+      "role": "file",
+      "sha256": "50a5209981a8163187b7132bb99b3f5a027c5deddc2d29e7ff39d259f9f2e9ec"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Common/xl/_rels/workbook.xml.rels",
+      "role": "file",
+      "sha256": "fd0b56f8b87b87f5c0f00059874c5faf199fe8c880bbf0a9d41db41600a1f170"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Common/xl/styles.xml",
+      "role": "file",
+      "sha256": "240df550de611ad947a80a74da13e0898d44353ce5cd95c400073a435eb052bd"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Document/xl/workbook.xml",
+      "role": "file",
+      "sha256": "45814ae56a1ffcac79b1652746413832def2e41c49d60961a3f12e131ad0f092"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Document/xl/worksheets/output.xml",
+      "role": "file",
+      "sha256": "866272520078e6b68cae7b3e1ff82504df2d702934dcda5335a875d5f134d700"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Report/xl/workbook.xml",
+      "role": "file",
+      "sha256": "6a180ef44b74bbbde00dc4e1451672e5c3fb259d28cc0ba97f8958e2315829f7"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputFixtures/Report/xl/worksheets/output.xml",
+      "role": "file",
+      "sha256": "83f8767c90e9cc17cecc9ce7a0f67e45047fac59db1fdbd41cb4778375db30b5"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutputTemplateTests.cs",
+      "role": "file",
+      "sha256": "8d78d31fdcede610dd35d9468c6bf96251e4bca542a98e1eafd0603ea3446942"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/PostgresCompositionTests.cs",
@@ -723,7 +768,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestIdentity.cs",
       "role": "file",
-      "sha256": "e4c658970cc35293ac6edc4282bd1dea43d86e47b72883cbcf9984c949f56211"
+      "sha256": "235dec9743ba244f73b8cd133c6fbb7e16d7027db1204e382e35ab630f99a559"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestInfrastructure.cs",
@@ -733,7 +778,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TestInfrastructureTests.cs",
       "role": "file",
-      "sha256": "9bcc37bc32a2778edab308bb9d71cf5a641a5a416c6e4fad007375c36ce3c1fc"
+      "sha256": "e956ca9f88e69e4918d4589c76d361f6e346f0d66bd2aa9b54df81725dd9a58c"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/TypedDocumentGuardTests.cs",
@@ -844,6 +889,11 @@
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_11_25_0100__service_pricing_date.sql",
       "role": "file",
       "sha256": "cab1dc6c065c37a2e430644d02875bf78d691cfae4f0d33d49fd7d5388f9dcd3"
+    },
+    {
+      "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/db/migrations/V2026_12_04_0100__checklist_line_equipment.sql",
+      "role": "file",
+      "sha256": "45e66b77e427061377c625c7a9222d336ca4ccffb8b9bcf608605ee9a67a01bf"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentConditionReader.cs",
@@ -1208,7 +1258,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/README.md",
       "role": "file",
-      "sha256": "b0d6e40d236ba6768108ffb27e236c5c04a88035f20333c9f7c25958c9fc6613"
+      "sha256": "d2c30dda31cbd896d3b86722ebedff2c902845bdc48505e0dba42346d6781392"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/TemporalFixtures/work-calendar.sql",
@@ -1223,12 +1273,12 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package-lock.json",
       "role": "file",
-      "sha256": "bfcc6947750d5be8b6c682900d0c3debd0defc0953c9abfad135560ab57405a1"
+      "sha256": "07d5c1e3a31c190700ffc880047668973e2c79d6775d03ad4d7b5ee427e46d1c"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package.json",
       "role": "file",
-      "sha256": "d674585aa56f9717f3ecf2eb3202a133ea430286dd8fef386cd5139bbec820c8"
+      "sha256": "87231368cbf977ca919cbf2c45134b734e25af4ea93df78adf3c52c49926af76"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/playwright.config.ts",
@@ -1268,7 +1318,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/src/EntityEditor.vue",
       "role": "file",
-      "sha256": "a8b4d6ee87719ac6175ab74143f16a870259a08a0e5584acb09624afa1b17adb"
+      "sha256": "da83b7365585e1d32d2ba8e3f24faf9552013a33d0eb5c0f5476e82d73099374"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/src/InspectionSourcePicker.vue",
@@ -1356,14 +1406,19 @@
       "sha256": "4b5cfb0d7638c6cf2098f87683b47e0e471e569ee30911a7918586b979c9f066"
     },
     {
+      "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/inspection-post.ts",
+      "role": "file",
+      "sha256": "3b0037b77a247bb4d98737e8bd2be5be0877be996b59b91ba7b6ab872dceaa46"
+    },
+    {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/inspection.spec.ts",
       "role": "file",
-      "sha256": "9b7c39e3a8c3318fe149c93b75cef786c402f9c3f9460737d5c742203b7c8c5f"
+      "sha256": "26f79b1058205ed089976f3962ef369412ce1c229b98f642f5d8f4ec93563799"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/search-and-dependencies.spec.ts",
       "role": "file",
-      "sha256": "4ae0bf0b3915eaee90c816115f83dcdc2fbfba8a8021a21e2dfab69c6c5686dd"
+      "sha256": "6ee2bae503dd497ac934b6052b468957c5972817a859216d14e194b4841586d0"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/setup.mjs",
@@ -1373,7 +1428,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/source-eligibility.spec.ts",
       "role": "file",
-      "sha256": "81a85caac74d7090a9d56e56f8b4eed531c2a5899cde3857921689b0a53112d8"
+      "sha256": "50f9404c5e337b30d9be74f74c1d5ad975cbe4b115e88bbfce841ce535e63608"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/bootstrap.spec.ts",
@@ -1443,32 +1498,32 @@
     {
       "path": "ai/vendor/instructions.md",
       "role": "file",
-      "sha256": "b1b9647309c16beff2b31204c6af72c3efa02abff9443d3315390edc3023b4c2"
+      "sha256": "5934410a9cecc7f15bb5798e60e1271bb5a31d9aa326924a718b53cd7899348c"
     },
     {
       "path": "ai/vendor/known-limitations.json",
       "role": "file",
-      "sha256": "ab1934866286d7358c264941bc0778f345a37cb7cec258779ab95fd5535bc2b1"
+      "sha256": "074d78afa0c10839070b190ce3bdfda404380c10266835841539fea0f6f8096d"
     },
     {
       "path": "ai/vendor/references/accounting.md",
       "role": "file",
-      "sha256": "9671b8d75a6bcdc3bce5b4254a9332a35c16086e77a59df7203cfa7aefa6b451"
+      "sha256": "8041a4b5b0c02891789eb2897c0a8ead64a38eddb2a4ce1c79d6b4797e7dcdbe"
     },
     {
       "path": "ai/vendor/references/application-generation.md",
       "role": "file",
-      "sha256": "8d8ed7af628b9a15255f66dd40f7d0147ad51e0074642726e53f4b1f14196008"
+      "sha256": "08c965d50f16abb4192ea840e5403c0e67537d9b4b86ea903090eb44327ba279"
     },
     {
       "path": "ai/vendor/references/application.md",
       "role": "file",
-      "sha256": "23501cbea0e1f461b2b1f1b25ba6483f0bd503f7e236c24df5abf5b0fadbf4d0"
+      "sha256": "f08f9c7090803ac6ec7f17c98f85433c800ef861e37954340f831624a71a32e0"
     },
     {
       "path": "ai/vendor/references/background-jobs.md",
       "role": "file",
-      "sha256": "ec7e4277d51eb5570b8e8314808c945b5520f5b3e9b7b0200236d3856cbeb054"
+      "sha256": "c4c22da08bbfb068ad721a1a42c3d7452ea3d6deea924427cf2d1cb36185449b"
     },
     {
       "path": "ai/vendor/references/browser-acceptance.md",
@@ -1483,202 +1538,202 @@
     {
       "path": "ai/vendor/references/catalogs.md",
       "role": "file",
-      "sha256": "b7555926e472cd7c9bea939e7bb50ebc74c3fe29d8073b889810336d5549be11"
+      "sha256": "b5cb55d637267c8ad2a122e0fad2d58656f2ca61bf473b62ed1c1dc2adc7b5cb"
     },
     {
       "path": "ai/vendor/references/content.md",
       "role": "file",
-      "sha256": "ed1859b25277f750fa67906a147fc149777a90dce173f4136928205029cf572a"
+      "sha256": "0db21288008b04bdc9c0b3978350e7a68e624e2cd88af93027cda6ef32bd8faf"
     },
     {
       "path": "ai/vendor/references/contracts/index.json",
       "role": "file",
-      "sha256": "964d4c51f6f6eba33d57106311f67b0f58157c99ab1926bbe01fab27e070be5b"
+      "sha256": "2fbe0d80c391d406e8bde741742da61e7ccb0a69b151883f27df4fa2db394d01"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Accounting.json",
       "role": "file",
-      "sha256": "1704c19b9c8bd5378379fd69bf778167b032444f93479ec94ab0e1caded1bcba"
+      "sha256": "d35f82fc33ef8f0748852d9c975e6d68c5c435cfcfdf348509e0c7551b37d008"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Anthropic.json",
       "role": "file",
-      "sha256": "451e17e735291075995545ad797ef5931beeac1610909c5306531c25318a0a62"
+      "sha256": "a929b685003cbd9ef11526d07f209ae7a3732472088b2712d2ffdc8e4b3c3a50"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.AspNetCore.json",
       "role": "file",
-      "sha256": "3170c82be27d58b2572f92823447dd89c6e2f35d369fcf42b3e30614976af47a"
+      "sha256": "bea6b85770a22ac763f58a574a9c3d7c9ade4b09d579792eb6d33e283433dc0a"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Bedrock.json",
       "role": "file",
-      "sha256": "c4e2620d717eb10f6d852ac0cb8f47ce569057e6455b06610748d8468754777a"
+      "sha256": "746052698f79773ab642026d40fe342946e0be632fea9fb06be0044a037ac014"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.json",
       "role": "file",
-      "sha256": "3a7742a17d86386cad11165f932ead77e94e8e99fcbe35c85f54792650597ea0"
+      "sha256": "2a6f9dc3a5e78c6db9677a1b16208e085fd6d529ef98e3ebb16437e47f16a8c2"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Ollama.json",
       "role": "file",
-      "sha256": "686cf96a4528713878aab046af188c1882c2c4c8c1d0115810ab2cfd3e21d69a"
+      "sha256": "67ecb3ab3de14d5e7056fba1500ffabe53e6ca130c56ce82c584808116ac11be"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.OpenAI.json",
       "role": "file",
-      "sha256": "65422c27b3c2729c254363c19aaac2df002c6c49f0bd1f0fb9e13e3c31239968"
+      "sha256": "5fb47712071a8de31ed806782939c0f6c4c47451990596dbbfc25d018f37b2da"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Api.json",
       "role": "file",
-      "sha256": "b9949e5796346c8e40389735a6cb1627bb10bf54463b99c2ba208bbf4bf9b776"
+      "sha256": "a0bb9963feeca9426b9b492c22d5ae40eeba18518bf52ed2b30d40273c37cbc2"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Application.Abstractions.json",
       "role": "file",
-      "sha256": "d91bb38c83bb923c8600352eb95253a0254443d38841a09b38e63f8265247cfb"
+      "sha256": "1ed54c958e07e1f3b5653db331ec33ab266af73fb625d83fe8a933c34e38850c"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Attachments.json",
       "role": "file",
-      "sha256": "f07a2776d7da08be86ccd09e4cbe1f3c194b0704e9ecc22ef28488a2a56ddf8e"
+      "sha256": "87373bad06e9b8c8d8004783c4a960a01cc29d1a96ce8da1c22f1d445d9be559"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Attachments.MinIO.json",
       "role": "file",
-      "sha256": "dff9df18c9b8042e2fc7f425c895720008fd3d833e0f179cc7ef86b9a8bc0be6"
+      "sha256": "0f7b841f00a776b85fcbb9ea1ca1854988d77903f83713f008401e836ad04bed"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.BackgroundJobs.json",
       "role": "file",
-      "sha256": "87c83891a766d8f62fbdf76d49ccb77cbb396ff2968fc131c4eb720cee699747"
+      "sha256": "a5d8a3561847c0dccca654d01536091d8056a36c642295f8c6d1aeacfd984b1c"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.BackgroundJobs.PostgreSql.json",
       "role": "file",
-      "sha256": "e3962563a1cf46bcb0ab8c4c1e813611f6c52cd5521d8f08abdff0278c854f32"
+      "sha256": "62e1dc7ff860c37f765fe1ec462b11a3e120b3d34a59609654e7d7149bb5fc1f"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Contracts.json",
       "role": "file",
-      "sha256": "5fa24589b5bce53379420711346a65825e9cb8c3b32ad32a750958bb3ad89bf1"
+      "sha256": "198c8752b0a25397ad9c688faae714ed9459bc8b28cada1d575f977efb512e08"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Core.json",
       "role": "file",
-      "sha256": "c6c2e1a59552ea73cf3e3e2e475e159d9970f6a853ab9f84554d542edac794f1"
+      "sha256": "290c5c1ca604d5778b1f97fcda2204b41b5774a22e1770f66ab45b35448060e1"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Definitions.json",
       "role": "file",
-      "sha256": "614735ec6a87cd329d02441d28ef088e821d301afbd69ba7c690f778462eeadc"
+      "sha256": "3484020112f325b7b1ca0705eaf31c75ea876bf820492a1f7d5db4fca11b9bd8"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Hosting.AspNetCore.json",
       "role": "file",
-      "sha256": "c96d716bba6f1c953e6ad70f03ccfc93c069aeb74ca2221da9950eb22906b791"
+      "sha256": "73fe147b05e86baaa898bafef29d7d6757df395ed3d48b301b3b1ae04e0624d7"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Mcp.AspNetCore.json",
       "role": "file",
-      "sha256": "a0ff662275bd2f2c1ea7ecb713b9a6b60d26841d9632d4932f8576cb6d47686d"
+      "sha256": "87ed93645a2a53f4aae09938fedf7aab857374862e8bcba45dccd2f2c3447f94"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Mcp.json",
       "role": "file",
-      "sha256": "353db96d1fcbc83164b79287dc5b3accd124252b4c8cfa0385dc0d789f9c17f0"
+      "sha256": "0efd26c96e7842c2241aa0c2a7e83d0dbb8ff8a2974d90b71c3d0ff7498e2d93"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Metadata.json",
       "role": "file",
-      "sha256": "755b0bab8821eb27270206a97c6352289a25bfc83586e8fd4733bff57e7a1290"
+      "sha256": "da02c724305aac6cdf5371a7b2e3b87ded9d7cecf0b45f6758ba33efebd1bad9"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Migrator.Core.json",
       "role": "file",
-      "sha256": "06f8423dc75fdb7fce97edbb5d87b502b77d92aaad59577b6ccfb33fd99b2687"
+      "sha256": "4fe0f97ba9dd0d66424d098a1b5b5df6eaccc970525c7f9d0b5df864fa9d3a67"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Notes.json",
       "role": "file",
-      "sha256": "198eb01ad1130095aaa2c9c545bb8c5d70aa464e66f5c1c5adb7f1a2c26cb97c"
+      "sha256": "2a778477e6502698a9230e007b683bb9a96caea292cd1efb574220b068c92f49"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.OperationalRegisters.json",
       "role": "file",
-      "sha256": "182ba336fbcb9629a5829643cfc72aefcd74fa51c81a8fd36f319aa03dd93aac"
+      "sha256": "1006dc616f7403afc3660a58c625e0419022335bb4da48bf8f9e184115e42b0e"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Persistence.json",
       "role": "file",
-      "sha256": "f81403483e668007d7ddbf93d52572c5e21641fb5df281bf7567186e0c4bcc67"
+      "sha256": "042d937e84fe20ae4e62c1b8ee6479936916f3998984ffdd422b8859e6b26c11"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.PostgreSql.AspNetCore.json",
       "role": "file",
-      "sha256": "ac0b31b8c1d41c57a6343cc35ef78bb311632a60adad009b005a141914d33ed3"
+      "sha256": "b87b53788351d30bc38d270b341ff619bee91771fbd721837eeb0fdd2a47e745"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.PostgreSql.json",
       "role": "file",
-      "sha256": "41220415e4ff59168e27da075ab09541b0fefc768b45effc14f3e7c9477ee8bc"
+      "sha256": "6467bf2f157cccb966147e927a297391032de74a88ff801820b0c58f8bb6ad4f"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.ReferenceRegisters.json",
       "role": "file",
-      "sha256": "8a7b9f5f0ddd35d5201e91a8a504c0373f49dcf7b43c56b18c2d7a1883fbcea0"
+      "sha256": "c7b1ca1dadbe5198bbaf6f1fb0a0cb13a8cdb45b172ff4ceb09ae284f5d36338"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Runtime.Hosting.json",
       "role": "file",
-      "sha256": "68bad7734b3d3f62c59ed0b669cd5e7e19fde397cbfeae351d00fe207b07b498"
+      "sha256": "4a136f6181e7aed8733db4e142eefaee6387f5a9655ecf02e875109a8742d96c"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Runtime.json",
       "role": "file",
-      "sha256": "849c74f14a3ed6c432d7e658cbaad8ae4052b5fa56f7dc177a7db6df6d9bc64f"
+      "sha256": "4cd0c82fe1640b1119f650b7fce085e0dd42e202ae2ea4d867a1b3a2525799e1"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Tools.json",
       "role": "file",
-      "sha256": "d5573cb0f828eaf1fdd3ce1a61110e902a3e34c3b16dbb7ff61cc157e6832729"
+      "sha256": "d6647681c7b7725b80a644a2e7826bb62e1741afb28916a5e7ba90b528f6abec"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Watchdog.json",
       "role": "file",
-      "sha256": "7e69eb01defa6d53d6d8180e97fa8f3fbb162cce9877fa9f3de6a19acbe219f3"
+      "sha256": "58bd4ce5bb3b857cd55ccd424823d7699b71465e51be7648ba09587b1eb750e8"
     },
     {
       "path": "ai/vendor/references/contracts/ui.json",
       "role": "file",
-      "sha256": "09e80c04d6ce6e02bb3762d29c693a9326f26239b1cd48adb8d82f66fc898fe7"
+      "sha256": "387d188863b59f87291cbef8efccf6ec3cf3d051b458184c4d258334063b2c39"
     },
     {
       "path": "ai/vendor/references/custom-document-actions.md",
       "role": "file",
-      "sha256": "888c274186bf75b048ac183e967446604e0a790eaef3130733fd6e086261e0b0"
+      "sha256": "c818568729ee5c204e49fa987c3f1ffa652950fd7feda0b5c63c05b21bf8b9e9"
     },
     {
       "path": "ai/vendor/references/documents.md",
       "role": "file",
-      "sha256": "984abf7efb1a02bb5a18f66e2e9dc977ae7ac6689f9ffea1c3825aabc7d101a9"
+      "sha256": "8678cc158f91426a758b87fd27a789ae2993c1c6bcfaa80c6c952ff076dfcb5b"
     },
     {
       "path": "ai/vendor/references/errors.md",
       "role": "file",
-      "sha256": "f56f8c6dfd66e24afdad3f0218f73347ee33a946c5e21edaa383cf498a34d9ae"
+      "sha256": "881738d07027950ee1eb2f89a463602912e8cc65cc241ae2537c807667210d93"
     },
     {
       "path": "ai/vendor/references/frontend.md",
       "role": "file",
-      "sha256": "16b4c4618507e97185af8a6f1406d191a0b3a53c6b11c73a382a85b19ffde277"
+      "sha256": "b07506863750305403b7f6b5e07efa9dcd6cfadf70eaab5c8a6649596a56eccd"
     },
     {
       "path": "ai/vendor/references/independent-reference-registers.md",
       "role": "file",
-      "sha256": "12cbc3569bd2db272fc7f7258108ef5f9ed47d0a8b0fb46490e09dd5ee6e27ee"
+      "sha256": "ea76a227cd04e0a1e145c076fdabbf30ee14fd054aff6b60b909aaf7af435e01"
     },
     {
       "path": "ai/vendor/references/interactive-workflows.md",
@@ -1688,7 +1743,7 @@
     {
       "path": "ai/vendor/references/mcp-assistant.md",
       "role": "file",
-      "sha256": "afa7de092857f9bab51371f4cebc7c22c93260c88c65489547c31b1ed106a270"
+      "sha256": "f780027be64d9611b59e83c686c702f84cfdb2773b303f91fca42c884e4b599a"
     },
     {
       "path": "ai/vendor/references/menu-icons.json",
@@ -1703,7 +1758,7 @@
     {
       "path": "ai/vendor/references/persistence.md",
       "role": "file",
-      "sha256": "1546c02aeaa7c8fe06c49c839a48cae7b192c04d03170513ec42b898148c5a73"
+      "sha256": "411169c8334fd646a1c5977bcfbc8061c3ee6984a0f0961045023ee1e3050638"
     },
     {
       "path": "ai/vendor/references/recovery.md",
@@ -1713,7 +1768,7 @@
     {
       "path": "ai/vendor/references/registers.md",
       "role": "file",
-      "sha256": "e286e114e694b3dc130a3472ce57117ac9b686f5efcc7c67641634978063775f"
+      "sha256": "083e31b291256e6c914af3e619ee1a9260a54542e34709333a43534661603fa6"
     },
     {
       "path": "ai/vendor/references/release.md",
@@ -1723,12 +1778,12 @@
     {
       "path": "ai/vendor/references/reporting.md",
       "role": "file",
-      "sha256": "62a1ce3b752d4a4746190318fb53d7955c48a84835664092b93e4a8601826db2"
+      "sha256": "ffae0e6c7bbae90c3f9429102c293245e24af9f16bfdf3c7c8701c552f5c8113"
     },
     {
       "path": "ai/vendor/references/security.md",
       "role": "file",
-      "sha256": "580443d0e81a296f61c43bac95b7618cd74f9e2228dbb615badab9b959d9202c"
+      "sha256": "66aa16771b45a66b597cf6556b7db47de7978c35fe124593847b724018a51366"
     },
     {
       "path": "ai/vendor/references/server-acceptance.md",
@@ -1738,17 +1793,17 @@
     {
       "path": "ai/vendor/references/testing.md",
       "role": "file",
-      "sha256": "3f5456d3f8354d1c7a75b7ead9d7bfe4bc622ec924c342b741c294fd17fcb158"
+      "sha256": "cab44cfca2ebd97282b09c14ecb4322cae02f54d5973c02171edd0069c78fc0f"
     },
     {
       "path": "ai/vendor/references/upgrades.md",
       "role": "file",
-      "sha256": "45d2fe7d682795ca392da68209ad6ea0fae73942ae78a655c441d1b62107cc98"
+      "sha256": "616dd24bbcd6ab85fd82eda3f77e1dd0b8f3595221f3c36d5dfe80050c0bb76e"
     },
     {
       "path": "ai/vendor/references/work-center.md",
       "role": "file",
-      "sha256": "dfc4f4c89750108432b5087b8b6558839e9507064e8cb0c2fbe07b8b15e89839"
+      "sha256": "6337e050ce06409b27c9808bfbacb4a5b8ca6ab64b2b76fd5e9724ccf8832be2"
     },
     {
       "path": "ai/vendor/skills/ngb-accounting/SKILL.md",
@@ -1768,7 +1823,7 @@
     {
       "path": "ai/vendor/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "f4b1b63c1d1d48e95659758ed8b8a6ac37d358bff5f0beb062181d83d5ca8431"
+      "sha256": "c43ebe6314e0ba5053268a88fcb8349150148915cf4a48f17c8549cfbd291178"
     },
     {
       "path": "ai/vendor/skills/ngb-content/SKILL.md",
@@ -1778,12 +1833,12 @@
     {
       "path": "ai/vendor/skills/ngb-documents/SKILL.md",
       "role": "file",
-      "sha256": "7513ee1aa8c3fb163d4d9e226ab25edc2cf79e64273702357dd9599921218998"
+      "sha256": "0988b20e6796f81a99ac73e6443f479ead58775ac31432322f8c533758b3aff3"
     },
     {
       "path": "ai/vendor/skills/ngb-frontend/SKILL.md",
       "role": "file",
-      "sha256": "e13e0db1d7ecc299eb08aafb523498a6300691174ff01590365a92f1d3cd5d55"
+      "sha256": "6c47c4d8601ba4d6b53b2b419dc9f382376ee139d3b371c76fcff7a014c319e1"
     },
     {
       "path": "ai/vendor/skills/ngb-kit-upgrade/SKILL.md",
@@ -1793,7 +1848,7 @@
     {
       "path": "ai/vendor/skills/ngb-mcp-assistant/SKILL.md",
       "role": "file",
-      "sha256": "908904c8c43d6f93baaa87f373af624b2502b047733a573db5798aa92d87995e"
+      "sha256": "f5a6a3130a86bcc5685a4a3190f51ed0e8c7a0c9053c8f58badd4d7858c361c5"
     },
     {
       "path": "ai/vendor/skills/ngb-persistence/SKILL.md",
@@ -1813,17 +1868,17 @@
     {
       "path": "ai/vendor/skills/ngb-reporting/SKILL.md",
       "role": "file",
-      "sha256": "9922547a81e29716a8550a14c51b01e7576577391afd80c09d67e832e60bbce6"
+      "sha256": "edef6e5f243ec490b946f6c28b102b74591272441a3f6ab14396549d8a657c88"
     },
     {
       "path": "ai/vendor/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "7962708796c1e33b0501f0978589c14f3045d33ed032350670d73a178afb4483"
+      "sha256": "07f338993bf5c688c2cc8e61d0c052d9b4aa1254cc0751a8e8c943299fd3e3d3"
     },
     {
       "path": "ai/vendor/skills/ngb-testing/SKILL.md",
       "role": "file",
-      "sha256": "fd0741912ff06b58b8a68494e06bdb3c25981881bdb61d6e519f9d9d35a6b9df"
+      "sha256": "1ec019c0d71b1d9ad676474a0a1a090f1e9684c0a1fe681a411fff766d8d00d7"
     },
     {
       "path": "ai/vendor/skills/ngb-work-center/SKILL.md",

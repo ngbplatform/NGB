@@ -14,14 +14,6 @@ async function fixture(t) {
     recursive: true,
     filter: path => !['.ngb', 'node_modules', 'bin', 'obj'].includes(path.split('/').at(-1)),
   })
-  // These are declarative test fixtures, never restored or certified packages.
-  const files = await applicationFiles(root)
-  for (const [path, bytes] of Object.entries(files)) {
-    if (path.endsWith('packages.lock.json') || path === 'web/package-lock.json'
-      || path === 'web/package.json' || path === 'Directory.Build.props') {
-      await writeFile(join(root, path), bytes.toString('utf8').replaceAll('3.3.0', '3.4.0'))
-    }
-  }
   return root
 }
 
@@ -50,8 +42,8 @@ test('inspection rejects hidden projects, symlinks, unapproved package overrides
     ['projects.discovery', root => symlink(join(root, 'Shared'), join(root, 'alias'))],
     ['packages.sources', root => writeFile(join(root, 'web/.npmrc'), '//registry.example.test/:_authToken=never-print-this\n')],
     ['packages.sources', root => replace(root, 'NuGet.Config', 'https://api.nuget.org/v3/index.json', 'https://unapproved.test/index.json')],
-    ['versions.sdk', root => replace(root, 'Directory.Build.props', '3.4.0', '3.3.0')],
-    ['packages.locked', root => replace(root, 'web/package.json', '"@ngbplatform/ui": "3.4.0"', '"@ngbplatform/ui": "3.3.0"')],
+    ['versions.sdk', root => replace(root, 'Directory.Build.props', '3.5.0', '3.4.0')],
+    ['packages.locked', root => replace(root, 'web/package.json', '"@ngbplatform/ui": "3.5.0"', '"@ngbplatform/ui": "3.3.0"')],
     ['kit.integrity', root => writeFile(join(root, 'ai/vendor/instructions.md'), 'unreviewed change\n')],
     ['tests.inventory', root => rm(join(root, 'web/playwright.config.ts'))],
   ]) {

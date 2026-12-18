@@ -22,6 +22,7 @@ public sealed class MetadataPermissionDefinitionSource(IDocumentTypeRegistry doc
         NgbPermissionActions.Repost,
         NgbPermissionActions.ViewEffects,
         NgbPermissionActions.ViewFlow,
+        NgbPermissionActions.ViewWhereUsed,
         NgbPermissionActions.ViewAudit,
         NgbPermissionActions.Print
     ];
@@ -32,6 +33,7 @@ public sealed class MetadataPermissionDefinitionSource(IDocumentTypeRegistry doc
         NgbPermissionActions.Lookup,
         NgbPermissionActions.Create,
         NgbPermissionActions.Edit,
+        NgbPermissionActions.ViewWhereUsed,
         NgbPermissionActions.MarkForDeletion,
         NgbPermissionActions.UnmarkForDeletion,
         NgbPermissionActions.ViewAudit

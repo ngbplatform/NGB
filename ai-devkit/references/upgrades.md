@@ -10,6 +10,10 @@ A different SDK version needs `upgrade --to <exact-version>`, which coordinates
 SDK, UI, CLI and Kit changes. A new template installation does not rewrite an
 existing application. Preview never writes application files or local caches.
 
+For an application on 3.4.0, preview the 3.5.0 transition with
+`node infrastructure/ngb.mjs upgrade --app . --to 3.5.0`. Review any conflicts
+and apply the approved plan with the same CLI and `--apply`.
+
 When bringing a generated application to the revised browser gate, merge the
 updated template's `web/tests/e2e/acceptance.ts` into its application-owned
 helper. Update its schema 2 case bindings and server evidence together. The

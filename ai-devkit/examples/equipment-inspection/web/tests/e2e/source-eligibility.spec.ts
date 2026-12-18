@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, type Page } from '@playwright/test'
 import { test } from './browser'
 import { acceptanceProbe } from './acceptance'
+import { completeInspectionPayload } from './inspection-post'
 
 async function signIn(page: Page, username: string) {
   const origin = process.env.NGB_EXAMPLE_ORIGIN!
@@ -89,7 +90,7 @@ test('server eligibility excludes draft and consumed sources before real lookup 
   }
   const equipment = await send('/api/catalogs/example.equipment', { fields: { display: 'Browser source eligibility' } })
   const documents = '/api/documents/example.inspection'
-  const payload = { fields: { equipment_id: equipment.id, result: 'Confirmed safety check' } }
+  const payload = completeInspectionPayload(equipment.id, 'Confirmed safety check')
   const create = () => send(documents, payload)
   const post = async (id: string) => {
     const state = await (await page.request.get(`${origin}${documents}/${id}/editor-state`, { headers })).json()

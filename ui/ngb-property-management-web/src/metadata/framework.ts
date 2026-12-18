@@ -9,6 +9,8 @@ import {
   type MetadataFormBehavior,
 } from '@ngbplatform/ui'
 
+import { catalogCollectionTitle, documentCollectionTitle } from '../utils/entityCollectionTitles'
+
 import { getLookupHint } from '../lookup/hints'
 import { findDisplayField, isFieldHidden, isFieldReadonly, resolveFieldOptions } from './formBehavior'
 
@@ -34,6 +36,8 @@ export const pmMetadataFormBehavior: MetadataFormBehavior = {
 
 export function createPmMetadataConfig(): MetadataFrameworkConfig {
   return {
+    catalogCollectionTitle,
+    documentCollectionTitle,
     loadCatalogTypeMetadata: getCatalogTypeMetadata,
     loadDocumentTypeMetadata: getDocumentTypeMetadata,
     formBehavior: pmMetadataFormBehavior,

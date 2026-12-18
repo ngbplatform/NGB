@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { NgbSourceKinds, isNgbSourceKind } from '../../../../src/ngb/api/sourceKinds'
 
 it('matches the source kinds in the versioned MCP input and output schemas', () => {
-  const contract = JSON.parse(readFileSync(new URL('../../../../../../quality/mcp/tool-contract-3.3.0.json', import.meta.url), 'utf8'))
+  const contract = JSON.parse(readFileSync(new URL('../../../../../../quality/mcp/tool-contract-3.5.0.json', import.meta.url), 'utf8'))
   const record = contract.find((tool: { name: string }) => tool.name === 'ngb_get_record')
   const search = contract.find((tool: { name: string }) => tool.name === 'ngb_search')
   const codes = Object.values(NgbSourceKinds)

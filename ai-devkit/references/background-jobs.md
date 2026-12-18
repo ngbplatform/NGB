@@ -1,6 +1,6 @@
 # Background jobs and register projections
 
-Target: NGB 3.4.0. Read the public
+Target: NGB 3.5.0. Read the public
 [BackgroundJobs](contracts/NGB.Platform.BackgroundJobs.json),
 [PostgreSQL adapter](contracts/NGB.Platform.BackgroundJobs.PostgreSql.json) and
 [Runtime](contracts/NGB.Platform.Runtime.json) contracts.

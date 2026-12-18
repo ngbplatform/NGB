@@ -11,6 +11,7 @@ import { inventory, seedOverlay, verifyUpgrade } from './evaluation-oracles/cust
 import { commandInventory, integrationTestInventory, reviewSchema, reviewSelection, sourceReviewFailure, sourceTree } from './review-contracts.mjs'
 import { reviewSourceContext } from './review-source-context.mjs'
 import { redactAgentOutput } from './agent-output.mjs'
+import release from '../external-consumer/matrix.json' with { type: 'json' }
 
 assert.equal(process.argv.length, 8,
   'Usage: review-agent-source.mjs <candidate> <fixture> <evaluation-output> <attempt.json> <new-output> <claude>')
@@ -30,7 +31,7 @@ const upgrade = attempt.task === 'customized-kit-upgrade'
 let inspected
 let before
 if (upgrade) {
-  before = { ...await applicationFiles(join(repository, 'quality/upgrade-certification/fixtures/3.3.0')), ...seedOverlay }
+  before = { ...await applicationFiles(join(repository, release.sourceFixture)), ...seedOverlay }
   const cli = verifyCliArchive(candidate.files[candidate.cli], candidate.version)
   const tooling = Object.fromEntries([...cli.files].filter(([path]) => path.startsWith('package/infrastructure/'))
     .map(([path, bytes]) => [path.slice('package/'.length), bytes.toString('utf8')]))
@@ -71,7 +72,7 @@ const instruction = 'You are the independent source reviewer, never the task aut
   + 'The editing sandbox denies local listeners and provisioning. A command exit code alone cannot establish a failed assertion. Record any suspected regression, select its test class, and leave execution to the mandatory independent runner. A missing or aborted author-side test run alone is not grounds for a negative source review. '
   + 'Flag and reject replay tests that require identical serialized JSON text when the action promises equivalent JSON values. '
   + 'Browser-mode bootstrap tests must invoke startApplication per case; vi.resetModules does not cause repeated native imports to rerun startup. '
-  + 'For document input limits, SDK 3.4.0 metadata MaxLength does not reject oversized Draft writes. Check the application payload validator on both create and update and its IDocumentDraftPayloadValidator DI registration; SQL constraints and Post validators alone are insufficient. '
+  + 'For document input limits, SDK metadata MaxLength does not reject oversized Draft writes. Check the application payload validator on both create and update and its IDocumentDraftPayloadValidator DI registration; SQL constraints and Post validators alone are insufficient. '
   + 'For typed document/catalog migrations, ColumnType.String requires PostgreSQL text, including fields with MaxLength; use a CHECK for a database length limit. varchar(n) fails the installed schema validator. '
   + 'Application code and new files are supplied in full. Existing test changes are complete unified diffs against the hash-verified trusted baseline, with 12 context lines and exact before/after hashes. '
   + 'Review every diff, including deleted or weakened assertions. No changed lines are omitted. Unchanged trusted integration tests are listed by path and class for selection. '

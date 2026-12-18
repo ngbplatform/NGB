@@ -6,6 +6,12 @@ vertical scenario packages. Platform releases are documented in the
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-18
+
+### Added
+
+- Trade scenarios measure template output and reference searches on saved records.
+
 ## [3.4.0] - 2026-11-29
 
 ### Changed

@@ -214,6 +214,7 @@ export default defineConfig({
           page('MCP Server', '/guides/mcp-server'),
           page('AI Assistant', '/guides/ai-assistant'),
           page('Document Actions and Work Center', '/guides/document-actions-and-work-center'),
+          page('Output Templates and Where Used', '/guides/output-templates-and-where-used'),
           page('Add a Document with Accounting and Registers', '/guides/add-document-with-accounting-and-registers'),
           page('Add a Canonical Report', '/guides/add-canonical-report-workflow'),
           page('Add a Composable Report', '/guides/add-composable-report-workflow')

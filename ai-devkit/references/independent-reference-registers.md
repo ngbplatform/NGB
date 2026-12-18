@@ -1,6 +1,6 @@
 # Independent reference-register writes and time
 
-Target: NGB 3.4.0. Use the public
+Target: NGB 3.5.0. Use the public
 [Runtime](contracts/NGB.Platform.Runtime.json) and
 [ReferenceRegisters](contracts/NGB.Platform.ReferenceRegisters.json) contracts.
 The executable example is

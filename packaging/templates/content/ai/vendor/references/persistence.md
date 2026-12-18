@@ -1,6 +1,6 @@
 # Persistence, migration packs and performance
 
-Target: NGB 3.4.0. Public contracts:
+Target: NGB 3.5.0. Public contracts:
 [Persistence](contracts/NGB.Platform.Persistence.json),
 [PostgreSQL](contracts/NGB.Platform.PostgreSql.json) and
 [Migrator](contracts/NGB.Platform.Migrator.Core.json).
@@ -122,7 +122,7 @@ an isolated transaction and confirms that rejection preserves payload, child row
 and audit. Normal public Unpost and subsequent Draft editing still succeed.
 
 Use the exact provider type contract when writing physical migrations. For
-3.4.0, `ColumnType.String` maps to `text`; the schema validator does not accept
+3.5.0, `ColumnType.String` maps to `text`; the schema validator does not accept
 `character varying` as its alias. Retain `MaxLength` in metadata and use an explicit
 `CHECK (char_length(column) <= limit)` when the database must enforce that limit.
 The example's additive migration converts existing text values without truncation
@@ -137,12 +137,22 @@ must agree. The example retains its
 frozen earlier migration fixture and verifies upgrade, repeat execution and
 preserved records/audit with these additional migrations.
 
-A test host can resolve `ICatalogSchemaValidationService` and
-`IDocumentSchemaValidationService` in an application DI scope and call
-`ValidateAllAsync()` on each immediately after migration and Setup. This verifies
-the typed application schema before HTTP tests; it does not replace the maintenance
-job's additional core-schema checks. The independent agent acceptance host does
-this even when generated tests omit schema validation.
+After migration and Setup, validate the typed schema in an asynchronously disposed
+DI scope. Schema validation resolves the scoped PostgreSQL unit of work, which
+implements `IAsyncDisposable`. With `Microsoft.Extensions.DependencyInjection` in
+scope, a test host can validate both catalogs and documents before its HTTP tests.
+
+```csharp
+await using (var scope = host.Services.CreateAsyncScope())
+{
+    var catalogs = scope.ServiceProvider.GetRequiredService<ICatalogSchemaValidationService>();
+    await catalogs.ValidateAllAsync();
+    var documents = scope.ServiceProvider.GetRequiredService<IDocumentSchemaValidationService>();
+    await documents.ValidateAllAsync();
+}
+```
+
+The maintenance job also checks the core schema.
 
 
 ## Trusted persistence data shapes

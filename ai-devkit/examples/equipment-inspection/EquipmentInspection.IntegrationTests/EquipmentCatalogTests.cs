@@ -30,6 +30,9 @@ public sealed class EquipmentCatalogTests(ITestOutputHelper output)
         using var refused = await admin.PutAsJsonAsync(path, Payload(("display", "  ")));
         const string expectedReason = "ngb.validation.invalid_argument";
         var reason = await AssertErrorAsync(refused, HttpStatusCode.BadRequest, expectedReason);
+        var problem = await refused.Content.ReadFromJsonAsync<JsonElement>();
+        var messages = problem.GetProperty("error").GetProperty("errors").GetProperty("display");
+        Assert.False(string.IsNullOrWhiteSpace(Assert.Single(messages.EnumerateArray()).GetString()));
         var after = (await admin.GetFromJsonAsync<CatalogItemDto>(path, Json))!;
         Assert.Equal(before.Display, after.Display);
         output.WriteLine("NGB-CHECK " + JsonSerializer.Serialize(new

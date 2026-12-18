@@ -37,7 +37,12 @@ const run = async (id, args) => {
       abort.signal.throwIfAborted()
       // Native agents need the user's subscription login. Each evaluator builds
       // its own restricted environment; propagate cancellation before cleanup.
-      const output = await command('node', args, { cwd: repository, env: process.env, timeout: 24 * 60 * 60_000 })
+      // The client deadlines keep running while macOS is asleep. Tie the idle
+      // sleep assertion to the matrix process so it expires on exit or cancellation.
+      const [executable, ...runnerArgs] = process.platform === 'darwin'
+        ? ['/usr/bin/caffeinate', '-i', process.execPath, ...args]
+        : [process.execPath, ...args]
+      const output = await command(executable, runnerArgs, { cwd: repository, env: process.env, timeout: 24 * 60 * 60_000 })
       processResult = { state: 'passed', exitCode: 0, output: redactAgentOutput(output) }
     } catch (error) {
       processResult = { state: 'failed', exitCode: null, reason: redactAgentOutput(error.message),

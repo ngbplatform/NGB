@@ -1,6 +1,33 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { frontendUnitFailure, requiresFrontendAcceptance, reviewFrontendTests, verifyAuthoredFrontend } from './development-evidence.mjs'
+import {
+  developmentPrompt, frontendUnitFailure, requiresFrontendAcceptance, reviewFrontendTests, verifyAuthoredFrontend, verifyFixtureBuild,
+} from './development-evidence.mjs'
+
+test('offline editing keeps the task and replaces CLI provisioning with the restored solution build', () => {
+  const task = { prompt: 'Add a catalog.' }
+  const prompt = developmentPrompt(task, '/fixture/application')
+  assert.ok(prompt.startsWith(task.prompt + '\n\n'))
+  assert.match(prompt, /application root is \/fixture\/application/)
+  assert.match(prompt, /Skip ngb\.mjs validate .*--profile build.*ngb\.mjs test/)
+  assert.match(prompt, /^dotnet build EquipmentInspection\.slnx -c Release --no-restore /m)
+})
+
+test('fixture validation requires resolved build checks for the same source inventory', () => {
+  const sources = { 'Example.csproj': 'project-hash' }
+  const checks = ['architecture.declarations', 'build.contracts', 'execution.inputs']
+    .map(id => ({ id, state: 'passed' }))
+  const report = { command: 'validate', status: 'passed', checks, sourceInputs: sources }
+  verifyFixtureBuild(JSON.stringify(report), sources)
+  for (const change of [
+    { status: 'failed' },
+    { sourceInputs: { 'Example.csproj': 'different-hash' } },
+    { checks: checks.filter(check => check.id !== 'build.contracts') },
+    { checks: [...checks, { id: 'build.frontend', state: 'not-run' }] },
+  ]) {
+    assert.throws(() => verifyFixtureBuild(JSON.stringify({ ...report, ...change }), sources))
+  }
+})
 
 test('frontend failures identify the failed assertions without dumping an entire JSON report', () => {
   assert.equal(frontendUnitFailure(null), null)

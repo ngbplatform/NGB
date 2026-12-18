@@ -7,6 +7,15 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-18
+
+### Added
+
+- Module-owned XLSX templates for document print previews and streaming report downloads. Trade includes five document layouts and three report layouts.
+- A **Where used** related view for saved documents, catalog items and general journal entries. It has its own `view_where_used` permission, searchable direct references, collapsible groups and distinct record counts across all matching pages. REST and the read-only `ngb_where_used` MCP tool expose the same results.
+
+See the [template and reference guide](docs/guides/output-templates-and-where-used.md).
+
 ## [3.4.0] - 2026-11-29
 
 ### Added
@@ -337,7 +346,8 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 ### Notes
 - This release establishes the first public baseline of the NGB Platform repository.
 
-[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.5.0...HEAD
+[3.5.0]: https://github.com/ngbplatform/ngb/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/ngbplatform/ngb/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/ngbplatform/ngb/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/ngbplatform/ngb/compare/v3.1.0...v3.2.0

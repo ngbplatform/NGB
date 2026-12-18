@@ -1,10 +1,14 @@
+using System.IO.Compression;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Xml.Linq;
 using FluentAssertions;
 using Moq;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Reporting;
+using NGB.Definitions;
 using NGB.Persistence.Reporting;
+using NGB.Runtime.Output;
 using NGB.Runtime.Reporting;
 using NGB.Runtime.Reporting.Streaming;
 using Xunit;
@@ -151,6 +155,81 @@ public sealed class ReportDownloadServiceTests
         session.Verify(x => x.EndAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(16_385)]
+    public async Task Custom_export_releases_the_session_if_the_layout_exceeds_worksheet_limits(int columns)
+    {
+        var source = new Source(1) { ColumnCount = columns };
+        var session = Session();
+        var service = CreateTemplateService(source, session.Object, null);
+
+        var error = await Assert.ThrowsAsync<NGB.Tools.Exceptions.NgbInvariantViolationException>(() =>
+            service.PrepareAsync("test", new(), default));
+
+        Assert.Contains("column limits", error.Message);
+        Assert.True(source.Disposed);
+        session.Verify(value => value.EndAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(true, true, "Start: 2026-10-01  ·  branch: West")]
+    [InlineData(true, false, "")]
+    [InlineData(false, true, "")]
+    public async Task Custom_export_heading_uses_only_effective_declared_parameters(
+        bool declaresParameters, bool hasValues, string expected)
+    {
+        var source = new Source(1) { WithoutMetadata = true };
+        var service = CreateTemplateService(source, Session().Object, declaresParameters
+            ? [new("from", "date", false, Label: "Start"), new("branch", "string", false), new("omitted", "string", false)]
+            : null);
+        var parameters = hasValues
+            ? new Dictionary<string, string> { ["from"] = "2026-10-01", ["branch"] = "West", ["extra"] = "private" }
+            : null;
+        await using var download = await service.PrepareAsync("test", new(Parameters: parameters), default);
+        using var bytes = new MemoryStream();
+        await download.WriteAsync(bytes, default);
+        bytes.Position = 0;
+
+        using var package = new ZipArchive(bytes);
+        using var sheet = package.GetEntry("xl/worksheets/sheet1.xml")!.Open();
+        var first = XElement.Load(sheet).Descendants().First(x => x.Name.LocalName == "row");
+        Assert.Equal(expected, first.Value);
+    }
+
+    [Theory]
+    [InlineData(ReportExecutionMode.Canonical, true)]
+    [InlineData(ReportExecutionMode.Composable, false)]
+    public async Task Canonical_or_empty_parameter_requests_preserve_the_executors_heading(
+        ReportExecutionMode mode, bool hasValue)
+    {
+        var source = new Source(1) { Subtitle = "Outstanding deliveries" };
+        var service = CreateTemplateService(source, Session().Object, [new("from", "date", false)], mode);
+        Dictionary<string, string> parameters = hasValue ? new() { ["from"] = "2026-10-01" } : [];
+        await using var download = await service.PrepareAsync("test", new(Parameters: parameters), default);
+        using var bytes = new MemoryStream();
+        await download.WriteAsync(bytes, default);
+        bytes.Position = 0;
+
+        using var package = new ZipArchive(bytes);
+        using var sheet = package.GetEntry("xl/worksheets/sheet1.xml")!.Open();
+        var first = XElement.Load(sheet).Descendants().First(x => x.Name.LocalName == "row");
+        Assert.Equal(source.Subtitle, first.Value);
+    }
+
+    private static ReportDownloadService CreateTemplateService(Source source, IReportReadSession session,
+        IReadOnlyList<ReportParameterMetadataDto>? parameters, ReportExecutionMode mode = ReportExecutionMode.Composable)
+    {
+        var templates = new DefinitionsBuilder();
+        templates.AddOutputTemplate<ReportDownloadServiceTests>(OutputTemplateKind.ReportExport, "test", "Tests.Report.xlsx");
+        var definitions = new Mock<IReportDefinitionProvider>();
+        definitions.Setup(x => x.GetDefinitionAsync("test", default)).ReturnsAsync(
+            new ReportDefinitionDto("test", "Test", Mode: mode, Parameters: parameters));
+        var writer = new ReportXlsxExportService();
+        return new([source], definitions.Object, Mock.Of<IReportLayoutValidator>(),
+            new(Mock.Of<IReportVariantService>()), new(), session, writer, new(templates.Build()), writer);
+    }
+
     private static Mock<IReportReadSession> Session()
     {
         var session = new Mock<IReportReadSession>();
@@ -182,10 +261,14 @@ public sealed class ReportDownloadServiceTests
         public int? FailAt { get; init; }
         public int OrdinalOffset { get; init; }
         public bool WithoutMetadata { get; init; }
+        public string? Subtitle { get; init; }
+        public int ColumnCount { get; init; } = 1;
         public bool FailDispose { get; init; }
         public bool Disposed { get; private set; }
         public string Prepare(ReportDefinitionDto definition, ReportExecutionRequestDto request) => "";
-        public ReportSheetDto Template(string preparedJson) => new([new("n", "Number", "int32")], [], WithoutMetadata ? null : new(Title: "Test"));
+        public ReportSheetDto Template(string preparedJson)
+            => new(Enumerable.Repeat(new ReportSheetColumnDto("n", "Number", "int32"), ColumnCount).ToArray(),
+                [], WithoutMetadata ? null : new(Title: "Test", Subtitle: Subtitle));
         public async IAsyncEnumerable<ReportRowWrite> ReadAsync(string preparedJson, [EnumeratorCancellation] CancellationToken ct)
         {
             await Task.CompletedTask;

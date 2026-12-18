@@ -9,6 +9,30 @@ namespace EquipmentInspection.IntegrationTests;
 public sealed class TestInfrastructureTests
 {
     [Fact]
+    public async Task Additional_realm_user_can_sign_in_with_a_linked_application_role()
+    {
+        const string username = "inspection-supervisor";
+        await using var identity = new TestIdentity(additionalUsers: [username]);
+        await identity.StartAsync();
+        await using var host = new InspectionHost(activeIdentity: identity);
+        await host.StartAsync();
+
+        await host.LinkUserAsync(username, true, InspectionHost.AdministratorRoleCode, "Inspection supervisors");
+        using var client = await host.CreateClientAsync(username);
+        using var allowed = await client.GetAsync("/api/example-access/registered-permission");
+        await EnsureSuccessAsync(allowed);
+    }
+
+    [Fact]
+    public async Task Unknown_realm_user_requires_explicit_provisioning()
+    {
+        await using var identity = new TestIdentity();
+        var error = Assert.Throws<InvalidOperationException>(() => identity.Subject("missing-user"));
+        Assert.Contains("missing-user", error.Message);
+        Assert.Contains("additionalUsers", error.Message);
+    }
+
+    [Fact]
     public async Task Parallel_hosts_share_servers_but_isolate_databases_realms_and_tokens()
     {
         await using var first = new InspectionHost();
