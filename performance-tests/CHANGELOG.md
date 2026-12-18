@@ -4,7 +4,9 @@ This changelog covers the private performance test workspace, shared framework, 
 vertical scenario packages. Platform releases are documented in the
 [repository changelog](../CHANGELOG.md).
 
-## [Unreleased] — 3.5.0
+## [Unreleased]
+
+## [3.5.0] - 2026-12-18
 
 ### Added
 
