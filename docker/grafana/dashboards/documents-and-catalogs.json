@@ -1,0 +1,1192 @@
+{
+  "uid": "ngb-documents-and-catalogs",
+  "title": "Documents & Catalogs",
+  "timezone": "browser",
+  "editable": false,
+  "style": "dark",
+  "tags": [
+    "NGB Platform"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "query",
+        "query": {
+          "query": "label_values(target_info{service_namespace=\"NGB\"}, deployment_environment_name)",
+          "refId": "variable-environment"
+        },
+        "definition": "label_values(target_info{service_namespace=\"NGB\"}, deployment_environment_name)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "query": {
+          "query": "label_values(target_info{service_namespace=\"NGB\",deployment_environment_name=~\"$environment\"}, service_name)",
+          "refId": "variable-service"
+        },
+        "definition": "label_values(target_info{service_namespace=\"NGB\",deployment_environment_name=~\"$environment\"}, service_name)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "instance",
+        "label": "Instance",
+        "type": "query",
+        "query": {
+          "query": "label_values(target_info{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\"}, service_instance_id)",
+          "refId": "variable-instance"
+        },
+        "definition": "label_values(target_info{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\"}, service_instance_id)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "operation",
+        "label": "Operation",
+        "type": "query",
+        "query": {
+          "query": "label_values(ngb_operation_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(document|catalog|lock)[.].+\"}, operation_code)",
+          "refId": "variable-operation"
+        },
+        "definition": "label_values(ngb_operation_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(document|catalog|lock)[.].+\"}, operation_code)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "document",
+        "label": "Document",
+        "type": "query",
+        "query": {
+          "query": "label_values(ngb_document_action_results_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}, document_type)",
+          "refId": "variable-document"
+        },
+        "definition": "label_values(ngb_document_action_results_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}, document_type)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "NGB Platform"
+      ],
+      "asDropdown": true,
+      "includeVars": true,
+      "keepTime": true,
+      "title": "NGB Platform"
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "title": "Actions · committed, replay and failures",
+      "id": 1,
+      "description": "Rate per second across selected instances, adjusted for counter resets.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (document_type,action_code,outcome) (rate(ngb_document_action_results_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",document_type=~\"$document\"}[$__rate_interval]))",
+          "legendFormat": "{{document_type}} · {{action_code}} · {{outcome}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Action attempts · duration",
+      "id": 2,
+      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.50, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat": "P50 · {{service_name}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat": "P95 · {{service_name}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat": "P99 · {{service_name}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Document lifecycle and batches · throughput",
+      "id": 3,
+      "description": "Rate per second across selected instances, adjusted for counter resets.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (operation_code) (rate(ngb_operation_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(document)[.].+\",operation_code=~\"$operation\"}[$__rate_interval]))",
+          "legendFormat": "{{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Document lifecycle and batches · duration",
+      "id": 4,
+      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.50, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(document)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P50 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(document)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P95 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(document)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P99 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Catalog reads and writes · throughput",
+      "id": 5,
+      "description": "Rate per second across selected instances, adjusted for counter resets.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (operation_code) (rate(ngb_operation_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(catalog)[.].+\",operation_code=~\"$operation\"}[$__rate_interval]))",
+          "legendFormat": "{{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Catalog reads and writes · duration",
+      "id": 6,
+      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.50, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(catalog)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P50 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(catalog)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P95 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(catalog)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P99 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Advisory locks · throughput",
+      "id": 7,
+      "description": "Rate per second across selected instances, adjusted for counter resets.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (operation_code) (rate(ngb_operation_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(lock)[.].+\",operation_code=~\"$operation\"}[$__rate_interval]))",
+          "legendFormat": "{{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Advisory locks · duration",
+      "id": 8,
+      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.50, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(lock)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P50 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(lock)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P95 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"(lock)[.].+\",operation_code=~\"$operation\"}[$__rate_interval])))",
+          "legendFormat": "P99 · {{operation_code}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Failed actions and stages",
+      "id": 9,
+      "description": "Sampled traces only. Open the trace and copy its trace ID to Seq. The built-in Loki link does not contain NGB logs.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.namespace = \"NGB\" && resource.service.name =~ \"$service\" && resource.deployment.environment.name =~ \"$environment\" && resource.service.instance.id =~ \"$instance\" && status = error }",
+          "limit": 20,
+          "tableType": "traces"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "title": "Slow operations",
+      "id": 10,
+      "description": "Sampled traces only. Open the trace and copy its trace ID to Seq. The built-in Loki link does not contain NGB logs.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.namespace = \"NGB\" && resource.service.name =~ \"$service\" && resource.deployment.environment.name =~ \"$environment\" && resource.service.instance.id =~ \"$instance\" && duration > 1s && name =~ \"(document|catalog|lock)[.].+\" }",
+          "limit": 20,
+          "tableType": "traces"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}
