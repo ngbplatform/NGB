@@ -8,6 +8,7 @@ using NGB.CRM.BackgroundJobs;
 using NGB.CRM.PostgreSql.DependencyInjection;
 using NGB.CRM.Runtime.DependencyInjection;
 using NGB.CRM.Security;
+using NGB.OpenTelemetry;
 using NGB.PostgreSql.Bootstrap;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.DependencyInjection;
@@ -15,6 +16,7 @@ using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment);
 
 builder.Services.AddSingleton(new CrmDemoAdministratorOptions(
     builder.Configuration["KEYCLOAK_DEMO_ADMIN_ID"],

@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NGB.Runtime.Security;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.AiAssistant.AspNetCore;
 
@@ -18,6 +19,7 @@ internal static class AiAssistantHttpEndpoint
     private static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan ErrorWriteTimeout = TimeSpan.FromSeconds(5);
     private static readonly Meter Meter = new("NGB.AiAssistant");
+    private static readonly Counter<long> Rejections = Meter.CreateCounter<long>("ngb.ai_assistant.rejections");
     private static readonly Counter<long> Requests = Meter.CreateCounter<long>("ngb.ai_assistant.requests");
     private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("ngb.ai_assistant.duration", "s");
 
@@ -53,11 +55,13 @@ internal static class AiAssistantHttpEndpoint
         http.Response.Headers.CacheControl = "no-store";
         http.Response.Headers.XContentTypeOptions = "nosniff";
 
+        using var activity = NgbTrace.Start("ai.request");
         var services = http.RequestServices;
         var snapshot = await services.GetRequiredService<INgbAccessChecker>().GetSnapshotAsync(http.RequestAborted);
 
         if (!snapshot.IsAuthenticated || !snapshot.IsActive)
         {
+            Rejections.Add(1, new KeyValuePair<string, object?>("reason", "forbidden"));
             http.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
@@ -67,6 +71,7 @@ internal static class AiAssistantHttpEndpoint
 
         if (!admission.TryEnter(subject))
         {
+            Rejections.Add(1, new KeyValuePair<string, object?>("reason", "capacity"));
             http.Response.Headers.RetryAfter = "5";
             http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
             return;
@@ -99,6 +104,7 @@ internal static class AiAssistantHttpEndpoint
         {
             if (!http.Request.HasJsonContentType())
             {
+                outcome = "error";
                 http.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
                 return;
             }
@@ -129,7 +135,7 @@ internal static class AiAssistantHttpEndpoint
 
             if (error.Code == "unavailable")
                 services.GetRequiredService<ILoggerFactory>().CreateLogger("NGB.AiAssistant")
-                    .LogWarning("AI Assistant request failed with {ExceptionType}; trace {TraceId}.", exception.GetType().Name, http.TraceIdentifier);
+                    .LogWarning("AI Assistant request failed with {ExceptionType}; request {RequestId}.", exception.GetType().Name, http.TraceIdentifier);
 
             if (!http.RequestAborted.IsCancellationRequested)
             {
@@ -179,6 +185,7 @@ internal static class AiAssistantHttpEndpoint
             finally
             {
                 admission.Exit(subject);
+                activity?.SetTag("outcome", outcome);
                 Requests.Add(1, new KeyValuePair<string, object?>("outcome", outcome));
                 Duration.Record(Stopwatch.GetElapsedTime(started).TotalSeconds);
             }

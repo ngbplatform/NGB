@@ -9,6 +9,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using NGB.Core.Reporting.Exceptions;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Mcp.AspNetCore;
@@ -52,6 +53,7 @@ internal static class McpProtocolHandlers
         CancellationToken ct)
     {
         var services = context.Services!;
+        using var activity = NgbTrace.Start("mcp.tool.call");
         var started = Stopwatch.GetTimestamp();
         var outcome = "success";
 
@@ -116,6 +118,7 @@ internal static class McpProtocolHandlers
             {
                 { "outcome", outcome }
             };
+            activity?.SetTag("outcome", outcome);
             Calls.Add(1, tags);
             Duration.Record(Stopwatch.GetElapsedTime(started).TotalSeconds, tags);
         }

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.IntegrationEvents;
 using NGB.Contracts.Documents;
@@ -8,6 +9,7 @@ using NGB.CRM.Documents;
 using NGB.CRM.Runtime.DocumentActions;
 using NGB.CRM.WorkCenter;
 using NGB.Persistence.Documents;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.CRM.Runtime.WorkCenter;
 
@@ -19,6 +21,20 @@ public sealed class CrmWorkCenterPolicy(
     TimeProvider timeProvider)
     : IDocumentActionCompletedWorkCenterPolicy
 {
+    private readonly NgbDiagnostics? _diagnostics;
+
+    public CrmWorkCenterPolicy(
+        IDocumentRepository documents,
+        ICrmDocumentReaders typedDocuments,
+        IWorkCenterTaskService tasks,
+        INotificationService notifications,
+        TimeProvider timeProvider,
+        [FromKeyedServices("crm.lead")] NgbDiagnostics diagnostics)
+        : this(documents, typedDocuments, tasks, notifications, timeProvider)
+    {
+        _diagnostics = diagnostics;
+    }
+
     public async Task<IReadOnlyList<Guid>> HandleAsync(DocumentActionCompletedV1 @event, CancellationToken ct)
     {
         var documentId = @event.Data.DocumentId;
@@ -34,10 +50,16 @@ public sealed class CrmWorkCenterPolicy(
 
             if (string.Equals(actionCode, StandardDocumentActionCodes.UnpostValue, StringComparison.OrdinalIgnoreCase))
             {
-                return await tasks.CancelByDeduplicationKeyAsync(
+                using var operation = _diagnostics?.StartOperation("crm.qualification.cancel");
+                var changed = await tasks.CancelByDeduplicationKeyAsync(
                     CrmWorkCenterCodes.QualifyLeadTask,
                     QualificationKey(documentId),
                     ct);
+                if (changed.Count > 0)
+                    _diagnostics?.IncrementCounter("crm.qualification.cancelled");
+
+                operation?.Complete();
+                return changed;
             }
 
             return [];
@@ -46,6 +68,7 @@ public sealed class CrmWorkCenterPolicy(
         if (string.Equals(documentType, CrmCodes.LeadQualification, StringComparison.OrdinalIgnoreCase)
             && actionCode is StandardDocumentActionCodes.PostValue or StandardDocumentActionCodes.RepostValue)
         {
+            using var operation = _diagnostics?.StartOperation("crm.qualification.complete");
             var changedUsers = new HashSet<Guid>();
             var qualification = await typedDocuments.ReadLeadQualificationHeadAsync(documentId, ct);
             AddChanged(changedUsers, await tasks.CompleteByDeduplicationKeyAsync(
@@ -81,6 +104,7 @@ public sealed class CrmWorkCenterPolicy(
                     ct));
             }
 
+            operation?.Complete();
             return changedUsers.Order().ToArray();
         }
 
@@ -142,7 +166,13 @@ public sealed class CrmWorkCenterPolicy(
         DocumentActionCompletedV1 @event,
         CancellationToken ct)
     {
-        var lead = await typedDocuments.ReadLeadIntakeHeadAsync(leadId, ct);
+        using var operation = _diagnostics?.StartOperation("crm.qualification.request");
+        operation?.SetAttribute("document.id", leadId);
+        CrmLeadIntakeHead lead;
+        using (operation?.StartStage("read"))
+            lead = await typedDocuments.ReadLeadIntakeHeadAsync(leadId, ct);
+
+        using var schedule = operation?.StartStage("schedule");
         var result = await tasks.CreateAsync(
             new CreateWorkCenterTaskRequest(
                 CrmWorkCenterCodes.QualifyLeadTask,
@@ -166,6 +196,14 @@ public sealed class CrmWorkCenterPolicy(
                 @event.EventId),
             ct);
 
+        if (result.ItemId.HasValue)
+        {
+            _diagnostics?.IncrementCounter(result.ChangedUserIds.Count > 0
+                ? "crm.qualification.activated"
+                : "crm.qualification.duplicate");
+        }
+
+        operation?.Complete();
         return result.ChangedUserIds;
     }
 

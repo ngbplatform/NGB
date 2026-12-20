@@ -19,6 +19,7 @@ using NGB.Runtime.Accounting;
 using NGB.Runtime.Dimensions;
 using NGB.Runtime.Locks;
 using NGB.Runtime.Periods;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -88,10 +89,15 @@ public sealed class PostingEngine(
         if (postingAction is null)
             throw new NgbArgumentRequiredException(nameof(postingAction));
 
+        using var measurement = NgbTrace.Measure("accounting.post");
+
         // 1. Generate accounting entries (in-memory)
         var context = await contextFactory.CreateAsync(ct);
 
-        await postingAction(context, ct);
+        using (NgbTrace.Start("accounting.handler"))
+        {
+            await postingAction(context, ct);
+        }
 
         // PostingEngine is an accounting pipeline and expects at least one accounting entry.
         // If you need idempotency without register writes ("log-only" operations), use IPostingStateRepository directly.
@@ -177,7 +183,10 @@ public sealed class PostingEngine(
             await AccountingHistoryGuard.LockForPostingAsync(advisoryLocks, periods.Min(), ct);
 
             // 4.5 Concurrency guard: lock all affected accounting periods (prevents ClosePeriod vs Posting races)
-            await LockPeriodsAsync(periods, ct);
+            using (NgbTrace.Start("accounting.period_locks"))
+            {
+                await LockPeriodsAsync(periods, ct);
+            }
             logger.LogDebug("Posting {Operation}: period locks acquired.", operation);
 
             // 5. Guard: closed periods are forbidden
@@ -187,17 +196,28 @@ public sealed class PostingEngine(
             await ResolveDimensionSetIdsAsync(context.Entries, ct);
 
             // 5.6 Guard: NegativeBalancePolicy (operational enforcement)
-            await EnsureNegativeBalancePolicyAsync(entriesByPeriod, ct);
+            using (NgbTrace.Start("accounting.balances.validate"))
+            {
+                await EnsureNegativeBalancePolicyAsync(entriesByPeriod, ct);
+            }
 
             // 6. Persist register
-            await entryWriter.WriteAsync(context.Entries, ct);
+            using (NgbTrace.Start("accounting.entries.persist"))
+            {
+                await entryWriter.WriteAsync(context.Entries, ct);
+            }
 
             // 7. Calculate & persist turnovers (monthly)
             var turnovers = _turnoverCalculator.Calculate(context.Entries).ToList();
-            await turnoverWriter.WriteAsync(turnovers, ct);
+            using (NgbTrace.Start("accounting.turnovers.persist"))
+            {
+                await turnoverWriter.WriteAsync(turnovers, ct);
+            }
 
             // 8. Mark state completed (still inside the transaction)
             await postingLog.MarkCompletedAsync(documentId, operation, _timeProvider.GetUtcNowDateTime(), ct);
+            if (TransactionEffects.Enabled)
+                TransactionEffects.Accounting(uow.Transaction, context.Entries.Count, turnovers.Count);
 
             if (manageTransaction)
                 await uow.CommitAsync(CancellationToken.None);

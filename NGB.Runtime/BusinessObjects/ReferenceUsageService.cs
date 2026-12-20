@@ -4,6 +4,7 @@ using NGB.Contracts.Common;
 using NGB.Core.Security;
 using NGB.Persistence.BusinessObjects;
 using NGB.Runtime.Security;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Paging;
 
@@ -23,6 +24,8 @@ internal sealed class ReferenceUsageService(
         string? cursor,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("where_used.get");
+
         if (limit is < ReferenceUsageLimits.MinPageSize or > ReferenceUsageLimits.MaxPageSize
             || search?.Length > InputTextLimits.MaxSearchLength
             || cursor?.Length > ReferenceUsageLimits.MaxCursorLength)

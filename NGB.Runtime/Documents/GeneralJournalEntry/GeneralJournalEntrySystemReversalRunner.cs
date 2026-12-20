@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NGB.Persistence.Documents.GeneralJournalEntry;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Runtime.Documents.GeneralJournalEntry;
@@ -40,6 +41,8 @@ public sealed class GeneralJournalEntrySystemReversalRunner : IGeneralJournalEnt
         string postedBy = "SYSTEM",
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.reversal.post_due_system_reversals");
+
         if (batchSize <= 0)
             throw new NgbArgumentOutOfRangeException(nameof(batchSize), batchSize, "Argument is out of range.");
 
@@ -132,6 +135,8 @@ internal sealed class GeneralJournalEntrySystemReversalBatchProcessor(IServiceSc
         string postedBy,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("journal.reversal.process");
+
         if (candidates.Count == 0)
             return [];
 

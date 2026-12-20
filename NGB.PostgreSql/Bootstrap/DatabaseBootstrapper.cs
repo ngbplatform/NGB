@@ -123,6 +123,7 @@ public static class DatabaseBootstrapper
         new PlatformUserAccessVersionsMigration(),
         new PlatformUserProvisioningOperationsMigration(),
         new PlatformDocumentActionsWorkCenterMigration(),
+        new PlatformOutboxTraceParentMigration(),
 
         // Accounting (dimension rules)
         new AccountingAccountDimensionRulesMigration(),

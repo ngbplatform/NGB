@@ -8,8 +8,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NGB.Application.Abstractions.Services;
+using NGB.Runtime.Observability;
 using NGB.Runtime.Security;
 using NGB.Runtime.WorkCenter;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.Api.WorkCenter;
 
@@ -87,6 +89,12 @@ public static class WorkCenterRealtimeExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<NgbWorkCenterHostingOptions>, NgbWorkCenterHostingOptionsValidator>());
 
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, WorkCenterOutboxHostedService>());
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(NgbMetricsEnabled)))
+        {
+            services.TryAddSingleton<WorkCenterOperationalMetrics>();
+            services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, WorkCenterMetricsHostedService>());
+        }
+
         return services;
     }
 

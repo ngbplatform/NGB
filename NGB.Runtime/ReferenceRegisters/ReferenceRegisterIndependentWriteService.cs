@@ -11,6 +11,7 @@ using NGB.ReferenceRegisters.Exceptions;
 using NGB.Runtime.AuditLog;
 using NGB.Runtime.Dimensions;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -138,6 +139,8 @@ public sealed class ReferenceRegisterIndependentWriteService(
         Guid commandId,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("reference_register.upsert_by_dimension_set_id");
+
         registerId.EnsureNonEmpty(nameof(registerId));
         commandId.EnsureNonEmpty(nameof(commandId));
         periodUtc?.EnsureUtc(nameof(periodUtc));
@@ -252,6 +255,9 @@ public sealed class ReferenceRegisterIndependentWriteService(
             timeProvider.GetUtcNowDateTime(),
             ct);
 
+        if (TransactionEffects.Enabled)
+            TransactionEffects.RegisterWrite(uow.Transaction, operational: false);
+
         logger.LogInformation(
             "Reference register independent upsert completed. registerId={RegisterId}, commandId={CommandId}",
             registerId,
@@ -267,6 +273,8 @@ public sealed class ReferenceRegisterIndependentWriteService(
         Guid commandId,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("reference_register.tombstone_by_dimension_set_id");
+
         registerId.EnsureNonEmpty(nameof(registerId));
         commandId.EnsureNonEmpty(nameof(commandId));
         asOfUtc.EnsureUtc(nameof(asOfUtc));
@@ -370,6 +378,9 @@ public sealed class ReferenceRegisterIndependentWriteService(
             ReferenceRegisterIndependentWriteOperation.Tombstone,
             timeProvider.GetUtcNowDateTime(),
             ct);
+
+        if (TransactionEffects.Enabled)
+            TransactionEffects.RegisterWrite(uow.Transaction, operational: false);
 
         logger.LogInformation(
             "Reference register independent tombstone completed. registerId={RegisterId}, commandId={CommandId}",

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
 using NGB.Application.Abstractions.Services;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.Api.Reporting;
 
@@ -9,6 +10,7 @@ internal sealed class ReportDownloadResult(IReportDownload download, string file
 {
     public async Task ExecuteResultAsync(ActionContext context)
     {
+        using var measurement = NgbTrace.Measure("report.download.response");
         await using (download)
         {
             var response = context.HttpContext.Response;
@@ -27,6 +29,7 @@ internal sealed class ReportDownloadResult(IReportDownload download, string file
             catch when (response.HasStarted)
             {
                 // A partial ZIP must never be completed with a JSON error or treated as a successful download.
+                measurement.Span?.SetStatus(System.Diagnostics.ActivityStatusCode.Error);
                 context.HttpContext.Abort();
                 throw;
             }

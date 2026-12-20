@@ -3,6 +3,7 @@ using NGB.Contracts.BusinessObjects;
 using NGB.Persistence.BusinessObjects;
 using NGB.Persistence.UnitOfWork;
 using NGB.PostgreSql.Internal;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.PostgreSql.Readers;
 
@@ -16,6 +17,8 @@ internal sealed class PostgresReferenceUsageReader(IUnitOfWork uow) : IReference
         int limit,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("where_used.database.read");
+
         var query = BuildQuery(targetId, sources, after, search, limit);
         if (query is null)
             return new([], null);

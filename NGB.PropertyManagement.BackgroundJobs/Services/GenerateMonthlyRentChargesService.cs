@@ -1,12 +1,12 @@
 using System.Text.Json;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
-using NGB.Contracts.Services;
 using NGB.PropertyManagement.BackgroundJobs.Catalog;
 using NGB.Runtime.Documents;
 using NGB.Runtime.UnitOfWork;
 using NGB.Persistence.UnitOfWork;
 using NGB.Tools;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.PropertyManagement.BackgroundJobs.Services;
@@ -15,7 +15,8 @@ internal sealed class GenerateMonthlyRentChargesService(
     IUnitOfWork uow,
     IPropertyManagementRentChargeGenerationReader reader,
     IRentChargeCandidateBatchExecutor candidateExecutor,
-    ILogger<GenerateMonthlyRentChargesService> logger)
+    ILogger<GenerateMonthlyRentChargesService> logger,
+    [FromKeyedServices("pm.rent")] NgbDiagnostics? diagnostics = null)
 {
     private const int LeasePageSize = 256;
     private const int MaxLeasePagesPerChunk = 4;
@@ -45,6 +46,31 @@ internal sealed class GenerateMonthlyRentChargesService(
         RentChargeGenerationCursor? cursor,
         CancellationToken ct)
     {
+        using var operation = diagnostics?.StartOperation("pm.rent.generate");
+        try
+        {
+            var result = await GenerateChunkAsync(asOfUtc, cursor, operation, ct);
+            operation?.Complete();
+            return result;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            operation?.Cancel();
+            throw;
+        }
+        catch (Exception error)
+        {
+            operation?.RecordException(error);
+            throw;
+        }
+    }
+
+    private async Task<GenerateMonthlyRentChargesResult> GenerateChunkAsync(
+        DateOnly asOfUtc,
+        RentChargeGenerationCursor? cursor,
+        NgbDiagnostics.Operation? operation,
+        CancellationToken ct)
+    {
         var leaseCount = 0;
         var candidateCount = 0;
         var created = 0;
@@ -64,6 +90,7 @@ internal sealed class GenerateMonthlyRentChargesService(
             var snapshot = await uow.ExecuteInUowTransactionAsync(
                 async innerCt =>
                 {
+                    using var read = operation?.StartStage("read");
                     var leases = await reader.ReadPostedLeasesForMonthlyRentChargeGenerationAsync(
                         asOfUtc,
                         afterStartOnUtc,
@@ -85,36 +112,58 @@ internal sealed class GenerateMonthlyRentChargesService(
 
             leaseCount += snapshot.Leases.Count;
             var existingKeys = snapshot.ExistingRentCharges.ToHashSet();
-            var candidates = snapshot.Leases
-                .SelectMany(lease => MonthlyRentChargePlanner.BuildCandidates(lease, asOfUtc))
-                .OrderBy(candidate => candidate.DueOnUtc)
-                .ThenBy(candidate => candidate.LeaseId)
-                .ThenBy(candidate => candidate.PeriodFromUtc)
-                .ToList();
-
-            if (cursor is { AfterCandidateDueOnUtc: { } afterCandidateDueOnUtc, AfterCandidateLeaseId: { } afterCandidateLeaseId, AfterCandidatePeriodFromUtc: { } afterCandidatePeriodFromUtc })
+            List<MonthlyRentChargeCandidate> candidates;
+            using (operation?.StartStage("plan"))
             {
-                candidates = candidates
-                    .Where(candidate => CompareCandidateKey(
-                        candidate,
-                        afterCandidateDueOnUtc,
-                        afterCandidateLeaseId,
-                        afterCandidatePeriodFromUtc) > 0)
+                candidates = snapshot.Leases
+                    .SelectMany(lease => MonthlyRentChargePlanner.BuildCandidates(lease, asOfUtc))
+                    .OrderBy(candidate => candidate.DueOnUtc)
+                    .ThenBy(candidate => candidate.LeaseId)
+                    .ThenBy(candidate => candidate.PeriodFromUtc)
                     .ToList();
+
+                if (cursor is { AfterCandidateDueOnUtc: { } afterCandidateDueOnUtc, AfterCandidateLeaseId: { } afterCandidateLeaseId, AfterCandidatePeriodFromUtc: { } afterCandidatePeriodFromUtc })
+                {
+                    candidates = candidates
+                        .Where(candidate => CompareCandidateKey(
+                            candidate,
+                            afterCandidateDueOnUtc,
+                            afterCandidateLeaseId,
+                            afterCandidatePeriodFromUtc) > 0)
+                        .ToList();
+                }
             }
 
             var candidatesToExecute = new List<MonthlyRentChargeCandidate>();
-            var scheduledKeys = new HashSet<PmRentChargePeriodKey>();
-            for (var candidateIndex = 0; candidateIndex < candidates.Count; candidateIndex++)
+            using (operation?.StartStage("deduplicate"))
             {
-                var candidate = candidates[candidateIndex];
-                ct.ThrowIfCancellationRequested();
-                candidateCount++;
-
-                var key = new PmRentChargePeriodKey(candidate.LeaseId, candidate.PeriodFromUtc, candidate.PeriodToUtc);
-                if (existingKeys.Contains(key) || !scheduledKeys.Add(key))
+                var scheduledKeys = new HashSet<PmRentChargePeriodKey>();
+                for (var candidateIndex = 0; candidateIndex < candidates.Count; candidateIndex++)
                 {
-                    skippedExisting++;
+                    var candidate = candidates[candidateIndex];
+                    ct.ThrowIfCancellationRequested();
+                    candidateCount++;
+
+                    var key = new PmRentChargePeriodKey(candidate.LeaseId, candidate.PeriodFromUtc, candidate.PeriodToUtc);
+                    if (existingKeys.Contains(key) || !scheduledKeys.Add(key))
+                    {
+                        skippedExisting++;
+                        if (candidateCount >= MaxCandidatesPerChunk && candidateIndex + 1 < candidates.Count)
+                        {
+                            continuation = new RentChargeGenerationCursor(
+                                afterStartOnUtc,
+                                afterLeaseId,
+                                candidate.DueOnUtc,
+                                candidate.LeaseId,
+                                candidate.PeriodFromUtc);
+                            break;
+                        }
+
+                        continue;
+                    }
+
+                    candidatesToExecute.Add(candidate);
+
                     if (candidateCount >= MaxCandidatesPerChunk && candidateIndex + 1 < candidates.Count)
                     {
                         continuation = new RentChargeGenerationCursor(
@@ -125,25 +174,13 @@ internal sealed class GenerateMonthlyRentChargesService(
                             candidate.PeriodFromUtc);
                         break;
                     }
-
-                    continue;
-                }
-
-                candidatesToExecute.Add(candidate);
-
-                if (candidateCount >= MaxCandidatesPerChunk && candidateIndex + 1 < candidates.Count)
-                {
-                    continuation = new RentChargeGenerationCursor(
-                        afterStartOnUtc,
-                        afterLeaseId,
-                        candidate.DueOnUtc,
-                        candidate.LeaseId,
-                        candidate.PeriodFromUtc);
-                    break;
                 }
             }
 
-            var executionResults = await candidateExecutor.ExecuteAsync(candidatesToExecute, ct);
+            IReadOnlyList<RentChargeCandidateExecutionResult> executionResults;
+            using (operation?.StartStage("execute"))
+                executionResults = await candidateExecutor.ExecuteAsync(candidatesToExecute, ct);
+
             foreach (var execution in executionResults)
             {
                 if (execution.Created)
@@ -203,6 +240,13 @@ internal sealed class GenerateMonthlyRentChargesService(
             CleanedUpDraftCount: cleanedUpDrafts,
             FailedCount: failed,
             Continuation: continuation);
+
+        diagnostics?.IncrementCounter("pm.rent.lease_reads", result.LeaseCount);
+        diagnostics?.IncrementCounter("pm.rent.candidates", result.CandidateCount);
+        diagnostics?.IncrementCounter("pm.rent.created", result.CreatedCount);
+        diagnostics?.IncrementCounter("pm.rent.skipped", result.SkippedExistingCount);
+        diagnostics?.IncrementCounter("pm.rent.cleaned_up", result.CleanedUpDraftCount);
+        diagnostics?.IncrementCounter("pm.rent.failed", result.FailedCount);
 
         logger.LogInformation(
             "PM background job '{JobId}' completed. AsOfUtc={AsOfUtc:yyyy-MM-dd} LeaseCount={LeaseCount} CandidateCount={CandidateCount} CreatedCount={CreatedCount} SkippedExistingCount={SkippedExistingCount} CleanedUpDraftCount={CleanedUpDraftCount} FailedCount={FailedCount}.",

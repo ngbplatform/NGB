@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NGB.Contracts.Common;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.AiAssistant;
 
@@ -17,6 +19,9 @@ public sealed class AiAssistantRunner(
     TimeProvider? clock = null,
     ILogger<AiAssistantRunner>? logger = null)
 {
+    private static readonly Meter Meter = new("NGB.AiAssistant.Model", NgbTrace.Version);
+    private static readonly Counter<long> Tokens = Meter.CreateCounter<long>("ngb.ai_assistant.tokens", "{token}");
+
     private const int MaximumResponseUpdates = 32_768;
 
     private const string Instructions = """
@@ -411,29 +416,38 @@ public sealed class AiAssistantRunner(
             var responseBytes = 0;
             var responseCharacters = 0;
 
-            await foreach (var update in client.GetStreamingResponseAsync(roundMessages, roundOptions, ct))
+            using (NgbTrace.Measure("ai.model.round"))
             {
-                responseBytes += update.Contents.Sum(content => content switch
+                await foreach (var update in client.GetStreamingResponseAsync(roundMessages, roundOptions, ct))
                 {
-                    TextContent text => Encoding.UTF8.GetByteCount(text.Text),
-                    TextReasoningContent reasoning => Encoding.UTF8.GetByteCount(reasoning.Text ?? ""),
-                    _ => JsonSerializer.SerializeToUtf8Bytes(content, Json).Length
-                });
+                    responseBytes += update.Contents.Sum(content => content switch
+                    {
+                        TextContent text => Encoding.UTF8.GetByteCount(text.Text),
+                        TextReasoningContent reasoning => Encoding.UTF8.GetByteCount(reasoning.Text ?? ""),
+                        _ => JsonSerializer.SerializeToUtf8Bytes(content, Json).Length
+                    });
 
-                if (responseBytes > limits.MaxContextBytes || updates.Count >= MaximumResponseUpdates)
-                    throw new AiAssistantException("response_limit", "The model response exceeded the configured limit.");
+                    if (responseBytes > limits.MaxContextBytes || updates.Count >= MaximumResponseUpdates)
+                        throw new AiAssistantException("response_limit", "The model response exceeded the configured limit.");
 
-                updates.Add(update);
-                foreach (var text in update.Contents.OfType<TextContent>())
-                {
-                    responseCharacters += text.Text.Length;
+                    updates.Add(update);
+                    foreach (var text in update.Contents.OfType<TextContent>())
+                    {
+                        responseCharacters += text.Text.Length;
 
-                    if (responseCharacters > limits.MaxOutputCharacters)
-                        throw new AiAssistantException("response_limit", "The answer exceeded the configured limit. Narrow the question.");
+                        if (responseCharacters > limits.MaxOutputCharacters)
+                            throw new AiAssistantException("response_limit", "The answer exceeded the configured limit. Narrow the question.");
+                    }
                 }
             }
 
             var response = updates.ToChatResponse();
+            if (response.Usage?.InputTokenCount is { } inputTokens)
+                Tokens.Add(inputTokens, new KeyValuePair<string, object?>("direction", "input"));
+
+            if (response.Usage?.OutputTokenCount is { } outputTokens)
+                Tokens.Add(outputTokens, new KeyValuePair<string, object?>("direction", "output"));
+
             logger?.LogInformation(
                 "Assistant round {Round} completed in {ElapsedMs} ms: {InputTokens} input tokens, {OutputTokens} output tokens, finish {FinishReason}.",
                 rounds,
@@ -627,6 +641,7 @@ public sealed class AiAssistantRunner(
                 {
                     calls++;
                     var started = Stopwatch.GetTimestamp();
+                    using var measurement = NgbTrace.Measure("ai.tool.call");
                     result = await tool.InvokeAsync(arguments, ct);
                     var bytes = JsonSerializer.SerializeToUtf8Bytes(result, Json);
 

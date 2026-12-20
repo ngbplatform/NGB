@@ -20,6 +20,7 @@ using NGB.Runtime.Validation;
 using NGB.Runtime.UnitOfWork;
 using NGB.Runtime.Common;
 using NGB.Tools;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -70,6 +71,8 @@ public sealed class CatalogService(
         PageRequestDto request,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.get_page");
+
         request = NormalizePageRequest(request);
         var model = GetModel(catalogType);
         var (softDeleteMode, scalarFilters) = ExtractSoftDeleteFilter(request.Filters);
@@ -134,6 +137,8 @@ public sealed class CatalogService(
 
     public async Task<CatalogItemDto> GetByIdAsync(string catalogType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.get_by_id");
+
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
 
@@ -152,6 +157,8 @@ public sealed class CatalogService(
         IReadOnlyList<Guid> ids,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.get_head_items_by_ids");
+
         if (ids is null)
             throw new NgbArgumentRequiredException(nameof(ids));
 
@@ -183,6 +190,8 @@ public sealed class CatalogService(
         bool activeOnly,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.lookup_across_types");
+
         if (catalogTypes is null)
             throw new NgbArgumentRequiredException(nameof(catalogTypes));
 
@@ -222,6 +231,8 @@ public sealed class CatalogService(
 
     public async Task<CatalogItemDto> CreateAsync(string catalogType, RecordPayload payload, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.create");
+
         var model = GetModel(catalogType);
         var (partTablesToWrite, partRowsByTable) = ParseAndValidateParts(model, payload);
 
@@ -287,6 +298,8 @@ public sealed class CatalogService(
         RecordPayload payload,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.update");
+
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
         var (partTablesToWrite, partRowsByTable) = ParseAndValidateParts(model, payload);
@@ -419,6 +432,8 @@ public sealed class CatalogService(
 
     public async Task MarkForDeletionAsync(string catalogType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.mark_for_deletion");
+
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
 
@@ -438,6 +453,8 @@ public sealed class CatalogService(
 
     public async Task UnmarkForDeletionAsync(string catalogType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.unmark_for_deletion");
+
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
 
@@ -461,6 +478,8 @@ public sealed class CatalogService(
         int limit,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.lookup");
+
         var model = GetModel(catalogType);
         query = InputTextLimits.NormalizeSearch(query, nameof(query));
 
@@ -477,6 +496,8 @@ public sealed class CatalogService(
         IReadOnlyList<Guid> ids,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("catalog.get_by_ids");
+
         var model = GetModel(catalogType);
 
         if (ids is null)

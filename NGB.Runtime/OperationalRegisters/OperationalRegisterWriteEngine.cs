@@ -10,6 +10,7 @@ using NGB.Persistence.OperationalRegisters;
 using NGB.Persistence.UnitOfWork;
 using NGB.Runtime.UnitOfWork;
 using NGB.Runtime.Locks;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -60,6 +61,8 @@ public sealed class OperationalRegisterWriteEngine(
             manageTransaction,
             async innerCt =>
             {
+                using var measurement = NgbTrace.Measure("operational_register.write");
+
                 // Fail fast with a clear message (otherwise FK violations come from the DB).
                 if (await registers.GetByIdAsync(registerId, innerCt) is null)
                     throw new OperationalRegisterNotFoundException(registerId);
@@ -97,7 +100,10 @@ public sealed class OperationalRegisterWriteEngine(
                     throw new OperationalRegisterWriteAlreadyInProgressException(registerId, documentId, operation.ToString());
 
                 // Execute user-supplied write action (must write movements/projections inside this transaction).
-                await writeAction(innerCt);
+                using (NgbTrace.Start("operational_register.handler"))
+                {
+                    await writeAction(innerCt);
+                }
 
                 // Any successful write makes projections for affected months dirty.
                 // For cumulative balances, any change also invalidates all tracked future periods of the same register.
@@ -120,6 +126,9 @@ public sealed class OperationalRegisterWriteEngine(
                     documentId,
                     operation,
                     periodsToInvalidate.Count);
+
+                if (TransactionEffects.Enabled)
+                    TransactionEffects.RegisterWrite(uow.Transaction, operational: true);
 
                 return OperationalRegisterWriteResult.Executed;
             },

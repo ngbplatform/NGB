@@ -21,6 +21,7 @@ using NGB.Runtime.Documents.GeneralJournalEntry.Exceptions;
 using NGB.Runtime.UnitOfWork;
 using NGB.Runtime.Posting;
 using NGB.Runtime.Dimensions;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Extensions;
 using NGB.Tools.Exceptions;
 
@@ -47,6 +48,8 @@ public sealed class GeneralJournalEntryDocumentService(
 {
     public async Task<GeneralJournalEntryDraftSnapshot> GetDraftAsync(Guid documentId, CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.get_draft");
+
         const string op = "GeneralJournalEntry.GetDraft";
 
         var doc = await documents.GetAsync(documentId, ct)
@@ -95,6 +98,8 @@ public sealed class GeneralJournalEntryDocumentService(
         Guid? createdFromDocumentId = null,
         IReadOnlyList<Guid>? basedOnDocumentIds = null)
     {
+        using var measurement = NgbTrace.Measure("journal.create_draft");
+
         dateUtc.EnsureUtc(nameof(dateUtc));
         if (string.IsNullOrWhiteSpace(initiatedBy))
             throw new NgbArgumentRequiredException(nameof(initiatedBy));
@@ -142,6 +147,8 @@ public sealed class GeneralJournalEntryDocumentService(
         Guid? createdFromDocumentId = null,
         IReadOnlyList<Guid>? basedOnDocumentIds = null)
     {
+        using var measurement = NgbTrace.Measure("journal.create_and_post_approved");
+
         dateUtc.EnsureUtc(nameof(dateUtc));
         
         if (string.IsNullOrWhiteSpace(initiatedBy))
@@ -333,6 +340,8 @@ public sealed class GeneralJournalEntryDocumentService(
         string updatedBy,
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.update_draft_header");
+
         if (string.IsNullOrWhiteSpace(updatedBy))
             throw new NgbArgumentRequiredException(nameof(updatedBy));
 
@@ -395,6 +404,8 @@ public sealed class GeneralJournalEntryDocumentService(
         string updatedBy,
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.replace_draft_lines");
+
         if (string.IsNullOrWhiteSpace(updatedBy))
             throw new NgbArgumentRequiredException(nameof(updatedBy));
 
@@ -450,6 +461,8 @@ public sealed class GeneralJournalEntryDocumentService(
 
     public async Task SubmitAsync(Guid documentId, string submittedBy, CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.submit");
+
         if (string.IsNullOrWhiteSpace(submittedBy))
             throw new NgbArgumentRequiredException(nameof(submittedBy));
 
@@ -513,6 +526,8 @@ public sealed class GeneralJournalEntryDocumentService(
 
     public async Task ApproveAsync(Guid documentId, string approvedBy, CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.approve");
+
         if (string.IsNullOrWhiteSpace(approvedBy))
             throw new NgbArgumentRequiredException(nameof(approvedBy));
 
@@ -576,6 +591,8 @@ public sealed class GeneralJournalEntryDocumentService(
         string rejectReason,
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.reject");
+
         if (string.IsNullOrWhiteSpace(rejectedBy))
             throw new NgbArgumentRequiredException(nameof(rejectedBy));
 
@@ -629,6 +646,8 @@ public sealed class GeneralJournalEntryDocumentService(
 
     public async Task PostApprovedAsync(Guid documentId, string postedBy, CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.post_approved");
+
         if (string.IsNullOrWhiteSpace(postedBy))
             throw new NgbArgumentRequiredException(nameof(postedBy));
 
@@ -789,6 +808,8 @@ public sealed class GeneralJournalEntryDocumentService(
         bool postImmediately = true,
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("journal.reverse_posted");
+
         reversalDateUtc.EnsureUtc(nameof(reversalDateUtc));
         if (string.IsNullOrWhiteSpace(initiatedBy))
             throw new NgbArgumentRequiredException(nameof(initiatedBy));
@@ -1062,6 +1083,8 @@ public sealed class GeneralJournalEntryDocumentService(
         IReadOnlyCollection<Guid> dimensionSetIds,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("journal.load_dimension_bags");
+
         if (dimensionSetIds.Count == 0)
             return new Dictionary<Guid, DimensionBag>();
 

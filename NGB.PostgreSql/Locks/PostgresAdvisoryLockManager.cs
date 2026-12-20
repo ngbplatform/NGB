@@ -6,6 +6,7 @@ using NGB.Persistence.Locks;
 using NGB.Persistence.UnitOfWork;
 using NGB.PostgreSql.DependencyInjection;
 using NGB.PostgreSql.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -78,6 +79,8 @@ public sealed class PostgresAdvisoryLockManager(
 
     private async Task LockTwoIntAsync(int key1, int key2, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("lock.lock_two_int");
+
         // NOTE:
         // We intentionally do a bounded wait via pg_try_advisory_xact_lock to avoid
         // "infinite" hangs under contention (e.g., a stuck transaction holding locks).

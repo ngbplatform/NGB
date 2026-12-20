@@ -123,3 +123,7 @@ Document workbooks live in `NGB.Trade/Documents/OutputTemplates` and report work
 The four document line tables use a visible grid and right-aligned numeric columns. Their unshaded total row places bold **Total:** in the penultimate column and the bold amount or quantity in the last column, both right-aligned. All five document layouts place **Notes** in the footer with space above it.
 
 Property Management, Agency Billing, CRM and external applications can use the same registry. Only Trade ships these eight examples.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

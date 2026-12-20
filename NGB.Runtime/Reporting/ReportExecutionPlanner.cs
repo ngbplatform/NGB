@@ -1,5 +1,6 @@
 using NGB.Contracts.Reporting;
 using NGB.Runtime.Reporting.Planning;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Normalization;
 
@@ -9,6 +10,8 @@ public sealed class ReportExecutionPlanner
 {
     public ReportQueryPlan BuildPlan(ReportExecutionContext context)
     {
+        using var activity = NgbTrace.Start("report.plan");
+
         if (context is null)
             throw new NgbArgumentRequiredException(nameof(context));
 

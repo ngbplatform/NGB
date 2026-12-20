@@ -1,8 +1,11 @@
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Reporting;
 using NGB.Persistence.Reporting;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Runtime.Reporting;
@@ -16,11 +19,17 @@ public sealed class ReportQueryService(
     ReportCursorProtector cursors)
     : IReportEngine
 {
+    private static readonly Meter Meter = new("NGB.Reporting", NgbTrace.Version);
+    private static readonly Histogram<double> ExecutionDuration =
+        Meter.CreateHistogram<double>("ngb.report.execution.duration", "s");
+
     public async Task<ReportExecutionResponseDto> ExecuteAsync(
         string reportCode,
         ReportExecutionRequestDto request,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("report.execute");
+
         ArgumentNullException.ThrowIfNull(request);
 
         var definition = await definitions.GetDefinitionAsync(reportCode, ct);
@@ -34,8 +43,10 @@ public sealed class ReportQueryService(
 
         try
         {
-            var result = await engine.ExecuteAsync(
+            var result = await ExecutePageAsync(
                 reportCode,
+                definition.ReportCode,
+                "main",
                 resolved with
                 {
                     VariantCode = null,
@@ -55,8 +66,11 @@ public sealed class ReportQueryService(
                 && result.Diagnostics!.GetValueOrDefault("totals") != "current"
                 && result.Sheet.Rows.Any(IsGrandTotal))
             {
-                var totals = await engine.ExecuteAsync(
+                using var totalsActivity = NgbTrace.Start("report.totals");
+                var totals = await ExecutePageAsync(
                     reportCode,
+                    definition.ReportCode,
+                    "totals",
                     resolved with
                     {
                         VariantCode = null,
@@ -105,6 +119,45 @@ public sealed class ReportQueryService(
         finally
         {
             await session.EndAsync(CancellationToken.None);
+        }
+    }
+
+    private async Task<ReportExecutionResponseDto> ExecutePageAsync(
+        string reportCode,
+        string registeredCode,
+        string purpose,
+        ReportExecutionRequestDto request,
+        CancellationToken ct)
+    {
+        var started = ExecutionDuration.Enabled ? Stopwatch.GetTimestamp() : 0;
+        var outcome = "error";
+
+        try
+        {
+            var result = await engine.ExecuteAsync(reportCode, request, ct);
+            outcome = "success";
+            return result;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            outcome = "cancelled";
+            throw;
+        }
+        catch (TimeoutException)
+        {
+            outcome = "timeout";
+            throw;
+        }
+        finally
+        {
+            if (started != 0)
+            {
+                ExecutionDuration.Record(
+                    Stopwatch.GetElapsedTime(started).TotalSeconds,
+                    new KeyValuePair<string, object?>("report.code", registeredCode),
+                    new KeyValuePair<string, object?>("purpose", purpose),
+                    new KeyValuePair<string, object?>("outcome", outcome));
+            }
         }
     }
 

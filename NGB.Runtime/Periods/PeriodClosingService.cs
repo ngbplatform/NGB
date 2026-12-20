@@ -24,6 +24,7 @@ using NGB.Runtime.AuditLog;
 using NGB.Runtime.Diagnostics;
 using NGB.Runtime.Posting;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Extensions;
 using NGB.Tools.Exceptions;
 
@@ -61,6 +62,8 @@ public sealed class PeriodClosingService(
 
     public async Task CloseMonthAsync(DateOnly period, string closedBy, CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("period.close_month");
+
         if (string.IsNullOrWhiteSpace(closedBy))
             throw new NgbArgumentRequiredException(nameof(closedBy));
 
@@ -159,6 +162,8 @@ public sealed class PeriodClosingService(
 
     public async Task ReopenMonthAsync(DateOnly period, string reopenedBy, string reason, CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("period.reopen_month");
+
         if (string.IsNullOrWhiteSpace(reopenedBy))
             throw new NgbArgumentRequiredException(nameof(reopenedBy));
 
@@ -238,6 +243,8 @@ public sealed class PeriodClosingService(
         string reason,
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("period.reopen_fiscal_year");
+
         if (string.IsNullOrWhiteSpace(reopenedBy))
             throw new NgbArgumentRequiredException(nameof(reopenedBy));
 
@@ -371,6 +378,8 @@ public sealed class PeriodClosingService(
         string closedBy,
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("period.close_fiscal_year");
+
         if (retainedEarningsAccountId == Guid.Empty)
             throw new NgbArgumentOutOfRangeException(nameof(retainedEarningsAccountId), retainedEarningsAccountId, "Argument is out of range.");
 

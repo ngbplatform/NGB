@@ -2,6 +2,7 @@ using System.Data.Common;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using NGB.Persistence.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.PostgreSql.UnitOfWork;
@@ -77,6 +78,8 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
 
     public async Task BeginTransactionAsync(CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("transaction.begin_transaction");
+
         _logger.LogDebug("DB transaction BEGIN.");
 
         if (Transaction is not null)
@@ -90,6 +93,8 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
 
     public async Task CommitAsync(CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("transaction.commit");
+
         // Transaction finalization MUST NOT depend on the caller's CancellationToken.
         // If ct is already canceled, Commit/Rollback still must complete to avoid poisoning the process
         // with an open transaction and held advisory locks.
@@ -106,6 +111,7 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
         }
         finally
         {
+            TransactionEffects.Finish(transaction, committed: _committedOrRolledBack);
             Transaction = null;
             TransactionIdentity = null;
             await transaction.DisposeAsync();
@@ -114,6 +120,8 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
 
     public async Task RollbackAsync(CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("transaction.rollback");
+
         // Transaction finalization MUST NOT depend on the caller's CancellationToken.
         _logger.LogDebug("DB transaction ROLLBACK.");
 
@@ -128,6 +136,7 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
         }
         finally
         {
+            TransactionEffects.Finish(transaction, committed: false);
             Transaction = null;
             TransactionIdentity = null;
             await transaction.DisposeAsync();

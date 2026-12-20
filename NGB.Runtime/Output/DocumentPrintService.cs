@@ -4,6 +4,7 @@ using NGB.Contracts.Output;
 using NGB.Core.Security;
 using NGB.Definitions;
 using NGB.Runtime.Security;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Runtime.Output;
@@ -18,6 +19,8 @@ internal sealed class DocumentPrintService(
 
     public async Task<DocumentPrintPreview> PrepareAsync(string documentType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("print.prepare");
+
         await access.RequireAsync(NgbResourceKinds.Document, documentType, NgbPermissionActions.View, ct);
         await access.RequireAsync(NgbResourceKinds.Document, documentType, NgbPermissionActions.Print, ct);
 

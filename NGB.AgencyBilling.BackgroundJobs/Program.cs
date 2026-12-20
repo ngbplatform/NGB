@@ -4,6 +4,7 @@ using NGB.AgencyBilling.Runtime.DependencyInjection;
 using NGB.BackgroundJobs.Hosting;
 using NGB.BackgroundJobs.PostgreSql;
 using NGB.BackgroundJobs.PostgreSql.DependencyInjection;
+using NGB.OpenTelemetry;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.Bootstrap;
 using NGB.PostgreSql.DependencyInjection;
@@ -11,6 +12,7 @@ using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment);
 
 var bootstrap = builder.AddNgbBackgroundJobs(PostgresHangfireJobStorageFactory.Create, options =>
 {

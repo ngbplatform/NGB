@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Hangfire;
 using Hangfire.Storage;
 using Microsoft.Extensions.DependencyInjection;
@@ -5,7 +6,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NGB.BackgroundJobs.Contracts;
 using NGB.BackgroundJobs.DependencyInjection;
+using NGB.BackgroundJobs.Observability;
 using NGB.Persistence.BackgroundJobs;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -35,7 +38,13 @@ public sealed class PlatformHangfireJobRunner(
     [AutomaticRetry(Attempts = 0)]
     public async Task RunAsync(string jobId, IJobCancellationToken cancellationToken)
     {
+        using var root = Activity.Current?.OperationName == "job.execute"
+            ? null
+            : NgbTrace.StartConsumer("job.execute", null);
+
         var runId = Guid.CreateVersion7().ToString("N");
+        var started = Stopwatch.GetTimestamp();
+        JobTelemetry.AttachRun(Activity.Current, runId);
 
         using var scopeForContext = logger.BeginScope(new Dictionary<string, object>
         {
@@ -56,10 +65,12 @@ public sealed class PlatformHangfireJobRunner(
             if (timeoutSeconds <= 0)
                 timeoutSeconds = 1;
 
+            using var measurement = NgbTrace.Measure("job.lock");
             jobLock = connection.AcquireDistributedLock(lockResource, TimeSpan.FromSeconds(timeoutSeconds));
         }
         catch (DistributedLockTimeoutException ex)
         {
+            JobTelemetry.Record("SkippedOverlap", started);
             await NotifyOverlapAsync(jobId, runId, lockResource, ex, "hangfire.distributed_lock.timeout");
             return;
         }
@@ -81,6 +92,7 @@ public sealed class PlatformHangfireJobRunner(
 
             if (executionLocks is not null && executionLock is null)
             {
+                JobTelemetry.Record("SkippedOverlap", started);
                 await NotifyOverlapAsync(
                     jobId, 
                     runId,
@@ -99,6 +111,7 @@ public sealed class PlatformHangfireJobRunner(
             {
                 logger.LogWarning("NGB.BackgroundJobs: no job implementation registered for JobId={JobId}.", jobId);
 
+                JobTelemetry.Record("SkippedNoImplementation", started);
                 metrics.Increment("skipped_no_implementation");
                 var counters = metrics.Snapshot();
                 logger.LogWarning(
@@ -141,7 +154,10 @@ public sealed class PlatformHangfireJobRunner(
             {
                 executionToken.ThrowIfCancellationRequested();
 
-                await job.RunAsync(executionToken);
+                using (NgbTrace.Start("job.handler"))
+                {
+                    await job.RunAsync(executionToken);
+                }
 
                 executionToken.ThrowIfCancellationRequested();
                 finishedUtc = _timeProvider.GetUtcNowDateTime();
@@ -186,6 +202,7 @@ public sealed class PlatformHangfireJobRunner(
             }
             finally
             {
+                JobTelemetry.Record(outcome, started);
                 var durationMs = (finishedUtc - startedUtc).TotalMilliseconds;
                 if (durationMs < 0)
                     durationMs = 0;

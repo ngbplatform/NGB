@@ -5,6 +5,7 @@ using NGB.Persistence.Reporting;
 using NGB.Definitions;
 using NGB.Runtime.Output;
 using NGB.Runtime.Reporting.Streaming;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Runtime.Reporting;
@@ -45,6 +46,8 @@ public sealed class ReportDownloadService(
         ReportExportRequestDto request,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("report.download.prepare");
+
         ArgumentNullException.ThrowIfNull(request);
 
         var definition = await definitions.GetDefinitionAsync(reportCode, ct);
@@ -151,6 +154,9 @@ public sealed class ReportDownloadService(
                 throw new InvalidOperationException("An export can only be written once.");
 
             _written = true;
+
+            using var measurement = NgbTrace.Measure("report.download.write");
+            measurement.Span?.SetTag("template.kind", output is null ? "standard" : "custom");
 
             await using var registration = ct.Register(lifetime.Cancel);
             if (output is null)

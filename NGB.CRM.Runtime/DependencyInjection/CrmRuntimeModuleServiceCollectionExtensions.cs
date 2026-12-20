@@ -18,6 +18,7 @@ using NGB.Definitions.Documents.Posting;
 using NGB.Definitions.Documents.Validation;
 using NGB.Runtime.Documents.Derivations;
 using NGB.Runtime.Security;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.CRM.Runtime.DependencyInjection;
 
@@ -51,6 +52,15 @@ public static class CrmRuntimeModuleServiceCollectionExtensions
         services.TryAddScoped<CrmLeadConversionDerivationHandler>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDocumentDerivationHandler, CrmLeadConversionDerivationHandler>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDefinitionsContributor, CrmDocumentDerivationDefinitionsContributor>());
+        services.TryAddKeyedSingleton("crm.lead", (_, _) => new NgbDiagnostics(
+            ["crm.qualification.request", "crm.qualification.cancel", "crm.qualification.complete"],
+            ["read", "schedule"],
+            new Dictionary<string, string>
+            {
+                ["crm.qualification.activated"] = "{task}",
+                ["crm.qualification.duplicate"] = "{task}",
+                ["crm.qualification.cancelled"] = "{task}"
+            }));
         services.TryAddScoped<CrmWorkCenterPolicy>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDocumentActionCompletedWorkCenterPolicy, CrmWorkCenterPolicy>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWorkCenterPreferenceDefinitionSource, CrmWorkCenterPreferenceDefinitionSource>());

@@ -16,6 +16,7 @@ using NGB.ReferenceRegisters;
 using NGB.ReferenceRegisters.Contracts;
 using NGB.ReferenceRegisters.Exceptions;
 using NGB.Runtime.Documents.Workflow;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Runtime.AuditLog;
 using NGB.Runtime.Posting;
@@ -106,6 +107,8 @@ internal sealed class DocumentPostingService(
         bool manageTransaction,
         CancellationToken ct = default)
     {
+        using var measurement = NgbTrace.Measure("document.post_many");
+
         if (documentIds is null)
             throw new NgbArgumentRequiredException(nameof(documentIds));
 
@@ -158,6 +161,8 @@ internal sealed class DocumentPostingService(
         bool manageTransaction,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.post");
+
         try
         {
             var didWork = false;
@@ -305,6 +310,8 @@ internal sealed class DocumentPostingService(
 
     private async Task UnpostInternalAsync(Guid documentId, bool manageTransaction, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.unpost");
+
         var didWork = false;
         try
         {
@@ -472,6 +479,8 @@ internal sealed class DocumentPostingService(
         bool manageTransaction,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.repost");
+
         var didWork = false;
         try
         {
@@ -922,9 +931,13 @@ internal sealed class DocumentPostingService(
         await uow.ExecuteInUowTransactionAsync(manageTransaction, async innerCt =>
         {
             var builder = new ReferenceRegisterRecordsBuilder(doc.Id);
-            await rrAction(builder, ReferenceRegisterWriteOperation.Post, innerCt);
+            using (NgbTrace.Start("reference_register.handler"))
+            {
+                await rrAction(builder, ReferenceRegisterWriteOperation.Post, innerCt);
+            }
 
             var registerIds = builder.RecordsByRegister.Keys.OrderBy(static id => id).ToArray();
+            using var measurement = registerIds.Length == 0 ? default : NgbTrace.Measure("reference_register.write");
             var startedAtUtc = timeProvider.GetUtcNowDateTime();
             await BeginReferenceRegisterWritesAsync(
                 registerIds,
@@ -968,6 +981,8 @@ internal sealed class DocumentPostingService(
             if (registerIds.Count == 0)
                 return;
 
+            using var measurement = NgbTrace.Measure("reference_register.write");
+
             // For registers in Independent mode, the platform MUST NOT auto-delete ("storno") keys on Unpost.
             // Instead, we allow the per-document posting handler to emit append-only compensation records
             // (including tombstones) for Unpost, if the business workflow requires it.
@@ -978,7 +993,10 @@ internal sealed class DocumentPostingService(
             if (rrAction is not null)
             {
                 var builder = new ReferenceRegisterRecordsBuilder(doc.Id);
-                await rrAction(builder, ReferenceRegisterWriteOperation.Unpost, innerCt);
+                using (NgbTrace.Start("reference_register.handler"))
+                {
+                    await rrAction(builder, ReferenceRegisterWriteOperation.Unpost, innerCt);
+                }
                 unpostRecordsByRegister = builder.RecordsByRegister;
             }
 
@@ -1048,7 +1066,10 @@ internal sealed class DocumentPostingService(
             if (rrAction is not null)
             {
                 var builder = new ReferenceRegisterRecordsBuilder(doc.Id);
-                await rrAction(builder, ReferenceRegisterWriteOperation.Repost, innerCt);
+                using (NgbTrace.Start("reference_register.handler"))
+                {
+                    await rrAction(builder, ReferenceRegisterWriteOperation.Repost, innerCt);
+                }
                 newRecordsByRegister = builder.RecordsByRegister;
             }
 
@@ -1059,6 +1080,7 @@ internal sealed class DocumentPostingService(
             if (registerIds.Count == 0)
                 return;
 
+            using var measurement = NgbTrace.Measure("reference_register.write");
             IReadOnlyList<ReferenceRegisterRecordWrite> empty = [];
             var startedAtUtc = timeProvider.GetUtcNowDateTime();
 
@@ -1317,18 +1339,22 @@ internal sealed class DocumentPostingService(
         if (refregWriteStateRepository is IReferenceRegisterWriteStateBatchRepository batch)
         {
             await batch.MarkCompletedManyAsync(registerIds, documentId, operation, completedAtUtc, ct);
-            return;
+        }
+        else
+        {
+            foreach (var registerId in registerIds)
+            {
+                await refregWriteStateRepository.MarkCompletedAsync(
+                    registerId,
+                    documentId,
+                    operation,
+                    completedAtUtc,
+                    ct);
+            }
         }
 
-        foreach (var registerId in registerIds)
-        {
-            await refregWriteStateRepository.MarkCompletedAsync(
-                registerId,
-                documentId,
-                operation,
-                completedAtUtc,
-                ct);
-        }
+        if (TransactionEffects.Enabled)
+            TransactionEffects.RegisterWrite(uow.Transaction, operational: false, count: registerIds.Count);
     }
 
     internal static void EnsureOperationalRegisterExecuted(

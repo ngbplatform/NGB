@@ -29,6 +29,7 @@ using NGB.Runtime.AuditLog;
 using NGB.Runtime.UnitOfWork;
 using NGB.Runtime.Common;
 using NGB.Tools;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 using DocumentStatus = NGB.Contracts.Metadata.DocumentStatus;
@@ -84,6 +85,8 @@ public sealed class DocumentService(
         PageRequestDto request,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.get_page");
+
         request = NormalizePageRequest(request);
         var model = GetModel(documentType);
         var (softDeleteMode, scalarFilters) = ExtractSoftDeleteFilter(request.Filters);
@@ -149,6 +152,8 @@ public sealed class DocumentService(
 
     public async Task<DocumentDto> GetByIdAsync(string documentType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.get_by_id");
+
         var model = GetModel(documentType);
         id.EnsureRequired(nameof(id));
 
@@ -169,6 +174,8 @@ public sealed class DocumentService(
         bool activeOnly,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.lookup_across_types");
+
         if (docTypes is null)
             throw new NgbArgumentRequiredException(nameof(docTypes));
 
@@ -194,6 +201,8 @@ public sealed class DocumentService(
         IReadOnlyList<Guid> ids,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.get_by_ids_across_types");
+
         if (docTypes is null)
             throw new NgbArgumentRequiredException(nameof(docTypes));
 
@@ -277,6 +286,8 @@ public sealed class DocumentService(
 
     public async Task<DocumentDto> CreateDraftAsync(string documentType, RecordPayload payload, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.create_draft");
+
         var model = GetModel(documentType);
         var (partTablesToWrite, partRowsByTable, partRowsByPartCode) = ParseAndValidateParts(model, payload);
 
@@ -325,6 +336,8 @@ public sealed class DocumentService(
         RecordPayload payload,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.update_draft");
+
         var model = GetModel(documentType);
         id.EnsureRequired(nameof(id));
 
@@ -438,6 +451,8 @@ public sealed class DocumentService(
 
     public async Task DeleteDraftAsync(string documentType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.delete_draft");
+
         var model = GetModel(documentType);
         id.EnsureRequired(nameof(id));
 
@@ -491,6 +506,8 @@ public sealed class DocumentService(
 
     public async Task<DocumentDto> MarkForDeletionAsync(string documentType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.mark_for_deletion");
+
         await EnsureLifecycleTargetAsync(documentType, id, ct);
         await posting.MarkForDeletionAsync(id, ct);
         return await GetByIdAsync(documentType, id, ct);
@@ -498,6 +515,8 @@ public sealed class DocumentService(
 
     public async Task<DocumentDto> UnmarkForDeletionAsync(string documentType, Guid id, CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.unmark_for_deletion");
+
         await EnsureLifecycleTargetAsync(documentType, id, ct);
         await posting.UnmarkForDeletionAsync(id, ct);
         return await GetByIdAsync(documentType, id, ct);
@@ -560,6 +579,8 @@ public sealed class DocumentService(
         int maxNodes,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("document.get_relationship_graph");
+
         // Document Flow UI must render from a single API request.
         // Backend must also avoid N+1 typed-head fetches, so we batch non-root head rows in one multi-type read.
         var rootModel = GetModel(documentType);

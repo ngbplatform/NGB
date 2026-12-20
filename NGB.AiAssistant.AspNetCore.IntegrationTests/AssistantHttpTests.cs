@@ -200,6 +200,44 @@ public sealed partial class AssistantHttpTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public async Task ModelAndAuthorizedMcpReadShareOneTraceWithoutIdentityOrPromptValues()
+    {
+        var activities = new ConcurrentQueue<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name is "NGB.Operations" or "Microsoft.AspNetCore" or "System.Net.Http",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = span =>
+            {
+                if (span.Source.Name == "NGB.Operations")
+                    activities.Enqueue(span);
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        await using var host = await Host.StartAsync();
+        using var client = host.Client("alex");
+        using var response = await client.PostAsJsonAsync("/api/ai-assistant/chat", Question);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("\"type\":\"done\"", await response.Content.ReadAsStringAsync());
+        Assert.Contains("alex", host.State.ToolUsers);
+        var request = Assert.Single(activities, span => span.OperationName == "ai.request");
+        var calls = activities.Where(span => span.OperationName is "ai.model.round" or "ai.tool.call" or "mcp.tool.call").ToArray();
+        Assert.Contains(calls, span => span.OperationName == "ai.model.round");
+        Assert.Contains(calls, span => span.OperationName == "ai.tool.call");
+        Assert.Contains(calls, span => span.OperationName == "mcp.tool.call" && Equals(span.GetTagItem("outcome"), "success"));
+        Assert.All(calls, span => Assert.Equal(request.TraceId, span.TraceId));
+        foreach (var span in activities)
+        {
+            var text = string.Join(" ", span.TagObjects.Select(tag => $"{tag.Key}={tag.Value}"));
+            Assert.DoesNotContain("Who am I?", text);
+            Assert.DoesNotContain("alex", text);
+            Assert.DoesNotContain(host.Token("alex"), text);
+        }
+    }
+
+    [Fact]
     public async Task DifferentUsersDoNotShareToolsOrConversationState()
     {
         await using var host = await Host.StartAsync();

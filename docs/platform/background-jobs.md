@@ -182,3 +182,7 @@ Before adding a new job, answer:
 5. how will operators inspect the job in Hangfire?
 
 If those answers are not clear, the job is not ready.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

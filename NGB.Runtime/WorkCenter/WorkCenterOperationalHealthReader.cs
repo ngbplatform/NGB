@@ -8,7 +8,8 @@ namespace NGB.Runtime.WorkCenter;
 internal sealed class WorkCenterOperationalHealthReader(
     IOutboxEventRepository outbox,
     IWorkCenterReadRepository workCenter,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    WorkCenterOperationalMetrics? metrics = null)
     : IWorkCenterOperationalHealthReader
 {
     private const string ConsumerCode = "work-center";
@@ -22,17 +23,18 @@ internal sealed class WorkCenterOperationalHealthReader(
             ? 0d
             : Math.Max(0d, (nowUtc - oldest.Value).TotalSeconds);
 
-        NgbFeatureTelemetry.ObserveOperationalHealth(
-            pending,
-            ageSeconds,
-            taskHealth.OpenTaskCount,
-            taskHealth.OverdueTaskCount);
-
-        return new WorkCenterOperationalHealthSnapshot(
+        var snapshot = new WorkCenterOperationalHealthSnapshot(
             pending,
             failed,
             ageSeconds,
             taskHealth.OpenTaskCount,
             taskHealth.OverdueTaskCount);
+
+        if (metrics is null)
+            NgbFeatureTelemetry.ObserveOperationalHealth(pending, ageSeconds, taskHealth.OpenTaskCount, taskHealth.OverdueTaskCount);
+        else
+            metrics.Publish(snapshot);
+
+        return snapshot;
     }
 }

@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using NGB.Hosting.AspNetCore.Logging;
 using Serilog;
 
 namespace NGB.Hosting.AspNetCore;
@@ -12,7 +14,31 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        host.UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
+        host.UseSerilog((context, configuration) =>
+        {
+            var settings = context.Configuration.GetSection("Serilog").AsEnumerable()
+                .Where(entry => entry.Value is not null)
+                .ToArray();
+
+            static bool IsSink(string key) => key.StartsWith("Serilog:WriteTo:", StringComparison.OrdinalIgnoreCase)
+                || key.StartsWith("Serilog:AuditTo:", StringComparison.OrdinalIgnoreCase);
+
+            // Enrich only on the input side. Applying FromLogContext again after
+            // projection could reintroduce arbitrary scoped state into Console or Seq.
+            var source = new ConfigurationBuilder()
+                .AddInMemoryCollection(settings.Where(entry => !IsSink(entry.Key)))
+                .Build();
+            var sinks = new ConfigurationBuilder()
+                .AddInMemoryCollection(settings.Where(entry => IsSink(entry.Key)
+                    || entry.Key.StartsWith("Serilog:Using:", StringComparison.OrdinalIgnoreCase)))
+                .Build();
+
+            var output = new LoggerConfiguration()
+                .MinimumLevel.Verbose()
+                .ReadFrom.Configuration(sinks)
+                .CreateLogger();
+            configuration.ReadFrom.Configuration(source).WriteTo.Sink(new DiagnosticSink(output));
+        });
     }
 
     public static IServiceCollection AddCompletelyAllowedCorsPolicy(this IServiceCollection services)

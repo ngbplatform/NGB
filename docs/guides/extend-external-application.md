@@ -75,7 +75,7 @@ following. `NgbPlatformVersion` comes from the generated `Directory.Build.props`
     <ItemGroup>
         <PackageReference Include="NGB.Platform.Persistence" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.PostgreSql" Version="[$(NgbPlatformVersion)]" />
-        <PackageReference Include="Dapper" Version="2.1.89" />
+        <PackageReference Include="Dapper" Version="2.1.100" />
     </ItemGroup>
 
     <ItemGroup>

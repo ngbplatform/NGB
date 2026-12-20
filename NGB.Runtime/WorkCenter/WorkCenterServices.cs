@@ -13,6 +13,7 @@ using NGB.Persistence.WorkCenter;
 using NGB.Runtime.Security;
 using NGB.Runtime.Observability;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 using NotificationChannel = NGB.Core.WorkCenter.NotificationChannel;
@@ -234,6 +235,8 @@ internal sealed class WorkCenterTaskService(
         IReadOnlyList<Guid> recipients,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("work_center.create_task");
+
         var now = timeProvider.GetUtcNowDateTime();
         var result = await tasks.CreateAsync(
                 new WorkCenterTask(
@@ -724,6 +727,8 @@ internal sealed class WorkCenterQueryService(
         Func<WorkCenterAccess, DateTime, CancellationToken, Task> mutation,
         CancellationToken ct)
     {
+        using var measurement = NgbTrace.Measure("work_center.mutate");
+
         var userId = await uow.ExecuteInUowTransactionAsync(async innerCt =>
         {
             var access = await GetAccessAsync(innerCt);

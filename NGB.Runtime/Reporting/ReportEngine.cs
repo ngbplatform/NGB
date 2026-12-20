@@ -2,6 +2,7 @@ using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
 using NGB.Contracts.Reporting;
 using NGB.Persistence.Documents;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Normalization;
 
@@ -85,6 +86,8 @@ public sealed class ReportEngine(
         CancellationToken ct,
         int? hardSourceRowLimit = null)
     {
+        using var measurement = NgbTrace.Measure("report.engine.execute");
+
         var definition = await _definitions.GetDefinitionAsync(reportCode, ct);
         var requestWithVariant = variantResolver is null
             ? request

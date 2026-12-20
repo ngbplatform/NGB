@@ -12,6 +12,7 @@ using NGB.Hosting.AspNetCore;
 using NGB.Hosting.AspNetCore.ErrorHandling;
 using NGB.Hosting.AspNetCore.Identity;
 using NGB.Mcp.AspNetCore;
+using NGB.OpenTelemetry;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
@@ -25,6 +26,7 @@ using NGB.Trade.Runtime.DependencyInjection;
 const string projectName = "NGB: Trade - API";
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment);
 
 builder.Host.AddSerilog();
 

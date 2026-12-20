@@ -80,6 +80,7 @@ public static class PlatformBackgroundJobsServiceCollectionExtensions
         {
             config
                 .UseSimpleAssemblyNameTypeSerializer()
+                .UseFilter(new JobTelemetry())
                 .UseStorage(sp.GetRequiredService<JobStorage>());
         });
 

@@ -13,6 +13,7 @@ using NGB.Hosting.AspNetCore.ErrorHandling;
 using NGB.Hosting.AspNetCore.Health;
 using NGB.Hosting.AspNetCore.Identity;
 using NGB.Mcp.AspNetCore;
+using NGB.OpenTelemetry;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.DependencyInjection;
 using NGB.Runtime.Admin;
@@ -22,6 +23,7 @@ using NGB.Runtime.Security;
 using NgbApplication.Api;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
 {

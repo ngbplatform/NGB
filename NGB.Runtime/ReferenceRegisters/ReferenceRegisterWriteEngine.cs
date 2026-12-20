@@ -7,6 +7,7 @@ using NGB.Persistence.UnitOfWork;
 using NGB.ReferenceRegisters.Contracts;
 using NGB.Runtime.UnitOfWork;
 using NGB.ReferenceRegisters.Exceptions;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -48,6 +49,8 @@ public sealed class ReferenceRegisterWriteEngine(
             manageTransaction,
             async innerCt =>
             {
+                using var measurement = NgbTrace.Measure("reference_register.write");
+
                 // Fail fast with clear messages (otherwise FK violations come from the DB).
                 if (await registers.GetByIdAsync(registerId, innerCt) is null)
                     throw new ReferenceRegisterNotFoundException(registerId);
@@ -75,7 +78,10 @@ public sealed class ReferenceRegisterWriteEngine(
                 if (begin == PostingStateBeginResult.InProgress)
                     throw new ReferenceRegisterWriteAlreadyInProgressException(registerId, documentId, operation.ToString());
 
-                await writeAction(innerCt);
+                using (NgbTrace.Start("reference_register.handler"))
+                {
+                    await writeAction(innerCt);
+                }
 
                 await writeLog.MarkCompletedAsync(registerId, documentId, operation, timeProvider.GetUtcNowDateTime(), innerCt);
 
@@ -84,6 +90,9 @@ public sealed class ReferenceRegisterWriteEngine(
                     registerId,
                     documentId,
                     operation);
+
+                if (TransactionEffects.Enabled)
+                    TransactionEffects.RegisterWrite(uow.Transaction, operational: false);
 
                 return ReferenceRegisterWriteResult.Executed;
             },

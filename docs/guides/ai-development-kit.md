@@ -229,11 +229,11 @@ Keep `ai/kit.json` and the bundled baseline so the CLI can compare ownership saf
 
 Installing a newer template affects newly created applications. Update an existing
 application through a registered upgrade transition using the exact target CLI.
-For the supported `3.4.0` to `3.5.0` transition:
+For the `3.5.0` to `3.6.0` transition, preview the plan and review it before applying the upgrade.
 
 ```sh
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0 --apply
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0 --apply
 ```
 
 Preview may download verified artifacts into an external cache. Apply stages
@@ -259,3 +259,7 @@ backups, migration ordering and service startup.
 
 If an agent account has reached its usage limit, restore access through that
 provider. You can continue developing and running application checks directly.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.
