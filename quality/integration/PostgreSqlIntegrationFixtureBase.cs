@@ -47,25 +47,16 @@ public abstract class PostgreSqlIntegrationFixtureBase : IAsyncLifetime
     {
         await StartDatabaseContainerAsync(CancellationToken.None);
         await InitializeAuxiliaryResourcesAsync();
-
-        ConnectionString = BuildPooledConnectionString(_container!.GetConnectionString());
-
-        // Testcontainers waits for PostgreSQL inside the container. On Docker Desktop the
-        // host-side port forward may still briefly accept and then close connections, which
-        // Npgsql reports as an invalid/empty SSL negotiation response. Verify the actual
-        // client path before migrations start instead of relying only on container readiness.
-        await WaitUntilDatabaseAcceptsConnectionsAsync(ConnectionString, CancellationToken.None);
         await ApplyMigrationsAsync(ConnectionString, CancellationToken.None);
         _respawner = await CreateRespawnerAsync(CancellationToken.None);
     }
 
     private async Task StartDatabaseContainerAsync(CancellationToken cancellationToken)
     {
-        Exception? lastError = null;
-
-        for (var attempt = 1; attempt <= ContainerStartupAttempts; attempt++)
+        for (var attempt = 1; ; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            string? connectionString = null;
             _container = new PostgreSqlBuilder(PostgreSqlImage)
                 .WithDatabase(DatabaseName)
                 .WithUsername("postgres")
@@ -79,24 +70,28 @@ public abstract class PostgreSqlIntegrationFixtureBase : IAsyncLifetime
                 // Docker Desktop with those handshakes can cancel an otherwise healthy fixture.
                 // Serialize only container startup across processes. Once started, test
                 // collections and projects continue to execute in parallel.
-                await using var startupLease = await TestcontainerStartupGate.AcquireAsync(cancellationToken);
-                await _container.StartAsync(cancellationToken);
+                await using (var startupLease = await TestcontainerStartupGate.AcquireAsync(cancellationToken))
+                    await _container.StartAsync(cancellationToken);
+
+                // Docker Desktop can report readiness inside PostgreSQL while the forwarded
+                // port is unreachable. Retry with a fresh port before running any migrations.
+                connectionString = BuildPooledConnectionString(_container.GetConnectionString());
+                await WaitUntilDatabaseAcceptsConnectionsAsync(connectionString, cancellationToken);
+                ConnectionString = connectionString;
                 return;
             }
-            catch (ResourceReaperException exception) when (
-                attempt < ContainerStartupAttempts &&
-                !cancellationToken.IsCancellationRequested)
+            catch (Exception exception) when (
+                exception is ResourceReaperException ||
+                (connectionString is not null && exception is TimeoutException))
             {
-                lastError = exception;
                 await DisposeFailedContainerAsync(_container);
                 _container = null;
+                if (attempt >= ContainerStartupAttempts || cancellationToken.IsCancellationRequested)
+                    throw;
+
                 await Task.Delay(ContainerStartupRetryDelay * attempt, cancellationToken);
             }
         }
-
-        throw new InvalidOperationException(
-            $"Testcontainers resource reaper could not initialize after {ContainerStartupAttempts} serialized attempts.",
-            lastError);
     }
 
     private static async Task DisposeFailedContainerAsync(PostgreSqlContainer container)
@@ -107,7 +102,7 @@ public abstract class PostgreSqlIntegrationFixtureBase : IAsyncLifetime
         }
         catch
         {
-            // Preserve the ResourceReaperException that caused the retry. The failed
+            // Preserve the startup exception that caused the retry. The failed
             // container may not have reached a state in which disposal can contact Docker.
         }
     }
@@ -181,7 +176,7 @@ public abstract class PostgreSqlIntegrationFixtureBase : IAsyncLifetime
         return builder.ConnectionString;
     }
 
-    private static async Task WaitUntilDatabaseAcceptsConnectionsAsync(
+    protected virtual async Task WaitUntilDatabaseAcceptsConnectionsAsync(
         string connectionString,
         CancellationToken cancellationToken)
     {

@@ -230,3 +230,7 @@ Add a scenario when it represents a real business workflow, not just a raw endpo
 ## Security
 
 Never commit real `.env` files, passwords, client secrets, tokens, tenant IDs, production URLs, or document IDs. Tester users should have only the permissions required for the scenario. Production stress testing is out of scope for the repository workflow.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

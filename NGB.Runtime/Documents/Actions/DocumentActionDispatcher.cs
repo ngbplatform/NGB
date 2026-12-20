@@ -24,6 +24,7 @@ using NGB.Runtime.Documents.Derivations;
 using NGB.Runtime.Observability;
 using NGB.Runtime.Security;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 using DocumentActionExecutionKind = NGB.Core.Documents.Actions.DocumentActionExecutionKind;
@@ -70,8 +71,8 @@ internal sealed class DocumentActionDispatcher(
         CancellationToken ct)
     {
         using var activity = NgbFeatureTelemetry.Activities.StartActivity("document.action.execute");
-        activity?.SetTag("ngb.document.type", documentType);
-        activity?.SetTag("ngb.document.action", actionCode.Value);
+        var tags = new ActionTags(activity);
+        var outcome = "error";
         var started = Stopwatch.GetTimestamp();
 
         try
@@ -82,23 +83,28 @@ internal sealed class DocumentActionDispatcher(
                 actionCode,
                 idempotencyKey,
                 request,
+                tags,
                 ct);
+
+            outcome = result.Replay ? "replay" : "committed";
+            activity?.SetTag("execution.id", result.Value.ExecutionId.ToString("D"));
 
             NgbFeatureTelemetry.DocumentActionExecutions.Add(
                 1,
-                new KeyValuePair<string, object?>(DocumentTypeKey, documentType),
-                new KeyValuePair<string, object?>(ActionCodeKey, actionCode.Value));
+                new KeyValuePair<string, object?>(DocumentTypeKey, tags.Type),
+                new KeyValuePair<string, object?>(ActionCodeKey, tags.Code));
 
             activity?.SetStatus(ActivityStatusCode.Ok);
 
-            return result;
+            return result.Value;
         }
         catch (DocumentVersionConflictException)
         {
+            outcome = "version_conflict";
             NgbFeatureTelemetry.DocumentActionConcurrencyConflicts.Add(
                 1,
-                new KeyValuePair<string, object?>(DocumentTypeKey, documentType),
-                new KeyValuePair<string, object?>(ActionCodeKey, actionCode.Value));
+                new KeyValuePair<string, object?>(DocumentTypeKey, tags.Type),
+                new KeyValuePair<string, object?>(ActionCodeKey, tags.Code));
             NgbFeatureTelemetry.DocumentActionFailures.Add(
                 1,
                 new KeyValuePair<string, object?>(FailureKindKey, "concurrency"));
@@ -107,6 +113,17 @@ internal sealed class DocumentActionDispatcher(
         }
         catch (Exception ex)
         {
+            outcome = ex switch
+            {
+                DocumentActionIdempotencyConflictException => "fingerprint_conflict",
+                DocumentActionInProgressException => "busy",
+                DocumentActionForbiddenException => "forbidden",
+                DocumentActionUnavailableException => "rejected",
+                OperationCanceledException when ct.IsCancellationRequested => "cancelled",
+                OperationCanceledException or TimeoutException or NgbTimeoutException => "timeout",
+                _ => "error"
+            };
+
             NgbFeatureTelemetry.DocumentActionFailures.Add(
                 1,
                 new KeyValuePair<string, object?>(FailureKindKey, ex.GetType().Name));
@@ -115,19 +132,43 @@ internal sealed class DocumentActionDispatcher(
         }
         finally
         {
+            activity?.SetTag("outcome", outcome);
+            NgbFeatureTelemetry.DocumentActionResults.Add(
+                1,
+                new KeyValuePair<string, object?>(DocumentTypeKey, tags.Type),
+                new KeyValuePair<string, object?>(ActionCodeKey, tags.Code),
+                new KeyValuePair<string, object?>("outcome", outcome));
+
             NgbFeatureTelemetry.DocumentActionDuration.Record(
                 Stopwatch.GetElapsedTime(started).TotalMilliseconds,
-                new KeyValuePair<string, object?>(DocumentTypeKey, documentType),
-                new KeyValuePair<string, object?>(ActionCodeKey, actionCode.Value));
+                new KeyValuePair<string, object?>(DocumentTypeKey, tags.Type),
+                new KeyValuePair<string, object?>(ActionCodeKey, tags.Code));
         }
     }
 
-    private async Task<ExecuteDocumentActionResultDto> ExecuteCoreAsync(
+    private sealed class ActionTags(Activity? activity)
+    {
+        public string Type { get; private set; } = "unknown";
+        public string Code { get; private set; } = "unknown";
+
+        public void Resolve(DocumentActionDefinition definition)
+        {
+            Type = definition.DocumentTypeCode;
+            Code = definition.Metadata.Code.Value;
+            activity?.SetTag("ngb.document.type", Type);
+            activity?.SetTag("ngb.document.action", Code);
+        }
+    }
+
+    private readonly record struct ActionResult(ExecuteDocumentActionResultDto Value, bool Replay);
+
+    private async Task<ActionResult> ExecuteCoreAsync(
         string documentType,
         Guid documentId,
         DocumentActionCode actionCode,
         string idempotencyKey,
         ExecuteDocumentActionRequestDto request,
+        ActionTags tags,
         CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(documentType))
@@ -147,6 +188,7 @@ internal sealed class DocumentActionDispatcher(
         var normalizedType = documentType.Trim();
         var normalizedKey = idempotencyKey.Trim();
         var definition = registry.Get(normalizedType, actionCode);
+        tags.Resolve(definition);
 
         if (definition.Metadata.ExecutionKind is DocumentActionExecutionKind.Navigation or DocumentActionExecutionKind.View)
         {
@@ -162,7 +204,10 @@ internal sealed class DocumentActionDispatcher(
         {
             // Acquire the advisory lock before any row locks, including the foreign-key
             // lock taken by the execution INSERT. Completed results still reauthorize.
-            await locks.LockDocumentAsync(documentId, innerCt);
+            using (NgbTrace.Start("lock.document.acquire"))
+            {
+                await locks.LockDocumentAsync(documentId, innerCt);
+            }
 
             var begin = await executions.TryBeginAsync(
                 normalizedKey,
@@ -178,9 +223,12 @@ internal sealed class DocumentActionDispatcher(
                 var completed = JsonSerializer.Deserialize<ExecuteDocumentActionResultDto>(begin.ResultJson!, Json)
                     ?? throw new NgbInvariantViolationException("Stored document action result could not be deserialized.");
 
-                await AuthorizeReplayAsync(definition, documentId, completed, innerCt);
+                using (NgbTrace.Start("document.action.replay.authorize"))
+                {
+                    await AuthorizeReplayAsync(definition, documentId, completed, innerCt);
+                }
 
-                return completed;
+                return new ActionResult(completed, Replay: true);
             }
 
             if (begin.Status == DocumentActionExecutionBeginStatus.Conflict)
@@ -251,22 +299,25 @@ internal sealed class DocumentActionDispatcher(
 
             var refreshedDto = await documentService.GetByIdAsync(normalizedType, documentId, innerCt);
 
-            await audit.WriteAsync(
-                AuditEntityKind.Document,
-                documentId,
-                $"document.action.{actionCode.Value}",
-                metadata: new
-                {
-                    executionId = begin.ExecutionId,
-                    documentType = normalizedType,
-                    actionCode = actionCode.Value,
-                    reason = request.Reason,
-                    previousStatus = locked.Status,
-                    currentStatus = refreshedDocument.Status,
-                    documentVersion
-                },
-                correlationId: begin.ExecutionId,
-                ct: innerCt);
+            using (NgbTrace.Start("audit.write"))
+            {
+                await audit.WriteAsync(
+                    AuditEntityKind.Document,
+                    documentId,
+                    $"document.action.{actionCode.Value}",
+                    metadata: new
+                    {
+                        executionId = begin.ExecutionId,
+                        documentType = normalizedType,
+                        actionCode = actionCode.Value,
+                        reason = request.Reason,
+                        previousStatus = locked.Status,
+                        currentStatus = refreshedDocument.Status,
+                        documentVersion
+                    },
+                    correlationId: begin.ExecutionId,
+                    ct: innerCt);
+            }
 
             await AppendActionCompletedEventAsync(
                 begin.ExecutionId,
@@ -311,9 +362,12 @@ internal sealed class DocumentActionDispatcher(
 
             var resultJson = JsonSerializer.Serialize(result, Json);
 
-            await executions.MarkCompletedAsync(begin.ExecutionId, resultJson, now, innerCt);
+            using (NgbTrace.Start("idempotency.complete"))
+            {
+                await executions.MarkCompletedAsync(begin.ExecutionId, resultJson, now, innerCt);
+            }
 
-            return result;
+            return new ActionResult(result, Replay: false);
         }, ct);
     }
 
@@ -450,6 +504,10 @@ internal sealed class DocumentActionDispatcher(
                 documentVersion));
         var payload = JsonSerializer.Serialize(completed, Json);
 
+        using var producer = NgbTrace.Start("outbox.publish", ActivityKind.Producer);
+        producer?.SetTag("event.id", eventId.ToString("D"));
+        producer?.SetTag("execution.id", executionId.ToString("D"));
+
         await outbox.AppendAsync(
             new OutboxEventEnvelope(
                 eventId,
@@ -462,7 +520,10 @@ internal sealed class DocumentActionDispatcher(
                 executionId,
                 CausationId: null,
                 payload,
-                occurredAtUtc),
+                occurredAtUtc)
+            {
+                TraceParent = NgbTrace.Capture(producer, NgbTrace.HasListeners)
+            },
             [WorkCenterConsumer],
             ct);
     }

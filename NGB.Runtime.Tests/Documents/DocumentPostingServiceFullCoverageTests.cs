@@ -33,6 +33,7 @@ using Xunit;
 
 namespace NGB.Runtime.Tests.Documents;
 
+[Collection(Observability.TelemetrySerialCollection.Name)]
 public sealed class DocumentPostingServiceFullCoverageTests
 {
     [Fact]
@@ -405,6 +406,23 @@ public sealed class DocumentPostingServiceFullCoverageTests
                 : () => sut.UnmarkForDeletionAsync(documentId);
             await operation.Should().ThrowAsync<DocumentNotFoundException>();
         }
+    }
+
+    [Fact]
+    public async Task Empty_reference_register_handler_does_not_create_a_write_stage()
+    {
+        using var spans = new Observability.RecordedOperations();
+        var draft = Document(Guid.NewGuid(), DocumentStatus.Draft);
+        var resolver = new Mock<IDocumentReferenceRegisterPostingActionResolver>();
+        resolver.Setup(x => x.TryResolve(draft)).Returns((_, _, _) => Task.CompletedTask);
+        var state = new Mock<IReferenceRegisterWriteStateRepository>(MockBehavior.Strict);
+        var sut = WorkflowSut(draft, refregAction: resolver.Object, refregState: state.Object);
+
+        await sut.PostAsync(draft.Id);
+
+        spans.Find("reference_register.handler").Should().ContainSingle();
+        spans.Find("reference_register.write").Should().BeEmpty();
+        state.VerifyNoOtherCalls();
     }
 
     [Theory]

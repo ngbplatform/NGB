@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1"><c r="A1" t="inlineStr"><is><t>Inspection results</t></is></c></row>
+    <row r="2"><c r="A2" t="inlineStr"><is><t>{{Title}}</t></is></c></row>
+    <row r="3"><c r="A3" t="inlineStr"><is><t>{{value}}</t></is></c></row>
+    <row r="4"><c r="A4" t="inlineStr"><is><t>{{value}}</t></is></c></row>
+    <row r="5"><c r="A5" t="inlineStr"><is><t>{{value}}</t></is></c></row>
+    <row r="6"><c r="A6" t="inlineStr"><is><t>{{value}}</t></is></c></row>
+    <row r="7"><c r="A7" t="inlineStr"><is><t>{{value}}</t></is></c></row>
+  </sheetData>
+</worksheet>

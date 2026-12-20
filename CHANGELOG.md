@@ -7,6 +7,16 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+### Added
+
+- Optional metrics and traces for API, Background Jobs and Watchdog through NGB.Platform.OpenTelemetry. Local demos include Grafana and six provisioned dashboards.
+- Outbox producer context, linked delivery attempts, application operation scopes and host-local Work Center snapshots.
+
+### Changed
+
+- The coordinated upgrade from 3.5.0 to 3.6.0 keeps existing applications opted out of NGB export. Run Migrator before restarting writers to add the nullable Outbox column.
+- Structured host diagnostics restrict raw error details before rendering to Console or Seq.
+
 ## [3.5.0] - 2026-12-18
 
 ### Added

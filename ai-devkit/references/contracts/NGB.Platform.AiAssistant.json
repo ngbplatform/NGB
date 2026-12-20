@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant",
-  "version": "3.5.0",
-  "packageSha256": "e9f4c6bcfac429ea2f82080f41c7e089960b3418668a68cde6cac740f49cd4f2",
+  "version": "3.6.0",
+  "packageSha256": "adbd71cb5a82bb5184d118543fa7228c78b382d32c57c4f177877e47d9b9eb77",
   "assembly": {
     "name": "NGB.AiAssistant",
     "version": "3.0.0.0",
-    "sha256": "d5257dd56dfb1973b4b9359a12924e1dc6af873c021249ba68ca1cbd9ab3b883"
+    "sha256": "09d7c3885ee093a175c348243f55fd30a898ec043654f091f2fc3ca687cfc595"
   },
-  "contractSha256": "1d83acb0a8083fa93372d44912d21ecdaf60014201dc49c3497a409d5ca4f744",
+  "contractSha256": "be1042cdc1548a56fd6cf65b67bb97bc1aeaf943273a85f1433138386fe4bca4",
   "types": [
     {
       "name": "NGB.AiAssistant.AiAssistantEvent",
@@ -188,7 +188,7 @@
     {
       "name": "NGB.AiAssistant.AiAssistantRunner",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0f8f86ad8e6cb5cccb80542a62ea6d558a454e0a470a7ce3b02e84ac41fd30b9",
+      "contractSha256": "1c11780e4134aec6a2a6e1505c02acdeae800299231f101dc6bc89599aa52ec4",
       "methods": [
         ".ctor",
         "RunAsync",

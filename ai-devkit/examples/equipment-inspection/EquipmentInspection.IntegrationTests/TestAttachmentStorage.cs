@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Minio;
 using Minio.DataModel.Args;
-using Testcontainers.Minio;
 
 namespace EquipmentInspection.IntegrationTests;
 
@@ -12,24 +13,30 @@ internal sealed class TestAttachmentStorage : IAsyncDisposable
     private const string Bucket = "equipment-attachments";
     private readonly string _accessKey = "fixture-" + Guid.NewGuid().ToString("N");
     private readonly string _secretKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-    private readonly MinioContainer _container;
+    private readonly IContainer _container;
 
     public TestAttachmentStorage(string? browserOrigin = null)
     {
-        _container = new MinioBuilder(Image)
-            .WithUsername("fixture-root")
-            .WithPassword(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)))
+        _container = new ContainerBuilder(Image)
+            .WithPortBinding(9000, true)
+            .WithEnvironment("MINIO_ROOT_USER", "fixture-root")
+            .WithEnvironment("MINIO_ROOT_PASSWORD", Convert.ToHexString(RandomNumberGenerator.GetBytes(32)))
             .WithEnvironment("NGB_APP_ACCESS_KEY", _accessKey)
             .WithEnvironment("NGB_APP_SECRET_KEY", _secretKey)
             .WithEnvironment("MINIO_API_CORS_ALLOW_ORIGIN", browserOrigin ?? "http://localhost")
+            .WithCommand("server", "/data")
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
+                .ForPort(9000).ForPath("/minio/health/live")))
             .Build();
     }
+
+    private string Endpoint => $"http://{_container.Hostname}:{_container.GetMappedPublicPort(9000)}";
 
     public IReadOnlyDictionary<string, string> Configuration => new Dictionary<string, string>
     {
         ["FeatureManagement:Attachments"] = "true",
-        ["Attachments:MinIO:InternalEndpoint"] = _container.GetConnectionString(),
-        ["Attachments:MinIO:PublicEndpoint"] = _container.GetConnectionString(),
+        ["Attachments:MinIO:InternalEndpoint"] = Endpoint,
+        ["Attachments:MinIO:PublicEndpoint"] = Endpoint,
         ["Attachments:MinIO:Bucket"] = Bucket,
         ["Attachments:MinIO:AccessKey"] = _accessKey,
         ["Attachments:MinIO:SecretKey"] = _secretKey,
@@ -112,8 +119,10 @@ internal sealed class TestAttachmentStorage : IAsyncDisposable
 
     private IMinioClient OpenStorage()
     {
-        var uri = new Uri(_container.GetConnectionString());
-        return new MinioClient().WithEndpoint(uri.Host, uri.Port).WithCredentials(_accessKey, _secretKey).Build();
+        return new MinioClient()
+            .WithEndpoint(_container.Hostname, _container.GetMappedPublicPort(9000))
+            .WithCredentials(_accessKey, _secretKey)
+            .Build();
     }
 
     public ValueTask DisposeAsync() => _container.DisposeAsync();

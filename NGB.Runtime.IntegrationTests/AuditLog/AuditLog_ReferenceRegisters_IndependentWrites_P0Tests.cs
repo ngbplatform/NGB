@@ -8,6 +8,7 @@ using NGB.Runtime.IntegrationTests.Infrastructure;
 using NGB.Runtime.ReferenceRegisters;
 using NGB.ReferenceRegisters;
 using NGB.ReferenceRegisters.Contracts;
+using NGB.Testing.Observability;
 using Xunit;
 
 namespace NGB.Runtime.IntegrationTests.AuditLog;
@@ -220,6 +221,7 @@ public sealed class AuditLog_ReferenceRegisters_IndependentWrites_P0Tests(Postgr
         using var host = IntegrationHostFactory.Create(Fixture.ConnectionString);
 
         Guid registerId;
+        using var probe = new TransactionEffectsProbe();
         var upsertCommandId = Guid.CreateVersion7();
         var tombstoneCommandId = Guid.CreateVersion7();
 
@@ -243,9 +245,12 @@ public sealed class AuditLog_ReferenceRegisters_IndependentWrites_P0Tests(Postgr
             await svc.TombstoneByDimensionSetIdAsync(registerId, Guid.Empty, asOfUtc, tombstoneCommandId,
                 manageTransaction: true, ct: CancellationToken.None);
 
+            probe.Committed("reference_register.write").Should().Be(2);
+
             // idempotent no-op
             await svc.TombstoneByDimensionSetIdAsync(registerId, Guid.Empty, asOfUtc, tombstoneCommandId,
                 manageTransaction: true, ct: CancellationToken.None);
+            probe.Committed("reference_register.write").Should().Be(2);
         }
 
         await using (var scope = host.Services.CreateAsyncScope())

@@ -2,6 +2,7 @@ using FluentAssertions;
 using Moq;
 using NGB.Persistence.Outbox;
 using NGB.Persistence.WorkCenter;
+using NGB.Runtime.Observability;
 using NGB.Runtime.Tests.Observability;
 using NGB.Runtime.WorkCenter;
 using Xunit;
@@ -48,6 +49,21 @@ public sealed class WorkCenterOperationalHealthReaderTests
         var result = await reader.ReadAsync(CancellationToken.None);
 
         result.OldestPendingAgeSeconds.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Reader_publishes_its_host_snapshot_after_both_reads_succeed()
+    {
+        var (_, outbox, workCenter) = Reader(Now.UtcDateTime);
+        var clock = new FixedTimeProvider(Now);
+        using var metrics = new WorkCenterOperationalMetrics(clock);
+        var reader = new WorkCenterOperationalHealthReader(outbox.Object, workCenter.Object, clock, metrics);
+
+        await reader.ReadAsync(CancellationToken.None);
+
+        metrics.IsDue.Should().BeFalse();
+        outbox.VerifyAll();
+        workCenter.VerifyAll();
     }
 
     private static (

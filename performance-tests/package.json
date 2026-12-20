@@ -1,7 +1,7 @@
 {
   "name": "ngb-performance-tests",
   "private": true,
-  "version": "3.5.0",
+  "version": "3.6.0",
   "type": "module",
   "workspaces": [
     "ngb-performance-tests-framework",
@@ -44,10 +44,10 @@
     "test:metric-grouping": "python3 -B scripts/diagnostics/verify-metric-grouping.py"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "1.30.1",
-    "@types/k6": "latest",
-    "pg": "8.23.0",
-    "typescript": "latest"
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/k6": "2.4.1",
+    "pg": "8.23.1",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=22.13.0"

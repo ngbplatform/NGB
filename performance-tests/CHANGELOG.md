@@ -6,6 +6,10 @@ vertical scenario packages. Platform releases are documented in the
 
 ## [Unreleased]
 
+### Added
+
+- Diagnostics tooling for comparing the NGB 3.6.0 observability modes against the 3.5.0 baseline.
+
 ## [3.5.0] - 2026-12-18
 
 ### Added

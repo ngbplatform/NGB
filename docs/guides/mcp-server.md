@@ -596,3 +596,7 @@ the exception type and trace ID, not the exception message or result data.
 - [Security and Permissions](/platform/security-and-permissions)
 - [Report Execution Results](/architecture/report-execution-results)
 - [Extend an External Application](/guides/extend-external-application)
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

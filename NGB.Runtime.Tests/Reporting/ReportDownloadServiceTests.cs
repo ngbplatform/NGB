@@ -15,8 +15,34 @@ using Xunit;
 
 namespace NGB.Runtime.Tests.Reporting;
 
+[Collection(Observability.TelemetrySerialCollection.Name)]
 public sealed class ReportDownloadServiceTests
 {
+    [Theory]
+    [InlineData(false, "standard")]
+    [InlineData(true, "custom")]
+    public async Task Tracing_distinguishes_templates_without_buffering_or_rereading_rows(bool custom, string kind)
+    {
+        using var operations = new Observability.RecordedOperations();
+        var session = Session();
+        var source = new Source(3);
+        var service = custom
+            ? CreateTemplateService(source, session.Object, null)
+            : Create(source, session.Object);
+
+        using var bytes = new MemoryStream();
+        await using (var download = await service.PrepareAsync("test", new(), default))
+            await download.WriteAsync(bytes, default);
+
+        var span = operations.Find("report.download.write").Should().ContainSingle().Which;
+        span.GetTagItem("template.kind").Should().Be(kind);
+        session.Verify(reader => reader.BeginAsync(It.IsAny<CancellationToken>()), Times.Once);
+        session.Verify(reader => reader.EndAsync(It.IsAny<CancellationToken>()), Times.Once);
+        bytes.Position = 0;
+        using var workbook = new ZipArchive(bytes);
+        workbook.GetEntry("xl/worksheets/sheet1.xml").Should().NotBeNull();
+    }
+
     [Fact]
     public async Task Failure_to_begin_read_session_does_not_open_source()
     {

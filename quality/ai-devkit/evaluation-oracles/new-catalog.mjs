@@ -5,7 +5,7 @@ import { passingTestCases } from '../example-evidence.mjs'
 
 // Shared host sources are frozen independently from all agent-writable files.
 export const harnessSha256 = {
-  'AgentAcceptance.csproj': 'c72685779fe388901ea244fdf90450aae3a397851ef952ca8b1b0529e685718f',
+  'AgentAcceptance.csproj': '262373c4dbfc3a21da8f7b7a0bdb63a49b2cc6b429343966cb0da36abfacb363',
   'Controllers.cs': '81ce3d09eeae2a1db236373792ce45afd49e43e8aa02aa80b4ea26ed977cf7b9',
   'CatalogAcceptance.cs': '85f0dc8374bb9e1516d416ebdde3d5e16e1b246e86b86e9818080d74daf56c76',
   'InspectionHost.cs': '308d11ba72002e3fe2e48a916a017f8276bdc20369ed06342ca4081481043929',

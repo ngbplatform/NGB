@@ -2,33 +2,44 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "NGB.Platform.OpenTelemetry": {
+        "type": "Direct",
+        "requested": "[3.6.0, 3.6.0]",
+        "resolved": "3.6.0",
+        "contentHash": "m3mtlztrnElp4VN5fQetI/zOEV5IcFKL/INrd42+xCpxaVSRfOwHAgE+rGIA0emMura52u/N50KGQ2QVZ8w5cw==",
+        "dependencies": {
+          "NGB.Platform.Tools": "3.6.0",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.22.0",
+          "OpenTelemetry.Extensions.Hosting": "1.22.0"
+        }
+      },
       "NGB.Platform.Watchdog": {
         "type": "Direct",
-        "requested": "[3.5.0, 3.5.0]",
-        "resolved": "3.5.0",
-        "contentHash": "YyAoEEwsn19elUoD7L9lG+CxhFO1ANjS16oS+OyxLeWTmJ/hVYw6nik51kBUtB2sBSpBjqqiXtB7oDw0gpOGvQ==",
+        "requested": "[3.6.0, 3.6.0]",
+        "resolved": "3.6.0",
+        "contentHash": "X/o6yXdZdMtvKGRxsGbGTtaXBQY6y06QxmU6NlovwOwDEzBSPHQkuxxeXrjjpT1qsd1PGto+sFhaiHuvQYplNQ==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI": "9.0.0",
           "AspNetCore.HealthChecks.UI.InMemory.Storage": "9.0.0",
-          "KubernetesClient": "21.0.8",
-          "NGB.Platform.Hosting.AspNetCore": "3.5.0",
-          "NGB.Platform.Tools": "3.5.0"
+          "KubernetesClient": "21.0.41",
+          "NGB.Platform.Hosting.AspNetCore": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
         }
       },
       "Serilog.Sinks.Console": {
         "type": "Direct",
-        "requested": "[6.1.1, )",
-        "resolved": "6.1.1",
-        "contentHash": "8jbqgjUyZlfCuSTaJk6lOca465OndqOz3KZP6Cryt/IqZYybyBu7GP0fE/AXBzrrQB3EBmQntBFAvMVz1COvAA==",
+        "requested": "[6.1.2, )",
+        "resolved": "6.1.2",
+        "contentHash": "+TfoBGhzjA8nfC2zvhOC44RuHPHjqNzSQcmlamH0G12T5gu0uRjg3xqwbD4BbYwMkXisK89IVowBnj4R++klwQ==",
         "dependencies": {
-          "Serilog": "4.0.0"
+          "Serilog": "4.4.2"
         }
       },
       "Serilog.Sinks.Seq": {
         "type": "Direct",
-        "requested": "[9.1.0, )",
-        "resolved": "9.1.0",
-        "contentHash": "4Dam+H9AlYigRgvPmbEJmw7jgz2y2He1qmuopAWt/EnZJ2vlrcG5Nmh934LHq4lfKgF6cAau8NIFMCZrq1u2Hw==",
+        "requested": "[9.2.0, )",
+        "resolved": "9.2.0",
+        "contentHash": "UEPMUjMklLq0YQzhaxy/8sYyzMCqoBtwMKW9HxX/BBSOMzJNWEnnmVGHYDBZaOJKh94CVkFyLA0rtq42gV0Lbg==",
         "dependencies": {
           "Serilog": "4.3.1",
           "Serilog.Sinks.File": "7.0.0"
@@ -77,22 +88,22 @@
       },
       "FastEnum": {
         "type": "Transitive",
-        "resolved": "2.0.8",
-        "contentHash": "k8FbfxFOLuhqDGmDkaHvtzCpYKfEJpZ3dVb56UtF+V00jM5UC5owdMf1zqNBNgVqvDop7YRzcIT8NImB1W5Q3A==",
+        "resolved": "2.1.0",
+        "contentHash": "fH+61NF5lsIC7rLEy95pMs+9I4WQDeLMbSHkh9tVjlnkw1pdALGrJ6Xxtz6ooxxxKyb/oLg/qsZ0Ve7gUrnYKA==",
         "dependencies": {
-          "FastEnum.Core": "2.0.8",
-          "FastEnum.Generators": "2.0.8"
+          "FastEnum.Core": "2.1.0",
+          "FastEnum.Generators": "2.1.0"
         }
       },
       "FastEnum.Core": {
         "type": "Transitive",
-        "resolved": "2.0.8",
-        "contentHash": "3i2kf5vD45U0w7d0b2bccKVOTL71HUq3iji9FiXs6AV6Vy7ftcpwFiy06MqnhZx7PrnMiC92Rljh+Lntg159oQ=="
+        "resolved": "2.1.0",
+        "contentHash": "F0bZDQMnYjRaXCGSB3/mJ4V2C+VJWCGyz/CC2W29Zvv43zciOnySUNtmeWdgZHzgLX7fJnKqSSci6DTOYYDl3A=="
       },
       "FastEnum.Generators": {
         "type": "Transitive",
-        "resolved": "2.0.8",
-        "contentHash": "0VHS8JvV7U61FpA6dfUXX5Oob37+lUIdiGCCq9xhnoVEY5n26pLo9eDu2sBPWytLGzzh77fO6ZLXs/e04QYmYQ=="
+        "resolved": "2.1.0",
+        "contentHash": "Ho2f6YG9uy9DWT+YV60ZkrerQ8wm2lHs2KXj7uHk0dtuGNmqRZlTFo5DWTDw0qgKTiIxD5eBqvLsWOA+h07Y2g=="
       },
       "Fractions": {
         "type": "Transitive",
@@ -111,25 +122,25 @@
       },
       "KubernetesClient": {
         "type": "Transitive",
-        "resolved": "21.0.8",
-        "contentHash": "oAu5gvmEktdVH6yQ3lwumP/G+4x1S7OQahn97MAfJMa+KNM/tLOrmHJPEZ3sI6yh1o0XS+U/3jYtp+6dRafJQQ==",
+        "resolved": "21.0.41",
+        "contentHash": "PMf2gothjvOhnby/ihpZXkex/OiKtOJobTTd2VVYENvzexwoi9fHy65Wjxg4hYSEO+W/GSYU7MmtxZEV+CQN+Q==",
         "dependencies": {
           "Fractions": "8.3.2",
-          "YamlDotNet": "18.0.0"
+          "YamlDotNet": "18.1.0"
         }
       },
       "Microsoft.AspNetCore.Authentication.JwtBearer": {
         "type": "Transitive",
-        "resolved": "10.0.14",
-        "contentHash": "DaTs32NtRkTabidrvhLhcXpa+Uguw0rN5FaX8Q1HmzbYtcI72iSauYlN4WmqbrXp6QQoB8fmZlHk5/bjiMTY7A==",
+        "resolved": "10.0.16",
+        "contentHash": "eN8Y/Vybokgsl0kP1EwfknaAqyb/0AH2W9bJmk1jrhxh1z+q0iTi7vV/qMJOZFKU+YqaaVhpLFw7pEaGja0jGQ==",
         "dependencies": {
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
         }
       },
       "Microsoft.AspNetCore.Authentication.OpenIdConnect": {
         "type": "Transitive",
-        "resolved": "10.0.14",
-        "contentHash": "W5g9xaWjPudw7GNwxCqP9uLxpwE1+LkRf4f8i0aF6Ga1AY3qU2UvBa4+41Opz15sO5oTCLwYYXcvb477Ry8NZQ==",
+        "resolved": "10.0.16",
+        "contentHash": "ZGiRwgNTklefif150ZtBZb3W8ZtJ/xIks3w1lyYU/Z8zu0Hr+7kmjVvVmf/pYAWj5QtMq/ZcUXLOxstmWW6JBg==",
         "dependencies": {
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
         }
@@ -141,8 +152,8 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw=="
+        "resolved": "10.0.16",
+        "contentHash": "RwBTKBhOWE9vu8iX9RQPoEooRSaBwGdQMK+fRRjzan21cmjstnitC5d31xmxzdtXnpxXSFVhw1GZFOIo7NTHkA=="
       },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "Transitive",
@@ -296,29 +307,70 @@
       },
       "NGB.Platform.Hosting.AspNetCore": {
         "type": "Transitive",
-        "resolved": "3.5.0",
-        "contentHash": "YLdM6riBNTAsT8hCVZq7D7lA2X0nJlXXazq1M1MEr+6jbPWTC2wcwy/LHmTjM9kHh01uSfc+7hUXEY2j3xI9og==",
+        "resolved": "3.6.0",
+        "contentHash": "8kheYhbMSSAqyxI+QCJDrM0qQ6Tyza/TdVTNnMWFAtsaYOMbxYPZ3UINA8JqhUOgA5TinNHCwJ7qhqRG1xAqrg==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI.Client": "9.0.0",
           "IdentityModel": "5.2.0",
-          "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.14",
-          "Microsoft.AspNetCore.Authentication.OpenIdConnect": "10.0.14",
-          "NGB.Platform.Tools": "3.5.0",
+          "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.16",
+          "Microsoft.AspNetCore.Authentication.OpenIdConnect": "10.0.16",
+          "Microsoft.Bcl.Cryptography": "10.0.16",
+          "NGB.Platform.Tools": "3.6.0",
           "Serilog.AspNetCore": "10.0.0"
         }
       },
       "NGB.Platform.Tools": {
         "type": "Transitive",
-        "resolved": "3.5.0",
-        "contentHash": "MI9anYgKy+VgvzXbVAs5BfXdUJxWP1J0Q8TwjuCiiXz7nG0FpRh3VXrz4GucH8vUmUvWeJLQuScwaShSS2WwIg==",
+        "resolved": "3.6.0",
+        "contentHash": "Ud3UCKiI+ES+abPmOiDG28JCQ0GGq7aMnku4qNHJ+vWTu0xrX07zmyv69Dz0/LIe/8X526p4o1QrKTRuCd9g6A==",
         "dependencies": {
-          "FastEnum": "2.0.8"
+          "FastEnum": "2.1.0"
+        }
+      },
+      "OpenTelemetry": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "2If8d0CrCh4QP8xyYCt5vqP/fgtNB6aTAbT/nmsCO05YrP0WTMY1rSSE/BoQR52O3c7cwIPuTb85XQzvHrgtDw==",
+        "dependencies": {
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.22.0"
+        }
+      },
+      "OpenTelemetry.Api": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "jwdJu1EkhXpWXtWGrCXR+/pfp0LgmDnuozKYBrf4qzq89ZMTcCLArMRV0AaNipOv418bSJPIxZlN7fNYNSMQVw==",
+        "dependencies": {
+          "System.Diagnostics.DiagnosticSource": "11.0.0"
+        }
+      },
+      "OpenTelemetry.Api.ProviderBuilderExtensions": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "pHPXlxF2+beanv9Nvt0YwxLxWNojQ22wiPnXFbd0MG3QyV8sw5V0TdiFdRySobaAu1X2i5m89+TMCx9zQ/EeVA==",
+        "dependencies": {
+          "OpenTelemetry.Api": "1.22.0"
+        }
+      },
+      "OpenTelemetry.Exporter.OpenTelemetryProtocol": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "sSj6QVRBSBfpMJXjJFJRJPr42YInUSXJz2jyFqTpVwM1EOdwOwxblFOoXqqyZYgyxd8FDwShhmarBbLeW1nyxw==",
+        "dependencies": {
+          "OpenTelemetry": "1.22.0"
+        }
+      },
+      "OpenTelemetry.Extensions.Hosting": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "carHs4AXV6LbGN0R72tV3nEuwGCg5E4oxfPLbroijAF2CXq2+aXnmJG85/9sV78s3vW+Dc3x85zdwlQbJ9TWXg==",
+        "dependencies": {
+          "OpenTelemetry": "1.22.0"
         }
       },
       "Serilog": {
         "type": "Transitive",
-        "resolved": "4.3.1",
-        "contentHash": "savYe7h5yRlkqBVOwP8cIRDOdqKiPmYCU4W87JH38sBmcKD5EBoXvQIw6bNEvZ/pTe1gsiye3VFCzBsoppGkXQ=="
+        "resolved": "4.4.2",
+        "contentHash": "EHiwlKBDv4JwehMjA9PAFyWVLAuWaxQIwj22mDsBuNC4CQlSWNld7G4b/zI945Im/sgcW+IcBzljCGg8D9kkng=="
       },
       "Serilog.AspNetCore": {
         "type": "Transitive",
@@ -437,6 +489,11 @@
           "System.Composition.Runtime": "6.0.0"
         }
       },
+      "System.Diagnostics.DiagnosticSource": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "+boRR9uSKiIPtFeRLGwO5xylhDF80xpwM+dmk5jgIqqeUKLbujGkGICMTKqQrBzKO6fIp8BU8DV6YZkQukqo3A=="
+      },
       "System.IdentityModel.Tokens.Jwt": {
         "type": "Transitive",
         "resolved": "8.19.2",
@@ -448,8 +505,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "18.0.0",
-        "contentHash": "ptHVgcYmLejGuWXV7RMFoEqFKYMXnieOlWLPzEslfDtzZ9ngMhjYwykfqjBN2+fMEAEyobozkj07lKEpR4dssA=="
+        "resolved": "18.1.0",
+        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
       }
     }
   }

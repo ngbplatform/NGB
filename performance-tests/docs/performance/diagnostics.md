@@ -163,3 +163,101 @@ The analyzer retains numeric latency arrays for exact percentiles, so memory use
 with request count. Compressed raw JSON is streamed rather than loaded wholesale.
 The comparison command requires two explicit baselines and emits English JSON/Markdown;
 review its comparability warnings before accepting any speedup as a code effect.
+
+## Observability overhead
+
+Run the standalone benchmark from the repository root on an otherwise idle
+Mac or Linux host. It is independent of FULL Certification and both coverage
+suites. Install the performance workspace dependencies with `npm ci --prefix performance-tests`.
+Use Python 3.10+, Node 22.13+, the .NET 10 SDK, k6, Git with the v3.5.0 tag,
+OpenSSL, curl, tar and local Docker with Compose. Use the repository PM
+configuration in `.env.pm`. Image builds need access to the package registries.
+
+```sh
+./run-observability-performance.sh --check
+./run-observability-performance.sh --quick
+./run-observability-performance.sh --full
+```
+
+- `--check` checks tools and source identities and validates the six Compose
+  configurations. It does not build images, start containers or send traffic.
+- `--quick` runs one A–F series with the PM read-capacity profile, two users,
+  a 10 s ramp, 90 s hold and 5 s ramp down. Use this to check the setup.
+- `--full` runs platform-read-capacity, platform-mixed-capacity, write-heavy
+  (30 min), platform-reporting and document-lifecycle. Each profile runs
+  A–F, F–A and A–F. Each capacity profile takes 65 min. Each of the two
+  baseline profiles takes 5 min. The default 90 runs take 51 hours of scheduled
+  load plus builds, seeding, warmup, cleanup and analysis. Reserve space for
+  compressed k6 time series and Docker data. Keep the host awake, for example
+  with `caffeinate -i ./run-observability-performance.sh --full` on macOS.
+  Use `--full --pairs 5` for five rounds per profile.
+
+Each measurement uses a separate Docker project with fresh volumes, loopback
+ports and disposable credentials. The runner never restores a database snapshot.
+The PM demo generator uses the same fixed parameters and date range throughout
+one series. Compare the generated entity counts in `dataset.json`. Equal counts
+do not establish identical database contents. Mixed and write-heavy fetch a
+rent charge through the private PM API. Comparisons use a fingerprint of the
+template dates and amount across generated UUIDs. Mixed, write-heavy and
+document-lifecycle enable writes and posting only inside the disposable stack.
+Do not point these workloads at a live tenant. The runner removes its own
+containers and volumes on normal exit or handled interruption. Local build
+images remain available for resume.
+
+Results are in `performance-tests/artifacts/observability/<run-id>/`. Open
+`report.html` for a running summary and `report.json` for the observations.
+`state.json` holds the plan, source and configuration hashes, Docker image IDs,
+versions, seed and checkpoints. Stop with Ctrl+C, then use the command printed
+at startup, replacing RUN_ID with the original directory name.
+
+```sh
+./run-observability-performance.sh --full --resume RUN_ID
+```
+
+Resume checks the saved evidence and the input versions. It restarts an
+interrupted measurement with a fresh seed and retains completed results,
+including failed thresholds. Start a new series after changing the source,
+configuration or images. Avoid competing loads or edits during measurements.
+
+Both application versions use the same k6 harness, isolated infrastructure
+and .NET startup probe. The candidate includes uncommitted source files.
+The probe polls allocation, GC, CPU and memory counters every five seconds.
+The relay forwards HTTP/protobuf OTLP traffic to local LGTM. Mode F adds
+four seconds of latency, drops connections, then restores forwarding without
+restarting the application. Compare those intervals against B and E at the
+same steady load. `telemetry.jsonl` records the probes, LGTM storage and
+container readings. `exports.json` counts requests, bytes, received and forwarded
+spans and metric points by phase. It cannot measure data lost before the relay.
+
+| Mode | Host | Compare to | Throughput loss and P95 growth budget |
+| --- | --- | --- | --- |
+| A | Original 3.5.0 | Control | — |
+| B | 3.6.0 disabled | A | 2% |
+| C | Metrics only | B | 3% |
+| D | Both signals, tracing 0.1 | B | 5% |
+| E | Both signals, tracing 1.0 | B | 10% |
+| F | E with a slow or unreachable receiver | B, E | Check errors, bounded resources and recovery |
+
+Use analyze.py for stable intervals and compare.py for individual comparisons.
+Supply matched k6 summaries with their adjacent manifests. For example, from
+performance-tests, run the following command for the metrics-only comparison.
+
+```sh
+python3 -B scripts/analysis/observability.py B-C --pair b1.json c1.json --pair b2.json c2.json --pair b3.json c3.json
+```
+
+The tool retains both absolute results and all comparison warnings. It reports
+median and range for valid pairs. It does not infer a release verdict from
+aggregate HTTP data. Inspect per-operation sample counts and drops, repeat noisy
+pairs and review F separately for slow, failed and restored export. These are
+independent performance checks outside the certification matrix.
+
+`INCOMPLETE` indicates a partial series and `QUICK` a completed setup check.
+`FAIL` signals a failed workload, signal check or confirmed budget violation.
+`INCONCLUSIVE` indicates insufficient evidence, mismatched data or a spread
+too large for the budget. Both exit with code 1. Setup errors exit with code 2.
+`REVIEW` means the full evidence is ready for manual inspection. Check P99,
+GC, memory trends, database contention, generator saturation, forwarded signal
+counts and automatic recovery before drawing conclusions. A fixed arrival
+rate can cap observed throughput. Check latency under equal offered load and
+use the capacity stages to evaluate sustainable throughput.

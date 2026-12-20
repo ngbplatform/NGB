@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant.AspNetCore",
-  "version": "3.5.0",
-  "packageSha256": "6fda59a769763c91de563602c3b86051ea0c45882245e69e167face1fbc2a84b",
+  "version": "3.6.0",
+  "packageSha256": "54bd1f340989c6d7191bbed61b4a7c89fe3b28865be7da409266045977aa8435",
   "assembly": {
     "name": "NGB.AiAssistant.AspNetCore",
     "version": "3.0.0.0",
-    "sha256": "35515b0cee9924cbb0fabd4fa58aaca677c58ea06239d1561a973a69df9e63ff"
+    "sha256": "c400d9375a725053dd9c17e68acdf19f7aedd6c99bd9d2f54ab9da584cced7b3"
   },
-  "contractSha256": "9dc3b3255574b55754c53edbce581197d34248b06a8f4ed42610aa30b6bb072d",
+  "contractSha256": "d8913f7c55f579ea2e42558673b41c59b1aef208861d690e92f2b4f56089d004",
   "types": [
     {
       "name": "NGB.AiAssistant.AspNetCore.AiAssistantHttpOptions",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "49984565a264351867a546cf94e035cfa23766b9ef03ef7c9207cfe82e5a0707",
+      "contractSha256": "03e9cfd8e238b9a38692e38b51afed046235da0b9d2fe88082610dcc3c02ddbe",
       "methods": [
         ".ctor",
         "get_McpLoopbackPort",
@@ -28,7 +28,7 @@
     {
       "name": "NGB.AiAssistant.AspNetCore.DependencyInjection",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "e985ed0be9dcba086a3b1451e7b283bd5272b6b9c63a4bce98be2e3ac7451090",
+      "contractSha256": "2d451097f6ab65a87195049855d25597b8b88e3b3374cb4868675edca76454cf",
       "methods": [
         "AddNgbAiAssistant",
         "MapNgbAiAssistant"

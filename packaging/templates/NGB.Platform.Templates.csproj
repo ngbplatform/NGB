@@ -18,6 +18,9 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Content Include="../../docker/grafana/**/*"
+                 PackagePath="content/infrastructure/grafana/"
+                 Pack="true" />
         <Content Include="content/**/*"
                  Exclude="content/**/bin/**;content/**/obj/**;content/**/node_modules/**;content/**/dist/**;content/**/TestResults/**;content/**/coverage/**;content/**/test-results/**;content/.env;content/.local/**;content/.ngb/**"
                  PackagePath="content/"

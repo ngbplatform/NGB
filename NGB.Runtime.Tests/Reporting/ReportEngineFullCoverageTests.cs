@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using FluentAssertions;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
@@ -9,8 +10,51 @@ using Xunit;
 
 namespace NGB.Runtime.Tests.Reporting;
 
+[Collection(Observability.TelemetrySerialCollection.Name)]
 public sealed class ReportEngineFullCoverageTests
 {
+    [Fact]
+    public async Task Query_timeout_finishes_the_read_session_and_records_only_the_registered_code()
+    {
+        using var listener = new MeterListener();
+        var measurements = new List<Dictionary<string, object?>>();
+        listener.InstrumentPublished = (instrument, current) =>
+        {
+            if (instrument.Meter.Name == "NGB.Reporting" && instrument.Name == "ngb.report.execution.duration")
+                current.EnableMeasurementEvents(instrument);
+        };
+        listener.SetMeasurementEventCallback<double>((_, seconds, tags, _) =>
+        {
+            seconds.Should().BeGreaterThanOrEqualTo(0);
+            measurements.Add(tags.ToArray().ToDictionary(tag => tag.Key, tag => tag.Value));
+        });
+        listener.Start();
+
+        var definition = Definition();
+        var fixture = new EngineFixture(definition);
+        var error = new TimeoutException("private timeout details");
+        fixture.Executor.Failure = error;
+        var session = new Moq.Mock<NGB.Persistence.Reporting.IReportReadSession>();
+        using var protector = new ReportCursorProtector(Microsoft.Extensions.Options.Options.Create(new ReportCursorProtectionOptions()));
+        var service = new ReportQueryService(
+            fixture.Sut,
+            new DefinitionProvider(definition),
+            new(Moq.Mock.Of<IReportVariantService>()),
+            session.Object,
+            protector);
+
+        var action = () => service.ExecuteAsync("unregistered-alias", new(), CancellationToken.None);
+        (await action.Should().ThrowAsync<TimeoutException>()).Which.Should().BeSameAs(error);
+
+        session.Verify(x => x.EndAsync(CancellationToken.None), Moq.Times.Once);
+        measurements.Should().ContainSingle().Which.Should().BeEquivalentTo(new Dictionary<string, object?>
+        {
+            ["report.code"] = definition.ReportCode,
+            ["purpose"] = "main",
+            ["outcome"] = "timeout"
+        });
+    }
+
     [Fact]
     public async Task Query_service_rejects_missing_continuations_and_always_ends_the_session()
     {
@@ -397,6 +441,7 @@ public sealed class ReportEngineFullCoverageTests
 
     private sealed class CapturingExecutor : IReportPlanExecutor
     {
+        public Exception? Failure { get; set; }
         public ReportDataPage Page { get; set; } = DataPage(Row("A", 1m));
         public ReportPlanPaging? Paging { get; private set; }
         public int CallCount { get; private set; }
@@ -417,6 +462,9 @@ public sealed class ReportEngineFullCoverageTests
             CancellationToken ct)
         {
             CallCount++;
+            if (Failure is not null)
+                throw Failure;
+
             Paging = paging;
             return Task.FromResult(Page with
             {

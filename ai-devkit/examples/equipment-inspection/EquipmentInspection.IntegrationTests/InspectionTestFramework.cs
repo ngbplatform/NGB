@@ -1,9 +1,11 @@
 using System.Reflection;
+using Dapper;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
 [assembly: TestFramework("EquipmentInspection.IntegrationTests.InspectionTestFramework", "EquipmentInspection.IntegrationTests")]
+[module: DapperAot(false)]
 
 namespace EquipmentInspection.IntegrationTests;
 

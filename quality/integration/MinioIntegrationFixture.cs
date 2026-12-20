@@ -1,5 +1,6 @@
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using NGB.Testing.Containers;
-using Testcontainers.Minio;
 
 namespace NGB.Testing.Minio;
 
@@ -11,7 +12,7 @@ public sealed class MinioIntegrationFixture : IAsyncDisposable
     private const string DefaultImage =
         "ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z" +
         "@sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9";
-    private readonly MinioContainer _container;
+    private readonly IContainer _container;
 
     public MinioIntegrationFixture(string? browserOrigin = null)
     {
@@ -19,17 +20,21 @@ public sealed class MinioIntegrationFixture : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(image))
             image = DefaultImage;
 
-        _container = new MinioBuilder(image)
-            .WithUsername("ngb-test-root")
-            .WithPassword(Guid.NewGuid().ToString("N"))
+        _container = new ContainerBuilder(image)
+            .WithPortBinding(9000, true)
+            .WithEnvironment("MINIO_ROOT_USER", "ngb-test-root")
+            .WithEnvironment("MINIO_ROOT_PASSWORD", Guid.NewGuid().ToString("N"))
             .WithEnvironment("MINIO_ENDPOINT", "http://localhost:9000")
             .WithEnvironment("MINIO_BUCKET", Bucket)
             .WithEnvironment("MINIO_APP_ACCESS_KEY", AccessKey)
             .WithEnvironment("MINIO_APP_SECRET_KEY", SecretKey)
             .WithEnvironment("MINIO_API_CORS_ALLOW_ORIGIN", browserOrigin ?? "http://localhost")
             .WithResourceMapping(
-                new FileInfo(Path.Combine(AppContext.BaseDirectory, "Infrastructure", "minio-init.sh")),
-                new FileInfo("/tmp/minio-init.sh"))
+                FilePath.Of(Path.Combine(AppContext.BaseDirectory, "Infrastructure", "minio-init.sh")),
+                FilePath.Of("/tmp/minio-init.sh"))
+            .WithCommand("server", "/data")
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
+                .ForPort(9000).ForPath("/minio/health/live")))
             .Build();
     }
 
@@ -39,7 +44,7 @@ public sealed class MinioIntegrationFixture : IAsyncDisposable
 
     public string SecretKey { get; } = $"-{Guid.NewGuid():N}";
 
-    public string Endpoint => _container.GetConnectionString().TrimEnd('/');
+    public string Endpoint => $"http://{_container.Hostname}:{_container.GetMappedPublicPort(9000)}";
 
     public async Task InitializeAsync()
     {

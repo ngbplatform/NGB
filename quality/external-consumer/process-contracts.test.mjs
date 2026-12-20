@@ -95,6 +95,7 @@ test('API compatibility rejects missing references, failed processes and zero-ex
 
 async function releaseFixture(t, { kit = false } = {}) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'ngb-seal-process-')))
+  await mkdir(join(root, 'docker/grafana'), { recursive: true })
   const matrixPath = kit ? 'quality/external-consumer/matrix.json' : 'quality/external-consumer/history/matrix-3.2.0.json'
   const matrix = JSON.parse(await readFile(join(repository, matrixPath), 'utf8'))
   const version = matrix.target

@@ -4,6 +4,7 @@ using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
 using NGB.Contracts.Metadata;
 using NGB.Contracts.Reporting;
+using NGB.Testing.Observability;
 using NGB.Trade.Api.IntegrationTests.Infrastructure;
 using NGB.Trade.Api.IntegrationTests.Support;
 using NGB.Trade.Runtime;
@@ -140,6 +141,7 @@ public sealed class TradeInventoryCore_EndToEnd_P1Tests(TradePostgresFixture fix
 
         salesDraft.Number.Should().NotBeNullOrWhiteSpace();
 
+        using var probe = new TransactionEffectsProbe();
         var salesPosted = await documents.PostAsync(TradeCodes.SalesInvoice, salesDraft.Id, CancellationToken.None);
         salesPosted.Status.Should().Be(DocumentStatus.Posted);
 
@@ -154,6 +156,12 @@ public sealed class TradeInventoryCore_EndToEnd_P1Tests(TradePostgresFixture fix
 
         var salesEffects = await documents.GetEffectsAsync(TradeCodes.SalesInvoice, salesPosted.Id, limit: 20, CancellationToken.None);
         salesEffects.AccountingEntries.Should().HaveCount(2);
+        probe.Committed("accounting.entry").Should().Be(salesEffects.AccountingEntries.Count);
+        probe.Committed("operational_register.write").Should().Be(1);
+        probe.Committed("reference_register.write").Should().Be(0);
+        probe.Stages("accounting.entries.persist").Should().Be(1);
+        probe.Stages("operational_register.handler").Should().Be(1);
+        probe.Stages("reference_register.write").Should().Be(0);
         salesEffects.OperationalRegisterMovements.Should().HaveCount(1);
         salesEffects.AccountingEntries.Should().ContainSingle(x =>
             x.DebitAccount.Code == "1100"

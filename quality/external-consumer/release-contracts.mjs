@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { posix } from 'node:path'
+import { join, posix } from 'node:path'
 import { unzipSync } from 'fflate'
 import { assertExactVersion, hashDirectory } from './contracts.mjs'
 
@@ -88,8 +88,21 @@ export function canonicalNugetPayload(archive) {
   return digest(JSON.stringify(payload.map(name => [name, digest(entries[name])])))
 }
 
-export async function assertTemplatePackage(archive, directory) {
+// Mirror the linked Content in NGB.Platform.Templates.csproj when comparing
+// the template payload with sources. The CLI has its own file inventory.
+export async function assertPlatformTemplatePackage(archive, repository) {
+  await assertTemplatePackage(archive, join(repository, 'packaging/templates/content'), {
+    'infrastructure/grafana': join(repository, 'docker/grafana'),
+  })
+}
+
+export async function assertTemplatePackage(archive, directory, linkedContent = {}) {
   const expected = await hashDirectory(directory, templateContentExcludes)
+  for (const [prefix, source] of Object.entries(linkedContent)) {
+    for (const [path, hash] of Object.entries(await hashDirectory(source))) {
+      expected[posix.join(prefix, path)] = hash
+    }
+  }
   assert.ok(Object.keys(expected).length > 0, 'Template source directory is empty.')
   const seen = new Set()
   const entries = unzipSync(archive, {

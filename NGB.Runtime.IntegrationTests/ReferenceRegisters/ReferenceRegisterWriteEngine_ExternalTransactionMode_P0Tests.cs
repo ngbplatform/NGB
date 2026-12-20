@@ -9,6 +9,7 @@ using NGB.ReferenceRegisters.Contracts;
 using NGB.Runtime.Documents;
 using NGB.Runtime.IntegrationTests.Infrastructure;
 using NGB.Runtime.ReferenceRegisters;
+using NGB.Testing.Observability;
 using NGB.Tools.Exceptions;
 using Npgsql;
 using Xunit;
@@ -63,6 +64,7 @@ public sealed class ReferenceRegisterWriteEngine_ExternalTransactionMode_P0Tests
     {
         using var host = IntegrationHostFactory.Create(Fixture.ConnectionString);
 
+        using var probe = new TransactionEffectsProbe();
         var (registerId, recordsTable) = await ArrangeIndependentNonPeriodicRegisterAsync(host, "rr_we_ext_rb");
         var documentId = await ArrangeDocumentAsync(host, number: "RR-WE-EXT-RB");
 
@@ -129,6 +131,9 @@ public sealed class ReferenceRegisterWriteEngine_ExternalTransactionMode_P0Tests
             }
         }
 
+        probe.Committed("reference_register.write").Should().Be(0);
+        probe.Stages("reference_register.handler").Should().Be(1);
+
         // Assert: nothing persisted.
         await using (var conn = new NpgsqlConnection(Fixture.ConnectionString))
         {
@@ -150,6 +155,7 @@ public sealed class ReferenceRegisterWriteEngine_ExternalTransactionMode_P0Tests
     {
         using var host = IntegrationHostFactory.Create(Fixture.ConnectionString);
 
+        using var probe = new TransactionEffectsProbe();
         var (registerId, recordsTable) = await ArrangeIndependentNonPeriodicRegisterAsync(host, "rr_we_ext_commit");
         var documentId = await ArrangeDocumentAsync(host, number: "RR-WE-EXT-COMMIT");
 
@@ -181,7 +187,9 @@ public sealed class ReferenceRegisterWriteEngine_ExternalTransactionMode_P0Tests
 
             res.Should().Be(ReferenceRegisterWriteResult.Executed);
 
+            probe.Committed("reference_register.write").Should().Be(0);
             await uow.CommitAsync(CancellationToken.None);
+            probe.Committed("reference_register.write").Should().Be(1);
         }
 
         // Assert: committed state is visible outside.

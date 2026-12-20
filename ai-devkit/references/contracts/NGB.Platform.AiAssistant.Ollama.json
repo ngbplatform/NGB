@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant.Ollama",
-  "version": "3.5.0",
-  "packageSha256": "e2c56cf7f3c64d166a2f2c5d80609fd094788089d2f8a4dc0c7a4ec01d0a8dbf",
+  "version": "3.6.0",
+  "packageSha256": "689070844c8a57ddd6babd41a228d63904fee67da0ec5eb015f3a7d6bfe41e25",
   "assembly": {
     "name": "NGB.AiAssistant.Ollama",
     "version": "3.0.0.0",
-    "sha256": "1c367d5a560a2d8b3ee7af4ec8859096df6361f86c112f1018753fa83af71fcd"
+    "sha256": "4a992690a7f40017f6517bda00fa6d48972ef8e8937fd80f8118495ba072cb5f"
   },
   "contractSha256": "750b704314434bd368f9a31aa45efade72f6bb661195aaf5773fe2a111b97f7a",
   "types": [

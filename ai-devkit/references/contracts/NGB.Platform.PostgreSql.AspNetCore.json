@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.PostgreSql.AspNetCore",
-  "version": "3.5.0",
-  "packageSha256": "9b79dbf880e9f8e32b89f464c20f224f5337a0506d50b9fdd58d6328fdf8b65b",
+  "version": "3.6.0",
+  "packageSha256": "98eeab3b3da3d0bdd8e0dd04db8cd714f54c1de1b1d197ca2cb5da9c39052bbc",
   "assembly": {
     "name": "NGB.PostgreSql.AspNetCore",
     "version": "3.0.0.0",
-    "sha256": "664a61fba492b51a537dd398dcc41eda3963ece1e248a27fd98b31df4b764b7d"
+    "sha256": "bcf64340be0b8b759e1a419854e65497000ce5fbb2a2099730435d0f440347ca"
   },
   "contractSha256": "0d40d1a284242d921fb9b345b8b86566d626aa9b33ceda91ec5996ce210f298e",
   "types": [

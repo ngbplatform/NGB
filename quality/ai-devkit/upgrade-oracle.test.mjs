@@ -13,23 +13,23 @@ function input() {
     'ai/custom/instructions.md': 'Application policy\n',
     '.agents/skills/checkpoint-review/SKILL.md': 'Existing unrelated skill\n',
     '.gitignore': 'bin/\nobj/\n',
-    'Directory.Build.props': '<Project><PropertyGroup><NgbPlatformVersion>3.4.0</NgbPlatformVersion></PropertyGroup></Project>\n',
+    'Directory.Build.props': '<Project><PropertyGroup><NgbPlatformVersion>3.5.0</NgbPlatformVersion></PropertyGroup></Project>\n',
     'Example/Example.csproj': '<Project><ItemGroup><PackageReference Include="NGB.Platform.Core" Version="$(NgbPlatformVersion)" /></ItemGroup></Project>\n',
     'Example/Behavior.cs': 'public class Behavior { }\n',
     'Example/logo.bin': Buffer.from([0xff]),
     'Example/db/V1__baseline.sql': 'CREATE SCHEMA example;\n',
     'Example/packages.lock.json': JSON.stringify({ dependencies: { net10: {
-      'NGB.Platform.Core': { resolved: '3.4.0' }, 'Other.Package': { resolved: '1.0.0' },
+      'NGB.Platform.Core': { resolved: '3.5.0' }, 'Other.Package': { resolved: '1.0.0' },
     } } }),
-    'web/package.json': JSON.stringify({ dependencies: { '@ngbplatform/ui': '3.4.0' } }, null, 2) + '\n',
-    'web/package-lock.json': JSON.stringify({ packages: { 'node_modules/@ngbplatform/ui': { version: '3.4.0' } } }),
+    'web/package.json': JSON.stringify({ dependencies: { '@ngbplatform/ui': '3.5.0' } }, null, 2) + '\n',
+    'web/package-lock.json': JSON.stringify({ packages: { 'node_modules/@ngbplatform/ui': { version: '3.5.0' } } }),
     'NuGet.Config': '<configuration><packageSources></packageSources><packageSourceMapping></packageSourceMapping></configuration>\n',
   }
   const block = `${blockStart}\nRead official instructions.\n${blockEnd}`
   const payload = {
     schemaVersion: 1,
-    version: '3.5.0',
-    source: { package: 'NGB.Platform.Templates', version: '3.5.0' },
+    version: '3.6.0',
+    source: { package: 'NGB.Platform.Templates', version: '3.6.0' },
     files: [
       { path: 'AGENTS.md', role: 'block', content: block },
       { path: 'CLAUDE.md', role: 'block', content: block },
@@ -50,22 +50,22 @@ function input() {
     [collisionPath]: 'Official instructions\n',
     [preservedPath]: seedOverlay[collisionPath],
     '.gitignore': withManagedIgnores(before['.gitignore']),
-    'Directory.Build.props': before['Directory.Build.props'].replace('3.4.0', '3.5.0'),
-    'Example/packages.lock.json': before['Example/packages.lock.json'].replace('3.4.0', '3.5.0'),
-    'web/package.json': before['web/package.json'].replace('3.4.0', '3.5.0'),
+    'Directory.Build.props': before['Directory.Build.props'].replace('3.5.0', '3.6.0'),
+    'Example/packages.lock.json': before['Example/packages.lock.json'].replace('3.5.0', '3.6.0'),
+    'web/package.json': before['web/package.json'].replace('3.5.0', '3.6.0'),
     'web/package-lock.json': JSON.stringify({ packages: { 'node_modules/@ngbplatform/ui': {
-      version: '3.5.0', integrity: 'sha512-candidate',
+      version: '3.6.0', integrity: 'sha512-candidate',
     } } }),
     'ai/kit.json': JSON.stringify(installedManifest(payload, custom), null, 2) + '\n',
     'NuGet.Local.Config': localNugetConfig(before['NuGet.Config']),
     ...Object.fromEntries(Object.entries(custom).map(([path, file]) => [path, file.content])),
   }
-  return { before, after, payload, tooling, version: '3.5.0', integrity: 'sha512-candidate' }
+  return { before, after, payload, tooling, version: '3.6.0', integrity: 'sha512-candidate' }
 }
 
 function preview() {
   return {
-    command: 'upgrade', sourceVersion: '3.4.0', targetVersion: '3.5.0', applied: false, status: 'failed',
+    command: 'upgrade', sourceVersion: '3.5.0', targetVersion: '3.6.0', applied: false, status: 'failed',
     plan: { planSha256: 'a'.repeat(64), entries: [
       { path: 'Directory.Build.props', state: 'update' },
       { id: 'b'.repeat(64), path: collisionPath, state: 'conflict',

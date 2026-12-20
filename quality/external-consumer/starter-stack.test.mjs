@@ -16,7 +16,7 @@ test('the actual starter Compose includes operational services and defaults to p
     'config', '--format', 'json'], { encoding: 'utf8' }))
   const services = parsed.services
   assert.deepEqual(Object.keys(services).sort(), [
-    'api', 'jobs', 'keycloak', 'migrator', 'minio', 'minio-init', 'pgadmin', 'postgres', 'seq', 'watchdog', 'web',
+    'api', 'grafana', 'jobs', 'keycloak', 'migrator', 'minio', 'minio-init', 'pgadmin', 'postgres', 'seq', 'watchdog', 'web',
   ])
   assert.equal(services.api.environment.FeatureManagement__Attachments, 'true')
   assert.equal(services.api.environment.FeatureManagement__Notes, 'true')

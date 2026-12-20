@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.OpenTelemetry",
+  "version": "3.6.0",
+  "packageSha256": "a2776a6e0cc1d15b5937d4d0d9347d191da08a13ac3aa86b82669936ca8a46f8",
+  "assembly": {
+    "name": "NGB.OpenTelemetry",
+    "version": "3.0.0.0",
+    "sha256": "8620a64f9cda10324e3af0a6efd50103872698fbd54c40f9f1f555a5fb46555f"
+  },
+  "contractSha256": "e356394586cff3fa19ad289dfa7caeabf35f45b7c385a35edb1b0adf647f6953",
+  "types": [
+    {
+      "name": "NGB.OpenTelemetry.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "e356394586cff3fa19ad289dfa7caeabf35f45b7c385a35edb1b0adf647f6953",
+      "methods": [
+        "AddNgbMeters",
+        "AddNgbOpenTelemetry",
+        "AddNgbSources"
+      ],
+      "fields": []
+    }
+  ]
+}

@@ -1,0 +1,1355 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.Application.Abstractions",
+  "version": "3.5.0",
+  "packageSha256": "197f7b1426d3204b48872091e1ed9d03e410d13a0aa9725e742d3816c2509406",
+  "assembly": {
+    "name": "NGB.Application.Abstractions",
+    "version": "3.0.0.0",
+    "sha256": "ab8dabed243a42e2c743346e9b078f57a666276c1b4dfc05f92479b3c4971ca0"
+  },
+  "contractSha256": "28b3890d32fc40430c7eaac0f9f6043a3589aacfadd165b7fbf3f4182e36b440",
+  "types": [
+    {
+      "name": "NGB.Application.Abstractions.BusinessObjects.IBusinessObjectContentSummaryService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "ecf7614bdac098d585e7a9835cf723d29ba77953a876cb97e11c6cf61175ca1a",
+      "methods": [
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.BusinessObjects.IBusinessObjectResolver",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "13c48b82f42483c5e8357fc3d6c5ba0ac30f338a71ce56581658cd81c05b00a4",
+      "methods": [
+        "ResolveAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.BusinessObjects.IReferenceUsageService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "fc834d9bc5ee81fe6744b048cc2bb0f4f52730c26acb77ebd7302bd39da8ea0d",
+      "methods": [
+        "GetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.BusinessObjects.ResolvedBusinessObject",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "66a14dacbf33a43e6f4680a83b09aaf6cd57a8c7d280e14d27191510d1e9e1ea",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Display",
+        "get_Reference",
+        "op_Equality",
+        "op_Inequality",
+        "set_Display",
+        "set_Reference"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Features.INgbFeatureService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "c845a235d6a9eb57ae4620dcf0214bdc8a166582e98a370969da1009a7ae4206",
+      "methods": [
+        "GetAllAsync",
+        "IsEnabledAsync",
+        "RequireAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.CreateNotificationRequest",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "25660195d8e7d1108506bfea584d68cccee641566910d53701641c4894cf765a",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Body",
+        "get_CausationId",
+        "get_CorrelationId",
+        "get_DeduplicationKey",
+        "get_DefinitionCode",
+        "get_ExpiresAtUtc",
+        "get_RecipientRoleCode",
+        "get_RecipientUserIds",
+        "get_Severity",
+        "get_Source",
+        "get_Title",
+        "op_Equality",
+        "op_Inequality",
+        "set_Body",
+        "set_CausationId",
+        "set_CorrelationId",
+        "set_DeduplicationKey",
+        "set_DefinitionCode",
+        "set_ExpiresAtUtc",
+        "set_RecipientRoleCode",
+        "set_RecipientUserIds",
+        "set_Severity",
+        "set_Source",
+        "set_Title"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.CreateWorkCenterTaskRequest",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d91fc49eaef04c9857b5efaf42051e6ef61617340af1a8ed9ec46a804f916a06",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AssignedRoleCode",
+        "get_AssignedUserId",
+        "get_CausationId",
+        "get_CorrelationId",
+        "get_DeduplicationKey",
+        "get_Description",
+        "get_DueAtUtc",
+        "get_PrimaryActionCode",
+        "get_Priority",
+        "get_Source",
+        "get_Target",
+        "get_TaskCode",
+        "get_Title",
+        "op_Equality",
+        "op_Inequality",
+        "set_AssignedRoleCode",
+        "set_AssignedUserId",
+        "set_CausationId",
+        "set_CorrelationId",
+        "set_DeduplicationKey",
+        "set_Description",
+        "set_DueAtUtc",
+        "set_PrimaryActionCode",
+        "set_Priority",
+        "set_Source",
+        "set_Target",
+        "set_TaskCode",
+        "set_Title"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.DocumentActionAuthorizationResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "741ce041984cd6d249ee7fb315d81609e981bea1eaf193dc2c490c9dd16aa14c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Authorized",
+        "get_Denied",
+        "get_IsAuthorized",
+        "op_Equality",
+        "op_Inequality",
+        "set_IsAuthorized"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.DocumentActionAvailabilityResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ef2a293f5cd2d93dd768885b2f941a6ebe5320cc3f5fb9565c77bed878a6850c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Allowed",
+        "get_DisabledReasons",
+        "get_IsAllowed",
+        "op_Equality",
+        "op_Inequality",
+        "set_DisabledReasons"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.DocumentActionContextRequest",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "50734b6727e7d52f341e1e5857a1fa02196d8f32021599e226ac0dc93f2acfdf",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Document",
+        "get_DocumentDto",
+        "get_Security",
+        "op_Equality",
+        "op_Inequality",
+        "set_Document",
+        "set_DocumentDto",
+        "set_Security"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.DocumentActionEvaluationContext",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "75e9902da48cd0aa719341c47564f2dd22b20f1abad4498fe7058a088161082c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Document",
+        "get_DocumentDto",
+        "get_Facts",
+        "get_Security",
+        "op_Equality",
+        "op_Inequality",
+        "set_Document",
+        "set_DocumentDto",
+        "set_Facts",
+        "set_Security"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.DocumentActionHandlerContext",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c67c160f644831fb418581a1a052332e4c825b6fc6a6179ad8e06ff9ecb6201e",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ActionCode",
+        "get_ActorUserId",
+        "get_Document",
+        "get_DocumentDto",
+        "get_ExecutionId",
+        "get_Payload",
+        "get_Reason",
+        "op_Equality",
+        "op_Inequality",
+        "set_ActionCode",
+        "set_ActorUserId",
+        "set_Document",
+        "set_DocumentDto",
+        "set_ExecutionId",
+        "set_Payload",
+        "set_Reason"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.DocumentActionHandlerResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "fc969822ec5f73608fc29183223adf50fba3c7dfc9eea3abc359bdfeb65d3962",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_CreatedDocumentId",
+        "op_Equality",
+        "op_Inequality",
+        "set_CreatedDocumentId"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IAdminService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "eaf9220c755b3898bd72b927d1b8cbe0e450122065492372762c0990582d2d5d",
+      "methods": [
+        "CreateChartOfAccountAsync",
+        "GetChartOfAccountAsync",
+        "GetChartOfAccountsByIdsAsync",
+        "GetChartOfAccountsMetadataAsync",
+        "GetChartOfAccountsPageAsync",
+        "GetMainMenuAsync",
+        "MarkChartOfAccountForDeletionAsync",
+        "SetChartOfAccountActiveAsync",
+        "UnmarkChartOfAccountForDeletionAsync",
+        "UpdateChartOfAccountAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IAuditLogQueryService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "18884eb5a047ba5753f6fd41b7765cf79b9b029481c94ef141f10a3f7225fc94",
+      "methods": [
+        "GetEntityAuditLogAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IAuthorizedCatalogReadService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "192e0a94ce3984a3ef8ffdd388a9efd5d2339376c7bb07fe01f4b8284f511626",
+      "methods": [
+        "GetAllMetadataAsync",
+        "GetByIdAsync",
+        "GetHeadItemsByIdsAsync",
+        "GetPageAsync",
+        "GetTypeMetadataAsync",
+        "LookupAcrossTypesAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IAuthorizedDocumentReadService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "dd249b518d44a4b41ada144c31af92cc7d00b602bf5d47091a64b7dec9f72977",
+      "methods": [
+        "GetAllMetadataAsync",
+        "GetByIdAsync",
+        "GetByIdsAcrossTypesAsync",
+        "GetEffectsAsync",
+        "GetPageAsync",
+        "GetRelationshipGraphAsync",
+        "GetTypeMetadataAsync",
+        "LookupAcrossTypesAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IAuthorizedGeneralJournalEntryReadService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "41a343b383fbb619560746dbc75a58f03dcd0b33c22dec947a4e7965b77a962a",
+      "methods": [
+        "GetByIdAsync",
+        "GetPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IAuthorizedReportReadService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "f75b3cf57db0f2b2cd0d6e3a82eb973563a9486b6e13e500e22e338d293e7051",
+      "methods": [
+        "ExecuteAsync",
+        "GetAllDefinitionsAsync",
+        "GetDefinitionAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ICatalogService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "d7712839e900516e4ae0b71de9c8fd606ac2d9cbe988eb2b35391043a6139947",
+      "methods": [
+        "CreateAsync",
+        "GetAllMetadataAsync",
+        "GetByIdAsync",
+        "GetByIdsAsync",
+        "GetHeadItemsByIdsAsync",
+        "GetPageAsync",
+        "GetTypeMetadataAsync",
+        "LookupAcrossTypesAsync",
+        "LookupAsync",
+        "MarkForDeletionAsync",
+        "UnmarkForDeletionAsync",
+        "UpdateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDimensionDefinitionReader",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "d227ca981c1a8741e50479a8025686bb75a7a65a9aa29352359bc2d294e32fb3",
+      "methods": [
+        "GetDimensionIdsByCodesAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDimensionScopeExpansionService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "af48a911d383e1b023367dfb3f4009ce1f0a4b1fa6c0fc62381df3300666a9e4",
+      "methods": [
+        "ExpandAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentActionAuthorizationEvaluator",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "ca19dd8836716544620fba977ae17273f0ab0f3fe60092b40faa0ef7c4985e09",
+      "methods": [
+        "EvaluateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentActionAvailabilityEvaluator",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "00ec63c3d2c195bce11382f9d6881a8d270a729278734d7d72b7d9ce8502bade",
+      "methods": [
+        "EvaluateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentActionCompletedWorkCenterPolicy",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "644b41c5b3fea9b9dc5ccf883165ac8049444da911240dee43d3d6d8121d61dd",
+      "methods": [
+        "HandleAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentActionContextEnricher",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "a106344f5be9776ce57c4c233048dc379ce64e86b5a0cc579e8f5a270b1e7287",
+      "methods": [
+        "LoadFactsAsync",
+        "get_DocumentTypeCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentActionDispatcher",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "bf5edc2dfe8179b50575c38e2e3ca27926a37fbf15cb9a90e4db1e1a2b5ae7aa",
+      "methods": [
+        "ExecuteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentActionHandler",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "4125b17ec2671b352d8685c8e4df3bdcf1377647dec3118212d568724611478f",
+      "methods": [
+        "ExecuteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentActionQueryService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "c84db2e7df912c6b3d9d30316a87c5234cfc0a100d21bb83b5a247bb51e13cf7",
+      "methods": [
+        "GetEditorStateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentPrintService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "360687a4018cfaaf547a45e4c64e80e8240acd3e2943a29b1db7e865be00e7e7",
+      "methods": [
+        "PrepareAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "d1939858d43a1b292ebf61a14f611628a65bc56c43454e104c1485779434d9ba",
+      "methods": [
+        "CreateDraftAsync",
+        "DeleteDraftAsync",
+        "DeriveAsync",
+        "ExecuteActionAsync",
+        "GetAllMetadataAsync",
+        "GetByIdAsync",
+        "GetByIdsAcrossTypesAsync",
+        "GetEffectsAsync",
+        "GetPageAsync",
+        "GetRelationshipGraphAsync",
+        "GetTypeMetadataAsync",
+        "LookupAcrossTypesAsync",
+        "UpdateDraftAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IDocumentSystemLifecycleService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "e3d4bf2b3dee1d5f5deeaba9ff6103bb34752f74c3469d081e709360870e027d",
+      "methods": [
+        "MarkForDeletionAsync",
+        "PostAsync",
+        "RepostAsync",
+        "UnmarkForDeletionAsync",
+        "UnpostAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IGeneralJournalEntryUiService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "36140598403752bfc57eaeafabad573306dd4106ff54d9f7b078ab17f47dd4f1",
+      "methods": [
+        "ApproveAsync",
+        "CreateDraftAsync",
+        "GetAccountContextAsync",
+        "GetByIdAsync",
+        "GetCursorPageAsync",
+        "GetPageAsync",
+        "MarkForDeletionAsync",
+        "PostApprovedAsync",
+        "RejectAsync",
+        "ReplaceLinesAsync",
+        "ReversePostedAsync",
+        "SubmitAsync",
+        "UnmarkForDeletionAsync",
+        "UpdateHeaderAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IMainMenuContributor",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "25c731ee0b638955d101b59d606e2f78b413d5da0e45da741f008bbcd5cd1139",
+      "methods": [
+        "ContributeAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.INgbSearchService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "8b1c1365982597bb7bbf44c972e647da4712be62be645a7110b174284ec438d7",
+      "methods": [
+        "SearchAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.INotificationService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "01e437de5a3370229fda1958a894288861b1999406c5874ea07b1ad2cd74de92",
+      "methods": [
+        "CreateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IOutboxProcessor",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "64aed9e8fd4b436b5668af38f2566524dee13d6a7950351dc93604b263e78d95",
+      "methods": [
+        "ProcessBatchAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IPeriodClosingUiService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "367f30250aaaf95ab71a1f7bdbcdfab3ee76939097c1f6f0d0fd4a9d2498fdfe",
+      "methods": [
+        "CloseFiscalYearAsync",
+        "CloseMonthAsync",
+        "GetCalendarAsync",
+        "GetFiscalYearStatusAsync",
+        "GetMonthStatusAsync",
+        "ReopenFiscalYearAsync",
+        "ReopenMonthAsync",
+        "SearchRetainedEarningsAccountsAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IRecordReadScopeFactory",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "7b96a750234c1ea48eaf48a1470d7cb4a90f0177969f850b854a159bf3ca5027",
+      "methods": [
+        "OpenAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDatasetCatalog",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "dbfd587702715ae275e2adbfc8173e70433df34298aad5b027fdc98583abb1c6",
+      "methods": [
+        "GetAllDatasetsAsync",
+        "GetDatasetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDatasetSource",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "55318d8ed9806c2b0078019e6c3da7157cff842ac3ce5df577a6cf4fe9f1e85f",
+      "methods": [
+        "GetDatasets"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDefinitionEnricher",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "0c49a2209f2851484c0463eeee931b23fef00c777d0e2c4401ae7f438bf10ae4",
+      "methods": [
+        "Enrich"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDefinitionProvider",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "89f0bed81f29e022dba3ba956625534256e944bfaef6aef8bcd4aa17053ba0d4",
+      "methods": [
+        "GetAllDefinitionsAsync",
+        "GetDefinitionAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDefinitionSource",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "2844ff0398849b73b9fad1360a23eb3a50d5b6b76a1b5f315abc9d1a595e07c3",
+      "methods": [
+        "GetDefinitions"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDimensionScopeExpander",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "c54f14ac1220a8ead38f80323b41658107d40f3c423b27cc91b092a44f92e4f9",
+      "methods": [
+        "ExpandAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDownload",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "7f3aa20b4544c2014f3b08d6108836098012f0896d03f1cd82331028c79af1af",
+      "methods": [
+        "WriteAsync",
+        "get_Title"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportDownloadService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "cabcb8cbca89e4967804388ed51df7b27ba90e3dde90c3dee3414e77e9041635",
+      "methods": [
+        "PrepareAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportEngine",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "4376d8c32438c03218c23e3d6673d375d016903ead790aba086e54a060c0c870",
+      "methods": [
+        "ExecuteAsync",
+        "ExecuteExportSheetAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportExportService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "69b7ab7b72a94e4dbab3ada7e952c5020a203164d5951478312c21a2f2cb82ee",
+      "methods": [
+        "ExportXlsxAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportLayoutValidator",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "33447dd41674fc3fe80f9f192bf92bbc6155c22d4cb373c83980d15d2efdae49",
+      "methods": [
+        "Validate"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportMetadataContributor",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "8e288e644deed914552ea93c3040c3b64904ac2b571de9d59ff75110316f6054",
+      "methods": [
+        "Enrich"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportPageDataSource",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "9cd82bb8008a16a507cc4f1012ea41197868549b4d6aedfe7c3fad3ac2055d66",
+      "methods": [
+        "ReadPageAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportPlanExecutor",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "e4a87e68f01b95710bf14598a102eeb6478491cdd9603b235e9757a3df0387e9",
+      "methods": [
+        "ExecuteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportRequestAdmission",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "1c017932668b53d30c262a6c95c39b593f7af537be59f52c73df463ae1a13737",
+      "methods": [
+        "AcquireAsync",
+        "get_ExecutionTimeout"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportSpecializedPlanExecutor",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "8d1b500bc05a1724ac6a38173de01fa1f78afa8a32c9b8965d839f8fd8deb835",
+      "methods": [
+        "ExecuteAsync",
+        "PrepareExecution",
+        "get_ReportCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportVariantAccessContext",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "fe3aa1789ee58f00cc51cb75548de6a42febfc964fa169bfc1593d0a8ed4c92b",
+      "methods": [
+        "get_AuthSubject",
+        "get_DisplayName",
+        "get_Email",
+        "get_IsActive"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IReportVariantService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "4812e41b108fac0ec301e5f79a7481fe75369038aa97b80c54d3720241e4d065",
+      "methods": [
+        "DeleteAsync",
+        "GetAllAsync",
+        "GetAsync",
+        "SaveAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IStreamingReportDataSource",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "237198a8f64649bf3e56f70f9b40112813926b7311d5e478bf1085ccf7712006",
+      "methods": [
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IStreamingReportExportService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "6c7a1b66afe86fae3317f7774c293478a0d33a3c8fe0719c2989709155f15551",
+      "methods": [
+        "WriteXlsxAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ITabularReportPlanExecutor",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "f299cfdc907292ebfa6e718b41bd96d6822f6960832ff25565f8a8c36d78a90b",
+      "methods": [
+        "ExecuteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IWorkCenterMaintenanceService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "057739c87976c5e8f987f1fd583275a3e7aab847ad3c7b6eed7b28632c33b4ae",
+      "methods": [
+        "PruneAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IWorkCenterOperationalHealthReader",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "e836cb056c2c49df0b7b684472739ecc0b90b35f37e03ddf9eadbab118b3862c",
+      "methods": [
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IWorkCenterQueryService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "7696317f4514a81340f221234a52a4b9018f159a789b053f6662369514c99c86",
+      "methods": [
+        "ClaimTaskAsync",
+        "DismissNotificationAsync",
+        "GetItemsAsync",
+        "GetNotificationPreferencesAsync",
+        "GetSummaryAsync",
+        "MarkNotificationReadAsync",
+        "MarkTaskReadAsync",
+        "SnoozeTaskAsync",
+        "UpdateNotificationPreferencesAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IWorkCenterRealtimeNotifier",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "448c41545e40ebf607a5ba3dac643ff2340d6550ea84617229c2774ccc008ac2",
+      "methods": [
+        "NotifyUsersChangedAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.IWorkCenterTaskService",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "144af513cf27d0b572a702e0dcc9da41e7cd05542e1d98f7a79741f1248f6f56",
+      "methods": [
+        "CancelByDeduplicationKeyAsync",
+        "CompleteByDeduplicationKeyAsync",
+        "CompleteByDeduplicationKeysAsync",
+        "CreateAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.NgbSearchHit",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0356a1cd6a15f1429473fff6e5826e5bef4358c21d5b0d7f5028c518b86cc4b4",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Id",
+        "get_Kind",
+        "get_Title",
+        "get_TypeCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_Id",
+        "set_Kind",
+        "set_Title",
+        "set_TypeCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.NgbSearchKind",
+      "attributes": "Public, Sealed",
+      "contractSha256": "e35449b0e0cc4bb3851063f381a218ad6b37281d43ff1365402a52d7c1439a91",
+      "methods": [],
+      "fields": [
+        "Catalog",
+        "Document",
+        "GeneralJournalEntry",
+        "Report",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.NgbSearchResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "90256bd3f5a46b952fd65190d4c7950a8b08774fd1a46422b8d34c414121cb37",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Items",
+        "get_Truncated",
+        "get_UnavailableSources",
+        "op_Equality",
+        "op_Inequality",
+        "set_Items",
+        "set_Truncated",
+        "set_UnavailableSources"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.RecordReadLimitExceededException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8196749917a0c032a217654271dd145c37e9c8388f9bf8ec20b450f28edf49fe",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportDataColumn",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "280d3161da253ad2fc1278aec22751cea59df2dd26493fc56bd228508e5816b8",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Code",
+        "get_DataType",
+        "get_SemanticRole",
+        "get_Title",
+        "op_Equality",
+        "op_Inequality",
+        "set_Code",
+        "set_DataType",
+        "set_SemanticRole",
+        "set_Title"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportDataPage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8caeba2d3171d3738cf5a26f31d7f19aa43ca9fb30fdf27fb4fcd9a86db18865",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Columns",
+        "get_Diagnostics",
+        "get_HasMore",
+        "get_Limit",
+        "get_NextCursor",
+        "get_Offset",
+        "get_PrebuiltSheet",
+        "get_Rows",
+        "get_Total",
+        "op_Equality",
+        "op_Inequality",
+        "set_Columns",
+        "set_Diagnostics",
+        "set_HasMore",
+        "set_Limit",
+        "set_NextCursor",
+        "set_Offset",
+        "set_PrebuiltSheet",
+        "set_Rows",
+        "set_Total"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportDataQuery",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3f3dfadee64e361e9d3f2b871fecf744027dc9388be6884bc52b963abc5f0fc9",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ColumnGroups",
+        "get_DatasetCode",
+        "get_DetailFields",
+        "get_Measures",
+        "get_Parameters",
+        "get_Predicates",
+        "get_ReportCode",
+        "get_RowGroups",
+        "get_Sorts",
+        "op_Equality",
+        "op_Inequality",
+        "set_ColumnGroups",
+        "set_DatasetCode",
+        "set_DetailFields",
+        "set_Measures",
+        "set_Parameters",
+        "set_Predicates",
+        "set_ReportCode",
+        "set_RowGroups",
+        "set_Sorts"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportDataRow",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9fec6f404515cf536cc10067334d25cb00ba7540b86a93d66b876d420c592a43",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Values",
+        "op_Equality",
+        "op_Inequality",
+        "set_Values"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportExecutionResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d2e61927e1d3ed16d1d2b0fc1a46a2b4105397e5f7e2452b6538bd932bc9320c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Diagnostics",
+        "get_HasMore",
+        "get_Limit",
+        "get_NextCursor",
+        "get_Offset",
+        "get_Sheet",
+        "get_Total",
+        "op_Equality",
+        "op_Inequality",
+        "set_Diagnostics",
+        "set_HasMore",
+        "set_Limit",
+        "set_NextCursor",
+        "set_Offset",
+        "set_Sheet",
+        "set_Total"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportInteractiveSupport",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "0388f92f626fab12f917ef53c21237e6271c8df95bf21f028888d4956c9dc549",
+      "methods": [],
+      "fields": [
+        "SupportAccountId",
+        "SupportDocumentId",
+        "SupportDocumentType"
+      ]
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportPlanFieldSelection",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "518b17217f3e1c065f9f2e6f676b7124a6a6182a6abab0ef2c07e8bbccfac2cb",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DataType",
+        "get_FieldCode",
+        "get_Label",
+        "get_OutputCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_DataType",
+        "set_FieldCode",
+        "set_Label",
+        "set_OutputCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportPlanGrouping",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9491dbf1c00b92b8f4446853149d2faf2506698f65cabe6c14ea35061817534c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DataType",
+        "get_FieldCode",
+        "get_GroupKey",
+        "get_IncludeDescendants",
+        "get_IncludeDetails",
+        "get_IncludeEmpty",
+        "get_IsColumnAxis",
+        "get_Label",
+        "get_OutputCode",
+        "get_TimeGrain",
+        "op_Equality",
+        "op_Inequality",
+        "set_DataType",
+        "set_FieldCode",
+        "set_GroupKey",
+        "set_IncludeDescendants",
+        "set_IncludeDetails",
+        "set_IncludeEmpty",
+        "set_IsColumnAxis",
+        "set_Label",
+        "set_OutputCode",
+        "set_TimeGrain"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportPlanMeasure",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9a887d9598fa1cdb392af4dea6e8ee09397e70b62dabd95f36cfbf832e240ebc",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Aggregation",
+        "get_DataType",
+        "get_FormatOverride",
+        "get_Label",
+        "get_MeasureCode",
+        "get_OutputCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_Aggregation",
+        "set_DataType",
+        "set_FormatOverride",
+        "set_Label",
+        "set_MeasureCode",
+        "set_OutputCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportPlanPaging",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "fedaf3067ead57ac4e593168e8c65378fff1dd1ad19d328fd6caff41596ee652",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Cursor",
+        "get_Limit",
+        "get_Offset",
+        "op_Equality",
+        "op_Inequality",
+        "set_Cursor",
+        "set_Limit",
+        "set_Offset"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportPlanParameter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c760bf3fa6f226b5139bd3bc7ae82e88596938b36fea9841f80316f786190b20",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ParameterCode",
+        "get_Value",
+        "op_Equality",
+        "op_Inequality",
+        "set_ParameterCode",
+        "set_Value"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportPlanPredicate",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b524357b69928bf5a52efc5ba8dfc1f3719b147cfa04af9beedc578a333f167f",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DataType",
+        "get_FieldCode",
+        "get_Filter",
+        "get_Label",
+        "get_OutputCode",
+        "get_TimeGrain",
+        "op_Equality",
+        "op_Inequality",
+        "set_DataType",
+        "set_FieldCode",
+        "set_Filter",
+        "set_Label",
+        "set_OutputCode",
+        "set_TimeGrain"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportPlanSort",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9cf878f63177df2a83950efe1df569fd097492fbbfabcaf74b0a27a2126b736e",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AppliesToColumnAxis",
+        "get_Direction",
+        "get_FieldCode",
+        "get_GroupKey",
+        "get_MeasureCode",
+        "get_TimeGrain",
+        "op_Equality",
+        "op_Inequality",
+        "set_AppliesToColumnAxis",
+        "set_Direction",
+        "set_FieldCode",
+        "set_GroupKey",
+        "set_MeasureCode",
+        "set_TimeGrain"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportRowSelection",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "49788707dd7101bd159823860288ae5094185ee8b5f7118a40259607f0a87450",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Fields",
+        "get_Keys",
+        "op_Equality",
+        "op_Inequality",
+        "set_Fields",
+        "set_Keys"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportRowSelectionLimits",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "d5f0452a29946870839a76be2b1b24f376f1d3d9fb12c4cc3ee4205fcaa3e898",
+      "methods": [
+        "GetMaxKeyCount"
+      ],
+      "fields": [
+        "MaxFields",
+        "MaxKeys",
+        "MaxValues"
+      ]
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.ReportSelectionField",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4f006c2e96ae8dc00256b4cc998082d7accb35661a9dd8d246e66da43ad66e8b",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_FieldCode",
+        "get_TimeGrain",
+        "op_Equality",
+        "op_Inequality",
+        "set_FieldCode",
+        "set_TimeGrain"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.WorkCenterMutationResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d821d83233c1fe8b5ec6dfde4882d6df75c88be5ed5fdb35a60603afccf1bd0e",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ChangedUserIds",
+        "get_Empty",
+        "get_ItemId",
+        "op_Equality",
+        "op_Inequality",
+        "set_ChangedUserIds",
+        "set_ItemId"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Application.Abstractions.Services.WorkCenterOperationalHealthSnapshot",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "393b9365feba0999f71120d7dac62fc24d9e89d9514addf0be1a607b44f9df4f",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_FailedDeliveryCount",
+        "get_OldestPendingAgeSeconds",
+        "get_OpenTaskCount",
+        "get_OverdueTaskCount",
+        "get_PendingDeliveryCount",
+        "op_Equality",
+        "op_Inequality",
+        "set_FailedDeliveryCount",
+        "set_OldestPendingAgeSeconds",
+        "set_OpenTaskCount",
+        "set_OverdueTaskCount",
+        "set_PendingDeliveryCount"
+      ],
+      "fields": []
+    }
+  ]
+}

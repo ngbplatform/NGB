@@ -319,10 +319,10 @@ available. Keep the recovery directory until the upgrade has been reviewed.
 
 New apps carry the tool at `infrastructure/ngb.mjs`; it acquires the exact target
 CLI when a registered newer transition requires it. To preview the upgrade from
-3.4.0 to 3.5.0, run this command from the existing application's root.
+3.5.0 to 3.6.0, run this command from the existing application's root.
 
 ```sh
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0
 ```
 
 Review the plan, then run the command with `--apply`. The migration guide covers
@@ -368,3 +368,7 @@ backup/recovery and explicit ingress. Keep JWT issuer validation enabled; the op
 `KeycloakSettings:MetadataAddress` changes only the private discovery address.
 Production metadata requires HTTPS unless an explicitly trusted internal transport
 is configured. Apply the same deployment controls to the jobs dashboard.
+
+## Observability
+
+The starter includes Grafana on loopback port 5190. Application export is disabled by default. Set OBSERVABILITY_ENABLED=true in the private Compose environment and recreate the application containers to enable it. See [Getting Started with Observability](https://docs.ngbplatform.com/guides/observability).

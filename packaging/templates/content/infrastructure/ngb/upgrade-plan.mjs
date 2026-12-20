@@ -36,14 +36,28 @@ export function planInitialKitUpgrade({ baseline, incoming, tooling, current, cu
     source: baseline.source.sha256, incoming, artifactIdentity, existingManifest: null })
 }
 
-export function planInstalledKitUpgrade({ previousTooling, incoming, tooling, current, customSources = {}, artifactIdentity }) {
+const coveragePath = 'infrastructure/validation/coverage.runsettings'
+
+function applicationCoverage(tooling, solution) {
+  const name = solution?.match(/^([A-Za-z_][A-Za-z0-9_.]*)\.slnx$/)?.[1]
+  const templateName = tooling[coveragePath]?.match(/<Include>\[([A-Za-z_][A-Za-z0-9_.]*)\.\*\]/)?.[1]
+  if (!name || !templateName) return tooling
+
+  // dotnet new substitutes the application name in both the include and file exclusions.
+  return { ...tooling, [coveragePath]: tooling[coveragePath].replaceAll(templateName, name) }
+}
+
+export function planInstalledKitUpgrade({ previousTooling, incoming, tooling, current, solution, customSources = {}, artifactIdentity }) {
   const baseline = JSON.parse(previousTooling['infrastructure/ngb/kit-payload.json'])
-  assert.equal(baseline.version, '3.4.0')
-  assert.equal(incoming.version, '3.5.0')
+  assert.ok(baseline.version === '3.4.0' && incoming.version === '3.5.0'
+    || baseline.version === '3.5.0' && incoming.version === '3.6.0', 'Unsupported installed Kit upgrade.')
   assert.ok(current['ai/kit.json'], 'The installed source Kit manifest is required.')
   const installed = JSON.parse(current['ai/kit.json'])
   const kitPlan = planKit({ baseline, incoming, installed, current, customSources })
-  return planToolingChange({ kitPlan, previousTooling, tooling, current, customSources,
+  const application = incoming.version === '3.6.0' && current[coveragePath] !== previousTooling[coveragePath]
+    ? solution : undefined
+  return planToolingChange({ kitPlan, previousTooling: applicationCoverage(previousTooling, application),
+    tooling: applicationCoverage(tooling, application), current, customSources,
     source: payloadIdentity(baseline), incoming, artifactIdentity, existingManifest: current['ai/kit.json'] })
 }
 

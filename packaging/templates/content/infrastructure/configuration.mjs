@@ -19,6 +19,16 @@ export async function initializeConfiguration(path, email) {
     `MINIO_APP_SECRET_KEY=${randomBytes(32).toString('base64url')}`,
     'FEATURE_ATTACHMENTS=true',
     'FEATURE_NOTES=true',
+    'GRAFANA_IMAGE_TAG=0.44.0',
+    'GRAFANA_HTTP_HOST_PORT=5190',
+    'GRAFANA_OTLP_HTTP_HOST_PORT=5191',
+    'GRAFANA_OTLP_GRPC_HOST_PORT=5192',
+    'OBSERVABILITY_ENABLED=false',
+    'OBSERVABILITY_METRICS_ENABLED=true',
+    'OBSERVABILITY_TRACING_ENABLED=true',
+    'OBSERVABILITY_TRACING_SAMPLING_RATIO=1.0',
+    'OBSERVABILITY_OTLP_ENDPOINT=http://grafana:4318',
+    'OBSERVABILITY_OTLP_PROTOCOL=HttpProtobuf',
   ]
   await writeFile(path, `${values.join('\n')}\n`, { mode: 0o600, flag: 'wx' })
 }

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "package": "@ngbplatform/ui",
-  "version": "3.5.0",
-  "packageSha256": "a2366d99c75d712f224c9a5555e66cceb2b2d2b2b2d7a9686d4d46a3f511ade2",
+  "version": "3.6.0",
+  "packageSha256": "5959e13cecb32bcb050a968549d650c9adfb777581d16528e9c4e664d5ac6e2e",
   "exports": [
     {
       "subpath": ".",

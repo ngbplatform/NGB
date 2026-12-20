@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using FluentAssertions;
 using Hangfire;
 using Hangfire.Common;
@@ -9,9 +11,11 @@ using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
 using NGB.Contracts.Services;
 using NGB.Persistence.UnitOfWork;
+using NGB.PropertyManagement.BackgroundJobs.DependencyInjection;
 using NGB.PropertyManagement.BackgroundJobs.Jobs;
 using NGB.PropertyManagement.BackgroundJobs.Services;
 using NGB.Runtime.Documents;
+using NGB.Tools.Diagnostics;
 using Xunit;
 
 namespace NGB.PropertyManagement.BackgroundJobs.Tests.Jobs;
@@ -22,9 +26,21 @@ public sealed class GenerateMonthlyRentChargesContinuationFullCoverageTests
     private static readonly Guid MiddleLeaseId = Guid.Parse("00000000-0000-0000-0000-000000000002");
     private static readonly Guid HighLeaseId = Guid.Parse("00000000-0000-0000-0000-000000000003");
 
-    [Fact]
-    public async Task Job_EnqueuesContinuationAtCandidateChunkBoundary()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Job_EnqueuesContinuationAtCandidateChunkBoundary(bool enabled)
     {
+        await using var provider = new ServiceCollection().AddPropertyManagementBackgroundJobsModule().BuildServiceProvider();
+        var diagnostics = enabled ? provider.GetRequiredKeyedService<NgbDiagnostics>("pm.rent") : null;
+        var operations = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = operations.Add
+        };
+        ActivitySource.AddActivityListener(listener);
         var asOf = new DateOnly(2026, 8, 21);
         var reader = new Mock<IPropertyManagementRentChargeGenerationReader>(MockBehavior.Strict);
         reader.Setup(x => x.ReadPostedLeasesForMonthlyRentChargeGenerationAsync(
@@ -37,7 +53,8 @@ public sealed class GenerateMonthlyRentChargesContinuationFullCoverageTests
             TransactionalUnitOfWork().Object,
             reader.Object,
             new ResultExecutor(static candidate => new RentChargeCandidateExecutionResult(candidate, false, false, null)),
-            NullLogger<GenerateMonthlyRentChargesService>.Instance);
+            NullLogger<GenerateMonthlyRentChargesService>.Instance,
+            diagnostics);
         Job? enqueuedJob = null;
         var backgroundJobs = new Mock<IBackgroundJobClient>(MockBehavior.Strict);
         backgroundJobs.Setup(x => x.Create(It.IsAny<Job>(), It.IsAny<IState>()))
@@ -46,7 +63,8 @@ public sealed class GenerateMonthlyRentChargesContinuationFullCoverageTests
         var job = new GenerateMonthlyRentChargesJob(
             service,
             new FixedTimeProvider(new DateTimeOffset(2026, 8, 21, 23, 59, 59, TimeSpan.Zero)),
-            backgroundJobs.Object);
+            backgroundJobs.Object,
+            diagnostics);
 
         await job.RunAsync(CancellationToken.None);
 
@@ -58,6 +76,98 @@ public sealed class GenerateMonthlyRentChargesContinuationFullCoverageTests
         enqueuedJob.Args[1].Should().BeNull();
         enqueuedJob.Args[3].Should().BeOfType<string>();
         enqueuedJob.Args[5].Should().BeOfType<string>();
+
+        await job.ContinueAsync(
+            (string)enqueuedJob.Args[0]!,
+            (string?)enqueuedJob.Args[1],
+            (Guid?)enqueuedJob.Args[2],
+            (string?)enqueuedJob.Args[3],
+            (Guid?)enqueuedJob.Args[4],
+            (string?)enqueuedJob.Args[5],
+            CancellationToken.None);
+
+        backgroundJobs.Verify(client => client.Create(It.IsAny<Job>(), It.IsAny<IState>()), Times.Once);
+        reader.Verify(service => service.ReadPostedLeasesForMonthlyRentChargeGenerationAsync(
+            asOf, null, null, 256, It.IsAny<CancellationToken>()), Times.Exactly(2));
+        if (!enabled)
+        {
+            operations.Should().BeEmpty();
+            return;
+        }
+
+        operations.Where(span => span.OperationName == "application.operation")
+            .Select(span => span.GetTagItem("operation.code"))
+            .Should().Equal("pm.rent.generate", "pm.rent.continue", "pm.rent.generate");
+        operations.Where(span => span.OperationName == "application.stage")
+            .Select(span => span.GetTagItem("stage.code"))
+            .Should().Equal("read", "plan", "deduplicate", "execute", "read", "plan", "deduplicate", "execute");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Partial_failure_reports_exact_counts_before_propagating_the_error(bool cancelled)
+    {
+        await using var provider = new ServiceCollection().AddPropertyManagementBackgroundJobsModule().BuildServiceProvider();
+        var diagnostics = provider.GetRequiredKeyedService<NgbDiagnostics>("pm.rent");
+        var counts = new Dictionary<string, long>();
+        var outcomes = new List<string>();
+        using var metrics = new MeterListener();
+        metrics.InstrumentPublished = (instrument, listener) =>
+        {
+            if (instrument.Meter.Name == NgbDiagnostics.MeterName)
+                listener.EnableMeasurementEvents(instrument);
+        };
+        metrics.SetMeasurementEventCallback<long>((instrument, value, _, _) => counts.Add(instrument.Name, value));
+        metrics.SetMeasurementEventCallback<double>((_, _, tags, _) =>
+        {
+            foreach (var tag in tags)
+            {
+                if (tag.Key == "outcome")
+                    outcomes.Add((string)tag.Value!);
+            }
+        });
+        metrics.Start();
+
+        using var cancellation = new CancellationTokenSource();
+        var asOf = new DateOnly(2026, 3, 31);
+        var lease = new PmRentChargeGenerationLease(LowLeaseId, new DateOnly(2026, 1, 1), null, 1m, 1);
+        var reader = Reader(asOf, [lease], []);
+        var executor = new ResultExecutor(candidate =>
+        {
+            if (cancelled)
+            {
+                cancellation.Cancel();
+                cancellation.Token.ThrowIfCancellationRequested();
+            }
+
+            return candidate.PeriodFromUtc.Month == 2
+                ? new RentChargeCandidateExecutionResult(candidate, false, true, new InvalidOperationException("test"))
+                : new RentChargeCandidateExecutionResult(candidate, true, false, null);
+        });
+        var service = new GenerateMonthlyRentChargesService(TransactionalUnitOfWork().Object, reader.Object,
+            executor, NullLogger<GenerateMonthlyRentChargesService>.Instance, diagnostics);
+        var action = () => service.ExecuteChunkAsync(asOf, null, cancellation.Token);
+
+        if (cancelled)
+        {
+            await action.Should().ThrowAsync<OperationCanceledException>();
+            outcomes.Should().Equal("cancelled");
+            counts.Should().BeEmpty();
+            return;
+        }
+
+        var error = await action.Should().ThrowAsync<NGB.Tools.Exceptions.NgbUnexpectedException>();
+        outcomes.Should().Equal("error");
+        error.Which.Context["failedCount"].Should().Be(1);
+        counts.Should().BeEquivalentTo(new Dictionary<string, long>
+        {
+            ["pm.rent.lease_reads"] = 1,
+            ["pm.rent.candidates"] = 3,
+            ["pm.rent.created"] = 2,
+            ["pm.rent.failed"] = 1,
+            ["pm.rent.cleaned_up"] = 1
+        });
     }
 
     [Fact]

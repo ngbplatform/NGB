@@ -1,7 +1,7 @@
 {
   "name": "ngb-platform-docs",
   "private": true,
-  "version": "3.5.0",
+  "version": "3.6.0",
   "scripts": {
     "docs:dev": "vitepress dev . --host",
     "docs:check-navigation": "node scripts/verify-navigation.mjs",
@@ -10,7 +10,11 @@
   },
   "devDependencies": {
     "vitepress": "^1.6.4",
-    "mermaid": "^11.12.0"
+    "mermaid": "^11.17.2"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "katex": "0.19.1",
+    "vite": "6.4.6"
+  }
 }

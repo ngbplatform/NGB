@@ -47,6 +47,7 @@ test.describe('pm-web visual regression', () => {
       '/api/main-menu',
       '/api/dashboard',
       '/api/report-definitions',
+      '/api/search/command-palette',
       '/api/reports/pm.occupancy.summary/execute',
       '/api/reports/pm.maintenance.queue/execute',
       '/api/documents/pm.lease',
@@ -62,10 +63,14 @@ test.describe('pm-web visual regression', () => {
     await page.goto(PM_TEST_ROUTES.home)
     await page.getByRole('button', { name: /Search pages, records, reports, or run a command/i }).click()
 
-    const input = page.getByTestId('command-palette-input')
-    await input.fill('payables')
+    const dialog = page.getByTestId('command-palette-dialog')
+    const search = page.waitForResponse('**/api/search/command-palette')
+    await page.getByTestId('command-palette-input').fill('payables')
+    expect((await search).ok()).toBe(true)
+    await expect(dialog.getByText('Updating remote results…')).toHaveCount(0)
+    await expect(dialog.getByRole('option', { name: /Payables/ })).toBeVisible()
 
-    await expect(page.getByTestId('command-palette-dialog')).toHaveScreenshot('command-palette-dialog-desktop.png', {
+    await expect(dialog).toHaveScreenshot('command-palette-dialog-desktop.png', {
       animations: 'disabled',
       caret: 'hide',
     })

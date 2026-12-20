@@ -11,6 +11,6 @@
         <PackageReference Include="NGB.Platform.PostgreSql.AspNetCore" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.Runtime" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.Runtime.Hosting" Version="[$(NgbPlatformVersion)]" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
     </ItemGroup>
 </Project>

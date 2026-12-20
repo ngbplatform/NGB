@@ -244,6 +244,88 @@ public sealed class DocumentActionDispatcherCoverageTests
         await clientSide.Should().ThrowAsync<DocumentActionUnavailableException>();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_completed_key_reuses_the_same_post_and_event_with_or_without_tracing(bool tracing)
+    {
+        using var spans = tracing ? new Observability.RecordedOperations() : null;
+        var harness = new Harness();
+        const string key = "retry:document-post";
+        var request = new ExecuteDocumentActionRequestDto(harness.Source.Version, null, null);
+
+        Task<ExecuteDocumentActionResultDto> PostAsync()
+            => harness.Dispatcher.ExecuteAsync(SourceType, harness.Source.Id, StandardDocumentActionCodes.Post,
+                key, request, CancellationToken.None);
+
+        var posted = await PostAsync();
+        var completion = harness.Executions.Invocations.Single(call => call.Method.Name == "MarkCompletedAsync");
+        var json = Assert.IsType<string>(completion.Arguments[1]);
+        var begin = harness.Executions.Invocations.Single(call => call.Method.Name == "TryBeginAsync");
+        var fingerprint = Assert.IsType<string>(begin.Arguments[1]);
+        harness.Executions.Setup(repository => repository.TryBeginAsync(
+                key, fingerprint, harness.Source.Id, SourceType, It.IsAny<string>(),
+                It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DocumentActionExecutionBeginResult(
+                DocumentActionExecutionBeginStatus.Completed, harness.ExecutionId, json));
+
+        var replay = await PostAsync();
+
+        JsonSerializer.Serialize(replay).Should().Be(JsonSerializer.Serialize(posted));
+        harness.Posting.Verify(service => service.PostAsync(harness.Source.Id, false, It.IsAny<CancellationToken>()), Times.Once);
+        harness.Executions.Invocations.Count(call => call.Method.Name == "MarkCompletedAsync").Should().Be(1);
+        var append = harness.Outbox.Invocations.Single(call => call.Method.Name == "AppendAsync");
+        var envelope = Assert.IsType<OutboxEventEnvelope>(append.Arguments[0]);
+        envelope.CorrelationId.Should().Be(posted.ExecutionId);
+        envelope.PayloadJson.Should().NotContain("traceParent");
+        if (spans is null)
+        {
+            envelope.TraceParent.Should().BeNull();
+            return;
+        }
+
+        var producer = spans.Find("outbox.publish").Should().ContainSingle().Which;
+        envelope.TraceParent.Should().Be(producer.Id);
+        producer.GetTagItem("execution.id").Should().Be(posted.ExecutionId.ToString("D"));
+        producer.GetTagItem("event.id").Should().Be(envelope.EventId.ToString("D"));
+        spans.Find("document.action.execute").Select(span => span.GetTagItem("outcome"))
+            .Should().Equal("committed", "replay");
+    }
+
+    [Theory]
+    [InlineData("cancelled", true)]
+    [InlineData("timeout", false)]
+    [InlineData("transport", false)]
+    [InlineData("database", false)]
+    public async Task Failed_commits_do_not_report_a_successful_action(string errorKind, bool cancelled)
+    {
+        using var spans = new Observability.RecordedOperations();
+        using var cancellation = new CancellationTokenSource();
+        var harness = new Harness();
+        Exception failure = errorKind switch
+        {
+            "database" => new NgbTimeoutException("commit", new TimeoutException()),
+            "transport" => new TimeoutException(),
+            _ => new OperationCanceledException()
+        };
+        harness.Uow.Setup(unit => unit.CommitAsync(It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                if (cancelled)
+                    cancellation.Cancel();
+
+                return Task.FromException(failure);
+            });
+
+        var action = () => harness.Dispatcher.ExecuteAsync(SourceType, harness.Source.Id, StandardDocumentActionCodes.Post,
+            "timeout:post", new(harness.Source.Version, null, null), cancellation.Token);
+
+        (await action.Should().ThrowAsync<Exception>()).Which.Should().BeSameAs(failure);
+        var activity = spans.Find("document.action.execute").Should().ContainSingle().Which;
+        activity.GetTagItem("outcome").Should().Be(cancelled ? "cancelled" : "timeout");
+        activity.Status.Should().Be(ActivityStatusCode.Error);
+    }
+
     [Fact]
     public async Task Execute_rechecks_authorization_and_availability_inside_transaction()
     {

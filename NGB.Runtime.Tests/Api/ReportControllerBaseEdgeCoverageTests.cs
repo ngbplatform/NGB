@@ -18,6 +18,7 @@ using Xunit;
 
 namespace NGB.Runtime.Tests.Api;
 
+[Collection(Observability.TelemetrySerialCollection.Name)]
 public sealed class ReportControllerBaseEdgeCoverageTests
 {
     [Fact]
@@ -53,9 +54,12 @@ public sealed class ReportControllerBaseEdgeCoverageTests
         await action.Should().ThrowAsync<NGB.Tools.Exceptions.NgbArgumentInvalidException>().WithMessage("*continuation cursor*");
     }
 
-    [Fact]
-    public async Task Failed_download_after_headers_aborts_connection_and_disposes_source()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Failed_download_after_headers_aborts_connection_and_disposes_source(bool tracing)
     {
+        using var spans = tracing ? new Observability.RecordedOperations() : null;
         var access = new Mock<INgbAccessChecker>();
         access.Setup(x => x.GetSnapshotAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Snapshot(Permission(NgbResourceKinds.Report, "test", NgbPermissionActions.Export)));
         var download = new Mock<IReportDownload>();
@@ -75,6 +79,11 @@ public sealed class ReportControllerBaseEdgeCoverageTests
         await action.Should().ThrowAsync<IOException>().WithMessage("broken stream");
         lifetime.Verify(x => x.Abort(), Times.Once);
         download.Verify(x => x.DisposeAsync(), Times.Once);
+        if (spans is not null)
+        {
+            spans.Find("report.download.response").Should().ContainSingle()
+                .Which.Status.Should().Be(System.Diagnostics.ActivityStatusCode.Error);
+        }
     }
 
     [Fact]

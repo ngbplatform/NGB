@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using FluentAssertions;
 using Hangfire;
 using Hangfire.Storage;
@@ -8,16 +9,22 @@ using NGB.BackgroundJobs.Contracts;
 using NGB.BackgroundJobs.DependencyInjection;
 using NGB.BackgroundJobs.Infrastructure;
 using NGB.BackgroundJobs.Observability;
+using NGB.BackgroundJobs.Tests.Observability;
 using NGB.BackgroundJobs.Tests.TestDoubles;
 using NGB.Tools.Exceptions;
 
 namespace NGB.BackgroundJobs.Tests.Hangfire;
 
+[Collection(JobTelemetryCollection.Name)]
 public sealed class NgbHangfireJobRunner_Notifier_P0Tests
 {
-    [Fact]
-    public async Task WhenJobSucceedsAndNoProblem_DoesNotNotify()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("job.execute")]
+    [InlineData("request")]
+    public async Task WhenJobSucceedsAndNoProblem_DoesNotNotify(string? operation)
     {
+        using var ambient = operation is null ? null : new Activity(operation).Start();
         var jobId = "platform.schema.validate";
 
         var (runner, notifier, connection) = CreateRunner(
@@ -33,6 +40,16 @@ public sealed class NgbHangfireJobRunner_Notifier_P0Tests
         await runner.RunAsync(jobId, token.Object);
 
         notifier.Results.Should().BeEmpty();
+        Activity.Current.Should().BeSameAs(ambient);
+        if (operation == "job.execute")
+        {
+            Guid.TryParseExact(ambient!.GetTagItem("run.id") as string, "N", out _).Should().BeTrue();
+            ambient.GetTagItem("outcome").Should().Be("Succeeded");
+        }
+        else
+        {
+            ambient?.GetTagItem("run.id").Should().BeNull();
+        }
     }
 
     [Fact]

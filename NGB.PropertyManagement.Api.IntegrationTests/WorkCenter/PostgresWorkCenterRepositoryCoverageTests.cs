@@ -35,6 +35,7 @@ public sealed class PostgresWorkCenterRepositoryCoverageTests(PmIntegrationFixtu
         var executions = services.GetRequiredService<IDocumentActionExecutionRepository>();
         var tasks = services.GetRequiredService<IWorkCenterTaskRepository>();
         var notifications = services.GetRequiredService<INotificationRepository>();
+        const string traceParent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
         var outbox = services.GetRequiredService<IOutboxEventRepository>();
         var maintenance = services.GetRequiredService<IWorkCenterMaintenanceRepository>();
         var users = services.GetRequiredService<IPlatformUserRepository>();
@@ -137,7 +138,10 @@ public sealed class PostgresWorkCenterRepositoryCoverageTests(PmIntegrationFixtu
                     CorrelationId: Guid.CreateVersion7(),
                     CausationId: null,
                     PayloadJson: "{}",
-                    CreatedAtUtc: old),
+                    CreatedAtUtc: old)
+                {
+                    TraceParent = traceParent
+                },
                 [consumerCode],
                 ct);
         }, CancellationToken.None);
@@ -145,7 +149,10 @@ public sealed class PostgresWorkCenterRepositoryCoverageTests(PmIntegrationFixtu
         await uow.ExecuteInUowTransactionAsync(async ct =>
         {
             var claimed = await outbox.ClaimBatchAsync(consumerCode, 1, cutoff, ct);
-            claimed.Should().ContainSingle(x => x.Event.EventId == outboxEventId);
+            var envelope = claimed.Should().ContainSingle(x => x.Event.EventId == outboxEventId).Which.Event;
+            envelope.TraceParent.Should().Be(traceParent);
+            envelope.PayloadJson.Should().Be("{}");
+            System.Text.Json.JsonSerializer.Serialize(envelope).Should().NotContain(traceParent);
             await outbox.MarkCompletedAsync(outboxEventId, consumerCode, 1, cutoff, ct);
         }, CancellationToken.None);
 

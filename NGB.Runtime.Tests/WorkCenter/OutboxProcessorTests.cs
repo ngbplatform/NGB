@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Data.Common;
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
@@ -194,6 +195,72 @@ public sealed class OutboxProcessorTests
     }
 
     [Fact]
+    public async Task Parallel_partitions_do_not_share_links_with_other_or_legacy_deliveries()
+    {
+        using var spans = new Observability.RecordedOperations();
+        using var ambient = new Activity("worker").Start();
+        var outbox = new Mock<IOutboxEventRepository>(MockBehavior.Strict);
+        var bothStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = 0;
+
+        OutboxConsumerWorkItem Item(string subject, string? parent)
+        {
+            var item = WorkItem("test.no_policy", 1, eventId: Guid.NewGuid(), subject: subject);
+            outbox.Setup(repository => repository.MarkCompletedAsync(
+                    item.Event.EventId, "work-center", 1, Now, It.IsAny<CancellationToken>()))
+                .Returns(async () =>
+                {
+                    var current = Activity.Current;
+                    if (Interlocked.Increment(ref started) == 2)
+                        bothStarted.TrySetResult();
+
+                    await bothStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                    Activity.Current.Should().BeSameAs(current);
+                });
+
+            return new OutboxConsumerWorkItem(item.Event with { TraceParent = parent }, "work-center", 1);
+        }
+
+        var first = ActivityTraceId.CreateRandom();
+        var second = ActivityTraceId.CreateRandom();
+        var left = Item("document/a", $"00-{first}-{ActivitySpanId.CreateRandom()}-01");
+        var right = Item("document/b", $"00-{second}-{ActivitySpanId.CreateRandom()}-00");
+        var legacy = Item("document/a", null);
+        var damaged = Item("document/b", "invalid");
+        var services = new ServiceCollection();
+        services.AddScoped(_ => new WorkCenterOutboxPartitionProcessor(
+            new RecordingUnitOfWork(),
+            outbox.Object,
+            [],
+            RecipientResolver(),
+            new FixedTimeProvider(Now),
+            NullLogger<WorkCenterOutboxPartitionProcessor>.Instance));
+        await using var provider = services.BuildServiceProvider();
+        var factory = new WorkCenterOutboxPartitionProcessorFactory(
+            provider.GetRequiredService<IServiceScopeFactory>());
+
+        await Task.WhenAll(
+            factory.ProcessAsync([left, legacy], CancellationToken.None),
+            factory.ProcessAsync([right, damaged], CancellationToken.None));
+
+        Activity.Current.Should().BeSameAs(ambient);
+        var deliveries = spans.Find("work_center.outbox.project");
+        deliveries.Should().HaveCount(4);
+        deliveries.Select(span => span.TraceId).Should().OnlyHaveUniqueItems();
+        deliveries.Should().OnlyContain(span => span.ParentId == null);
+        deliveries.Should().OnlyContain(span => Equals(span.GetTagItem("outcome"), "completed"));
+
+        Activity Delivery(OutboxConsumerWorkItem item)
+            => deliveries.Single(span => Equals(span.GetTagItem("event.id"), item.Event.EventId.ToString("D")));
+
+        Delivery(left).Links.Should().ContainSingle().Which.Context.TraceId.Should().Be(first);
+        Delivery(right).Links.Should().ContainSingle().Which.Context.TraceId.Should().Be(second);
+        Delivery(legacy).Links.Should().BeEmpty();
+        Delivery(damaged).Links.Should().BeEmpty();
+        outbox.VerifyAll();
+    }
+
+    [Fact]
     public async Task Scoped_partition_factory_resolves_and_executes_the_concrete_partition_processor()
     {
         var uow = new RecordingUnitOfWork();
@@ -337,7 +404,7 @@ public sealed class OutboxProcessorTests
                 1,
                 Now,
                 It.IsAny<DateTime?>(),
-                "InvalidOperationException: commit marker failed",
+                "InvalidOperationException: outbox processing failed.",
                 false,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -417,7 +484,7 @@ public sealed class OutboxProcessorTests
                 attempt,
                 Now,
                 It.IsAny<DateTime?>(),
-                "InvalidOperationException: policy failed",
+                "InvalidOperationException: outbox processing failed.",
                 expectedDeadLetter,
                 It.IsAny<CancellationToken>()))
             .Callback<Guid, string, int, DateTime, DateTime?, string, bool, CancellationToken>(
@@ -471,6 +538,71 @@ public sealed class OutboxProcessorTests
             It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(),
             It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<bool>(),
             It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Retry_and_dead_letter_keep_one_producer_link_and_separate_attempt_traces()
+    {
+        using var spans = new Observability.RecordedOperations();
+        using var ambient = new Activity("batch").Start();
+        using var metrics = new MeterListener();
+        var ages = new List<double>();
+        metrics.InstrumentPublished = (instrument, listener) =>
+        {
+            if (instrument.Name == "ngb.outbox.delivery.age")
+                listener.EnableMeasurementEvents(instrument);
+        };
+        metrics.SetMeasurementEventCallback<double>((_, value, _, _) => ages.Add(value));
+        metrics.Start();
+
+        var producerTrace = ActivityTraceId.CreateRandom();
+        var producerSpan = ActivitySpanId.CreateRandom();
+        var sample = WorkItem(DocumentActionCompletedV1.EventType, 1);
+        var envelope = sample.Event with { TraceParent = $"00-{producerTrace}-{producerSpan}-01" };
+        var outbox = new Mock<IOutboxEventRepository>(MockBehavior.Strict);
+        var policy = new Mock<IDocumentActionCompletedWorkCenterPolicy>(MockBehavior.Strict);
+        policy.Setup(service => service.HandleAsync(It.IsAny<DocumentActionCompletedV1>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new JsonException("synthetic-private-value"));
+        var processor = Processor(new RecordingUnitOfWork(), outbox, [policy.Object], Mock.Of<IWorkCenterRealtimeNotifier>());
+
+        foreach (var attempt in new[] { 1, 8 })
+        {
+            var item = new OutboxConsumerWorkItem(envelope, "work-center", attempt);
+            outbox.Setup(repository => repository.ClaimBatchAsync("work-center", 1, Now, CancellationToken.None))
+                .ReturnsAsync([item]);
+            outbox.Setup(repository => repository.MarkFailedAsync(
+                    envelope.EventId, "work-center", attempt, Now,
+                    It.Is<DateTime?>(next => next.HasValue == (attempt == 1)),
+                    "JsonException: invalid event payload.", attempt == 8, CancellationToken.None))
+                .Returns(Task.CompletedTask);
+
+            (await processor.ProcessBatchAsync(1, CancellationToken.None)).Should().Be(1);
+            Activity.Current.Should().BeSameAs(ambient);
+        }
+
+        outbox.Setup(repository => repository.ClaimBatchAsync("work-center", 1, Now, CancellationToken.None))
+            .ReturnsAsync([]);
+        (await processor.ProcessBatchAsync(1, CancellationToken.None)).Should().Be(0);
+        var deliveries = spans.Find("work_center.outbox.project");
+        deliveries.Select(span => span.GetTagItem("outcome")).Should().Equal("retry", "dead_letter");
+        deliveries.Select(span => span.TraceId).Should().OnlyHaveUniqueItems();
+        var policies = spans.Find("work_center.policy.execute");
+        policies.Should().HaveCount(2);
+        for (var index = 0; index < deliveries.Length; index++)
+        {
+            var delivery = deliveries[index];
+            delivery.ParentId.Should().BeNull();
+            delivery.TraceId.Should().NotBe(ambient.TraceId);
+            delivery.Status.Should().Be(ActivityStatusCode.Error);
+            var link = delivery.Links.Should().ContainSingle().Which;
+            link.Context.TraceId.Should().Be(producerTrace);
+            link.Context.SpanId.Should().Be(producerSpan);
+            policies[index].ParentSpanId.Should().Be(delivery.SpanId);
+            policies[index].TraceId.Should().Be(delivery.TraceId);
+        }
+
+        ages.Should().Equal(60, 60);
+        outbox.VerifyAll();
     }
 
     [Fact]

@@ -20,7 +20,7 @@ environments.
 
 ## Version and Compatibility
 
-Performance test suite version: **3.5.0**. Target platform: **NGB Platform 3.5.x**.
+Performance test suite **3.6.0** targets **NGB Platform 3.6.x**.
 The root workspace, shared framework, and all three vertical packages use a coordinated
 version aligned with the platform release line. They remain private packages with a
 separate build and test workflow. Trade and Agency Billing remain smoke scaffolds;
@@ -32,6 +32,9 @@ Reusable tools and operating instructions are versioned. Run-specific reports an
 results belong in ignored `artifacts/` and can be archived externally before cleanup.
 See the [performance operations guide](docs/performance/README.md) for the storage
 contract, diagnostic commands and comparison methodology.
+The [standalone observability benchmark](docs/performance/diagnostics.md#observability-overhead)
+compares PM modes A–F on freshly generated test data. Start at the repository
+root with `./run-observability-performance.sh --check`.
 
 ## Quick Start
 

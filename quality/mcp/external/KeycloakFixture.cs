@@ -72,7 +72,9 @@ internal sealed class KeycloakFixture : IAsyncDisposable
         _container = new ContainerBuilder("quay.io/keycloak/keycloak:26.5.6")
             .WithPortBinding(8080, true)
             .WithCommand("start-dev", "--hostname-strict=false", "--import-realm")
-            .WithResourceMapping(JsonSerializer.SerializeToUtf8Bytes(realm), $"/opt/keycloak/data/import/{Realm}-realm.json")
+            .WithResourceMapping(
+                JsonSerializer.SerializeToUtf8Bytes(realm),
+                FilePath.Of($"/opt/keycloak/data/import/{Realm}-realm.json"))
             .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
                 .ForPort(8080).ForPath($"/realms/{Realm}/.well-known/openid-configuration")))
             .Build();

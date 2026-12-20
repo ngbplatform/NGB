@@ -1,6 +1,6 @@
 {
   "name": "@ngbplatform/ui",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,10 +24,10 @@
   },
   "dependencies": {
     "@headlessui/vue": "^1.7.23",
-    "@microsoft/signalr": "^10.0.0",
+    "@microsoft/signalr": "^10.0.11",
     "@types/markdown-it": "14.2.0",
     "keycloak-js": "^26.2.3",
-    "markdown-it": "15.0.3",
+    "markdown-it": "15.1.1",
     "pinia": "^3.0.3",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"

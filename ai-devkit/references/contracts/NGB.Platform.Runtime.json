@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Runtime",
-  "version": "3.5.0",
-  "packageSha256": "96ccf31c7b5c5d4fbd5f768d1a0bbb8d06c26491d176a7d2095d43424f875e66",
+  "version": "3.6.0",
+  "packageSha256": "e36e0294ab5bf6d2b946900a778744d1148958f525ed7028dc4478b5ff3a9355",
   "assembly": {
     "name": "NGB.Runtime",
     "version": "3.0.0.0",
-    "sha256": "ae552491421db310d492750e69097b91ea220c99ce033ab6ea158b03ae0cda69"
+    "sha256": "0a20cd4917caf29dee01ca4b7a16bd0939231e5440f24398c2ae118e1e9dede9"
   },
-  "contractSha256": "3b3b72c8865151ef2396fa1c0b79aab1d4502c552d5bc1f33fa2a8382a64420b",
+  "contractSha256": "fa733f335daeabe7fec2c2a6bb58824523cebd61b5462ff44962aca3c0ea116d",
   "types": [
     {
       "name": "NGB.Runtime.Accounting.AccountingNegativeBalanceForbiddenException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "efdfc428d84dd61384d378e912142d4739e6ff8aeea846aaf4b4ca8e6267ef72",
+      "contractSha256": "7810abbf46e17048541a5b4a18c6da392d6e13c58b7784073e0230abfe01ea82",
       "methods": [
         ".ctor"
       ],
@@ -24,7 +24,7 @@
     {
       "name": "NGB.Runtime.Accounts.AccountByIdResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4e7519ef617b794c664da0fa86b32272dbc5d49c6fdbbb8abec200237cfebf0d",
+      "contractSha256": "4783aba15d54b116d08b03cd88a08fd04a40528bdb89df597f47712079dce83b",
       "methods": [
         ".ctor",
         "GetByIdAsync",
@@ -35,7 +35,7 @@
     {
       "name": "NGB.Runtime.Accounts.AccountDimensionRuleRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "641c4136ea1479c7d940b8b18fdfc3244fcd70f9c3ea27fe7bb5befade38cb24",
+      "contractSha256": "59042525b804e6654d065a3a094812e7dc62dc80d559096fff89168fa03eb5b7",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -57,7 +57,7 @@
     {
       "name": "NGB.Runtime.Accounts.ChartOfAccountsAdminService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6a49462b109dd78bdb60b0cdc45655bb803bceb1c2b76a0b9179abfd07d29e50",
+      "contractSha256": "818e97854f8d711889d38cc7a1c3203205e602c0010b627366e99ffc24c221ce",
       "methods": [
         ".ctor",
         "GetAsync",
@@ -70,7 +70,7 @@
     {
       "name": "NGB.Runtime.Accounts.ChartOfAccountsManagementService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2e1da4de7da0be453e3a5a638f3a8a0fccdc886630af768de1da3a6813fe21f0",
+      "contractSha256": "66f458b447c71919c207eada9f14675eebb9b11a37f54e48373b0fafe4aff89d",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -84,7 +84,7 @@
     {
       "name": "NGB.Runtime.Accounts.ChartOfAccountsProvider",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f3d612551a06b1315a3a533cc445b800eec901d3b75f3387ce911348c8bec278",
+      "contractSha256": "358dc91ac9f8aa8ea160d5b921f854af5f9c7ae28284dea71a4b4242057fc41a",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -94,7 +94,7 @@
     {
       "name": "NGB.Runtime.Accounts.ChartOfAccountsSnapshotCache",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "265e2dc7e9201026054d515f8daf3faf0ff67ad994bf3cbdc6950f21cdcb8fc4",
+      "contractSha256": "85d258716b23c442cba31701a89802fea8486e3b79a605dc73f921656fb18642",
       "methods": [
         ".ctor",
         "GetOrLoadAsync",
@@ -105,7 +105,7 @@
     {
       "name": "NGB.Runtime.Accounts.CreateAccountRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7ad9cfc7d1c8a12c6ef0006b299340ad47ec0c210757bfad22e8ced6e65de3e1",
+      "contractSha256": "62a443157898ebfebefc1f025f7b5d7474339383a770843cc8cbac440844f820",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -192,7 +192,7 @@
     {
       "name": "NGB.Runtime.Accounts.IChartOfAccountsAdminService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "c3d76bc0279df9e68c2ec0529efbd26b5da090e4595e58f2a5f6bf646cd14823",
+      "contractSha256": "c39af30e60aeb4842b48a1d8ef5a86febfb8c3b02397464af134b050a22ecfc7",
       "methods": [
         "GetAsync",
         "GetByIdAsync",
@@ -204,7 +204,7 @@
     {
       "name": "NGB.Runtime.Accounts.IChartOfAccountsManagementService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "7810b0c0d100f8c06bc783fbcf4bd1e169caa0d3e2d6cdd1792ab4b29e780843",
+      "contractSha256": "0702a290bc94bde954a77471f514627b282ddf34c0325dde04a870b418237280",
       "methods": [
         "CreateAsync",
         "MarkForDeletionAsync",
@@ -217,7 +217,7 @@
     {
       "name": "NGB.Runtime.Accounts.UpdateAccountRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9b65b69e4030d7a33fc0eccbb27705b2a5cd3ec6f97936380ca11d32c48726aa",
+      "contractSha256": "6b075a4c54add21260985c5ed638152ad4c9ae26ffa4be6ed7f5200bb8420914",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -255,7 +255,7 @@
     {
       "name": "NGB.Runtime.Admin.AccountingAdminMainMenuContributor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f2aa3941d0415031362421cd4a8ae9275e00e18943c5ebf321ba2c3e8625e810",
+      "contractSha256": "9c3c70b9cb318a95147c03194f2ec9f626ea5e4f4b9311a1aa0e89ea1004a2f0",
       "methods": [
         ".ctor",
         "ContributeAsync"
@@ -265,7 +265,7 @@
     {
       "name": "NGB.Runtime.Admin.AccountingDocumentsMainMenuContributor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "089cf28efb1e08369ffeadcbb77ca0b93458de999c4276e399d68045b80739b6",
+      "contractSha256": "3c560a5857444e59c8c3c60c0fd20491dc76df1c7900c321bc368d10fa50d348",
       "methods": [
         ".ctor",
         "ContributeAsync"
@@ -275,7 +275,7 @@
     {
       "name": "NGB.Runtime.Admin.AccountingReportsMainMenuContributor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e9aeec3975dbf773208d0177fc196ba6ee955b0e0ba69a6f2fdf5cc554a35bc2",
+      "contractSha256": "51b1683df734fa51bc47d005f022bde5f3d6b9ea61d9e9744e463f845dd61ec8",
       "methods": [
         ".ctor",
         "ContributeAsync"
@@ -285,7 +285,7 @@
     {
       "name": "NGB.Runtime.Admin.AdminService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7ca5f18ddab693ecfbb928953a55f2959cf40dd901cf1b9d407717c4c84f8189",
+      "contractSha256": "42203c45c7959bed16d19be13cf810084b6e2a31d271b602e9d2d3eb0f9bd21c",
       "methods": [
         ".ctor",
         "CreateChartOfAccountAsync",
@@ -304,7 +304,7 @@
     {
       "name": "NGB.Runtime.Admin.IMainMenuService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "1f778f1f660a4de57afef6bdc9fe97683bf7a24f5f18ac893431f150b60d7370",
+      "contractSha256": "ce389db4b3de0df5a69d911989a89d04535750bab2381e6c9ef881005dfa0426",
       "methods": [
         "GetMainMenuAsync"
       ],
@@ -313,7 +313,7 @@
     {
       "name": "NGB.Runtime.Admin.PermissionAwareAdminService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9a808e0eaff68ed46c437dd694a50ba7caa4b7130a5100dbcd75ca3252ff28c8",
+      "contractSha256": "73a111604f373f311821b5ef0a43526927ee07ec133ac6310fa4b6057a965074",
       "methods": [
         ".ctor",
         "CreateChartOfAccountAsync",
@@ -386,7 +386,7 @@
     {
       "name": "NGB.Runtime.AuditLog.AuditLogQueryService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "52910c6265b8690cfba4042d37416b72a5a45395cf7a54d3b8acf3c3cc5626bc",
+      "contractSha256": "282c4deeb11ae50d736a2cbd28c87c154004a9dee3e75301635ac5e544c46598",
       "methods": [
         ".ctor",
         "GetEntityAuditLogAsync"
@@ -396,7 +396,7 @@
     {
       "name": "NGB.Runtime.AuditLog.AuditLogWriteRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7c9a0502f65784d9bb883076f0d065fcad7a21d0158c04a6774d1bf268b9a4d9",
+      "contractSha256": "45e365e375f7292bcf186d0ecc09cbe40eafebd5e61da4f6b575fc54acf647bb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -424,7 +424,7 @@
     {
       "name": "NGB.Runtime.AuditLog.IAuditLogService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "31dbd9b99ee0cbc377ddad11ebbc03f7167744a3d21cbaec19696c09bf09fc3d",
+      "contractSha256": "7406e3797ff336dbc3a712af91b4e84bcfca9523089b5e223a10016bd058693e",
       "methods": [
         "WriteAsync",
         "WriteBatchAsync"
@@ -434,7 +434,7 @@
     {
       "name": "NGB.Runtime.AuditLog.PermissionAwareAuditLogQueryService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f0eb26de177433fc59c20cf0d665b67d07debcc66dee0526ff3ff95c7ceffcdb",
+      "contractSha256": "9e0ef8e990e9a82d3d28c088c4e95eb2cd9cd335eae3a057f65e0742f2bbb35a",
       "methods": [
         ".ctor",
         "GetEntityAuditLogAsync"
@@ -444,7 +444,7 @@
     {
       "name": "NGB.Runtime.Catalogs.CatalogDraftService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b0d24e3f05091e1e955f150f13fe4073d560e6ee7b91756e13a3da3ed7aac1a5",
+      "contractSha256": "416f946046fd32bb255345d64a47b85222c0bbad84a76d7455e0fd8d0a42c24c",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -457,7 +457,7 @@
     {
       "name": "NGB.Runtime.Catalogs.CatalogService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b4b9bd422a39ead2991300ca6e69aa8d600dd9a9c810b88b587f0558b7f475f3",
+      "contractSha256": "e964d1b1ce51000eb7c0d887f275fe78fd3456f942b5c73d019679b8f14b6c05",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -478,7 +478,7 @@
     {
       "name": "NGB.Runtime.Catalogs.CatalogWriteEngine",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b46ca832881193ab5206b9cf4fa3f61becc428206d993cf06fadeb62c0d54aa5",
+      "contractSha256": "69a672d1930d11403031d2dcf60d47fc6824523031fd9de0548bdfca77c0d4b7",
       "methods": [
         ".ctor",
         "DeleteStorageAsync",
@@ -489,7 +489,7 @@
     {
       "name": "NGB.Runtime.Catalogs.ICatalogDraftService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "932169f9a2cb54bfb206722dc4a6d23e3df70cca61ba55eb3f3d14e76cc8e6f4",
+      "contractSha256": "f34fac20e05612559c9edeae5d34983b26bf5d4f83a9646b0ac8b75a09b70dec",
       "methods": [
         "CreateAsync",
         "CreateHeaderOnlyAsync",
@@ -501,7 +501,7 @@
     {
       "name": "NGB.Runtime.Catalogs.ICatalogSchemaValidationService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "a5e389bab8fb96769a71c745a4ed03b873948112635c8ca6f10643446b4eaf6d",
+      "contractSha256": "6408f728b72788326fa31995617150e56ff33aea3a894e699d37c33ecfa60113",
       "methods": [
         "DiagnoseAllAsync",
         "ValidateAllAsync"
@@ -511,7 +511,7 @@
     {
       "name": "NGB.Runtime.Catalogs.PermissionAwareCatalogService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "465a20c076cc0a8a17b94d9857a777b8f6d291e5f8c3c485e2eb18ae4994bb2a",
+      "contractSha256": "58b95f65c00cedbfb3b67c61a9517ff5e883ec6fbbbc663a85181bea65438970",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -548,7 +548,7 @@
     {
       "name": "NGB.Runtime.Catalogs.Storage.CompositeCatalogTypeStorageResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "eb68ec861880d968369b29c4ad661295f5fcec81a8d2961e48806f55f8411318",
+      "contractSha256": "ec9429932fc32bbecf364677e5e0ebd0c4af612147b8a19fc887b4cdf2856d54",
       "methods": [
         ".ctor",
         "TryResolve"
@@ -558,7 +558,7 @@
     {
       "name": "NGB.Runtime.Catalogs.Storage.InMemoryCatalogTypeStorageResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cc43b3de8fbde5b83b9993d8cd067e6c02f73c2afe675e218f9aaac0da178702",
+      "contractSha256": "b43f3481c9653febcfc08bc50f08f39c4a45306a1aff4d0d13dc387126b3c02f",
       "methods": [
         ".ctor",
         "TryResolve"
@@ -568,7 +568,7 @@
     {
       "name": "NGB.Runtime.Catalogs.Validation.ICatalogValidatorResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "ce01ac8404a8b751b3630d96269e5862234193f3791104d2a38e171cce0655e6",
+      "contractSha256": "c7d42121be68df724b7b3613245802d52132f8cb0aa6361981d10419e6b2bf5c",
       "methods": [
         "ResolveUpsertValidators"
       ],
@@ -577,7 +577,7 @@
     {
       "name": "NGB.Runtime.CurrentActor.ActorIdentity",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8e4ece6b2460ab2124f30aa36a56a1718bdcdaae6b23572e74482dbeb80534e3",
+      "contractSha256": "c413d950e6fd5411fc86f0c447d7db822cc62b38ec2e84083a50842ae3f97067",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -604,7 +604,7 @@
     {
       "name": "NGB.Runtime.CurrentActor.ICurrentActorContext",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "48b34615e756df65894dfc097ad0cc181e27ab65c17a4b68fe31ea8c073c5345",
+      "contractSha256": "28d91cc83365b34a17230b17082fb6913b66c69d6765c590819f93e81ef4a38b",
       "methods": [
         "get_Current"
       ],
@@ -613,7 +613,7 @@
     {
       "name": "NGB.Runtime.CurrentActor.NullCurrentActorContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "322fab515689ad70bd01ca48ae45efbeb79292f75ed7722a8f2ed2d4509f8c8b",
+      "contractSha256": "348ca27baf85fd23f06cae109024f109823ac267085415b33ff1b9d2db9b34a7",
       "methods": [
         ".ctor",
         "get_Current"
@@ -635,7 +635,7 @@
     {
       "name": "NGB.Runtime.Definitions.Validation.IDefinitionsValidationService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "bd6258ff7212134106d1b7a45beea1dce7a0a90c4d2928c6b939e1b29dafcd03",
+      "contractSha256": "dc098c9a0c73439c57632a074b94f90eb9088a0e6b160fcc65f31027f478d662",
       "methods": [
         "ValidateOrThrowAsync"
       ],
@@ -644,7 +644,7 @@
     {
       "name": "NGB.Runtime.DependencyInjection.AttachmentsNotesServiceCollectionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "a125eaaa81faf73d7f6d41388e755b92f98539424cd5790cb3fa9b17b2b4a61f",
+      "contractSha256": "afa0f88af681c683405b01082ed28f1d764ac8b01353cb7b0670e334915e301a",
       "methods": [
         "AddNgbAttachmentsAndNotes"
       ],
@@ -653,7 +653,7 @@
     {
       "name": "NGB.Runtime.DependencyInjection.DefinitionsServiceCollectionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "5fc4fc268fc401d9ce32c1ef08852270762058c88ffb0c80778a12685ff7349d",
+      "contractSha256": "c220d09d2fde801dfa7f0a5fdb9a51a280ab5fef3c2fb21ef35ff0a7cd80b23f",
       "methods": [
         "AddNgbDefinitions"
       ],
@@ -662,7 +662,7 @@
     {
       "name": "NGB.Runtime.DependencyInjection.FeatureServiceCollectionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "da3a9e2439b65ed9b9685fabfad155573cb574a99235d86fdc350d70dfbfad98",
+      "contractSha256": "063922bc16547b91042e74c8be1b24411d8daa9d2cef84feaecbebd1eefa106e",
       "methods": [
         "AddNgbFeatureManagement"
       ],
@@ -671,7 +671,7 @@
     {
       "name": "NGB.Runtime.DependencyInjection.RuntimeServiceCollectionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "81c97364630e972a7e82621ee8be72f08b9c3cdbddc9cf9b671ac0dc50c6b433",
+      "contractSha256": "13bc9cc60ef43d7d23d95a52bc8ec860683923698fc35dc9937df3f62b7e78b8",
       "methods": [
         "AddNgbRuntime",
         "AddNgbRuntimeAuthorization"
@@ -681,7 +681,7 @@
     {
       "name": "NGB.Runtime.Dimensions.DimensionSetService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6c4cb4285bcd5cb10f673a02db9a3678fc3699b239464f7cbe4bf83daa166ada",
+      "contractSha256": "7493487408966d58e3d5a86b2a26872fa2a066b53b00dfb280fb508a2f7d8c72",
       "methods": [
         ".ctor",
         "GetOrCreateIdAsync",
@@ -692,7 +692,7 @@
     {
       "name": "NGB.Runtime.Dimensions.IDimensionSetService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "b730fba54ece516bbcac7e74b7fe39d89f176c9a53dcc1e3e94434a95726d0cd",
+      "contractSha256": "c7fb92f19678113d6b63b431cac7fcc6dc5437a3ab14cd96026898453c4d58e8",
       "methods": [
         "GetOrCreateIdAsync",
         "GetOrCreateIdsAsync"
@@ -702,7 +702,7 @@
     {
       "name": "NGB.Runtime.Documents.Actions.DocumentActionRegistry",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e257537a00d77747de648db9d74c0a5c33d7237e2bf1489f80e748bd0e5effd5",
+      "contractSha256": "a59c868cb60e8b2d3a4d27c8a99fad41123e896cc2b328208a5d93b7cf7b7e18",
       "methods": [
         ".ctor",
         "Get",
@@ -713,7 +713,7 @@
     {
       "name": "NGB.Runtime.Documents.Derivations.DocumentDerivationAction",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9cacbd2b09adf6b11343a098d459f954261f8ed15c349f463657ce848f5f7eae",
+      "contractSha256": "72d6a8419678697aa69b2dd7bd664b127eefda39c7992c067634baa1b0b8aa09",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -739,7 +739,7 @@
     {
       "name": "NGB.Runtime.Documents.Derivations.DocumentDerivationContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c3afc91748e86ed1d24a8efceb277e91930fd8d2396a9e7b77de9eb4c68200ab",
+      "contractSha256": "9d812d3e576184296aa012db2f8eae603435b1bf61c4d2520fb8a3581c6d425e",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -763,7 +763,7 @@
     {
       "name": "NGB.Runtime.Documents.Derivations.IDocumentDerivationHandler",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "38864e09318c41fbfc6db6c12b06df62cd3bedc8050a866e98199d1dabef7be6",
+      "contractSha256": "ad2dff5710d117c4b119520029a555639aaeb403b11b953f94fe63e4916731c2",
       "methods": [
         "ApplyAsync"
       ],
@@ -772,7 +772,7 @@
     {
       "name": "NGB.Runtime.Documents.Derivations.IDocumentDerivationService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "f17a82cf8cfe58f3784100025280604ed6e7180b877f3b1dfc9cbe16dd7b0dab",
+      "contractSha256": "bff520e12338963e549e5e0cde2a1395e95d9325c275e51205aa0fb942d6b3af",
       "methods": [
         "CreateDraftAsync",
         "ListActionsForDocumentAsync",
@@ -796,7 +796,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentDraftCreateRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3017a26508274df1d42135d4f069bf15ec0ee616aa3c23c10408c9c32091de77",
+      "contractSha256": "7acf7a2aa30c3a5aef5bfcb84ddf3bfe1ce934cd9adfb9b2ee60bda88900e5c9",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -818,7 +818,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentEffectsQueryResult",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "bd9a9ed11ed47512f75adae2fc5a1afaa75a1fc06ed5091abe94e7b1e89ff454",
+      "contractSha256": "42bca4141cc665d2f1265d1dc42b71fd0bf52af30a1f6ab8a779ffbc80bc9acb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -840,7 +840,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentEffectsQueryService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8fa187de45cdd9e12a4c58a62d7f1dc000e286068def1863d83887c5e16c37ad",
+      "contractSha256": "3cfb537d60c13705475c9675903c2b293e48f1a3c1f71a7716b59e8fa1bef173",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -850,7 +850,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentMetadataRuntimeExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "fa3e47f615cc66272e719a4086749b424c1be331cecd770b7201d070c5d5125c",
+      "contractSha256": "c97ce91592405b13a1289d6370a4add58a99b4e5e1a4d93e14f4a93a2e88f4a7",
       "methods": [
         "CreateHeadDescriptor",
         "GetRequiredPartTable"
@@ -860,7 +860,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentRelationshipCreateRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5846c623e2ffb643911bc11cac721aa2a2e6db3fbda0691574232cc11fb5072d",
+      "contractSha256": "03cbc417f05f94e21c1709752a56959745c7394cc23d493e0e41d86c2ae65566",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -882,7 +882,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentRelationshipsDefinitionsContributor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7569cb8f1f4bc2c5b5483a0ff9199d494b66b9ce6177cc31e90cca9720894522",
+      "contractSha256": "490368905e2ad3bcccc0a530b78dd7c64031e7f7edd4613356a5f4fde561ccf2",
       "methods": [
         ".ctor",
         "Contribute"
@@ -892,7 +892,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentRelationshipService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "959870f3ffa4bec3a80e84388ba927e7224157feca561dfb837c00a7fb2f6285",
+      "contractSha256": "41ec25ebdeffd4f3feec7b2215e11acd38b016676a183593b338ec7f28d24001",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -907,7 +907,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8ed76f5db1f24f1c9aeed07586f67cfd449a1866512e13d15c28d9bfb4f28dae",
+      "contractSha256": "fcd16e922cd07cbe3152ada4bb1b38159c01b6023324ed85d40556a953be3027",
       "methods": [
         ".ctor",
         "CreateDraftAsync",
@@ -934,7 +934,7 @@
     {
       "name": "NGB.Runtime.Documents.DocumentWriteEngine",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "93fbf8100c74b63f17c4dd8092868ecfcb618897d7ed407ac6b59f387d0f4f68",
+      "contractSha256": "e256de30ef3fe8a38fd51209444862210520730465f65a2daab49dd44daa932e",
       "methods": [
         ".ctor",
         "DeleteDraftStorageAsync",
@@ -961,7 +961,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.Exceptions.GeneralJournalEntryAutoReverseOnUtcMustBeAfterDocumentDateException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "08fb10203016a6f4ae87d0bc57877ff1586fa88794b9f6a002882f1f6ee96113",
+      "contractSha256": "0698fb01042eec15d4aa2874f46bb8366c7a0a1d763d488b709315bb4ed9495d",
       "methods": [
         ".ctor",
         "get_AutoReverseOnUtc",
@@ -1025,7 +1025,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.Exceptions.GeneralJournalEntryLineAmountMustBePositiveException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d2b271d85519178f00df3a83f216ea41e779648cf15269f63661b00e8038e443",
+      "contractSha256": "211f7276fe20b41d2a5e3f9d94468c888f752c46c6b319b367319409f4ce64eb",
       "methods": [
         ".ctor",
         "get_Amount",
@@ -1055,7 +1055,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.Exceptions.GeneralJournalEntryLineDimensionsValidationException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "728801adf533e9d9c6bc7a55099ce9a907b3ed4ee179d2ef9dfbaa8a03a5dcf1",
+      "contractSha256": "6e825419fef1b12cd1dfb5dd758f83fb9145f0806bf4f8358f9c6be9e5961c64",
       "methods": [
         ".ctor",
         "get_AccountCode",
@@ -1116,7 +1116,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.Exceptions.GeneralJournalEntryUnbalancedLinesException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "78e4d4f58e7381c1c191817101451e602c7f954e538eabf7f8077d1d691921ac",
+      "contractSha256": "b0874eeab3ed7239aa08d29731c1ff60366f61e81b368c93ccc5f309e188da91",
       "methods": [
         ".ctor",
         "get_Credit",
@@ -1131,7 +1131,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDefinitionsContributor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2d7d6dbabad199f2c50510632b8cc553741ced700c4418b50ef44630eeb987ef",
+      "contractSha256": "9ce2f719e65d5520bad514b2dfe1be43ca4e6972c9284cb4c5102a8ef91261be",
       "methods": [
         ".ctor",
         "Contribute"
@@ -1141,7 +1141,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDocumentService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "70839f2fa208e0dd60434581688a024c26a736eea3485d444078ee923490828e",
+      "contractSha256": "cc94c35c5eff448d6e6bcc208994137ac4aee8ade8dccc0ec0fc07f49513deb7",
       "methods": [
         ".ctor",
         "ApproveAsync",
@@ -1160,7 +1160,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftHeaderUpdate",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c349503d0c23504cca7ed1423aab455e2bb05c6bcde32459b31046106d8c145a",
+      "contractSha256": "828767dc24d8c693cca1146e8a29633273b88f8d22c4c1d800574b0d3741ba73",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1188,7 +1188,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftLineInput",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "05de607a75a42132cc8663eab4de7514af7994df89ceda32b61dd0e0f3b75b67",
+      "contractSha256": "2b3e900ee9eb258ce2c0652722e84f7863560aa0eedfbe86827ab316c33271c9",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1214,7 +1214,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftLineSnapshot",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "052549dc71b38db39f0da31ab874aa7cef7e0e3fab9f68c8856fd90b519961a2",
+      "contractSha256": "0e0cb08d3b8ed0a280a008135d7158993159a9ca35090ea3f8039eaaa284042e",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1244,7 +1244,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryDraftSnapshot",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "eba7b35734508cc7ff8bd16d49ebe788fb3d26b60b81954787d82cdcc3552dc0",
+      "contractSha256": "49cc990fe99944bd844b18eecc7be67b17c52f6c27ada163811b6f4a0edf95f0",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1266,7 +1266,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryFacade",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9bd425bf1d57fa63f4b64386095a8f69b1f9a41fa1b0b69cf7bc05f7ec2105ae",
+      "contractSha256": "a5d1c5740616168a921aa33bc43f9da4eebae577cd646a101435443095aae94a",
       "methods": [
         ".ctor",
         "ApproveAsync",
@@ -1285,7 +1285,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntrySystemReversalRunner",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f38c7b1d9814e40bfbce6872e26886b3a446517627a269e1af1f7270d821b2a4",
+      "contractSha256": "33311c40b98a67f77b6e5e03f16b5920b10d83e1fdc130407953bb0477d9a06d",
       "methods": [
         ".ctor",
         "PostDueSystemReversalsAsync"
@@ -1295,7 +1295,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.GeneralJournalEntryUiService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c02298e2fb2b3ad77783566ba4306124acad02cfa15fd673ee7bb27593fcd5e6",
+      "contractSha256": "580026f92a42c4d2b442de70fe77d895f3e800d23da8f31daae7cdeb05e76233",
       "methods": [
         ".ctor",
         "ApproveAsync",
@@ -1336,7 +1336,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.IGeneralJournalEntryDocumentService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "f12886810d4a4faba3dfb8497a75af081b2cd44a1a04bd29cd1b58ec1570fcaf",
+      "contractSha256": "cefb4dd0fd6b2b90fe85236fcb6d655184de16a8b3dfca9d79dbf2332ee2d7a4",
       "methods": [
         "ApproveAsync",
         "CreateAndPostApprovedAsync",
@@ -1354,7 +1354,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.IGeneralJournalEntryFacade",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "0248e5ad849aaf67dac16c97bd48696af8735713f2a151e5eb4eba276fd8d6a8",
+      "contractSha256": "52b4953d879882f0d1b5e6dd7bbd92a674e160306d76f7587ce7059dd181c0c0",
       "methods": [
         "ApproveAsync",
         "CreateAndPostApprovedAsync",
@@ -1372,7 +1372,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.IGeneralJournalEntrySystemReversalRunner",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "9b827a7e313f79f82c9da75f227ec1f68969f61701f762ddd9e07b83030e3d43",
+      "contractSha256": "96f1002b6b30811a92b4cb7108a6b7cede6d4fd5af27fc689ceb18214610625b",
       "methods": [
         "PostDueSystemReversalsAsync"
       ],
@@ -1381,7 +1381,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.PermissionAwareGeneralJournalEntryReadService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b1ff8f57d92a0f588bab39c1ff538d49cc1c4e019049f40fdc5e2e4da74b8077",
+      "contractSha256": "ccd00053220f91945b63731660133fd54f3f59f34a41e18235feb9f50cd6d482",
       "methods": [
         ".ctor",
         "GetByIdAsync",
@@ -1392,7 +1392,7 @@
     {
       "name": "NGB.Runtime.Documents.GeneralJournalEntry.Policies.GeneralJournalEntryApprovalPolicy",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "775c2ecac2142c547382e84b47a0f216c19bed9a2daee522257e6d94b62ff87a",
+      "contractSha256": "473d2013522d2a456042c0a0376a360a93f20382009909a2f9c6b094da91d197",
       "methods": [
         ".ctor",
         "EnsureCanPostAsync",
@@ -1415,7 +1415,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentDraftBatchService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "5a2581ceca8bde68e0f5122d861e216257683cff52b9155a51e205f2a9ac4c53",
+      "contractSha256": "96f0b29efd30219090fe259b86c46073b562cf89a2ea6c42635c431dd1cf610e",
       "methods": [
         "CreateDraftsAsync"
       ],
@@ -1424,7 +1424,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentDraftService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "1b11104ec7d8f51913435f9c521029ac1b00a03a14ba86799c7675a6b23ee6df",
+      "contractSha256": "e3a07171bc8c43a25720f991e625d40eca40eca8bc7d873a610e9a7f9ff59961",
       "methods": [
         "CreateDraftAsync",
         "DeleteDraftAsync",
@@ -1435,7 +1435,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentEffectsQueryService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "9e39ef8f666da548322c49c675d79e29749116524768dc649841b147f6218ce4",
+      "contractSha256": "77039049e4e6bb9aa92760c5c0f20751c75c011208fc1bdc1e579d6184d6b1c2",
       "methods": [
         "GetAsync"
       ],
@@ -1444,7 +1444,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentPostingBatchService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "c9c153f9562eba73a77797d55f1e4c027feb2bddaeea18949a9772f90b25a0a2",
+      "contractSha256": "261eb57e603ea2081454827f7fd18c03555db2ff8ca087ebbea9bcda46edcc9a",
       "methods": [
         "PostManyAsync"
       ],
@@ -1453,7 +1453,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentPostingService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "954a87ba586e807cc350222ba3c75f32e9871c3cd3594e184e32e874bf008de4",
+      "contractSha256": "e3dc4d1d7305dbca474782ff7005a323019d0968dae4f688fbc17db6a6c307eb",
       "methods": [
         "MarkForDeletionAsync",
         "PostAsync",
@@ -1466,7 +1466,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentRelationshipBatchService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "4bf707dc27c8b94ec6a11893a64aa6a1f695ce05c70efd1bd5a0aa96805a517b",
+      "contractSha256": "5b05973504116efe08e2c368b5564e3f953a5c3d7dde66dd67f6eafd41d87d58",
       "methods": [
         "CreateManyAsync"
       ],
@@ -1475,7 +1475,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentRelationshipGraphReadService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "4bc0d4448ab367b676046e15a32e0d541367e80e500dd522df1985b748409f0e",
+      "contractSha256": "f578c80ca6b40364e7bbefc143113af1484b0386a394ab3ab8b113f4b3b76f22",
       "methods": [
         "GetGraphAsync",
         "GetIncomingPageAsync",
@@ -1486,7 +1486,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentRelationshipService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "4ec7e9f652204c9669e416d9680f55c803a384a4f03f1f6d174fdb14d304e050",
+      "contractSha256": "0ad3ffc8b9456ab5c223b8bc4635174730d0623666be4624f10d84955c45510c",
       "methods": [
         "CreateAsync",
         "DeleteAsync",
@@ -1499,7 +1499,7 @@
     {
       "name": "NGB.Runtime.Documents.IDocumentSchemaValidationService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "b76b0e159786da09e1aba28ab35ce4909c1a4f201373c8e9e29eb01ae3625db3",
+      "contractSha256": "07258e69ae05f2ff61715ad8be24fff82545dd565f6321fbdd05b80dc2302427",
       "methods": [
         "ValidateAllAsync"
       ],
@@ -1518,7 +1518,7 @@
     {
       "name": "NGB.Runtime.Documents.Numbering.DocumentNumberAllocationRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9a4c5be386d6375457f7bc162ae3ee1cf35b667f0168e78bd291bf75dcf37f37",
+      "contractSha256": "c61c78094f77c806246d952959bbf1ef51ce5d8f7e3ea8b717ab1ff6ca21ce3f",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1540,7 +1540,7 @@
     {
       "name": "NGB.Runtime.Documents.Numbering.DocumentNumberBatchAllocator",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9bad82fbb6ed21a20ea51b52458e139494c4866d6dd27f495e60322c8bb9cf37",
+      "contractSha256": "5d1d16538b441784869e05579a2af62677719990ea350517cb832fee92485d71",
       "methods": [
         ".ctor",
         "AllocateAsync"
@@ -1550,7 +1550,7 @@
     {
       "name": "NGB.Runtime.Documents.Numbering.DocumentNumberingAndTypedSyncService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e3eb39bf04d706eea26cfe046caf2ff0ee37d2dfef48ae8b716657bb4ec4c268",
+      "contractSha256": "fd01124ef280ae8425afa884b5ef582f2bf3a3df9640486f4234777217a4b301",
       "methods": [
         ".ctor",
         "EnsureNumberAndSyncTypedAsync"
@@ -1560,7 +1560,7 @@
     {
       "name": "NGB.Runtime.Documents.Numbering.DocumentNumberingService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "aad8d11119762d0e3a0773ce7fe9704c14a99bdf873c39e637f733e6f9560d8f",
+      "contractSha256": "bf39909d7a9e68d6367229180c7da8510800b5e38502ad0cb5385543ccbdaa69",
       "methods": [
         ".ctor",
         "EnsureNumberAsync"
@@ -1570,7 +1570,7 @@
     {
       "name": "NGB.Runtime.Documents.Numbering.IDocumentNumberBatchAllocator",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "40901a5a2ef3ae79f1dc912f968e091652e6aede2d99601cbb212af48c1bf23a",
+      "contractSha256": "d340c0029e65377bde8e21de198ffd02a0d20467c0b4e7486339ed16781b0486",
       "methods": [
         "AllocateAsync"
       ],
@@ -1588,7 +1588,7 @@
     {
       "name": "NGB.Runtime.Documents.Numbering.IDocumentNumberingAndTypedSyncService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "2c77ddb35e5155df6bfa1e861282902bd98b5ece06cac096ee783ec6ff3bbaad",
+      "contractSha256": "4600b6972a153821a2ca180793ed5d7ba33358361b8a065e7c2fca0bfff6bbf9",
       "methods": [
         "EnsureNumberAndSyncTypedAsync"
       ],
@@ -1597,7 +1597,7 @@
     {
       "name": "NGB.Runtime.Documents.Numbering.IDocumentNumberingService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "a44541df097d1dd8f7cfab60ed3677473a0a1a8388f0d3b74690eaa65f854d63",
+      "contractSha256": "8712b58461a09d0e454a35ffbe8c607bbb1797d2703e4a080f47461ebc2040bb",
       "methods": [
         "EnsureNumberAsync"
       ],
@@ -1606,7 +1606,7 @@
     {
       "name": "NGB.Runtime.Documents.PermissionAwareDocumentService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0f6b2ceec7dd41543ba4796df6af91de628f532cb01dcccd44651bde87ea4601",
+      "contractSha256": "eeda3dd22113fd73a34adcc2b5ac5a1b88532aed2bb1e1e71605d63996691f70",
       "methods": [
         ".ctor",
         "CreateDraftAsync",
@@ -1628,7 +1628,7 @@
     {
       "name": "NGB.Runtime.Documents.Policies.DefinitionsDocumentApprovalPolicyResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "256eed3a6944cade6417a89322861ef692c2e2afbdc0ded9bc07d90f822227b0",
+      "contractSha256": "c9a6d01ed7bb0d20577c2c1eefb627b1ff6d9b22b042dad0058983aac21cc23c",
       "methods": [
         ".ctor",
         "Resolve"
@@ -1638,7 +1638,7 @@
     {
       "name": "NGB.Runtime.Documents.Policies.DefinitionsDocumentNumberingPolicyResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "37715d6f9c8d8499ee5dc9eebdc3b907c8ea86ea0970b51acd3c856550853359",
+      "contractSha256": "6812d38bbafefb115f55493eadd870013c0f5039cfa653a3f2e2d87113a60ef6",
       "methods": [
         ".ctor",
         "Resolve"
@@ -1663,7 +1663,7 @@
     {
       "name": "NGB.Runtime.Documents.Policies.IDocumentApprovalPolicyResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "b5256a5bd0f09acc3b13f8302ec1031bd2532dd59c481199507d1c1c96d5e78c",
+      "contractSha256": "26f806b07c398e152af3743899cd7316d9d13ca7fb779e255cf766cf5b43a809",
       "methods": [
         "Resolve"
       ],
@@ -1672,7 +1672,7 @@
     {
       "name": "NGB.Runtime.Documents.Policies.IDocumentNumberingPolicyResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "0ebfe1af87532beeb9f1e102d021431e046f0c3f7d531122c2aeb3d458b0b503",
+      "contractSha256": "320384dc827e53fce876963d061c429a17de9c5f649ef2bb71558044e82451eb",
       "methods": [
         "Resolve"
       ],
@@ -1681,7 +1681,7 @@
     {
       "name": "NGB.Runtime.Documents.Posting.DefinitionsDocumentOperationalRegisterPostingActionResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2de8afced4c09c3740d7b979e74bb196815389fc832cbae7316eac206ab450a6",
+      "contractSha256": "587133ca3bf339858e58420f908af146906b3637eed030e74a424b0cd3f76546",
       "methods": [
         ".ctor",
         "TryResolve"
@@ -1691,7 +1691,7 @@
     {
       "name": "NGB.Runtime.Documents.Posting.DefinitionsDocumentPostingActionResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3ec4d0ccfdbcbbb99170abe59277ec9386ceeffc7441d921da35f2b56e9b26e4",
+      "contractSha256": "96f7879a8068293c38b1bf6c101fbd9b954b82af4823cdcac3d02e4b034fca91",
       "methods": [
         ".ctor",
         "Resolve",
@@ -1702,7 +1702,7 @@
     {
       "name": "NGB.Runtime.Documents.Posting.DefinitionsDocumentReferenceRegisterPostingActionResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "fdb3b13494ad305bf0ce6eff5a4f5a8c457d0e45f2534d90812af56d3db47522",
+      "contractSha256": "a424a7275d6157e213541122a3b235becb2a57595a049fd174ff5fae5ff9e2f0",
       "methods": [
         ".ctor",
         "TryResolve"
@@ -1712,7 +1712,7 @@
     {
       "name": "NGB.Runtime.Documents.Posting.IDocumentOperationalRegisterPostingActionResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "5554a6c665a152390b2f1b09c7d44131d742231e2e95d2206dbed974d1e6f078",
+      "contractSha256": "8d7092047230fe1e73f37aae4f4c5a8bf517ab3a3a85153cc87cbc5f3d678917",
       "methods": [
         "TryResolve"
       ],
@@ -1721,7 +1721,7 @@
     {
       "name": "NGB.Runtime.Documents.Posting.IDocumentPostingActionResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "6c2584d74775b311cc27c16853481b84d8147234207a5574972de2bf57f8982f",
+      "contractSha256": "9de993e60aa858ecdeedc3f231dc3167cab00578e208f0314fc1692878273c29",
       "methods": [
         "Resolve",
         "TryResolve"
@@ -1731,7 +1731,7 @@
     {
       "name": "NGB.Runtime.Documents.Posting.IDocumentReferenceRegisterPostingActionResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "e2d4a5052280a407c8a8c9e5b69d4efc7c326629c6788f1878dde40fd6fef7e8",
+      "contractSha256": "b1e492398728ab8881477fb4bd2e1cab0e9c60d45751b80966609046b8f2c37f",
       "methods": [
         "TryResolve"
       ],
@@ -1740,7 +1740,7 @@
     {
       "name": "NGB.Runtime.Documents.Schema.SchemaDiagnosticsResult",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "de2cf41bff40e1f3ef8fdde6885bbbb6d46563c655b488e64eca33940fe2bcef",
+      "contractSha256": "25e9cfcd1b743f1b11bcdfd8fabaa8b9fa9704388351d540c21354a25a4e56a0",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1761,7 +1761,7 @@
     {
       "name": "NGB.Runtime.Documents.Storage.CompositeDocumentTypeStorageResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0133ab3cbcaa06e5516b84ee307e7eb9317bad1170077554c75202f6c9f83bd4",
+      "contractSha256": "a513ecfb9e16612f44b5c8c9620542729e9015858070948600b6aba2808d473f",
       "methods": [
         ".ctor",
         "TryResolve"
@@ -1771,7 +1771,7 @@
     {
       "name": "NGB.Runtime.Documents.Storage.InMemoryDocumentTypeStorageResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5b9b5da9b1e1c3fef70e0b875eb6aa8702f51218cc1134e20d94e7a2467b3a69",
+      "contractSha256": "93d3cc911f8d632aa5a3a275e34a91d779de7ebd52a1d35c6cc5b0480f845f79",
       "methods": [
         ".ctor",
         "TryResolve"
@@ -1781,7 +1781,7 @@
     {
       "name": "NGB.Runtime.Documents.Validation.IDocumentDraftPayloadValidator",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "6b957db1bdf3d40c2833ca3ad9abba3da1e0fd476602b5bcc9edc2a5667b8ec1",
+      "contractSha256": "bbccee8a0f9f337e4badf01db30273a4eb5cce9a1dc3ab4f08de0c7c8fb5fd4b",
       "methods": [
         "ValidateCreateDraftPayloadAsync",
         "ValidateUpdateDraftPayloadAsync",
@@ -1792,7 +1792,7 @@
     {
       "name": "NGB.Runtime.Documents.Validation.IDocumentValidatorResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "2f136bc17ba9a867f7b92392565b51fd06173056dd09addfda0250cb5a1dceff",
+      "contractSha256": "f4df7ed3d9764385589f0ee6b131a95e2c2981cbcf5431e3da2511c1fe0424b7",
       "methods": [
         "ResolveDraftValidators",
         "ResolvePostValidators"
@@ -1802,7 +1802,7 @@
     {
       "name": "NGB.Runtime.Documents.Workflow.DocumentWorkflowExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e170fe7795636182feee22c517e894698ada97aed5a583948d55959bbb2c40dc",
+      "contractSha256": "8b5d93d63a8cf37bdd609022acf60119ac6e2c9e1716aa36f51a98eef201698f",
       "methods": [
         ".ctor",
         "ExecuteAsync"
@@ -1827,7 +1827,7 @@
     {
       "name": "NGB.Runtime.Documents.Workflow.IDocumentWorkflowExecutor",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "d935377046565bae1cb96588411c1836374f0fac69c598fb8fa7248159ca1613",
+      "contractSha256": "4433a3714d7c55e4d97496ce208da447462c52f34e9d48740c1a6d790f9f1bf9",
       "methods": [
         "ExecuteAsync"
       ],
@@ -1836,7 +1836,7 @@
     {
       "name": "NGB.Runtime.Features.NgbFeatureDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e84aaabcbe6bd7773ff5191f3a41aa169c0a2b5eb037a410bc7fa22a253bbbdc",
+      "contractSha256": "74c070101d6cb96283ad431b104395426eb138540730471dc8c157c1b55e491a",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1858,7 +1858,7 @@
     {
       "name": "NGB.Runtime.Features.NgbFeatureRegistry",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0e23e06fd73f54f52a72c4aed13446cc79d78e70a76a39290037a7f28ebfafbf",
+      "contractSha256": "4f5ada770e1c08fb95fcf1cffa898dbdd9334732d2d6854e3eaafb9731eb75a3",
       "methods": [
         ".ctor",
         "Contains",
@@ -1869,7 +1869,7 @@
     {
       "name": "NGB.Runtime.Locks.AdvisoryLockManagerExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "02e2c33310ce25cd9a280b11e3c3e8adfe01d47a7b8affd9525773d1f8b02ed7",
+      "contractSha256": "31fa999a6f6f8c5c46d8c6f41359f3d9e11608946609a936c7fbf88bf3bfec6a",
       "methods": [
         "LockDocumentsDeterministicallyAsync",
         "LockPeriodsDeterministicallyAsync"
@@ -1879,7 +1879,7 @@
     {
       "name": "NGB.Runtime.Maintenance.AccountingRebuildPeriodClosedException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "dd23d7140af56948f9e7528d80b5e6a17526c03e625aead302e0229090af81a7",
+      "contractSha256": "6ab3523d82ecd587379463cc62bae317cfbd717f14841783dc6af7189b32a640",
       "methods": [
         ".ctor",
         "get_Period"
@@ -1891,7 +1891,7 @@
     {
       "name": "NGB.Runtime.Maintenance.AccountingRebuildResult",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "15bda508bef0c94600b2f96fd251a5b72b405476d2c94f15a32980411b77e046",
+      "contractSha256": "651a841936015597c4e374df9089a1e9d0d944df5876120155169e90b058cee5",
       "methods": [
         ".ctor",
         "get_BalanceRowsWritten",
@@ -1908,7 +1908,7 @@
     {
       "name": "NGB.Runtime.Maintenance.AccountingRebuildService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "792f8e665dbaa8196415a5f19281cc22f829df802c6a5ad1f4816f8ebbcd371b",
+      "contractSha256": "8d0515f407ee411367f85a5fc54e7ada0b5f7b72f4e63ba6822532f7e07415a5",
       "methods": [
         ".ctor",
         "RebuildAndVerifyAsync",
@@ -1922,7 +1922,7 @@
     {
       "name": "NGB.Runtime.Maintenance.IAccountingRebuildService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "186df06cf0ad61669db928e508b912a8f5c065873a60f27f2522adadf45903bd",
+      "contractSha256": "8f6ffa9cf276122d890c806090994b4d2ff23bc20b3f9a51336c0720b2d55ba4",
       "methods": [
         "RebuildAndVerifyAsync",
         "RebuildBalancesAsync",
@@ -1942,9 +1942,20 @@
       "fields": []
     },
     {
+      "name": "NGB.Runtime.Observability.WorkCenterOperationalMetrics",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "55cfff7095a93ac2c1dba130fa2827fa69613720c297a184b7244de275ca3448",
+      "methods": [
+        ".ctor",
+        "Dispose",
+        "get_IsDue"
+      ],
+      "fields": []
+    },
+    {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminBatchMaintenanceService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "cb6f2f22ff68f9e8cb43f7994a2e9236550de84186617ba0e1e454e287a35e9a",
+      "contractSha256": "019db93ccf15a0d042376e7dfa44f9835d3171f027a41dac0af9affaf27b92ac",
       "methods": [
         "EnsurePhysicalSchemasByIdsAsync"
       ],
@@ -1953,7 +1964,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminEndpoint",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "f9cb6ac49eebd9431870bf05b41beaae53713b4ec810841b38dd8fbfa5dab633",
+      "contractSha256": "28cfaa69b50630ae0086f82416aebc412849110fffcf68aa2f3a6fa4ba810c55",
       "methods": [
         "EnsurePhysicalSchemaByIdAsync",
         "EnsurePhysicalSchemaForAllAsync",
@@ -1976,7 +1987,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminMaintenanceService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "07b97ccaa015abf043472a41ca003271bfc39700c0be6c87f3cc0b44b23dfc07",
+      "contractSha256": "08a7b3184c6673211a638995d13beacd01b7d708a5ae427409ca053b010f4d10",
       "methods": [
         "EnsurePhysicalSchemaByIdAsync",
         "EnsurePhysicalSchemaForAllAsync",
@@ -1989,7 +2000,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterAdminReadService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "a0f6168e1118019761e45725f678b61b76e0849e55f36dfdaf4b320918905f1e",
+      "contractSha256": "cfcac708b88840eb73e77d6b63f0927b0ae6c11cb2a340501a68fefeffd8c813",
       "methods": [
         "GetBlockedFinalizationsAcrossAllAsync",
         "GetBlockedFinalizationsAsync",
@@ -2017,7 +2028,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterFinalizationService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "132428dde16533febfc5def13036651d93219863a67f09b4368ce9af55266799",
+      "contractSha256": "bb3cde1990b95b85e86dc54f38dae4ff90eebc6b4d2039dac9b29e10f42d588e",
       "methods": [
         "GetAsync",
         "MarkDirtyAsync",
@@ -2028,7 +2039,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterManagementService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "15daff7531ef0516722205d2339a1d82b3c687001f307307b558d76dd74608d5",
+      "contractSha256": "e781b02542ee88c74f66948549102f6c9ff32c79b7d4cbe5e986df1c371da5fb",
       "methods": [
         "ReplaceDimensionRulesAsync",
         "ReplaceResourcesAsync",
@@ -2039,7 +2050,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterMonthFinalizer",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "eabedcb1e21e1aaaa2235325d9e94a3c3511a5585026f78e71ae40741bf088c7",
+      "contractSha256": "4061ff82f7fa12a4b543a4f0e92c9b21af9ac56f33262fb76fe7361c656d29b7",
       "methods": [
         "FinalizeMonthAsync",
         "get_RegisterCodeNorm"
@@ -2049,7 +2060,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterMovementsApplier",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "acada8c4d43ed1f2f0b4f355c98943ddff47d1d645245c5bff337f3aec6258ad",
+      "contractSha256": "ee28ee20618056eb25d15460eeed4b821207b695f0ca9d3265b105c4422e1f45",
       "methods": [
         "ApplyMovementsForDocumentAsync"
       ],
@@ -2058,7 +2069,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterReadService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "b567347516a142d75a6bf1b6881535ce1b02301b6376ab382a3ca8930a808bab",
+      "contractSha256": "8e8c09e98a634b3bb563d54de92aa2b89c074f61afd6b59e64341c4dc1e74995",
       "methods": [
         "GetBalancesPageAsync",
         "GetMovementsPageAsync",
@@ -2069,7 +2080,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.IOperationalRegisterWriteEngine",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "cd315d30e0f2382f063c3970c1034ba8ab02140580e7bbc03238f197d545ee56",
+      "contractSha256": "59f8e9d32e9154bb6fc7755551b231b5b6c55e0f1ae627e74ad90f2e57d11903",
       "methods": [
         "ExecuteAsync"
       ],
@@ -2078,7 +2089,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpoint",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "04af629ad14f731980e217419e53cdc070ffbcb9d7102789ed9d520e61805e07",
+      "contractSha256": "a99e9ba82f81eba99415204ca54d330b0736c313c2896c4b12ac257c8e62a1fe",
       "methods": [
         ".ctor",
         "EnsurePhysicalSchemaByIdAsync",
@@ -2109,7 +2120,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+DimensionRuleDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "2a1ce93d7caa65d8d29defde01e62efafc9f2a2e8f12f6e85c1a00dec8214094",
+      "contractSha256": "93e6399b0d0b1ef2e4d0a351aa63a7a38018a1e3254af53e82eab170a60656cb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2133,7 +2144,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+FinalizationDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "cb32484f70a473fa2d4eadc4af101cefe3ed0c015330c7a85f69ffd5b40232c0",
+      "contractSha256": "b52b3bb0b668146b904e0f607903600377bc63a451daf6a40a313a4be0cc7605",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2167,7 +2178,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+PhysicalSchemaHealthDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "acaa4527a7562cd86dfdd07811a74c889eaef2e1be187f812bcbb688b24bb746",
+      "contractSha256": "635f481da7982b58ffce55b04b522fd1702d813daaf73c90955dffd44d6137c9",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2193,7 +2204,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+PhysicalSchemaHealthReportDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "8e176604a0fc2fe74c92064addd4e166c52e2addcabb9e14a463cffc376248fc",
+      "contractSha256": "79f3a42006263b6f044c088456e5e8e403d32ffbafb8277b076c16e4543ca576",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2215,7 +2226,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+PhysicalTableHealthDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "2c51241e85f4825dedf6f6cd4337f0bc14a552abe6f8688cfff9ca6e21d6d08a",
+      "contractSha256": "e3dab35e46cdaf7a5338cdd525bf01bb97faccc2d7eac3824243c9290b5dcf49",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2243,7 +2254,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+RegisterDetailsDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "21b0685bdbc623cf30f3c40f17212ee0d8d1f77e1a3177b81a1928d2d3534065",
+      "contractSha256": "0b2e834b1d71c7ea8c662ba2f71eefa2b0069e053d0fd2e72f0a809c68e82cbe",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2265,7 +2276,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+RegisterDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "ee92d9b748a6953afb998b248310e60315871ed44bcea6400c1375a1332db5fb",
+      "contractSha256": "a9ea3c4acff9326c9923aa3738255a33d27274330dfad1576cdd833499159386",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2297,7 +2308,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+RegisterListItemDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "dd20caa286f31ebe1b4547f3548014197bef5c4c1dca30e38f695f968487ac6e",
+      "contractSha256": "6a1b553c49c9359190d9c304bbcfd4a24b320842394cd3f24585312830d7d180",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2319,7 +2330,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminEndpointContracts+ResourceDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "0f04b8149c4ef4d14d907583d3315d1dfa1b8c96a1dd7f6e287629d361a7c2d5",
+      "contractSha256": "3c47b16cb2dad269a6ca6a2ae848d89e104cabbe656d906effff66abacc1aecb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2345,7 +2356,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminMaintenanceService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "624802835e6947e9491abab12497a57682c8a08b4b32faf4ea9154cc999d48d5",
+      "contractSha256": "d45cdc59b6fd5a318c5599dd076bb68eaf36b50f8f7089bd543047a7cbd1f24b",
       "methods": [
         ".ctor",
         "EnsurePhysicalSchemaByIdAsync",
@@ -2360,7 +2371,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminMaintenanceServiceExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "b322a31db3f33fc201c9a52b6120f2f5c5136d650b96bb1c63e851ff77770b0c",
+      "contractSha256": "6470e22a939810e820ec28d83336484569e7e9636e70916853ea90a9ed59aad1",
       "methods": [
         "EnsurePhysicalSchemasByIdsAsync"
       ],
@@ -2369,7 +2380,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterAdminReadService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a36aeb6ba98eab26d2e4eddf151584b0513244151c5fdf4ed0eb4cce57fba54a",
+      "contractSha256": "5c312375acb3ffc0eb2ae41fc91bf56ae37c96156ff8b3533765e45c578945fd",
       "methods": [
         ".ctor",
         "GetBlockedFinalizationsAcrossAllAsync",
@@ -2388,7 +2399,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterFinalizationRunner",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c9a127cf74380009da939cc3d499b25dfe8a6efe7b8f45ad2e3aef62c30ecf10",
+      "contractSha256": "44d3b4ae62652a8ca31b6e26859fec52510660585aeb3fa64198fd4e443831c0",
       "methods": [
         ".ctor",
         "FinalizeDirtyAsync",
@@ -2399,7 +2410,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterFinalizationService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cf9d0fe6fc9a41a335295f36616dc814a31e9f568a184fea4cefe679cc230025",
+      "contractSha256": "df9174075915b4d316b181e3b3c91a5342f7ba34a25d332464213f45fbf8ba86",
       "methods": [
         ".ctor",
         "GetAsync",
@@ -2411,7 +2422,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterManagementService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8025d308548eb0e7f47097531e36874382fcb20c2ef4d15715cf878c36d694de",
+      "contractSha256": "dab2e6256f665375c996185fde4b6a20612976715d95be3c3dd6c9e4665f8a0d",
       "methods": [
         ".ctor",
         "ReplaceDimensionRulesAsync",
@@ -2423,7 +2434,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterMovementsApplier",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6416008e21c0fd337e19882acf21651065b06028a3b0c71273dd8d105ce980fa",
+      "contractSha256": "106c7da817a915c813d5041bb8cc3a98b5ec73e27f5fb2520a187e5f268348c5",
       "methods": [
         ".ctor",
         "ApplyMovementsForDocumentAsync"
@@ -2433,7 +2444,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterReadService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8d7102a01b2378770376a330204624f9bfb290cf74b2fc90af913fdd07eedea1",
+      "contractSha256": "db6224607cf47c47bacc1e596795c076496363c412423259054ad8648c0c699b",
       "methods": [
         ".ctor",
         "GetBalancesPageAsync",
@@ -2445,7 +2456,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterScanBoundaries",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "4ea6582685f61fd5025cf88b0cf260ca6b5b5535046bb087f179507231cc37c7",
+      "contractSha256": "ac689ca209c0cf1bc7ca7c12d3f878285497c967b9bee34f2292c823c64b9370",
       "methods": [
         "ResolveToMonthInclusiveAsync"
       ],
@@ -2454,7 +2465,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.OperationalRegisterWriteEngine",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5ad887745e861ad4f1a581279674d4a0b71043d68278f1f469c7913b0907595f",
+      "contractSha256": "e58decf4443d1fb009497c48f202ed46ffee4d01bd69be1297a8d8c5af28ef00",
       "methods": [
         ".ctor",
         "ExecuteAsync"
@@ -2475,7 +2486,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.Projections.DefaultOperationalRegisterMonthProjector",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "11b2531f73fc7af1a3733d20050c06e37077a05ac570cffef6d42639ea3fdac2",
+      "contractSha256": "02ae200cdbcfe6609122ab2283d971b61a3abb75f153e8f632c845dc866ed229",
       "methods": [
         ".ctor",
         "PrepareMonthAsync",
@@ -2487,7 +2498,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.Projections.Examples.MovementsCountProjector",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a76776fa89d9c6ae18ca69a82d1834a496174b02fe59f20944b8820d87de2e69",
+      "contractSha256": "d63b31eccd5a132121cf5065e3f07f59125383ad9358480070e15cf9e61f5cf6",
       "methods": [
         ".ctor",
         "RebuildMonthAsync",
@@ -2498,7 +2509,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterDefaultMonthProjector",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "8cd44ece2aec1690b9a24a7fa971e8db154fde7ed7b5e79d2e9dc7181bc1f7e0",
+      "contractSha256": "9df35cabcc8b3227b33d015f4159099fcdcb5f2eed54ac9f4427773fce7bef28",
       "methods": [
         "RebuildMonthAsync"
       ],
@@ -2507,7 +2518,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterMonthProjector",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "c841c3745c0ebb882d0e58df44e144a2b8987ff0e6ccb705a527bffdec1fbe86",
+      "contractSha256": "d4492bb8caccb23d576c34e781ef1dddc13f1f7af60ebe898ba08a0e4e9c530c",
       "methods": [
         "RebuildMonthAsync",
         "get_RegisterCodeNorm"
@@ -2517,7 +2528,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.Projections.IOperationalRegisterPreparingDefaultMonthProjector",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "974853476697d864e2fe93d77e30c3e0faded029d57ee2e0a93f77ec0e9e42f8",
+      "contractSha256": "6b0d3111af7c7d50f0f58e8f7aed668da32722c3bdb6cbf79f42e78dd12ceae7",
       "methods": [
         "PrepareMonthAsync",
         "get_SupportsPreparation"
@@ -2527,7 +2538,7 @@
     {
       "name": "NGB.Runtime.OperationalRegisters.Projections.OperationalRegisterMonthProjectionContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d96a72340f6c6a6f01604f110f2d0123dfcef577ffe1b42e46c2c3316becc4a8",
+      "contractSha256": "f612e6ccd573e3193f7d4faf0a11543fdb2e7b2cfafd4cdd9a8d613e3752d3b6",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2555,7 +2566,7 @@
     {
       "name": "NGB.Runtime.Output.OutputTemplateRegistry",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ea56abe9a42f5683f42c02592511a8be09962fb9be8f96b5655f7de198b770be",
+      "contractSha256": "3c14fda2e8127c4d7dd739f068b96fab9d963c07bbff2571f918ee5c76ec1113",
       "methods": [
         ".ctor"
       ],
@@ -2564,7 +2575,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearAlreadyClosedException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "44bcfec9fda721a8d8d008d53a8c1598bd41b99311baa343458e3731b62a5376",
+      "contractSha256": "dcb5fe8eabb960aeee2501e8516a17933efd45316064580fc0451d78705573af",
       "methods": [
         ".ctor",
         "get_DocumentId",
@@ -2577,7 +2588,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearAlreadyClosedWithDifferentRetainedEarningsException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f8a3b332baea785ece0608359662177e46c4aab02210c37a9e81971a721e1abd",
+      "contractSha256": "e3ce8bf8cebdfbedcbddab1703cab6f082e97cdacfa247e2dbc7fccd601bb37f",
       "methods": [
         ".ctor",
         "get_ActualRetainedEarningsAccountDisplay",
@@ -2593,7 +2604,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearClosingAlreadyInProgressException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3ab31b2efec99c945f452fa3885c1ffcdd7d2d2fab77efef20b1de0949f13864",
+      "contractSha256": "06d3900190f11bc259007d941b1529b50e149bcf8bb45e7fc0d9dff5287770d2",
       "methods": [
         ".ctor",
         "get_DocumentId",
@@ -2606,7 +2617,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearClosingBlockedByLaterClosedPeriodException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "487e09ef1ff9ee25ebd17a05e747960e30492b73ade6880763b6225e69991a75",
+      "contractSha256": "37ff31d61f84b9930c032bfd0450e69ca4464d70cc9ba1f1166bb00e6d06a68b",
       "methods": [
         ".ctor",
         "get_FiscalYearEndPeriod",
@@ -2619,7 +2630,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearClosingPrerequisiteNotMetException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "56b54aa8444abaae9991a9a2ff5ab958b59742d66fea70697ec8f80d3a94103c",
+      "contractSha256": "5776dd7512de8ee31aeccfef892236ff60f39d90603a608e392a3b286902ed79",
       "methods": [
         ".ctor",
         "get_NotClosedPeriod"
@@ -2631,7 +2642,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearNotClosedException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6eb513904a49709b879704682b5f6d128dc5e165206a97958173ae6a9e6ed351",
+      "contractSha256": "c91ed617ed0701b819fdc4bd5be29ade8bb2b1f9e00ac477f35ddaaf224d157b",
       "methods": [
         ".ctor",
         "get_DocumentId",
@@ -2644,7 +2655,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearReopenBlockedByInProgressException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "dd632cffcff17c9c1e153877513400838176ac6168a7d9cb7e31b437412fbde7",
+      "contractSha256": "8be405312b17c8fa0804a29366afafe07c8c45681812aed47cb5d1dde3872c2e",
       "methods": [
         ".ctor",
         "get_DocumentId",
@@ -2657,7 +2668,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearReopenBlockedByLaterClosedPeriodException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "bdb11a53b6a281060d924befe9f959e2176917a3aecd6bc4bb868fb10a8c1106",
+      "contractSha256": "982f81cb8e2acc2655756cc7be781d9629bc509b53b13b2e1fa0afb84eeec026",
       "methods": [
         ".ctor",
         "get_FiscalYearEndPeriod",
@@ -2670,7 +2681,7 @@
     {
       "name": "NGB.Runtime.Periods.FiscalYearRetainedEarningsValidationException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cf35040d68f4ada58e575c7323d075a080ee12b978181c4de873871f68a64c4f",
+      "contractSha256": "5dec548021b035db01ec5dbcd247f7ce45511f8ae089ef2c7daba84e1f4c809a",
       "methods": [
         ".ctor",
         "DimensionsNotAllowed"
@@ -2680,7 +2691,7 @@
     {
       "name": "NGB.Runtime.Periods.IPeriodClosingService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "ff3aa9e4d922b40777da5531d0909b143f6a8ce517af0873e3ff68fa705c5d33",
+      "contractSha256": "8adf7e312fb820e36542d6dc135816e463a88bcf5d385220a7e4094d86199e7c",
       "methods": [
         "CloseFiscalYearAsync",
         "CloseMonthAsync",
@@ -2692,7 +2703,7 @@
     {
       "name": "NGB.Runtime.Periods.MonthClosingBlockedByLaterClosedPeriodException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "03e0c343c578a40112ac62ce33fe367bc543ce042436542118610c5e07bbf78f",
+      "contractSha256": "3b36b31c7548138f1653c92beb5fbdfe35d53b0ecccb5365777f003f96695270",
       "methods": [
         ".ctor",
         "get_LatestClosedPeriod",
@@ -2705,7 +2716,7 @@
     {
       "name": "NGB.Runtime.Periods.MonthClosingPrerequisiteNotMetException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "872ad3af135b399b8febad9798e263d95c2168d58c8fcdaa4c3dd14dcb39c64b",
+      "contractSha256": "0008a5f838e3cc0f9a8d39cbbebb26c0608a23427cd9f1d951225a29e47de8d0",
       "methods": [
         ".ctor",
         "get_NextClosablePeriod"
@@ -2717,7 +2728,7 @@
     {
       "name": "NGB.Runtime.Periods.MonthReopenBlockedByFiscalYearCloseException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "15fb7ff3de1f20130e1bc770e1b0451e503ace0a5853d943d1626a324cfd812f",
+      "contractSha256": "5b4345d929ae1d315b958650ba81f27199dc2417b8b342c15d6c5c1df024f5ee",
       "methods": [
         ".ctor",
         "get_DocumentId",
@@ -2730,7 +2741,7 @@
     {
       "name": "NGB.Runtime.Periods.MonthReopenLatestClosedRequiredException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c9243664f1fa002ba605a918535058a5c3a3e566ac637059614a5f1f675a5e29",
+      "contractSha256": "9f0b2898c1b21abfecb12b4e2fa495db725acf8e468c7aaed0035af8eda07001",
       "methods": [
         ".ctor",
         "get_LatestClosedPeriod",
@@ -2752,7 +2763,7 @@
     {
       "name": "NGB.Runtime.Periods.PeriodClosingService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "228e4cda6fd13f668709befca6cd4b9ce7e5331962c0a9ac99a2dda7513eca19",
+      "contractSha256": "9c1142fb65ecc269c44bedfc3d865e0f2fe3e491e98257928881098f3c633c41",
       "methods": [
         ".ctor",
         "CloseFiscalYearAsync",
@@ -2765,7 +2776,7 @@
     {
       "name": "NGB.Runtime.Periods.PeriodClosingUiService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "45fb55455a7b2d2df8905ece3674fc8c43aafe2d89574dcc4fbf59109a2cfc07",
+      "contractSha256": "27c839499823cb49cd7bd26301747466cdcf16548f29c088bfd787d60a155c94",
       "methods": [
         ".ctor",
         "CloseFiscalYearAsync",
@@ -2782,7 +2793,7 @@
     {
       "name": "NGB.Runtime.Periods.PeriodNotClosedException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "51710b5968bb495da30ea07bff2f942f836c37d2962fc6a20645b073d0cf57ce",
+      "contractSha256": "0bcc928d180fb043bcc974c067378f4808b0a527bcfd381b4938e2f0f28e3ff5",
       "methods": [
         ".ctor",
         "get_Period"
@@ -2794,7 +2805,7 @@
     {
       "name": "NGB.Runtime.Posting.AccountingPostingContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3e81dab76a805f353dd2582fb72628446f93ae9466eb76a9442e977749174ab5",
+      "contractSha256": "b102dc80db76a1071be74d1c30b8dfc3734a9c3a1a43900596dfc831b6dd4631",
       "methods": [
         ".ctor",
         "GetChartOfAccountsAsync",
@@ -2806,7 +2817,7 @@
     {
       "name": "NGB.Runtime.Posting.AccountingPostingContextFactory",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4b43535e4fc43bfbfd1a250553d9d415979023cae961d643edc39ad458c4a5b4",
+      "contractSha256": "4213b29c540a10ca022040ba591b97a09cd6c5d2cabba9e76b2da684efbbebaf",
       "methods": [
         ".ctor",
         "CreateAsync"
@@ -2816,7 +2827,7 @@
     {
       "name": "NGB.Runtime.Posting.AccountingPostingPipeline",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0d7dbb9a3f651c06dfeb15db3b0c1d32e5809faf18b7af9bd4961a543fa058ee",
+      "contractSha256": "5f31f6bd728c59898c2a410840cfb148b9596ba2642e78fd88191a40ceed2372",
       "methods": [
         ".ctor",
         "ExecuteAsync"
@@ -2826,7 +2837,7 @@
     {
       "name": "NGB.Runtime.Posting.IAccountingPostingContextFactory",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "a5aa14e6569950b3909560b9865d2bbf1aa53b15d9514d123bd9aca438517b26",
+      "contractSha256": "bcad3bc2577adbe7b224c6bafe9f3722211a9df1b62ec5443abaa38e7467b3b3",
       "methods": [
         "CreateAsync"
       ],
@@ -2835,7 +2846,7 @@
     {
       "name": "NGB.Runtime.Posting.PostingAlreadyInProgressException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "82f31e0cb528f9a3504da0226d71fe99e418fc5e362423e032dbf1576f4a6197",
+      "contractSha256": "ab8b2d8ef313c20d963ae7d5eeb269e8a34990a36c36ed54b1105e3207f0010e",
       "methods": [
         ".ctor",
         "get_DocumentId",
@@ -2848,7 +2859,7 @@
     {
       "name": "NGB.Runtime.Posting.PostingBeforeClosedPeriodException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "52380c55410dede53908ad163f4f660ea404be2aece96bfa7143f4e7436ba408",
+      "contractSha256": "911e43534961a821e1e12b73a418005e0d95ef106e9b1dc278036120700047e1",
       "methods": [
         ".ctor",
         "get_ClosedPeriod",
@@ -2862,7 +2873,7 @@
     {
       "name": "NGB.Runtime.Posting.PostingEngine",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "757bbcab5253f591d2ec6750636571454fb1c25f846bca2c5b8c2cb097918d1a",
+      "contractSha256": "a8a5d1a51b6ae04f243e1daea637c0256abbd078da6e7c6aade8315f1def9e54",
       "methods": [
         ".ctor",
         "PostAsync"
@@ -2872,7 +2883,7 @@
     {
       "name": "NGB.Runtime.Posting.PostingPeriodClosedException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b2adf9e5e72884e0cdc686d148b2624606cb469e1a5c1471338dc386db4cc10b",
+      "contractSha256": "a2f106684705c211492c9aba64163e6c3fab99c51c604688e58e023562e5e020",
       "methods": [
         ".ctor",
         "get_Operation",
@@ -2896,7 +2907,7 @@
     {
       "name": "NGB.Runtime.Posting.RepostingService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "10615980b7380c6061a1c8bfa616b9e6759639f833aa1202a768312c7970fd95",
+      "contractSha256": "2b7c007858b328571727ce2a66f8e0f11e77422be62a75219147223c835211de",
       "methods": [
         ".ctor",
         "RepostAsync"
@@ -2906,7 +2917,7 @@
     {
       "name": "NGB.Runtime.Posting.UnpostingService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5e2049980dc8ada5956ae2f6907160e853069f9324d1c1ca77cd045d6d744d0c",
+      "contractSha256": "951ddaf41b69921cb5b5cabfa40987bc58020e39f0694a20092949e0873b56fd",
       "methods": [
         ".ctor",
         "UnpostAsync"
@@ -2916,7 +2927,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminBatchMaintenanceService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "722e880eedc17e0b4e4b46f242803f0aeb340f5f42f9fde4b8b704e71bb3ec30",
+      "contractSha256": "cfd8bff629bb342eebe989de5f1dc4eaa16c8db93390939e6a0790c7acfa6b74",
       "methods": [
         "EnsurePhysicalSchemasByIdsAsync"
       ],
@@ -2925,7 +2936,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminEndpoint",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "61dfa3a8f35ea463c1f378a31fa11a35b7a3f49c660829b134bc319bf62eff6a",
+      "contractSha256": "72ac31116ba1505dc1fef5d81f07ad03f3af144f3ad9ffa90ed58bb78ffc5e76",
       "methods": [
         "EnsurePhysicalSchemaByIdAsync",
         "EnsurePhysicalSchemaForAllAsync",
@@ -2940,7 +2951,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminMaintenanceService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "8f18ab78846af05d279b9169d5aa1e7a1108274879212f488dc10d6b906b3a63",
+      "contractSha256": "8f2d2d4ec8d7cdded019cbda0db4e3cf1307612fe36a4f7a8aa76e596ce49865",
       "methods": [
         "EnsurePhysicalSchemaByIdAsync",
         "EnsurePhysicalSchemaForAllAsync"
@@ -2950,7 +2961,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterAdminReadService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "8d70c6dd46e8f50e9b3e6c8da879f11e43ced1db6d3a0f6e027d20e98166fb57",
+      "contractSha256": "851550946b88a7b1aad8eee17afe0026ace0cb2f3f62f17eef5909f8ad7adac1",
       "methods": [
         "GetDetailsByCodeAsync",
         "GetDetailsByIdAsync",
@@ -2963,7 +2974,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterIndependentWriteService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "c12c4710023e6d1805a69c3117b27967d1a0303fab09df0ff0cd3d6229d2e178",
+      "contractSha256": "6fc3dd25c1480fe11d409c241c037e26c592334c4993baeb737297ab746254d7",
       "methods": [
         "TombstoneAsync",
         "TombstoneByDimensionSetIdAsync",
@@ -2975,7 +2986,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterManagementService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "455f927618ec451f625c3a186744efd66da495c007e1433aa2efc165254e33ea",
+      "contractSha256": "429f175e5e41a700f18930eca70f645d6e9e64b534cceafd5fd13ae39849e0c4",
       "methods": [
         "ReplaceDimensionRulesAsync",
         "ReplaceFieldsAsync",
@@ -2986,7 +2997,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterReadService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "36fe439e0e7bf47a923e9de7d482eeb9f2f89bd6fdbec269302264a3c1197088",
+      "contractSha256": "5370d84a06c8e655db9515dc03ff4326baef3b0ccbfd5dcbc675a023c9e03897",
       "methods": [
         "GetKeyHistoryAsync",
         "GetKeyHistoryByDimensionSetIdAsync",
@@ -3004,7 +3015,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterRecordsApplier",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "0c5875569ea6b81b44e934f1772c8f47b7a354c991bbaebfde57a22c804f03fd",
+      "contractSha256": "315bda99bd90846b537c920bc3b904a2927ec51ae12061c2e9db781672529aac",
       "methods": [
         "ApplyRecordsForDocumentAsync"
       ],
@@ -3013,7 +3024,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.IReferenceRegisterWriteEngine",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "ff67275c2f909cdc59e63fdfa907acb5761835aaddc59cffa543edd4d2cc3500",
+      "contractSha256": "2b5acfb30b59e815aa8ee1bccdf28e5a81a0f4cd1923e241ff2a668edbdee06c",
       "methods": [
         "ExecuteAsync"
       ],
@@ -3022,7 +3033,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpoint",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "90fc90d010598fdd9a1d0cba2e11dfe2848d45cf1b817c0c31276714e3e39f75",
+      "contractSha256": "498028c31b8078125be9cc045a984961cff0c6161909994697b314c4312a9f90",
       "methods": [
         ".ctor",
         "EnsurePhysicalSchemaByIdAsync",
@@ -3045,7 +3056,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+DimensionRuleDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "2cf5f5f7730a21ee875b4536acc26de45deda2733356cb241608bb20af5ad088",
+      "contractSha256": "73bb81b7c872ea4c6cba7d58985f2e03639e43276936bb0b536c327db8a0745c",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3069,7 +3080,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+FieldDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "ce4a85c8768898a29f45e4554d0a30be2768a47c3568e52e172194c5ccd11e26",
+      "contractSha256": "13114b4e24f21759dd4e552d48c5f73e5a02ab4d96ac29911d92775cc8010604",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3099,7 +3110,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+PhysicalSchemaHealthDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "1f8ddcf6ec3ef2f60490005a6e144e270bfaa0c50aa81c0d2775cb1127c83d01",
+      "contractSha256": "9f22af1fda57fcf3d4d3cdbf6e555d2a70b0299c8bf124af5f83aa381651391a",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3121,7 +3132,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+PhysicalSchemaHealthReportDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "0bf196b936625e8a3e0d7d83770aa98aa2836f152727d24b31ac6176497d1c6d",
+      "contractSha256": "33a7033394c44e022eaa8e86c5c0f3e8e8ce295dbe0b29344547d21c87a13479",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3143,7 +3154,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+PhysicalTableHealthDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "c5b5ceb1751544e680414f7ea55bc1c866d74d8c4628968fe3ff0146c954d422",
+      "contractSha256": "72f77984b857926cdefc2b9aeab46aa119f2fbeee1c3195fd0c8741197d6e6e8",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3171,7 +3182,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+RegisterDetailsDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "db38a4fc7bed8424dabbebad8051a96d991d28a43eb777e64c46fffe74ed26bf",
+      "contractSha256": "dc1976993267b95366576126c2d5558eddbe9a8e811de198a1c0f04b1e95ff01",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3193,7 +3204,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+RegisterDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "28b7a36235e670a7c8ad04310b6d0b1321ff08ddc50a31a68b850bff1514d2ad",
+      "contractSha256": "ed567b5ebf78bf9395a90a25fe6e2ecaa87db6e1378ef74ade175e33c18cffbe",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3229,7 +3240,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminEndpointContracts+RegisterListItemDto",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "8cdd8bf575264a1abba503cf7eb8c52ac9cdef46a1f3a43d08c006147b7123a5",
+      "contractSha256": "59b08a3d4f212ef8c7b4cb36228e518a661615750d748ce081f77f3ab094fd82",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3251,7 +3262,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterAdminMaintenanceServiceExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "4f2333c50bcc70d1c6ac53f97e249115a8c72860abadd5d460fb3702ccdd4336",
+      "contractSha256": "368dfa400bb08dfc22ac6d72552f25b4ec1fc981a2b599bf8e0289ad955c8885",
       "methods": [
         "EnsurePhysicalSchemasByIdsAsync"
       ],
@@ -3260,7 +3271,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterIndependentWriteService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1ac353f4c39c02f5d25efbf18b093fe0b3ffa5632cc52107940b7bd5346725ea",
+      "contractSha256": "7994685f4969c944f1f1f3daf954566524e4e82c5cf517b9a775dd0e29979ab1",
       "methods": [
         ".ctor",
         "TombstoneAsync",
@@ -3273,7 +3284,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterManagementService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c1f3621c2d0c936315ae1271531fed15994e5b2c61d9fd39971c336ea66e47bb",
+      "contractSha256": "6c6eaf741adebb19b6b237df4beba16a97220873539631c9cee7093f4f98810b",
       "methods": [
         ".ctor",
         "ReplaceDimensionRulesAsync",
@@ -3285,7 +3296,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterReadService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0c0f919a81f893db88bae2fdadb5af0b43324e45dcffd8631d24ee1b3603c6d0",
+      "contractSha256": "a8e1c3ca961a25e0f33c719e7f02a1b633ad24e2a6024d62a309e79c540f5699",
       "methods": [
         ".ctor",
         "GetKeyHistoryAsync",
@@ -3304,7 +3315,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterRecordsApplier",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8933a72dd860db303c28a0e1e7bc9ef686622d64561298911958855bc91ba5a0",
+      "contractSha256": "31fbc72a7c99c22f1ba75000d28f6f782c730cd55341e95a98ab2712153ce06b",
       "methods": [
         ".ctor",
         "ApplyRecordsForDocumentAsync"
@@ -3314,7 +3325,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterRecordSnapshot",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d2755333c66fe7c97ffd56697685f2b7d6e54a95d6782ad09a333e76ee6b9362",
+      "contractSha256": "0d2f91e9c5ea5a0f93eb64f321731b562d44a037a2e6cbb31378ff3122c71cdd",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3336,7 +3347,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterSlicePage`1",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "bb1e76f9b8df485bc84c4bfe8c7b7b8a9b001bd07c568ab46dea523c5e4e3d4f",
+      "contractSha256": "5db4e5eb1e3477d636ee766bf5f132c24297069c971f52589299e42cfd91443a",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3358,7 +3369,7 @@
     {
       "name": "NGB.Runtime.ReferenceRegisters.ReferenceRegisterWriteEngine",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "17f55ce281f6407d498f2c316dd175b00ccdde1b4e59974301624ae7ef7f01ae",
+      "contractSha256": "1bba83fc826809e66ac08e5c10ce4b2acbe13e123fffc46e7e55752aae6f83d2",
       "methods": [
         ".ctor",
         "ExecuteAsync"
@@ -3379,7 +3390,7 @@
     {
       "name": "NGB.Runtime.Reporting.AccountCardEffectivePagedReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "19784328c37f3766af5a2a0257a37eff4bb438ff9b20a72792ea3ddb071700c5",
+      "contractSha256": "fb4b0db446988430a2e2da22d29dd2fea1323c2681057080157e589762c4c8e8",
       "methods": [
         ".ctor",
         "GetPageAsync"
@@ -3389,7 +3400,7 @@
     {
       "name": "NGB.Runtime.Reporting.AccountingConsistencyPagedExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f7f8fbd452ad5dc4882a6a04610c6f84629ffbf0d4e1cfc38f52225d8da45e45",
+      "contractSha256": "0bbba7a1d5d332f342e6931af4b383c2ed5b72ed48a7a43b196dda10729ed03d",
       "methods": [
         ".ctor",
         "ExecuteAsync"
@@ -3399,7 +3410,7 @@
     {
       "name": "NGB.Runtime.Reporting.AccountingConsistencyReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "49a2835c93045262aaf7feb54e08d63ccf2e7523767de360c18ec47966c2c29d",
+      "contractSha256": "86893656a27c10de0d69d52cfe0a71686061e95e7486afd85f71a8113290ee73",
       "methods": [
         ".ctor",
         "RunForPeriodAsync"
@@ -3409,7 +3420,7 @@
     {
       "name": "NGB.Runtime.Reporting.AccountingSummaryPagedExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a4e7a13bd72fd16b8b089f3804130da4b6f2082f106f42cb604365ccb1805c51",
+      "contractSha256": "aa31095250f35fa2fb119caee21713ba89ab0e642bbee7fe226bcc5bd49d4a00",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3420,7 +3431,7 @@
     {
       "name": "NGB.Runtime.Reporting.BalanceSheetReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7a671335f1abe2852a1da29dfb6ab68973c6705eecbfb2ee1a6dea06c464723a",
+      "contractSha256": "1cea0194710116038d21164c9dd0d282bccd7a753f53ef4841d840b1abbe3428",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -3430,7 +3441,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.AccountCardCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "607c116b8869c7ce77f00c2754c6a7b61bdc5b04033a42953a9cc4ac3b13ef46",
+      "contractSha256": "d1840c492f75bc664da84b6db20f116f6ea1c3c2b7f42b4d24eb07aa1bf4d36b",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3441,7 +3452,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.AccountingConsistencyCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "071c2231b294920ba2d24c6f8e3e19de2f23db9202b85ed9c77ef2cbdc5e7634",
+      "contractSha256": "6500937e9fea08af5c20ca947d3490d2a87e5a0d1a6ac0f82e878f0150233ca4",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3452,7 +3463,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.BalanceSheetCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d19bfcd47ea68addf47d2bbdb3b89f49ef98c1ea1220bd3c6f0fc5835d7cafed",
+      "contractSha256": "3b6e9eca44f259e6b9a0c04b2e7976bd748acb0fd5b4d5ab7fd2f3236da67d48",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3463,7 +3474,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.CanonicalReportExecutionHelper",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "717d450b4f4665b0ae7218163ef961b1dd0ee44f283a98055c164075dc958620",
+      "contractSha256": "4f27ea521cb1017a22301f05ab441783bcad63309bd5db830890404993365f05",
       "methods": [
         "BuildDimensionScopes",
         "CreateBoundedPrebuiltPage",
@@ -3487,7 +3498,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.CashFlowIndirectCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "04c3e39e2611e38c11542c6199f153c8608ce163f8a7380ff6c9afddfa707d5e",
+      "contractSha256": "42b15c06c6375f3fc6954fa4567e1551f0b870943795a342a0ce6d7839f04639",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3498,7 +3509,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.GeneralJournalCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8cc1a19938b73efd83e628ef4c146df254370395941894c07becdc2434a7fd86",
+      "contractSha256": "e35414b19d0a35ad4c8beb2863a3852ebba8d667698e3a3f07706884ef8aa9a2",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3509,7 +3520,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.GeneralLedgerAggregatedCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c1c559a21140b3ba73f7046959c7f1f1b0e288b496bbfed8ac2360715c3483f4",
+      "contractSha256": "eedc75d68070a10afb3be2f8dc6b7d182a4d381a9c4850b569784c7fff9f823f",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3520,7 +3531,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.IncomeStatementCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4ffa00eb11699b950c8643505115e92b9c26756f5a6041615c94d5049b08326c",
+      "contractSha256": "d5dfdae9a56ccc9f9ba618961c092cb9dd880941d332195a0b77d29d9840487c",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3531,7 +3542,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.PostingLogCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cf18b862ddeab090bc584c8a699336ec95370f5415186398b404572d1d0d6f04",
+      "contractSha256": "ee349a250793be4cdf477f43d3c7c2a99dd1a696deb09f7e4054d8f77d59b46f",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3542,7 +3553,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.StatementOfChangesInEquityCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "936eb8011a6386c3f08c51c2f43c80556e464b8ba3d8753ae881c9eda36cb375",
+      "contractSha256": "314dc47f1491685d7b26aebb0cbbbf288b3553192656f7204b6a46052643356b",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3553,7 +3564,7 @@
     {
       "name": "NGB.Runtime.Reporting.Canonical.TrialBalanceCanonicalReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "de8ade4c4dbc7c5f1092f3c42868fa349fd8c20d4b3820e1469577924ce21e09",
+      "contractSha256": "9616bfaaf672fd972d8b68d56501d2170d3b452713616a60025b4badf722806e",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3564,7 +3575,7 @@
     {
       "name": "NGB.Runtime.Reporting.CashFlowIndirectReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d11e454474e974063d0dee9c3d378f5d896f784a012f8599f44e1ac0cb554765",
+      "contractSha256": "72c6ff0518bdf2c69000b1d8c6c6d52c06be571f7eb97419a60f74f5924fc6f7",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -3574,7 +3585,7 @@
     {
       "name": "NGB.Runtime.Reporting.CompositeReportPlanExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a22380b1580c3e42741909346774cfca310660f30d86c432da03b91d51123938",
+      "contractSha256": "bc706f0d0acf8377b909e6aaa94b740fe919d32f91fd20a23efda4c4dd56699e",
       "methods": [
         ".ctor",
         "ExecuteAsync"
@@ -3584,7 +3595,7 @@
     {
       "name": "NGB.Runtime.Reporting.Datasets.AccountingLedgerAnalysisDatasetModel",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "26ef6c9b3ee3d5e64ceacd1f26ed26702c553a40317aa0867a0717d76523ed73",
+      "contractSha256": "1f44f841f4494e2fa302efc211613f83297aee2e777b3035c8db36e7a602bc87",
       "methods": [
         "Create"
       ],
@@ -3595,7 +3606,7 @@
     {
       "name": "NGB.Runtime.Reporting.Datasets.AccountingLedgerAnalysisDatasetSource",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "91fd7dbdc7cd739d1fab61db7a9fd8176e6dc44cfc23f800b5800f44be8250b9",
+      "contractSha256": "f3afe6c6f7cf6b5f2701ccfb773c2f76fff10a15fa7888deeda88eb46a9d3fc4",
       "methods": [
         ".ctor",
         "GetDatasets"
@@ -3605,7 +3616,7 @@
     {
       "name": "NGB.Runtime.Reporting.Definitions.AccountingLedgerAnalysisDefinitionSource",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "93a345f94795348c0787709ea84029249399f7697d424a2f1db3b9e3c50141c4",
+      "contractSha256": "6477de73520940fe3548dc1c9b19d6b97902b07cf4178018965c7b83e95791b6",
       "methods": [
         ".ctor",
         "GetDefinitions"
@@ -3615,7 +3626,7 @@
     {
       "name": "NGB.Runtime.Reporting.Definitions.CanonicalAccountingReportDefinitionSource",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1239c33f85a46dd6954a6dccb3d22faa23e2a35d304709feeb0cb403710ee58f",
+      "contractSha256": "53f07662d924de5e8036af55ee15745d9a76d32a6e1179378cff8a584d1794f3",
       "methods": [
         ".ctor",
         "GetDefinitions"
@@ -3625,7 +3636,7 @@
     {
       "name": "NGB.Runtime.Reporting.Definitions.ReportFilterOptionTools",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "5e623cb10be8c1eb938cf8b83ecd1076789f414b9556746723d3bfc769dc7084",
+      "contractSha256": "8a8a5add0247ad4f0e5e07bac55a803175ae5f72411bb4ab66b68e721e38814a",
       "methods": [
         "ToReportFilterOptions"
       ],
@@ -3634,7 +3645,7 @@
     {
       "name": "NGB.Runtime.Reporting.DimensionScopeExpansionService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "604898ce2b30230c040dd4309a9be304cfd135d354e2ef4891e85cc2226821ae",
+      "contractSha256": "73d9d4f08c46d1a6ef282b55eaeae079d272a68edc0f52ffbe8f05a4a759953f",
       "methods": [
         ".ctor",
         "ExpandAsync"
@@ -3644,7 +3655,7 @@
     {
       "name": "NGB.Runtime.Reporting.Exceptions.AccountingReportValidationException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0213399f9e9149fc8369d97f524a75ffeea09eae68d17d4284ce9b98fd7f0ecb",
+      "contractSha256": "650fbe160487aced7dbb13e6d50846ec48db0efd0347a2f78279f2372712aff9",
       "methods": [
         ".ctor",
         "CashFlowIndirectReconciliationFailed",
@@ -3655,7 +3666,7 @@
     {
       "name": "NGB.Runtime.Reporting.GeneralJournalReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "883988757fe214826bd8347b0e19f90ddf07b245ce648c959de7a57dd8f811f6",
+      "contractSha256": "308cdcf5e678f1a380f79fb9fbdb207335ecea6462405c73a0d1057d67ab0241",
       "methods": [
         ".ctor",
         "GetPageAsync"
@@ -3665,7 +3676,7 @@
     {
       "name": "NGB.Runtime.Reporting.GeneralLedgerAggregatedReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9246e4a56ac21e00c5fdd980a742d66f02ac54ac2a56d485c283ab7f8acc4e87",
+      "contractSha256": "666a52b81c1157003be5633d6acdd0f9cda3de42950621263ea0c4328b88379d",
       "methods": [
         ".ctor",
         "GetPageAsync"
@@ -3675,7 +3686,7 @@
     {
       "name": "NGB.Runtime.Reporting.IncomeStatementReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5deb2edb58d6c513d1dbe3b28aba28a74dc4050ba0507d5ef64f752ed358b6a7",
+      "contractSha256": "557e58ce893a7e0bd696a1d302ceaa23e30e8f500444ae5b71747a946e410d9b",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -3685,7 +3696,7 @@
     {
       "name": "NGB.Runtime.Reporting.Internal.ReportCellActions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "ea12e2ed398598417b1d1a1eab8e58e07c86594a103882a5491e98e4229b38f6",
+      "contractSha256": "6d4de5b9f331d2e05c25fb606bd3610488e17d5da9d9624fb4783ba91db1a4d4",
       "methods": [
         "BuildAccountAction",
         "BuildAccountCardAction",
@@ -3698,7 +3709,7 @@
     {
       "name": "NGB.Runtime.Reporting.IPostingStateReportReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "2a3fc3faa44d8c26b21c086523bd38506dc7427d4c22ce5ffaf52551b2b534c2",
+      "contractSha256": "4a5a6d1d4b4a49ebc411fee9883d8bf8d95eee899dbd1a94f9686ac965cd1580",
       "methods": [
         "GetPageAsync"
       ],
@@ -3707,7 +3718,7 @@
     {
       "name": "NGB.Runtime.Reporting.LedgerAnalysisComposableReportExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1c60df71649b85df1996f6fcac0e5f2980f293336acfb9227ec7b284116465b5",
+      "contractSha256": "ff1ff7c2332b1a1ac64e12482918148f5f882fdae3cc9471a0bfd71f85b9f463",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3731,7 +3742,7 @@
     {
       "name": "NGB.Runtime.Reporting.PermissionAwareReportReadService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "73b41a3ecba823db775ec2e01a8e473ae301a1ae60e58d460fb143f590ffe833",
+      "contractSha256": "a73ade98032d2ed93adc470972a9d790c7e6a2db988c1cf3678e8cf044d534f5",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -3767,7 +3778,7 @@
     {
       "name": "NGB.Runtime.Reporting.Planning.ReportPlanGrouping",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0168197337cb07d264c0354f14b3d77c5e468e69d9fc7b19f6b41f8435a12b07",
+      "contractSha256": "f9b535cdf3081611a68e0361d2cf8e568a50b5f7235fba6ec42fa03d3aa7637c",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3803,7 +3814,7 @@
     {
       "name": "NGB.Runtime.Reporting.Planning.ReportPlanMeasure",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3c6f8a14993152d74780229a8483f7341ad5d611df26834190fd42e67547306d",
+      "contractSha256": "ca8c92354d8f66d7eca3e7df933bb1082a23181b7ea13c0670c485d1c05d1777",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3873,7 +3884,7 @@
     {
       "name": "NGB.Runtime.Reporting.Planning.ReportPlanPredicate",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "02291c25da0c14897be506580193654d6d743d0a7992c1f5714f2c6c0c8e09ca",
+      "contractSha256": "c08a025ce14fc0fdb310b4116319726714578afe051bfa22f668c27d0169d971",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3927,7 +3938,7 @@
     {
       "name": "NGB.Runtime.Reporting.Planning.ReportPlanSort",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "65839983295d51cb7f0f22d5eae6a8abed07624df9f45dc2457abc53b8b9c1a6",
+      "contractSha256": "9c1c9f0b22a16d21ef54e85da9cf6df9d333967b0ba34131d01e4aac355acdc7",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -3978,7 +3989,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportDatasetCatalog",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4e3e9b66295a3519b0e032e9b220147ab0e547c6d27ba17f77932f52a94be1ea",
+      "contractSha256": "4577783e77cc25135d70ab18c2d3e30d39304eb2459ea6cff6225fddce9df132",
       "methods": [
         ".ctor",
         "GetAllDatasetsAsync",
@@ -3989,7 +4000,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportDatasetDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "aefd191c0658a9057fb4bc51478733ef5a3171002d85e8eeef63146e8c1fce4d",
+      "contractSha256": "4d1e7dfab33e583bd64cce247a338de730ba30b84aeefe2cdc47be7a546b6355",
       "methods": [
         ".ctor",
         "IsFilterableField",
@@ -4011,7 +4022,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportDatasetFieldDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "bf9a82c5a3c169114f56a4e410afa225b5c890ea1e2b4f7e252f5baa3cd0dc00",
+      "contractSha256": "67ef4303bef47f10857b2c676d2b2efca70597712a29b9cd6a03acaf5376f94d",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -4034,7 +4045,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportDatasetMeasureDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8e1f426536ea967cf521bb3b4fbba9f522eb94cce69991795b988f78dc8f125f",
+      "contractSha256": "03c02f46bec0ccd10c623bec1811fb8b9c49480cc4bdfa85a84943196231251f",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -4058,7 +4069,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportDefinitionCatalog",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "40873f84b37a1df14183edcea8353f6b128230ac698e8d95088d6810a61bb47f",
+      "contractSha256": "61ec3abd927685b00d1eab3eccd03e9499747261a51315b9a4e2b74d1163ba01",
       "methods": [
         ".ctor",
         "GetAllDefinitionsAsync",
@@ -4069,7 +4080,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportDefinitionRuntimeModel",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "979d39aea8768bfac584d4b82ba5273c038ecf8e989d094e9f4fe48001c94344",
+      "contractSha256": "69931c3f0d38340b97cc48d5f3c7dec28c0ce85c828977563fd9c04d35c34878",
       "methods": [
         ".ctor",
         "GetEffectiveLayout",
@@ -4084,7 +4095,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportDownloadService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "168d085de738b190ddd02e3450a456f59d4dac6483fb00a842e454dff604080c",
+      "contractSha256": "c7218a07d58f371b03642aab006cdcfc4a2a06cd362fa740ea772b9d00b4c2ba",
       "methods": [
         ".ctor",
         "PrepareAsync"
@@ -4094,7 +4105,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportEngine",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c8c21bf282cfcfdabee08e1add9b86373ac4f61c586885c18f26a883c7a9ce41",
+      "contractSha256": "88e720c4f99d21e2b8adb015feda3b6d04ca20745ca323cc17aba160c7392f75",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -4105,7 +4116,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportExecutionContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "30ebd3ae2af0acaa21a6e783c48d5694bea26120cba783e51aad2e180e861ad8",
+      "contractSha256": "6d22d838a041df2a5b93da2e647f3775258a0794c2eef47fca094f311af2f653",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -4137,7 +4148,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportFilterScopeExpander",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "97f1c6c0f893d9ccb89feee75bb7d8d8266bfd1abe9810b2721c2abd266843bd",
+      "contractSha256": "0be4ef43554bdbfe056ab91ae0eabcfa99c524b6a2424b06aedee600bd018a5a",
       "methods": [
         ".ctor",
         "ExpandAsync"
@@ -4147,7 +4158,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportLayoutValidator",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0a58c1651adfccb6a04d85c8dada9d636120fac76d053e8c35bb33f08373ed9b",
+      "contractSha256": "baad81d3d1e48e55fc621352e4e690753a2bbf445648dc421cb933f19ff3f62a",
       "methods": [
         ".ctor",
         "Validate"
@@ -4157,7 +4168,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportPagedQueryExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "92c6f38f3168838c6cd49144ba32a7d962f445a36c560dbaadb2f33c3d975d73",
+      "contractSha256": "416d2caa888d0509426d898aa100ec4a2e06c70f8124621cbe5c7ac643c7aa76",
       "methods": [
         ".ctor",
         "ExecuteAsync"
@@ -4167,7 +4178,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportQueryPlan",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0a677dda4e757adef4c5cd27dfa315d3c2602603989801205d2cf02194633b61",
+      "contractSha256": "9b550d01be4b4efe7a353cba877a2df1bdd495010627d3ce315afbb3dbba8c28",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -4207,7 +4218,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportQueryService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "374725133db11eff880d736d9833e57122716a58e5329cd9b349d4c445e271de",
+      "contractSha256": "4fe6fa9d945a928b7baff414ec556b8b85016b52e9f83047164fd8de7e22a589",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -4218,7 +4229,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportSheetBuilder",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "01a388ab4c2511ac703e32525787dd8150b0c7c448ffef9b1237d455a38224af",
+      "contractSha256": "2724025a054dd38475748d45adcb2a2ecc23aeb1a51978066bd83578745bf201",
       "methods": [
         ".ctor",
         "BuildEmptySheet",
@@ -4231,7 +4242,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportVariantRequestResolver",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "215d3e6c2a68ea6c0a31d8eb3b510901f51dc1f28c97f0a6e6688bf03d00e3c9",
+      "contractSha256": "f7d87fbb256ed6b730ad9bcb56700d5e3ecd93748289a9c8623b1e3ebbe1aed4",
       "methods": [
         ".ctor",
         "ResolveAsync"
@@ -4241,7 +4252,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportVariantService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "fa66ae0a221a32d5d37ebcf5f5f3b354cee3fd7d1d217c9716732ac285cdcef2",
+      "contractSha256": "284d05e9e696ce5526914a7b6bfa0d896ea38df9d2c6d3febc825fbd851e9122",
       "methods": [
         ".ctor",
         "DeleteAsync",
@@ -4254,7 +4265,7 @@
     {
       "name": "NGB.Runtime.Reporting.ReportXlsxExportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b06948f925cfb3476ad2535207302c332e7daba7516754d45e9232a2702ffcb2",
+      "contractSha256": "eb4a8994e26e77a738cfcecfdd0f8f274a4e3e8c84f1047fde095b4d57222f52",
       "methods": [
         ".ctor",
         "ExportXlsxAsync",
@@ -4276,7 +4287,7 @@
     {
       "name": "NGB.Runtime.Reporting.StatementOfChangesInEquityReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c0e0a4083793240a3200b5af49538b52645cda7006b70a43768dd3fe87b0a3cb",
+      "contractSha256": "6c59de0e7f01176520a5d9207f43afa13f0ed7a2e96c61df75983ab6bf8e1648",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -4286,7 +4297,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.AccountCardStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "37e550390bc474b16152ea2cdc1ae1795677a5bea13a719374416b690347ff07",
+      "contractSha256": "a35e4489b57f022531a96352257cb1691815d7816bd9a092d6165c37cc446c65",
       "methods": [
         ".ctor",
         "Prepare",
@@ -4299,7 +4310,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.AccountingConsistencyStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "535596b1b80ae8147801bf41fb5ea404cdd6d557cd2638b02d87bc4217bfea4a",
+      "contractSha256": "f0610687b6d57cf6b5c83909e4023c674ef6c8fcfece2f53ce7346ddf9e9ba9a",
       "methods": [
         ".ctor",
         "Prepare",
@@ -4312,7 +4323,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.BalanceSheetStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "eb5aa63a2806034b43ded39ed370600b4d451ebda167fba405f31e4c03d4a676",
+      "contractSha256": "f3aee05fe1a91430c72698f5aa2868058527cefd0ced774555708c40c37bfbb4",
       "methods": [
         ".ctor",
         "RenderAsync",
@@ -4324,7 +4335,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.EquityStatementStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5295117b0435232f2e53dc43fd984554c2f35dfaafb91be24a1596674faa2a94",
+      "contractSha256": "592081d6c63da5cefdb3811dc3573042d317430550718512fcf0443f0ecfa1ff",
       "methods": [
         ".ctor",
         "RenderAsync",
@@ -4336,7 +4347,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.FinancialStatementStreamingExecutor",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "4de0026a6399326ee59d5b39a411e581e400674de371748f83540a708d141230",
+      "contractSha256": "dfa3baf0459c1e0f7f46f7f32aa4d20c13b0ec7590b4e1c2e760c24f74fec715",
       "methods": [
         ".ctor",
         "Amount",
@@ -4357,7 +4368,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.FinancialStatementStreamingExecutor+Input",
       "attributes": "NestedFamily, Sealed, BeforeFieldInit",
-      "contractSha256": "777b397453b1609be88aaabeed3fcb71ff005946b9df77cfde637d92becb7078",
+      "contractSha256": "f0f24a3942b6a57c359b14386f8914d9af59d975dc3037c8daab0ccd5e23f0f7",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -4385,7 +4396,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.GeneralLedgerAggregatedStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4e57ede4b5143ae4d2fb88085d383ac01a4e9c11e61da6f355536aeda0657b8a",
+      "contractSha256": "53109a4e2c0d744f12b1326c79ab73405cd96e187bc6f54a8243399097fdfcfd",
       "methods": [
         ".ctor",
         "Prepare",
@@ -4398,7 +4409,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.IncomeStatementStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "71f75d2bba54af7618fdd7191e386e56d9962f995f864a065ef0815579f2bfbf",
+      "contractSha256": "747c1909ef73dc6424840c845118358bd4de6be4dd51381b1b1b2566389ebeef",
       "methods": [
         ".ctor",
         "RenderAsync",
@@ -4410,7 +4421,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.IStreamingReportExecutor",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "483c2ec4386eb99b7c8d5e6acdbce89249917ad8af9c38ddfceee6eaa34cfed6",
+      "contractSha256": "fd0a2cb0b92149a3a545d5399de3369717464cb84cda3a671d727d18f4e8b30b",
       "methods": [
         "Prepare",
         "ReadAsync",
@@ -4422,7 +4433,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.PlannedReportStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6b24315a1ec5508245fc3b2b1a7fac0a9141794195d8f6e944dff0e929054c63",
+      "contractSha256": "7eb761fceb36baaf127505355229c9ec4f2124bcc8aaefa54f0b6febfec55754",
       "methods": [
         ".ctor",
         "Prepare",
@@ -4435,7 +4446,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.ReportRowWrite",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2b9cecc9c2b26538bdc11eac467f142a8d8b01589bdef307c7eb404e7e7759bf",
+      "contractSha256": "c4b0b89966dba7fbf3d0461da7cfa1286ef68ba8992b8f72f783d7d0a60fc248",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -4455,7 +4466,7 @@
     {
       "name": "NGB.Runtime.Reporting.Streaming.TrialBalanceStreamingExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1265048fa635d95185055453cd88e34f255b2c562524f30d9c1ecae30efd3bca",
+      "contractSha256": "637da92246112df4f2d24bf92848629482f7ed90d3484bead24607da772bc23f",
       "methods": [
         ".ctor",
         "Prepare",
@@ -4468,7 +4479,7 @@
     {
       "name": "NGB.Runtime.Reporting.TrialBalanceReportService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cf7e515df2c5217fa6b20c3f1b633271681706aec0fcd06efca90fab76209033",
+      "contractSha256": "635f0af86177766a660ea593be052ac7a532c71993dd32f6d124eb3c09310bf9",
       "methods": [
         ".ctor",
         "GetPageAsync"
@@ -4478,7 +4489,7 @@
     {
       "name": "NGB.Runtime.Reporting.TrialBalanceService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b6fb4aeb7362d1abee41121e491c2870220276f68f2025008326165edbb0360e",
+      "contractSha256": "49b878326fcd2cb1b9b4a9900c85e5e0ef112e09d5a4759cc128ad7973d6adf1",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -4508,7 +4519,7 @@
     {
       "name": "NGB.Runtime.Search.NgbSearchPipeline",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "7b284afa72118385bbf634a02fc78aad623db592719d52101fa10d8fa857681e",
+      "contractSha256": "425605f43e6b0da82cce2ea8ec7ac59d63365ebd81fb6bb25a765d3ae0e84570",
       "methods": [
         "ExecuteAsync"
       ],
@@ -4531,7 +4542,7 @@
     {
       "name": "NGB.Runtime.Search.NgbSearchService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c2c7f79ff8fd0f0ceff8d3225e09517712582fec7d601922ec61338974b8e9d9",
+      "contractSha256": "34e7c2319ae0be797e18dfeb37e8e995dbf9f124b09abe67b0720fb248a4c85e",
       "methods": [
         ".ctor",
         "SearchAsync"
@@ -4571,7 +4582,7 @@
     {
       "name": "NGB.Runtime.Security.CurrentAccessService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f02ec669b0d29908e88d8b3b0796ec46489ad6c583bb37a1e3529cbd8c3b3652",
+      "contractSha256": "cc07898dc8d3d2ec50f7f7c265a591a82c1975da8e69f9f17837b3960292dfa5",
       "methods": [
         ".ctor",
         "GetCurrentAccessAsync"
@@ -4581,7 +4592,7 @@
     {
       "name": "NGB.Runtime.Security.EffectiveAccessService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3257c6db785bf301078a202287448ddd297ad792ff039425dee171691fa0c8a4",
+      "contractSha256": "df4bf8e1c9cfd4ede716d93291abe782307bc9b413d1c96b95a9791ba02251df",
       "methods": [
         ".ctor",
         "GetEffectiveAccessAsync"
@@ -4591,7 +4602,7 @@
     {
       "name": "NGB.Runtime.Security.EffectivePermissionService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "332654a3ac45ed2321f61b069de877335a359ef0b7b8b82070cc90e29e025420",
+      "contractSha256": "b95ca72b468ca9c3885b0ec1fb9486ec71db72ee0640cc5387b5c60d9b49744e",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -4601,7 +4612,7 @@
     {
       "name": "NGB.Runtime.Security.ICurrentAccessService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "4965ad1227f8c53b45985671e31088bcb5bc4ef7570f9228351a5c6d3f9c4859",
+      "contractSha256": "935e89f68a2df8e1b007bb15bb60601fef62473a8bb32f1177788213dcaca732",
       "methods": [
         "GetCurrentAccessAsync"
       ],
@@ -4610,7 +4621,7 @@
     {
       "name": "NGB.Runtime.Security.IdentityProviderUserBatch",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "dae8a00a46a272a8903155b98e936c22b2e9c12c2c5702b1b021f6cf0ed5e1dc",
+      "contractSha256": "9f3b610624c41d336b920639c0e76db107eefa5bd87cadc4571480048411abe7",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -4658,7 +4669,7 @@
     {
       "name": "NGB.Runtime.Security.IEffectiveAccessService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "c1a2781f55a6f627d27b31f1bfa6feefa4026d1eb322416a1475ff0dc6c3154f",
+      "contractSha256": "64e212253da811e7c5be8fe7b970d6ead90cafaae0df1ca9471d93d83c27e698",
       "methods": [
         "GetEffectiveAccessAsync"
       ],
@@ -4676,7 +4687,7 @@
     {
       "name": "NGB.Runtime.Security.IIdentityProviderUserAdminClient",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "6e3af0dced49648e376b1a86d707f4dad94c240e67decbd6ddfb992261067e1c",
+      "contractSha256": "f82b56626bd47e41858e421070398a79d7390a85d8e797a4db5d35124c3a9a18",
       "methods": [
         "CreateUserAsync",
         "FindUserByEmailAsync",
@@ -4701,7 +4712,7 @@
     {
       "name": "NGB.Runtime.Security.INgbAccessChecker",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "9e9c1983ec1ee4801b3c36e1a92959118bb562eb6cd41fa761cde4f4e577fd3e",
+      "contractSha256": "a8058add2a5e1fc963895aca971a2074367696e5582158a5968e3d8cc595775d",
       "methods": [
         "GetSnapshotAsync",
         "HasAsync",
@@ -4712,7 +4723,7 @@
     {
       "name": "NGB.Runtime.Security.INgbPermissionDefinitionSource",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "2aa25d8236d097bd10d3bb386501733aa48cb24b846e4b577f258da921ccf686",
+      "contractSha256": "8f4e37fc15adfbea177ada941ee7d2548f5c9c612bebc0bb16a84c84b9ef97d0",
       "methods": [
         "GetDefinitionsAsync"
       ],
@@ -4731,7 +4742,7 @@
     {
       "name": "NGB.Runtime.Security.IRoleManagementService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "56631fe48fb0f06335e2d0657ac850683b316251d42e01458cc2d9d01a27567a",
+      "contractSha256": "7aba52b930e4f731efec8ba780c1344fdef322c4f183aa14d104a9e61182256e",
       "methods": [
         "CreateRoleAsync",
         "DeactivateRoleAsync",
@@ -4746,7 +4757,7 @@
     {
       "name": "NGB.Runtime.Security.IUserAccessManagementService",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "e64f7dc4f43b8644448a6a07eff86e6561aa97b8fbf7089678db679ccf6dcdda",
+      "contractSha256": "7fade61f6a0a95b6dd10422f0a2d843af198cf511c220d9a9a17c93211f5899d",
       "methods": [
         "CreateUserAsync",
         "DeactivateUserAsync",
@@ -4761,7 +4772,7 @@
     {
       "name": "NGB.Runtime.Security.MetadataPermissionDefinitionSource",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e83f7a2decdd2385a3bb167e189049044d57fcddb8ecb158dc56a77c225b1544",
+      "contractSha256": "b92e6051c274a16f1b0deef335b7ff122204e2ebdf5cc422d31a33b56b59fc84",
       "methods": [
         ".ctor",
         "GetDefinitionsAsync"
@@ -4771,7 +4782,7 @@
     {
       "name": "NGB.Runtime.Security.NgbAccessChecker",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d6b79da4ebcca137b8cf63959a3c6725f942f049c6928f885727e9177014f7e4",
+      "contractSha256": "d7145ee4e9415a0c45e1e61d361d49d753dc4a1aac9ea85fe0103d96b78ea02a",
       "methods": [
         ".ctor",
         "GetSnapshotAsync",
@@ -4783,7 +4794,7 @@
     {
       "name": "NGB.Runtime.Security.NgbAdministratorOptions",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3388fa788e0678d2fb46a8de3502fb887148ea70626ec49690417b85089384d7",
+      "contractSha256": "5b855ac32058860a68a285766e094f2bc763e911c8cb9dd492a04c761233d430",
       "methods": [
         ".ctor",
         "get_ApplicationRoleCodes"
@@ -4793,7 +4804,7 @@
     {
       "name": "NGB.Runtime.Security.NgbPermissionDeniedException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "21c79980ad9f4ddc62e7414fdfdb311510d713a338c08cc9495224f8eecde7ba",
+      "contractSha256": "d79b016841164a203a4f9e124b4ac74958c153c6707073c87f2344052b5176a6",
       "methods": [
         ".ctor",
         "get_Permission"
@@ -4805,7 +4816,7 @@
     {
       "name": "NGB.Runtime.Security.NgbSecurityCache",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "eb0638e7d80c0305a1da2d3ece8215ec18f75560124b894a372cc2dd5dff3ba7",
+      "contractSha256": "ee39a5427879d2854120c69e5c8371c3d88c2cca806d7020107bf92936156ab2",
       "methods": [
         ".ctor",
         "GetOrCreateCatalogMetadataAsync",
@@ -4856,7 +4867,7 @@
     {
       "name": "NGB.Runtime.Security.PermissionDefinitionRegistry",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ce2a6d88941e4813a084b4f678716971e1f667dd8f569893283e76f2d5f46f8c",
+      "contractSha256": "6fe71b8bc666b5daa866340575559de988b3d234b2b456382a454323168449d9",
       "methods": [
         ".ctor",
         "Dispose",
@@ -4867,7 +4878,7 @@
     {
       "name": "NGB.Runtime.Security.PermissionSnapshot",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b81bcaee065f6741a330b4a9fb7ea1d548bcb8a961da3620eca0e70fd47bf0c6",
+      "contractSha256": "27930081309fde2ce8af1fdaa835b19c0c422c2cf664a33ea99a5ad955450d02",
       "methods": [
         ".ctor",
         "Has",
@@ -4887,7 +4898,7 @@
     {
       "name": "NGB.Runtime.Security.PermissionSnapshotProvider",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c27652888b51d13fb4b507e6809029aba787e9128d29f458b46b9ecd1467db38",
+      "contractSha256": "a364676ce400b09abf03fabd5668aa745595d441e6989ce345af8146de375fb4",
       "methods": [
         ".ctor",
         "GetCurrentAsync",
@@ -4898,7 +4909,7 @@
     {
       "name": "NGB.Runtime.Security.PlatformPermissionDefinitionSource",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a264100ff9f3a88dfb64e6d87b27f5ebd1f7b5b45eaef6da6cd4cf5c9e2e7344",
+      "contractSha256": "847f975ac7bac38085fec30041817558c67cf94fe51bdd4ce17f3c7d16e8e50e",
       "methods": [
         ".ctor",
         "GetDefinitionsAsync"
@@ -4908,7 +4919,7 @@
     {
       "name": "NGB.Runtime.Security.ReportPermissionDefinitionSource",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5442708fb8d4c108cd9c57b69cc881bb50156bb13738ede6248ae55b748550e4",
+      "contractSha256": "ddb726ae84f8e47b31420bb7f1a219e98a42149450bb7740a0d7d2ed74e1fb52",
       "methods": [
         ".ctor",
         "GetDefinitionsAsync"
@@ -4918,7 +4929,7 @@
     {
       "name": "NGB.Runtime.Security.RoleManagementService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d38079fbc87931905e17f3b0a7de4181fdab7412297e1794f02c1514fa3e44ff",
+      "contractSha256": "d780eb0022a79f759c55e5be09b6b096f71d92666b95257cea26fa92294e76e8",
       "methods": [
         ".ctor",
         "CreateRoleAsync",
@@ -4993,7 +5004,7 @@
     {
       "name": "NGB.Runtime.Security.UserAccessManagementService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "db25900c716d0332c4265bdd429cb2de4f390e0f4032b992431fc5417dc07fae",
+      "contractSha256": "4a98a184ca7966c6267b7c246d65e8ab46cea1f0275332510ca22fd48d4a63d5",
       "methods": [
         ".ctor",
         "CreateUserAsync",
@@ -5009,7 +5020,7 @@
     {
       "name": "NGB.Runtime.Ui.IReferencePayloadEnricher",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "0e8693c3c66866556b24bef63982febf918d0dfe52a94b6df5cd7e34678a8509",
+      "contractSha256": "f37ebfdeadfce1156387cb2f0fe49d5be1e7f6e146f38770fc1c77b05381a959",
       "methods": [
         "EnrichCatalogItemsAsync",
         "EnrichDocumentItemsAsync"
@@ -5019,7 +5030,7 @@
     {
       "name": "NGB.Runtime.Ui.NoOpReferencePayloadEnricher",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3780547e5ca0402d6f5d11debbff8c1e9dd50c6f24ceb365e55951d0b149104f",
+      "contractSha256": "91b6652e14037bf8240adf5b8f3fd531aca5d6ad07580b0dd3562c844b5189c4",
       "methods": [
         "EnrichCatalogItemsAsync",
         "EnrichDocumentItemsAsync"
@@ -5031,7 +5042,7 @@
     {
       "name": "NGB.Runtime.Ui.ReferencePayloadEnricher",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "42117dab9e013d3a046e61149f1d2eeb558cf0a7a17e08fe66b78dac42f52dbb",
+      "contractSha256": "5ac48fbe57f8a546c3b22ee676dc9228e32607c3c064f52ddfd21eee619ca76c",
       "methods": [
         ".ctor",
         "EnrichCatalogItemsAsync",
@@ -5053,7 +5064,7 @@
     {
       "name": "NGB.Runtime.UnitOfWork.UnitOfWorkTransactionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "82f996e1adc0fce55aa1872b43bb98e93b6df603d86b293b4bcb2402e40b59e8",
+      "contractSha256": "755919975f49779cdc332fd645caca5f24d0f7baa270a86ffdeb5a599a3da826",
       "methods": [
         "ExecuteInUowTransactionAsync"
       ],
@@ -5087,7 +5098,7 @@
     {
       "name": "NGB.Runtime.WorkCenter.WorkCenterPreferenceDefinitionRegistry",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "acca42ed4524df14564462dac1c6441528b74ab408f5090803d62b307c83931f",
+      "contractSha256": "d3de6b84984d5e5975da5b2a68bdd750e3a5d9feb21e45d82ae4d8839001d638",
       "methods": [
         ".ctor",
         "Get",

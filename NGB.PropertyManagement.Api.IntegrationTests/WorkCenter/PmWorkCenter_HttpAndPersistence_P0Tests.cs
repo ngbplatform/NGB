@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
@@ -5,7 +6,10 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using NGB.Api.WorkCenter;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Documents;
 using NGB.Contracts.WorkCenter;
@@ -20,7 +24,9 @@ using NGB.PropertyManagement.Api.IntegrationTests.Infrastructure;
 using NGB.PropertyManagement.Security;
 using NGB.PropertyManagement.Runtime.DocumentActions;
 using NGB.PropertyManagement.WorkCenter;
+using NGB.Runtime.Observability;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using Xunit;
 
 namespace NGB.PropertyManagement.Api.IntegrationTests.WorkCenter;
@@ -351,6 +357,65 @@ public sealed class PmWorkCenter_HttpAndPersistence_P0Tests : IAsyncLifetime
         (await viewerClient.PostAsync(
             $"/api/work-center/notifications/{inaccessibleNotificationId:D}/read",
             content: null)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Two_api_replicas_refresh_the_same_pending_event_without_a_health_request()
+    {
+        await using var factory = new PmApiFactory(_fixture);
+
+        WebApplicationFactory<Program> Replica(bool metrics)
+            => factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            {
+                if (metrics)
+                {
+                    services.AddSingleton(new NgbMetricsEnabled());
+                    services.AddNgbWorkCenterOutboxProcessing();
+                }
+
+                // Hold delivery while both real reader loops inspect the same committed queue.
+                var consumer = services.Single(descriptor => descriptor.ServiceType == typeof(IHostedService)
+                    && descriptor.ImplementationType?.Name == "WorkCenterOutboxHostedService");
+                services.Remove(consumer);
+            }));
+
+        await using var writer = Replica(metrics: false);
+        writer.Services.GetService<WorkCenterOperationalMetrics>().Should().BeNull();
+        await using (var scope = writer.Services.CreateAsyncScope())
+        {
+            var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            var outbox = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
+            var pending = OutboxEvent("test.snapshot", DateTime.UtcNow.AddMinutes(-16));
+            await uow.ExecuteInUowTransactionAsync(
+                ct => outbox.AppendAsync(pending, ["work-center"], ct), CancellationToken.None);
+        }
+
+        var samples = new Dictionary<Meter, long>();
+        var oldest = new List<double>();
+        using var listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, current) =>
+            {
+                if (instrument.Name is "ngb.outbox.pending" or "ngb.outbox.oldest_age")
+                    current.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<long>((instrument, value, _, _) => samples[instrument.Meter] = value);
+        listener.SetMeasurementEventCallback<double>((_, value, _, _) => oldest.Add(value));
+        listener.Start();
+        await using var first = Replica(metrics: true);
+        await using var second = Replica(metrics: true);
+        var one = first.Services.GetRequiredService<WorkCenterOperationalMetrics>();
+        var two = second.Services.GetRequiredService<WorkCenterOperationalMetrics>();
+        one.Should().NotBeSameAs(two);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        while (one.IsDue || two.IsDue)
+            await Task.Delay(20, timeout.Token);
+
+        listener.RecordObservableInstruments();
+        samples.Values.Where(count => count > 0).Should().Equal(1, 1);
+        samples.Values.Max().Should().Be(1);
+        oldest.Count(age => age >= 900).Should().Be(2);
     }
 
     [Fact]

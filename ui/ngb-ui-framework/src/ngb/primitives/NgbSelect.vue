@@ -16,7 +16,7 @@
           @keydown.arrow-down.capture="updatePosition"
         >
           <span class="truncate">{{ displayValue }}</span>
-          <span class="text-ngb-muted">▾</span>
+          <span class="text-ngb-muted" aria-hidden="true">▾</span>
         </ListboxButton>
 
         <!--

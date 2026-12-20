@@ -6,7 +6,7 @@ COPY . .
 RUN dotnet restore "${PROJECT}/${PROJECT}.csproj" --locked-mode --configfile "${NUGET_CONFIG}"
 RUN dotnet publish "${PROJECT}/${PROJECT}.csproj" -c Release --no-restore -o /output /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.12
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 ARG PROJECT
 WORKDIR /app
 COPY --from=build /output .

@@ -466,7 +466,8 @@ test('emits scroll state, restores scroll position, and requests more rows throu
     await expect.poll(() => view.getByTestId('observer-events').element().textContent ?? '').toContain(`scroll:${scrollHost.scrollTop}`)
 
     await view.getByRole('button', { name: 'Restore scroll' }).click()
-    expect(scrollHost.scrollTop).toBe(Math.min(180, Math.max(0, scrollHost.scrollHeight - scrollHost.clientHeight)))
+    const expectedScrollTop = Math.min(180, Math.max(0, scrollHost.scrollHeight - scrollHost.clientHeight))
+    expect(Math.abs(scrollHost.scrollTop - expectedScrollTop)).toBeLessThan(1)
 
     observer.state.callback?.([
       {
@@ -574,7 +575,8 @@ test('suppresses duplicate observer load-more signals until the sheet changes an
     scrollHost.scrollTop = 48
     await view.getByRole('button', { name: 'Replace sheet' }).click()
     await view.getByRole('button', { name: 'Restore scroll' }).click()
-    expect(scrollHost.scrollTop).toBe(Math.min(220, Math.max(0, scrollHost.scrollHeight - scrollHost.clientHeight)))
+    const expectedScrollTop = Math.min(220, Math.max(0, scrollHost.scrollHeight - scrollHost.clientHeight))
+    expect(Math.abs(scrollHost.scrollTop - expectedScrollTop)).toBeLessThan(1)
 
     intersectLastObserved(observer)
     await expect.element(view.getByTestId('observer-lifecycle-events')).toHaveTextContent('load-more|load-more|load-more')

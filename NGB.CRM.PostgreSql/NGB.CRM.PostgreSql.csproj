@@ -16,9 +16,9 @@
         <PackageReference Include="NGB.Platform.Persistence" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.PostgreSql" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.Tools" Version="$(NgbPlatformPackageVersion)" />
-        <PackageReference Include="Dapper" Version="2.1.89" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
-        <PackageReference Include="Npgsql" Version="10.0.3" />
+        <PackageReference Include="Dapper" Version="2.1.100" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+        <PackageReference Include="Npgsql" Version="10.0.4" />
     </ItemGroup>
 
     <ItemGroup>

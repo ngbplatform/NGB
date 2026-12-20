@@ -1,4 +1,10 @@
 x-application-environment: &application-environment
+  Observability__Enabled: "${OBSERVABILITY_ENABLED}"
+  Observability__Metrics__Enabled: "${OBSERVABILITY_METRICS_ENABLED}"
+  Observability__Tracing__Enabled: "${OBSERVABILITY_TRACING_ENABLED}"
+  Observability__Tracing__SamplingRatio: "${OBSERVABILITY_TRACING_SAMPLING_RATIO}"
+  Observability__Otlp__Endpoint: "${OBSERVABILITY_OTLP_ENDPOINT}"
+  Observability__Otlp__Protocol: "${OBSERVABILITY_OTLP_PROTOCOL}"
   ConnectionStrings__DefaultConnection: Host=postgres;Database=application;Username=postgres;Password=${POSTGRES_PASSWORD:?Initialize private configuration}
   KeycloakSettings__Issuer: http://localhost:5180/realms/ngb-app
   KeycloakSettings__MetadataAddress: http://keycloak:8080/realms/ngb-app/.well-known/openid-configuration
@@ -6,6 +12,21 @@ x-application-environment: &application-environment
   Serilog__WriteTo__1__Args__serverUrl: http://seq
 
 services:
+  grafana:
+    image: grafana/otel-lgtm:${GRAFANA_IMAGE_TAG}
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/ngb/dashboards/platform-overview.json
+    ports:
+      - "127.0.0.1:${GRAFANA_HTTP_HOST_PORT}:3000"
+      - "127.0.0.1:${GRAFANA_OTLP_HTTP_HOST_PORT}:4318"
+      - "127.0.0.1:${GRAFANA_OTLP_GRPC_HOST_PORT}:4317"
+    volumes:
+      - grafana-data:/data
+      - ./infrastructure/grafana/provisioning/ngb.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ngb.yaml:ro
+      - ./infrastructure/grafana/dashboards:/otel-lgtm/ngb/dashboards:ro
+      - ./infrastructure/grafana/prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
+      - ./infrastructure/grafana/tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro
+
   postgres:
     image: postgres:18.3-alpine
     environment:
@@ -239,6 +260,7 @@ services:
       - api
 
 volumes:
+  grafana-data:
   postgres-data:
   pgadmin-data:
   seq-data:

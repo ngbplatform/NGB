@@ -360,8 +360,8 @@ For the complete local certification sequence, see the
 ## Artifact contract
 
 `packaging/nuget/projects.txt` and `baselines.json` define the package inventory.
-Version 3.5.0 produces 32 NuGet packages (31 runtime packages and one template),
-31 symbol packages and two npm archives (`@ngbplatform/ui` and `@ngbplatform/cli`).
+Version 3.6.0 produces 33 NuGet packages (32 runtime packages and one template),
+32 symbol packages and two npm archives (`@ngbplatform/ui` and `@ngbplatform/cli`).
 
 Certification seals package hashes, npm integrity, NuGet payload identities,
 generated lockfiles, source identity, the frozen fixture identity and the exact
@@ -382,12 +382,13 @@ and `packaging/nuget/baselines.json`. Historical fixtures and third-party depend
 versions keep their own versions.
 
 Every runtime package is validated against its first stable release in the major
-line and the selected previous supported release. For the registered 3.4.0 → 3.5.0
-transition, most major baselines are 3.0.0; Attachments, Notes and Attachments.MinIO
-start at 3.1.0. MCP and AI Assistant packages were first published in 3.3.0. Their
-previous-release baseline is 3.4.0. Templates were first
-published in 3.2.0 and contain no runtime assembly. These package-specific exceptions
-are explicit in `baselines.json`.
+line and the selected previous supported release. For the registered 3.5.0 → 3.6.0
+transition, most major baselines are 3.0.0. Attachments, Notes and Attachments.MinIO
+start at 3.1.0. MCP and AI Assistant packages were first published in 3.3.0.
+Existing runtime packages use 3.5.0 as their previous release.
+`NGB.Platform.OpenTelemetry` starts at 3.6.0 and has no previous release to compare.
+Templates were first published in 3.2.0 and contain no runtime assembly.
+These package-specific exceptions are explicit in `baselines.json`.
 
 SDK package validation and ApiCompat stay enabled. Strict baseline equality is
 disabled to permit compatible additions; attribute and parameter-name checks stay

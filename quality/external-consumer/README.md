@@ -286,22 +286,24 @@ not transferred to GitHub.
 - Previous publication workflows rebuilt packages independently. The unified
   pipeline now publishes the selected GitHub build bytes and verifies registry identity.
   The maintainer completes certification locally before releasing.
-- Tailwind 3 build dependencies have outstanding upstream advisories, recorded in
-  [Build dependency advisory](#build-dependency-advisory). Their audit is not
-  silently waived or reported as clean.
+- Check the starter's build dependencies as well as its runtime dependencies.
+  See [Build dependency advisory](#build-dependency-advisory).
 
 ## Build dependency advisory
 
-The 2026-10-07 starter audit reports the Tailwind 3 dependency chain affected by
-[GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), with no patched
-`braces` release. The starter pins selector parsing to 7.1.6 to address
-[GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf); its production
-build is exercised by certification. Existing consumers must assess their own
-lockfiles. These tools run during builds; the runtime image contains
-only compiled assets. Build only trusted repository content/configuration in isolated
-jobs with resource limits. Do not accept user-supplied glob patterns or styles as
-build configuration. The audit is not described as clean. Reassess upstream fixes
-before publication; moving to Tailwind 4 is a separate architecture change.
+The [braces advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)
+was withdrawn on 2026-10-23. The starter uses `postcss-selector-parser` 6.1.6
+and Vite 7.3.8, which include fixes for
+[GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf) and
+[GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+The `js-beautify` overrides keep its test dependencies on patched versions of
+`glob` and `minimatch`. The UI workspace and standalone CRM also retain `nopt` 9
+for their Node 22.17 build images.
+
+Run `npm audit --package-lock-only --include=dev` in the application's `web`
+directory before publication. Existing applications have their own lockfiles.
+Build only trusted repository content and configuration in isolated jobs with
+resource limits.
 
 ## Maintaining the next release
 

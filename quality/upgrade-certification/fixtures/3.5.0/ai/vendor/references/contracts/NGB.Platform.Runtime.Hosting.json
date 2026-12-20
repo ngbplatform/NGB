@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.Runtime.Hosting",
+  "version": "3.5.0",
+  "packageSha256": "7133b5e2d5811dc4e6e8f855436b292afe98b05ea38b22bb019dbbf65f02a342",
+  "assembly": {
+    "name": "NGB.Runtime.Hosting",
+    "version": "3.0.0.0",
+    "sha256": "760c70c6b05dcc4a8aad42a759ef294447428dd6562323c811330028d34a13f3"
+  },
+  "contractSha256": "31155b49d013a3e8663f4cde1ddefb66894f89d551b0e80556a492c77a9aa050",
+  "types": [
+    {
+      "name": "NGB.Runtime.Hosting.RuntimeHostingServiceCollectionExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "31155b49d013a3e8663f4cde1ddefb66894f89d551b0e80556a492c77a9aa050",
+      "methods": [
+        "AddNgbRuntimeStartupValidation"
+      ],
+      "fields": []
+    }
+  ]
+}

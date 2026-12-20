@@ -52,7 +52,7 @@ public sealed class PmKeycloakFixture(string? browserOrigin = null) : IAsyncDisp
             .WithCommand("start-dev", "--hostname-strict=false", "--import-realm")
             .WithResourceMapping(
                 System.Text.Encoding.UTF8.GetBytes(realm.ToJsonString()),
-                "/opt/keycloak/data/import/ngb-pm-tests-realm.json")
+                FilePath.Of("/opt/keycloak/data/import/ngb-pm-tests-realm.json"))
             .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
                 .ForPort(HttpPort)
                 .ForPath($"/realms/{RealmName}/.well-known/openid-configuration")))

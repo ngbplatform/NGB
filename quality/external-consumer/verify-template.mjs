@@ -60,7 +60,8 @@ if (includesAiKit(matrix.target)) {
 }
 run('node', ['infrastructure/configure.mjs', 'administrator@example.test'])
 const compose = JSON.parse(execFileSync('docker', ['compose', 'config', '--format', 'json'], { cwd: application, encoding: 'utf8' }))
-assert.deepEqual(Object.keys(compose.services).sort(), [
+// Optional local diagnostics have no role in application certification.
+assert.deepEqual(Object.keys(compose.services).filter(name => name !== 'grafana').sort(), [
   'api', 'jobs', 'keycloak', 'migrator', 'postgres', 'web',
   ...(includesAiKit(matrix.target) ? ['minio', 'minio-init', 'pgadmin', 'seq', 'watchdog'] : []),
 ].sort())

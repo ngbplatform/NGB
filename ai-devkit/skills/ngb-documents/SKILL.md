@@ -40,7 +40,7 @@ and [visible flow relationships]({{references}}/documents.md#visible-document-fl
    For those actions preserve
    idempotency keys, expected versions and the existing action availability rules.
    Reload the version after Draft saves. Check the registry date explicitly:
-   generic payload dates are not automatically bound to it in 3.5.0, and generic
+   generic payload dates are not automatically bound to it in 3.6.0, and generic
    save has no expected-version check. Read the documented limitations first.
 5. Test incomplete Draft, invalid Post, valid Post, retry, concurrent change and
    unauthorized action against the actual service/API path. Assert the resulting
