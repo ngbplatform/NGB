@@ -49,52 +49,60 @@ public sealed class ReferenceRegisterWriteEngine(
             manageTransaction,
             async innerCt =>
             {
-                using var measurement = NgbTrace.Measure("reference_register.write");
-
-                // Fail fast with clear messages (otherwise FK violations come from the DB).
-                if (await registers.GetByIdAsync(registerId, innerCt) is null)
-                    throw new ReferenceRegisterNotFoundException(registerId);
-
-                if (await documents.GetAsync(documentId, innerCt) is null)
-                    throw new ReferenceRegisterDocumentNotFoundException(documentId);
-
-                // Concurrency guards must be inside the same transaction as the idempotency state + writes.
-                await locks.LockDocumentAsync(documentId, innerCt);
-
-                var startedAtUtc = timeProvider.GetUtcNowDateTime();
-                var begin = await writeLog.TryBeginAsync(registerId, documentId, operation, startedAtUtc, innerCt);
-
-                if (begin == PostingStateBeginResult.AlreadyCompleted)
+                using var measurement = NgbTrace.Measure(DiagnosticOperations.ReferenceRegisterWrite);
+                try
                 {
+                    // Fail fast with clear messages (otherwise FK violations come from the DB).
+                    if (await registers.GetByIdAsync(registerId, innerCt) is null)
+                        throw new ReferenceRegisterNotFoundException(registerId);
+
+                    if (await documents.GetAsync(documentId, innerCt) is null)
+                        throw new ReferenceRegisterDocumentNotFoundException(documentId);
+
+                    // Concurrency guards must be inside the same transaction as the idempotency state + writes.
+                    await locks.LockDocumentAsync(documentId, innerCt);
+
+                    var startedAtUtc = timeProvider.GetUtcNowDateTime();
+                    var begin = await writeLog.TryBeginAsync(registerId, documentId, operation, startedAtUtc, innerCt);
+
+                    if (begin == PostingStateBeginResult.AlreadyCompleted)
+                    {
+                        logger.LogInformation(
+                            "Reference register write already completed (idempotent). registerId={RegisterId}, documentId={DocumentId}, operation={Operation}",
+                            registerId,
+                            documentId,
+                            operation);
+
+                        return ReferenceRegisterWriteResult.AlreadyCompleted;
+                    }
+
+                    if (begin == PostingStateBeginResult.InProgress)
+                        throw new ReferenceRegisterWriteAlreadyInProgressException(registerId, documentId, operation.ToString());
+
+                    await NgbTrace.StageAsync(
+                        DiagnosticOperations.ReferenceRegisterHandler,
+                        writeAction,
+                        static (state, token) => state(token),
+                        innerCt);
+
+                    await writeLog.MarkCompletedAsync(registerId, documentId, operation, timeProvider.GetUtcNowDateTime(), innerCt);
+
                     logger.LogInformation(
-                        "Reference register write already completed (idempotent). registerId={RegisterId}, documentId={DocumentId}, operation={Operation}",
+                        "Reference register write completed. registerId={RegisterId}, documentId={DocumentId}, operation={Operation}",
                         registerId,
                         documentId,
                         operation);
 
-                    return ReferenceRegisterWriteResult.AlreadyCompleted;
+                    if (TransactionEffects.Enabled)
+                        TransactionEffects.RegisterWrite(uow.Transaction, operational: false);
+
+                    return ReferenceRegisterWriteResult.Executed;
                 }
-
-                if (begin == PostingStateBeginResult.InProgress)
-                    throw new ReferenceRegisterWriteAlreadyInProgressException(registerId, documentId, operation.ToString());
-
-                using (NgbTrace.Start("reference_register.handler"))
+                catch (Exception error)
                 {
-                    await writeAction(innerCt);
+                    NgbTrace.RecordFailure(measurement.Span, error, innerCt);
+                    throw;
                 }
-
-                await writeLog.MarkCompletedAsync(registerId, documentId, operation, timeProvider.GetUtcNowDateTime(), innerCt);
-
-                logger.LogInformation(
-                    "Reference register write completed. registerId={RegisterId}, documentId={DocumentId}, operation={Operation}",
-                    registerId,
-                    documentId,
-                    operation);
-
-                if (TransactionEffects.Enabled)
-                    TransactionEffects.RegisterWrite(uow.Transaction, operational: false);
-
-                return ReferenceRegisterWriteResult.Executed;
             },
             ct);
     }

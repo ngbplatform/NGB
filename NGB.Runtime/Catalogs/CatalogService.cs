@@ -66,13 +66,21 @@ public sealed class CatalogService(
     public Task<CatalogTypeMetadataDto> GetTypeMetadataAsync(string catalogType, CancellationToken ct)
         => Task.FromResult(ToDto(GetModel(catalogType).Meta));
 
-    public async Task<PageResponseDto<CatalogItemDto>> GetPageAsync(
+    public Task<PageResponseDto<CatalogItemDto>> GetPageAsync(
+        string catalogType,
+        PageRequestDto request,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogGetPage,
+            (Service: this, catalogType, request),
+            static (state, token) => state.Service.GetPageCoreAsync(state.catalogType, state.request, token),
+            ct);
+
+    private async Task<PageResponseDto<CatalogItemDto>> GetPageCoreAsync(
         string catalogType,
         PageRequestDto request,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("catalog.get_page");
-
         request = NormalizePageRequest(request);
         var model = GetModel(catalogType);
         var (softDeleteMode, scalarFilters) = ExtractSoftDeleteFilter(request.Filters);
@@ -135,10 +143,15 @@ public sealed class CatalogService(
             nextCursor);
     }
 
-    public async Task<CatalogItemDto> GetByIdAsync(string catalogType, Guid id, CancellationToken ct)
-    {
-        using var measurement = NgbTrace.Measure("catalog.get_by_id");
+    public Task<CatalogItemDto> GetByIdAsync(string catalogType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogGetById,
+            (Service: this, catalogType, id),
+            static (state, token) => state.Service.GetByIdCoreAsync(state.catalogType, state.id, token),
+            ct);
 
+    private async Task<CatalogItemDto> GetByIdCoreAsync(string catalogType, Guid id, CancellationToken ct)
+    {
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
 
@@ -152,13 +165,21 @@ public sealed class CatalogService(
         return enriched[0];
     }
 
-    public async Task<IReadOnlyList<CatalogItemDto>> GetHeadItemsByIdsAsync(
+    public Task<IReadOnlyList<CatalogItemDto>> GetHeadItemsByIdsAsync(
+        string catalogType,
+        IReadOnlyList<Guid> ids,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogGetHeadItemsByIds,
+            (Service: this, catalogType, ids),
+            static (state, token) => state.Service.GetHeadItemsByIdsCoreAsync(state.catalogType, state.ids, token),
+            ct);
+
+    private async Task<IReadOnlyList<CatalogItemDto>> GetHeadItemsByIdsCoreAsync(
         string catalogType,
         IReadOnlyList<Guid> ids,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("catalog.get_head_items_by_ids");
-
         if (ids is null)
             throw new NgbArgumentRequiredException(nameof(ids));
 
@@ -183,15 +204,30 @@ public sealed class CatalogService(
             : await refEnricher.EnrichCatalogItemsAsync(model.Head, model.Meta.CatalogCode, items, ct);
     }
 
-    public async Task<IReadOnlyList<CatalogLookupDto>> LookupAcrossTypesAsync(
+    public Task<IReadOnlyList<CatalogLookupDto>> LookupAcrossTypesAsync(
+        IReadOnlyList<string> catalogTypes,
+        string? query,
+        int perTypeLimit,
+        bool activeOnly,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogLookupAcrossTypes,
+            (Service: this, catalogTypes, query, perTypeLimit, activeOnly),
+            static (state, token) => state.Service.LookupAcrossTypesCoreAsync(
+                state.catalogTypes,
+                state.query,
+                state.perTypeLimit,
+                state.activeOnly,
+                token),
+            ct);
+
+    private async Task<IReadOnlyList<CatalogLookupDto>> LookupAcrossTypesCoreAsync(
         IReadOnlyList<string> catalogTypes,
         string? query,
         int perTypeLimit,
         bool activeOnly,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("catalog.lookup_across_types");
-
         if (catalogTypes is null)
             throw new NgbArgumentRequiredException(nameof(catalogTypes));
 
@@ -229,10 +265,15 @@ public sealed class CatalogService(
             .ToList();
     }
 
-    public async Task<CatalogItemDto> CreateAsync(string catalogType, RecordPayload payload, CancellationToken ct)
-    {
-        using var measurement = NgbTrace.Measure("catalog.create");
+    public Task<CatalogItemDto> CreateAsync(string catalogType, RecordPayload payload, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogCreate,
+            (Service: this, catalogType, payload),
+            static (state, token) => state.Service.CreateCoreAsync(state.catalogType, state.payload, token),
+            ct);
 
+    private async Task<CatalogItemDto> CreateCoreAsync(string catalogType, RecordPayload payload, CancellationToken ct)
+    {
         var model = GetModel(catalogType);
         var (partTablesToWrite, partRowsByTable) = ParseAndValidateParts(model, payload);
 
@@ -292,14 +333,23 @@ public sealed class CatalogService(
         return await GetByIdAsync(catalogType, id, ct);
     }
 
-    public async Task<CatalogItemDto> UpdateAsync(
+    public Task<CatalogItemDto> UpdateAsync(
+        string catalogType,
+        Guid id,
+        RecordPayload payload,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogUpdate,
+            (Service: this, catalogType, id, payload),
+            static (state, token) => state.Service.UpdateCoreAsync(state.catalogType, state.id, state.payload, token),
+            ct);
+
+    private async Task<CatalogItemDto> UpdateCoreAsync(
         string catalogType,
         Guid id,
         RecordPayload payload,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("catalog.update");
-
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
         var (partTablesToWrite, partRowsByTable) = ParseAndValidateParts(model, payload);
@@ -430,10 +480,15 @@ public sealed class CatalogService(
         return await GetByIdAsync(catalogType, id, ct);
     }
 
-    public async Task MarkForDeletionAsync(string catalogType, Guid id, CancellationToken ct)
-    {
-        using var measurement = NgbTrace.Measure("catalog.mark_for_deletion");
+    public Task MarkForDeletionAsync(string catalogType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogMarkForDeletion,
+            (Service: this, catalogType, id),
+            static (state, token) => state.Service.MarkForDeletionCoreAsync(state.catalogType, state.id, token),
+            ct);
 
+    private async Task MarkForDeletionCoreAsync(string catalogType, Guid id, CancellationToken ct)
+    {
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
 
@@ -451,10 +506,15 @@ public sealed class CatalogService(
         }, ct);
     }
 
-    public async Task UnmarkForDeletionAsync(string catalogType, Guid id, CancellationToken ct)
-    {
-        using var measurement = NgbTrace.Measure("catalog.unmark_for_deletion");
+    public Task UnmarkForDeletionAsync(string catalogType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogUnmarkForDeletion,
+            (Service: this, catalogType, id),
+            static (state, token) => state.Service.UnmarkForDeletionCoreAsync(state.catalogType, state.id, token),
+            ct);
 
+    private async Task UnmarkForDeletionCoreAsync(string catalogType, Guid id, CancellationToken ct)
+    {
         var model = GetModel(catalogType);
         id.EnsureRequired(nameof(id));
 
@@ -472,14 +532,23 @@ public sealed class CatalogService(
         }, ct);
     }
 
-    public async Task<IReadOnlyList<LookupItemDto>> LookupAsync(
+    public Task<IReadOnlyList<LookupItemDto>> LookupAsync(
+        string catalogType,
+        string? query,
+        int limit,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogLookup,
+            (Service: this, catalogType, query, limit),
+            static (state, token) => state.Service.LookupCoreAsync(state.catalogType, state.query, state.limit, token),
+            ct);
+
+    private async Task<IReadOnlyList<LookupItemDto>> LookupCoreAsync(
         string catalogType,
         string? query,
         int limit,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("catalog.lookup");
-
         var model = GetModel(catalogType);
         query = InputTextLimits.NormalizeSearch(query, nameof(query));
 
@@ -491,13 +560,21 @@ public sealed class CatalogService(
         return rows.Select(x => new LookupItemDto(x.Id, x.Label)).ToList();
     }
 
-    public async Task<IReadOnlyList<LookupItemDto>> GetByIdsAsync(
+    public Task<IReadOnlyList<LookupItemDto>> GetByIdsAsync(
+        string catalogType,
+        IReadOnlyList<Guid> ids,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.CatalogGetByIds,
+            (Service: this, catalogType, ids),
+            static (state, token) => state.Service.GetByIdsCoreAsync(state.catalogType, state.ids, token),
+            ct);
+
+    private async Task<IReadOnlyList<LookupItemDto>> GetByIdsCoreAsync(
         string catalogType,
         IReadOnlyList<Guid> ids,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("catalog.get_by_ids");
-
         var model = GetModel(catalogType);
 
         if (ids is null)

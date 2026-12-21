@@ -14,7 +14,10 @@ internal sealed class WorkCenterOperationalHealthReader(
 {
     private const string ConsumerCode = "work-center";
 
-    public async Task<WorkCenterOperationalHealthSnapshot> ReadAsync(CancellationToken ct)
+    public Task<WorkCenterOperationalHealthSnapshot> ReadAsync(CancellationToken ct)
+        => metrics is null ? ReadCoreAsync(ct) : metrics.RefreshAsync(ReadCoreAsync, ct);
+
+    private async Task<WorkCenterOperationalHealthSnapshot> ReadCoreAsync(CancellationToken ct)
     {
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         var (pending, oldest, failed) = await outbox.GetHealthAsync(ConsumerCode, ct);
@@ -32,8 +35,6 @@ internal sealed class WorkCenterOperationalHealthReader(
 
         if (metrics is null)
             NgbFeatureTelemetry.ObserveOperationalHealth(pending, ageSeconds, taskHealth.OpenTaskCount, taskHealth.OverdueTaskCount);
-        else
-            metrics.Publish(snapshot);
 
         return snapshot;
     }

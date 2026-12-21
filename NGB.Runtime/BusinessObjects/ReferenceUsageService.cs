@@ -17,15 +17,30 @@ internal sealed class ReferenceUsageService(
     IReferenceUsageReader reader)
     : IReferenceUsageService
 {
-    public async Task<ReferenceUsagePage> GetAsync(
+    public Task<ReferenceUsagePage> GetAsync(
+        BusinessObjectRef target,
+        string? search,
+        int limit,
+        string? cursor,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.WhereUsedGet,
+            (Service: this, target, search, limit, cursor),
+            static (state, token) => state.Service.GetCoreAsync(
+                state.target,
+                state.search,
+                state.limit,
+                state.cursor,
+                token),
+            ct);
+
+    private async Task<ReferenceUsagePage> GetCoreAsync(
         BusinessObjectRef target,
         string? search,
         int limit,
         string? cursor,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("where_used.get");
-
         if (limit is < ReferenceUsageLimits.MinPageSize or > ReferenceUsageLimits.MaxPageSize
             || search?.Length > InputTextLimits.MaxSearchLength
             || cursor?.Length > ReferenceUsageLimits.MaxCursorLength)

@@ -41,13 +41,21 @@ public sealed class ReportDownloadService(
         _templateWriter = templateWriter;
     }
 
-    public async Task<IReportDownload> PrepareAsync(
+    public Task<IReportDownload> PrepareAsync(
+        string reportCode,
+        ReportExportRequestDto request,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReportDownloadPrepare,
+            (Service: this, reportCode, request),
+            static (state, token) => state.Service.PrepareCoreAsync(state.reportCode, state.request, token),
+            ct);
+
+    private async Task<IReportDownload> PrepareCoreAsync(
         string reportCode,
         ReportExportRequestDto request,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("report.download.prepare");
-
         ArgumentNullException.ThrowIfNull(request);
 
         var definition = await definitions.GetDefinitionAsync(reportCode, ct);
@@ -155,23 +163,31 @@ public sealed class ReportDownloadService(
 
             _written = true;
 
-            using var measurement = NgbTrace.Measure("report.download.write");
-            measurement.Span?.SetTag("template.kind", output is null ? "standard" : "custom");
+            using var measurement = NgbTrace.Measure(DiagnosticOperations.ReportDownloadWrite);
+            measurement.Span?.SetTag(DiagnosticAttributes.TemplateKind, output is null ? "standard" : "custom");
 
-            await using var registration = ct.Register(lifetime.Cancel);
-            if (output is null)
+            try
             {
-                await exporter.WriteXlsxAsync(destination, template, ReadRows(lifetime.Token), lifetime.Token);
+                await using var registration = ct.Register(lifetime.Cancel);
+                if (output is null)
+                {
+                    await exporter.WriteXlsxAsync(destination, template, ReadRows(lifetime.Token), lifetime.Token);
+                }
+                else
+                {
+                    await templateWriter!.WriteXlsxAsync(
+                        destination,
+                        template,
+                        ReadRows(lifetime.Token),
+                        XlsxFormat.MaxWorksheetRows,
+                        lifetime.Token,
+                        new ReportTemplateFormat(output));
+                }
             }
-            else
+            catch (Exception error)
             {
-                await templateWriter!.WriteXlsxAsync(
-                    destination,
-                    template,
-                    ReadRows(lifetime.Token),
-                    XlsxFormat.MaxWorksheetRows,
-                    lifetime.Token,
-                    new ReportTemplateFormat(output));
+                NgbTrace.RecordFailure(measurement.Span, error, ct);
+                throw;
             }
         }
 

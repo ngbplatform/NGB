@@ -45,21 +45,12 @@ public sealed class CrmWorkCenterPolicy(
         {
             if (actionCode is StandardDocumentActionCodes.PostValue or StandardDocumentActionCodes.RepostValue)
             {
-                return await CreateQualificationTaskAsync(documentId, @event, ct);
+                return await RunQualificationAsync("crm.qualification.request", @event, CreateQualificationTaskAsync, ct);
             }
 
             if (string.Equals(actionCode, StandardDocumentActionCodes.UnpostValue, StringComparison.OrdinalIgnoreCase))
             {
-                using var operation = _diagnostics?.StartOperation("crm.qualification.cancel");
-                var changed = await tasks.CancelByDeduplicationKeyAsync(
-                    CrmWorkCenterCodes.QualifyLeadTask,
-                    QualificationKey(documentId),
-                    ct);
-                if (changed.Count > 0)
-                    _diagnostics?.IncrementCounter("crm.qualification.cancelled");
-
-                operation?.Complete();
-                return changed;
+                return await RunQualificationAsync("crm.qualification.cancel", @event, CancelQualificationAsync, ct);
             }
 
             return [];
@@ -68,44 +59,7 @@ public sealed class CrmWorkCenterPolicy(
         if (string.Equals(documentType, CrmCodes.LeadQualification, StringComparison.OrdinalIgnoreCase)
             && actionCode is StandardDocumentActionCodes.PostValue or StandardDocumentActionCodes.RepostValue)
         {
-            using var operation = _diagnostics?.StartOperation("crm.qualification.complete");
-            var changedUsers = new HashSet<Guid>();
-            var qualification = await typedDocuments.ReadLeadQualificationHeadAsync(documentId, ct);
-            AddChanged(changedUsers, await tasks.CompleteByDeduplicationKeyAsync(
-                CrmWorkCenterCodes.QualifyLeadTask,
-                QualificationKey(qualification.LeadIntakeId),
-                ct));
-
-            if (string.Equals(qualification.QualificationState, "Qualified", StringComparison.OrdinalIgnoreCase))
-            {
-                var source = await SourceAsync(
-                    CrmCodes.LeadQualification,
-                    qualification.DocumentId,
-                    "Lead qualification",
-                    ct);
-
-                AddChanged(changedUsers, await CreateConversionTaskAsync(qualification, source, @event, ct));
-
-                AddChanged(changedUsers, await CreateNotificationAsync(
-                    CrmWorkCenterCodes.LeadQualified,
-                    source,
-                    "Lead qualified",
-                    "The qualified lead is ready for conversion.",
-                    NotificationSeverity.Success,
-                    $"crm:lead:{qualification.LeadIntakeId:D}:qualified:{qualification.DocumentId:D}",
-                    @event,
-                    ct));
-            }
-            else
-            {
-                AddChanged(changedUsers, await tasks.CancelByDeduplicationKeyAsync(
-                    CrmWorkCenterCodes.ConvertQualifiedLeadTask,
-                    ConversionKey(qualification.LeadIntakeId),
-                    ct));
-            }
-
-            operation?.Complete();
-            return changedUsers.Order().ToArray();
+            return await RunQualificationAsync("crm.qualification.complete", @event, CompleteQualificationAsync, ct);
         }
 
         if (string.Equals(documentType, CrmCodes.LeadConversion, StringComparison.OrdinalIgnoreCase)
@@ -161,12 +115,100 @@ public sealed class CrmWorkCenterPolicy(
         return [];
     }
 
-    private async Task<IReadOnlyList<Guid>> CreateQualificationTaskAsync(
-        Guid leadId,
+    private async Task<IReadOnlyList<Guid>> RunQualificationAsync(
+        string code,
         DocumentActionCompletedV1 @event,
+        Func<DocumentActionCompletedV1, NgbDiagnostics.Operation?, CancellationToken, Task<IReadOnlyList<Guid>>> action,
         CancellationToken ct)
     {
-        using var operation = _diagnostics?.StartOperation("crm.qualification.request");
+        using var operation = _diagnostics?.StartOperation(code);
+        try
+        {
+            var changed = await action(@event, operation, ct);
+            operation?.Complete();
+            return changed;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            operation?.Cancel();
+            throw;
+        }
+        catch (Exception error)
+        {
+            operation?.RecordException(error);
+            throw;
+        }
+    }
+
+    private async Task<IReadOnlyList<Guid>> CancelQualificationAsync(
+        DocumentActionCompletedV1 @event,
+        NgbDiagnostics.Operation? operation,
+        CancellationToken ct)
+    {
+        var documentId = @event.Data.DocumentId;
+        operation?.SetAttribute("document.id", documentId);
+        var changed = await tasks.CancelByDeduplicationKeyAsync(
+            CrmWorkCenterCodes.QualifyLeadTask,
+            QualificationKey(documentId),
+            ct);
+
+        if (changed.Count > 0)
+            _diagnostics?.IncrementCounter("crm.qualification.cancelled");
+
+        return changed;
+    }
+
+    private async Task<IReadOnlyList<Guid>> CompleteQualificationAsync(
+        DocumentActionCompletedV1 @event,
+        NgbDiagnostics.Operation? operation,
+        CancellationToken ct)
+    {
+        var documentId = @event.Data.DocumentId;
+        operation?.SetAttribute("document.id", documentId);
+        var changedUsers = new HashSet<Guid>();
+        var qualification = await typedDocuments.ReadLeadQualificationHeadAsync(documentId, ct);
+        AddChanged(changedUsers, await tasks.CompleteByDeduplicationKeyAsync(
+            CrmWorkCenterCodes.QualifyLeadTask,
+            QualificationKey(qualification.LeadIntakeId),
+            ct));
+
+        if (string.Equals(qualification.QualificationState, "Qualified", StringComparison.OrdinalIgnoreCase))
+        {
+            var source = await SourceAsync(
+                CrmCodes.LeadQualification,
+                qualification.DocumentId,
+                "Lead qualification",
+                ct);
+
+            AddChanged(changedUsers, await CreateConversionTaskAsync(qualification, source, @event, ct));
+
+            AddChanged(changedUsers, await CreateNotificationAsync(
+                CrmWorkCenterCodes.LeadQualified,
+                source,
+                "Lead qualified",
+                "The qualified lead is ready for conversion.",
+                NotificationSeverity.Success,
+                $"crm:lead:{qualification.LeadIntakeId:D}:qualified:{qualification.DocumentId:D}",
+                @event,
+                ct));
+        }
+        else
+        {
+            AddChanged(changedUsers, await tasks.CancelByDeduplicationKeyAsync(
+                CrmWorkCenterCodes.ConvertQualifiedLeadTask,
+                ConversionKey(qualification.LeadIntakeId),
+                ct));
+        }
+
+        return changedUsers.Order().ToArray();
+    }
+
+    private async Task<IReadOnlyList<Guid>> CreateQualificationTaskAsync(
+        DocumentActionCompletedV1 @event,
+        NgbDiagnostics.Operation? operation,
+        CancellationToken ct)
+    {
+        var leadId = @event.Data.DocumentId;
         operation?.SetAttribute("document.id", leadId);
         CrmLeadIntakeHead lead;
         using (operation?.StartStage("read"))
@@ -203,7 +245,6 @@ public sealed class CrmWorkCenterPolicy(
                 : "crm.qualification.duplicate");
         }
 
-        operation?.Complete();
         return result.ChangedUserIds;
     }
 

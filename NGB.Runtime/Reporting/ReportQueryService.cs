@@ -19,17 +19,25 @@ public sealed class ReportQueryService(
     ReportCursorProtector cursors)
     : IReportEngine
 {
-    private static readonly Meter Meter = new("NGB.Reporting", NgbTrace.Version);
+    private static readonly Meter Meter = new(DiagnosticSources.Reporting, NgbTrace.Version);
     private static readonly Histogram<double> ExecutionDuration =
-        Meter.CreateHistogram<double>("ngb.report.execution.duration", "s");
+        Meter.CreateHistogram<double>(DiagnosticInstruments.ReportExecutionDuration, DiagnosticInstruments.Seconds);
 
-    public async Task<ReportExecutionResponseDto> ExecuteAsync(
+    public Task<ReportExecutionResponseDto> ExecuteAsync(
+        string reportCode,
+        ReportExecutionRequestDto request,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReportExecute,
+            (Service: this, reportCode, request),
+            static (state, token) => state.Service.ExecuteCoreAsync(state.reportCode, state.request, token),
+            ct);
+
+    private async Task<ReportExecutionResponseDto> ExecuteCoreAsync(
         string reportCode,
         ReportExecutionRequestDto request,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("report.execute");
-
         ArgumentNullException.ThrowIfNull(request);
 
         var definition = await definitions.GetDefinitionAsync(reportCode, ct);
@@ -66,7 +74,7 @@ public sealed class ReportQueryService(
                 && result.Diagnostics!.GetValueOrDefault("totals") != "current"
                 && result.Sheet.Rows.Any(IsGrandTotal))
             {
-                using var totalsActivity = NgbTrace.Start("report.totals");
+                using var totalsActivityScope = NgbTrace.Begin(DiagnosticOperations.ReportTotals);
                 var totals = await ExecutePageAsync(
                     reportCode,
                     definition.ReportCode,
@@ -78,7 +86,8 @@ public sealed class ReportQueryService(
                         Offset = 0,
                         Limit = 1
                     },
-                    ct);
+                    ct,
+                    totalsActivityScope.Span);
 
                 if (totals.Sheet.Rows.Any(IsGrandTotal))
                 {
@@ -127,36 +136,33 @@ public sealed class ReportQueryService(
         string registeredCode,
         string purpose,
         ReportExecutionRequestDto request,
-        CancellationToken ct)
+        CancellationToken ct,
+        Activity? stage = null)
     {
         var started = ExecutionDuration.Enabled ? Stopwatch.GetTimestamp() : 0;
-        var outcome = "error";
+        var outcome = DiagnosticOutcomes.Error;
 
         try
         {
             var result = await engine.ExecuteAsync(reportCode, request, ct);
-            outcome = "success";
+            outcome = DiagnosticOutcomes.Success;
             return result;
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        catch (Exception error)
         {
-            outcome = "cancelled";
-            throw;
-        }
-        catch (TimeoutException)
-        {
-            outcome = "timeout";
+            outcome = DiagnosticOutcomes.Failure(error, ct);
+            NgbTrace.RecordFailure(stage, error, ct);
             throw;
         }
         finally
         {
             if (started != 0)
             {
-                ExecutionDuration.Record(
+                ExecutionDuration.TryRecord(
                     Stopwatch.GetElapsedTime(started).TotalSeconds,
-                    new KeyValuePair<string, object?>("report.code", registeredCode),
-                    new KeyValuePair<string, object?>("purpose", purpose),
-                    new KeyValuePair<string, object?>("outcome", outcome));
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.ReportCode, registeredCode),
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.Purpose, purpose),
+                    new KeyValuePair<string, object?>(DiagnosticAttributes.Outcome, outcome));
             }
         }
     }

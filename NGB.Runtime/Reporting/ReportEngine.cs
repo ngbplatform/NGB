@@ -80,14 +80,27 @@ public sealed class ReportEngine(
         return result.Execution.Sheet;
     }
 
-    private async Task<ReportEngineExecutionEnvelope> ExecuteCoreAsync(
+    private Task<ReportEngineExecutionEnvelope> ExecuteCoreAsync(
         string reportCode,
         ReportExecutionRequestDto request,
         CancellationToken ct,
         int? hardSourceRowLimit = null)
-    {
-        using var measurement = NgbTrace.Measure("report.engine.execute");
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReportEngineExecute,
+            (Service: this, reportCode, request, hardSourceRowLimit),
+            static (state, token) => state.Service.ExecuteImplAsync(
+                state.reportCode,
+                state.request,
+                token,
+                state.hardSourceRowLimit),
+            ct);
 
+    private async Task<ReportEngineExecutionEnvelope> ExecuteImplAsync(
+        string reportCode,
+        ReportExecutionRequestDto request,
+        CancellationToken ct,
+        int? hardSourceRowLimit)
+    {
         var definition = await _definitions.GetDefinitionAsync(reportCode, ct);
         var requestWithVariant = variantResolver is null
             ? request

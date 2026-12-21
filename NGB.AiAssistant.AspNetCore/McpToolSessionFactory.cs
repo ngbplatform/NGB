@@ -141,25 +141,17 @@ internal sealed class McpToolSessionFactory(
                 && requested.ContainsKey("resultView")
                 && StringArgument(requested, "resultView") is not ("full" or "totals"))
             {
-                return new AiAssistantToolResult(new
-                    {
-                        error = "invalid_input",
-                        message = "resultView must be full or totals. It selects returned evidence, not report calculations."
-                    },
-                    [],
-                    IsError: true);
+                return ToolError(
+                    "invalid_input",
+                    "resultView must be full or totals. It selects returned evidence, not report calculations.");
             }
 
             if (tool.Name == McpToolNames.ExecuteReport && !_continuations.TryResolve(requested, out requested))
             {
-                return new AiAssistantToolResult(new
-                    {
-                        error = "invalid_cursor",
-                        message = "Use the exact nextCursor from this turn with the same reportCode and no changed selection. "
-                            + "Pass request.cursor only, plus an optional smaller limit. To change criteria, start without a cursor."
-                    },
-                    [],
-                    IsError: true);
+                return ToolError(
+                    "invalid_cursor",
+                    "Use the exact nextCursor from this turn with the same reportCode and no changed selection. "
+                        + "Pass request.cursor only, plus an optional smaller limit. To change criteria, start without a cursor.");
             }
 
             var kind = StringArgument(requested, "kind");
@@ -170,43 +162,30 @@ internal sealed class McpToolSessionFactory(
                 && typeCode is not null
                 && !knownTypes.Contains((kind, typeCode)))
             {
-                return new AiAssistantToolResult(new
-                {
-                    error = "metadata_required",
-                    message = "Read this kind and type's metadata before listing records. Check its declared filters; "
+                return ToolError(
+                    "metadata_required",
+                    "Read this kind and type's metadata before listing records. Check its declared filters; "
                         + "if they cannot express the requested exhaustive query, do not scan records. "
-                        + "For business measures, discover existing reports with ngb_list_reports. Missing record metadata does not establish that reports are unavailable."
-                }, [], IsError: true);
+                        + "For business measures, discover existing reports with ngb_list_reports. Missing record metadata does not establish that reports are unavailable.");
             }
 
             if (tool.Name == McpToolNames.ListRecords && StringArgument(requested, "cursor") is { Length: > 0 } cursor)
             {
                 if (_unfilteredCursors.Contains((kind, typeCode, cursor)))
                 {
-                    return new AiAssistantToolResult(new
-                        {
-                            error = "unfiltered_scan",
-                            message = "This unfiltered scan cannot continue. The first page does not establish the requested selection. "
-                                + "Do not work around the limit by searching generic labels or inventing filters. "
-                                + "Explain which requested result remains unavailable; do not substitute matching sample rows."
-                        }, 
-                        [],
-                        IsError: true)
-                    {
-                        ErrorCode = "unfiltered_scan"
-                    };
+                    return ToolError(
+                        "unfiltered_scan",
+                        "This unfiltered scan cannot continue. The first page does not establish the requested selection. "
+                            + "Do not work around the limit by searching generic labels or inventing filters. "
+                            + "Explain which requested result remains unavailable; do not substitute matching sample rows.");
                 }
 
                 if (string.IsNullOrWhiteSpace(StringArgument(requested, "search")) && !HasFilters(requested))
                 {
-                    return new AiAssistantToolResult(new
-                        {
-                            error = "filter_required",
-                            message = "Preserve the preceding page's search and declared filters when continuing a filtered list. "
-                                + "Do not invent a different selection or continue an unfiltered scan."
-                        },
-                        [],
-                        IsError: true);
+                    return ToolError(
+                        "filter_required",
+                        "Preserve the preceding page's search and declared filters when continuing a filtered list. "
+                            + "Do not invent a different selection or continue an unfiltered scan.");
                 }
             }
 
@@ -288,14 +267,10 @@ internal sealed class McpToolSessionFactory(
             var data = response.Data;
             if (data.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
             {
-                return new AiAssistantToolResult(new
-                    {
-                        error = "empty_result",
-                        message = "The operation returned no result. This does not establish an empty list, zero or absence. "
-                            + "Use another available read if it can answer the question."
-                    },
-                    [],
-                    IsError: true);
+                return ToolError(
+                    "empty_result",
+                    "The operation returned no result. This does not establish an empty list, zero or absence. "
+                        + "Use another available read if it can answer the question.");
             }
 
             var projected = McpAssistantProjection.Create(tool.Name, data, requested);
@@ -325,6 +300,12 @@ internal sealed class McpToolSessionFactory(
 
             return new AiAssistantToolResult(projected, sources);
         }
+
+        private static AiAssistantToolResult ToolError(string code, string message)
+            => new(new { error = code, message }, [], IsError: true)
+            {
+                ErrorCode = code
+            };
 
         public bool TryReducePage(AIFunctionArguments arguments, out AIFunctionArguments reduced)
         {

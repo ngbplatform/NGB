@@ -3,11 +3,11 @@ using System.Reflection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGB.Tools.Diagnostics;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using NGB.Tools.Diagnostics;
 
 namespace NGB.OpenTelemetry;
 
@@ -31,19 +31,18 @@ public static class DependencyInjection
         var instance = Guid.NewGuid().ToString("D");
 
         ResourceBuilder Resource() => ResourceBuilder.CreateEmpty()
-            .AddService(options.ServiceName, "NGB", version, serviceInstanceId: instance)
+            .AddService(options.ServiceName, DiagnosticSources.ServiceNamespace, version, serviceInstanceId: instance)
             .AddAttributes(new Dictionary<string, object>
             {
-                ["ngb.platform.version"] = NgbTrace.Version,
-                ["deployment.environment.name"] = environment.EnvironmentName
+                [TelemetryAttributes.PlatformVersion] = NgbTrace.Version,
+                [TelemetryAttributes.DeploymentEnvironment] = environment.EnvironmentName
             });
-
-        void ConfigureTraces(OtlpExporterOptions exporter) => options.Configure(exporter, "traces");
 
         void ConfigureMetrics(OtlpExporterOptions exporter, MetricReaderOptions reader)
         {
-            options.Configure(exporter, "metrics");
-            reader.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = 15000;
+            options.ConfigureMetrics(exporter);
+            reader.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds =
+                (int)ObservabilityDefaults.MetricsExportInterval.TotalMilliseconds;
         }
 
         services.AddSingleton(new Registration());
@@ -55,9 +54,9 @@ public static class DependencyInjection
                 .SetResourceBuilder(Resource())
                 .SetSampler(new NgbSampler(options.Ratio))
                 .AddNgbSources()
-                .AddSource("Microsoft.AspNetCore", "System.Net.Http", "Npgsql")
+                .AddSource(TelemetrySources.AspNetCore, TelemetrySources.HttpClient, TelemetrySources.Npgsql)
                 .AddProcessor(new ExportPolicy())
-                .AddOtlpExporter(ConfigureTraces));
+                .AddOtlpExporter(options.ConfigureTraces));
         }
 
         if (options.Metrics)
@@ -69,7 +68,11 @@ public static class DependencyInjection
                 // Views remove high-cardinality tags, but the SDK can retain them
                 // on exemplars. Never export a pool name or HTTP peer this way.
                 .SetExemplarFilter(ExemplarFilterType.AlwaysOff)
-                .AddMeter("System.Runtime", "Microsoft.AspNetCore.Hosting", "System.Net.Http", "Npgsql")
+                .AddMeter(
+                    TelemetrySources.Runtime,
+                    TelemetrySources.AspNetCoreHosting,
+                    TelemetrySources.HttpClient,
+                    TelemetrySources.Npgsql)
                 .AddView(View)
                 .AddOtlpExporter(ConfigureMetrics));
         }
@@ -79,16 +82,16 @@ public static class DependencyInjection
 
     /// <summary>Subscribe from an application-owned provider without changing its export policy.</summary>
     public static TracerProviderBuilder AddNgbSources(this TracerProviderBuilder tracing)
-        => tracing.AddSource(NgbTrace.SourceName, "NGB.Platform.DocumentActionsWorkCenter");
+        => tracing.AddSource(NgbTrace.SourceName, DiagnosticSources.DocumentActionsWorkCenter);
 
     public static MeterProviderBuilder AddNgbMeters(this MeterProviderBuilder metrics)
         => metrics.AddMeter(
-            "NGB.Platform",
-            "NGB.Reporting",
-            "NGB.Mcp",
-            "NGB.AiAssistant",
-            "NGB.AiAssistant.Model",
-            "NGB.BackgroundJobs",
+            DiagnosticSources.Platform,
+            DiagnosticSources.Reporting,
+            DiagnosticSources.Mcp,
+            DiagnosticSources.AiAssistant,
+            DiagnosticSources.AiAssistantModel,
+            DiagnosticSources.BackgroundJobs,
             NgbDiagnostics.MeterName,
             NgbTrace.SourceName);
 
@@ -98,22 +101,32 @@ public static class DependencyInjection
 
     private static MetricStreamConfiguration? View(Instrument instrument)
     {
-        if (instrument.Meter.Name is "Npgsql" or "Microsoft.AspNetCore.Hosting" or "System.Net.Http" or "System.Runtime")
+        if (instrument.Meter.Name is TelemetrySources.Npgsql
+            or TelemetrySources.AspNetCoreHosting
+            or TelemetrySources.HttpClient
+            or TelemetrySources.Runtime)
         {
             return new MetricStreamConfiguration
             {
-                TagKeys = ["db.client.connection.state", "http.request.method", "http.response.status_code", "http.route", "gc.heap.generation"],
-                CardinalityLimit = 512
+                TagKeys =
+                [
+                    TelemetryAttributes.DbConnectionState,
+                    TelemetryAttributes.HttpRequestMethod,
+                    TelemetryAttributes.HttpResponseStatusCode,
+                    TelemetryAttributes.HttpRoute,
+                    TelemetryAttributes.GcHeapGeneration
+                ],
+                CardinalityLimit = ObservabilityDefaults.RuntimeMetricCardinalityLimit
             };
         }
 
-        if (instrument.Meter.Name.StartsWith("NGB.", StringComparison.Ordinal)
+        if (instrument.Meter.Name.StartsWith(DiagnosticSources.Prefix, StringComparison.Ordinal)
             && instrument is Histogram<double>
-            && instrument.Unit == "s")
+            && instrument.Unit == DiagnosticInstruments.Seconds)
         {
             return new ExplicitBucketHistogramConfiguration
             {
-                Boundaries = [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300]
+                Boundaries = ObservabilityDefaults.DurationBoundaries
             };
         }
 

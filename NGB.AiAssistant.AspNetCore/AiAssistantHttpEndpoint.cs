@@ -18,10 +18,10 @@ internal static class AiAssistantHttpEndpoint
     private const int ReadBufferBytes = 8192;
     private static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan ErrorWriteTimeout = TimeSpan.FromSeconds(5);
-    private static readonly Meter Meter = new("NGB.AiAssistant");
-    private static readonly Counter<long> Rejections = Meter.CreateCounter<long>("ngb.ai_assistant.rejections");
-    private static readonly Counter<long> Requests = Meter.CreateCounter<long>("ngb.ai_assistant.requests");
-    private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("ngb.ai_assistant.duration", "s");
+    private static readonly Meter Meter = new(DiagnosticSources.AiAssistant);
+    private static readonly Counter<long> Rejections = Meter.CreateCounter<long>(DiagnosticInstruments.AiAssistantRejections);
+    private static readonly Counter<long> Requests = Meter.CreateCounter<long>(DiagnosticInstruments.AiAssistantRequests);
+    private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>(DiagnosticInstruments.AiAssistantDuration, DiagnosticInstruments.Seconds);
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -55,13 +55,15 @@ internal static class AiAssistantHttpEndpoint
         http.Response.Headers.CacheControl = "no-store";
         http.Response.Headers.XContentTypeOptions = "nosniff";
 
-        using var activity = NgbTrace.Start("ai.request");
+        using var activityScope = NgbTrace.Begin(DiagnosticOperations.AiRequest);
+        var activity = activityScope.Span;
         var services = http.RequestServices;
         var snapshot = await services.GetRequiredService<INgbAccessChecker>().GetSnapshotAsync(http.RequestAborted);
 
         if (!snapshot.IsAuthenticated || !snapshot.IsActive)
         {
-            Rejections.Add(1, new KeyValuePair<string, object?>("reason", "forbidden"));
+            activity?.SetTag(DiagnosticAttributes.Outcome, DiagnosticOutcomes.Forbidden);
+            Rejections.TryAdd(1, new KeyValuePair<string, object?>(DiagnosticMetricTags.RejectionReason, "forbidden"));
             http.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
@@ -71,7 +73,8 @@ internal static class AiAssistantHttpEndpoint
 
         if (!admission.TryEnter(subject))
         {
-            Rejections.Add(1, new KeyValuePair<string, object?>("reason", "capacity"));
+            activity?.SetTag(DiagnosticAttributes.Outcome, DiagnosticOutcomes.LimitExceeded);
+            Rejections.TryAdd(1, new KeyValuePair<string, object?>(DiagnosticMetricTags.RejectionReason, "capacity"));
             http.Response.Headers.RetryAfter = "5";
             http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
             return;
@@ -79,7 +82,7 @@ internal static class AiAssistantHttpEndpoint
 
         var limits = services.GetRequiredService<IOptions<AiAssistantOptions>>().Value;
         var started = Stopwatch.GetTimestamp();
-        var outcome = "success";
+        var outcome = DiagnosticOutcomes.Success;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted);
         deadline.CancelAfter(TimeSpan.FromSeconds(limits.RequestTimeoutSeconds));
         using var writes = new SemaphoreSlim(1);
@@ -104,7 +107,7 @@ internal static class AiAssistantHttpEndpoint
         {
             if (!http.Request.HasJsonContentType())
             {
-                outcome = "error";
+                outcome = DiagnosticOutcomes.Rejected;
                 http.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
                 return;
             }
@@ -121,11 +124,10 @@ internal static class AiAssistantHttpEndpoint
         }
         catch (OperationCanceledException) when (http.RequestAborted.IsCancellationRequested)
         {
-            outcome = "cancelled";
+            outcome = DiagnosticOutcomes.Cancelled;
         }
         catch (Exception exception)
         {
-            outcome = "error";
             var error = exception switch
             {
                 AiAssistantException known => new AiAssistantEvent("error", known.Message, known.Code),
@@ -133,8 +135,9 @@ internal static class AiAssistantHttpEndpoint
                 _ => new("error", "The assistant could not complete the request. Please try again.", "unavailable")
             };
 
+            outcome = FailureOutcome(exception, error.Code);
             if (error.Code == "unavailable")
-                services.GetRequiredService<ILoggerFactory>().CreateLogger("NGB.AiAssistant")
+                services.GetRequiredService<ILoggerFactory>().CreateLogger(DiagnosticSources.AiAssistant)
                     .LogWarning("AI Assistant request failed with {ExceptionType}; request {RequestId}.", exception.GetType().Name, http.TraceIdentifier);
 
             if (!http.RequestAborted.IsCancellationRequested)
@@ -180,17 +183,35 @@ internal static class AiAssistantHttpEndpoint
             }
             catch (IOException)
             {
-                outcome = "disconnected";
+                outcome = DiagnosticOutcomes.Disconnected;
             }
             finally
             {
                 admission.Exit(subject);
-                activity?.SetTag("outcome", outcome);
-                Requests.Add(1, new KeyValuePair<string, object?>("outcome", outcome));
-                Duration.Record(Stopwatch.GetElapsedTime(started).TotalSeconds);
+                activity?.SetTag(DiagnosticAttributes.Outcome, outcome);
+                if (outcome is DiagnosticOutcomes.Error or DiagnosticOutcomes.Timeout)
+                    activity?.SetStatus(ActivityStatusCode.Error);
+
+                Requests.TryAdd(1, new KeyValuePair<string, object?>(DiagnosticAttributes.Outcome, outcome));
+
+                Duration.TryRecord(
+                    Stopwatch.GetElapsedTime(started).TotalSeconds,
+                    new KeyValuePair<string, object?>(DiagnosticAttributes.Outcome, outcome));
             }
         }
     }
+
+    internal static string FailureOutcome(Exception exception, string? code)
+        => code switch
+        {
+            "authentication_required" => DiagnosticOutcomes.Forbidden,
+            "input_limit" or "context_limit" or "response_limit" or "tool_limit" or "too_many_tools"
+                => DiagnosticOutcomes.LimitExceeded,
+            "invalid_input" => DiagnosticOutcomes.Rejected,
+            "timeout" => DiagnosticOutcomes.Timeout,
+            _ when exception is TimeoutException => DiagnosticOutcomes.Timeout,
+            _ => DiagnosticOutcomes.Error
+        };
 
     private static async Task<AiAssistantRequest> ReadRequestAsync(
         HttpRequest request,

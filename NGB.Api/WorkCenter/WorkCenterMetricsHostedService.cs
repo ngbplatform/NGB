@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NGB.Application.Abstractions.Services;
 using NGB.Runtime.Observability;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.Api.WorkCenter;
 
@@ -28,7 +29,7 @@ internal sealed class WorkCenterMetricsHostedService(
                         return;
 
                     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
-                    timeout.CancelAfter(TimeSpan.FromSeconds(10));
+                    timeout.CancelAfter(WorkCenterMetricTiming.ReadTimeout);
                     await reader.ReadAsync(timeout.Token);
                 }
             }
@@ -38,10 +39,10 @@ internal sealed class WorkCenterMetricsHostedService(
             }
             catch (Exception error)
             {
-                logger.LogWarning("Work Center snapshot refresh failed with {ErrorType}.", error.GetType().Name);
+                logger.LogWarning(DiagnosticEvents.SnapshotFailure, error.GetType().Name);
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(30), clock, stoppingToken);
+            await Task.Delay(WorkCenterMetricTiming.RefreshInterval, clock, stoppingToken);
         }
     }
 }

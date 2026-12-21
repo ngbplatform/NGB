@@ -29,8 +29,8 @@ public sealed class PlatformHangfireJobRunner(
     {
         return outcome switch
         {
-            "Succeeded" => PlatformJobRunOutcome.Succeeded,
-            "Cancelled" => PlatformJobRunOutcome.Cancelled,
+            DiagnosticJobOutcomes.Succeeded => PlatformJobRunOutcome.Succeeded,
+            DiagnosticJobOutcomes.Cancelled => PlatformJobRunOutcome.Cancelled,
             _ => PlatformJobRunOutcome.Failed
         };
     }
@@ -38,14 +38,35 @@ public sealed class PlatformHangfireJobRunner(
     [AutomaticRetry(Attempts = 0)]
     public async Task RunAsync(string jobId, IJobCancellationToken cancellationToken)
     {
-        using var root = Activity.Current?.OperationName == "job.execute"
+        using var root = Activity.Current?.OperationName == DiagnosticOperations.JobExecute
             ? null
-            : NgbTrace.StartConsumer("job.execute", null);
+            : NgbTrace.StartConsumer(DiagnosticOperations.JobExecute, null);
 
         var runId = Guid.CreateVersion7().ToString("N");
         var started = Stopwatch.GetTimestamp();
         JobTelemetry.AttachRun(Activity.Current, runId);
 
+        var outcome = DiagnosticJobOutcomes.Failed;
+        try
+        {
+            outcome = await RunCoreAsync(jobId, runId, cancellationToken);
+        }
+        catch (OperationCanceledException error)
+        {
+            outcome = DiagnosticJobOutcomes.Cancelled;
+            if (error.InnerException is TimeoutException)
+                Activity.Current?.SetStatus(ActivityStatusCode.Error);
+
+            throw;
+        }
+        finally
+        {
+            JobTelemetry.Record(outcome, started);
+        }
+    }
+
+    private async Task<string> RunCoreAsync(string jobId, string runId, IJobCancellationToken cancellationToken)
+    {
         using var scopeForContext = logger.BeginScope(new Dictionary<string, object>
         {
             ["JobId"] = jobId,
@@ -65,14 +86,22 @@ public sealed class PlatformHangfireJobRunner(
             if (timeoutSeconds <= 0)
                 timeoutSeconds = 1;
 
-            using var measurement = NgbTrace.Measure("job.lock");
-            jobLock = connection.AcquireDistributedLock(lockResource, TimeSpan.FromSeconds(timeoutSeconds));
+            using var measurement = NgbTrace.Measure(DiagnosticOperations.JobLock);
+            try
+            {
+                jobLock = connection.AcquireDistributedLock(lockResource, TimeSpan.FromSeconds(timeoutSeconds));
+            }
+            catch (Exception error)
+            {
+                // This synchronous lock accepts no token. Hangfire's JobCancellationToken.Null is null.
+                NgbTrace.RecordFailure(measurement.Span, error, CancellationToken.None);
+                throw;
+            }
         }
         catch (DistributedLockTimeoutException ex)
         {
-            JobTelemetry.Record("SkippedOverlap", started);
             await NotifyOverlapAsync(jobId, runId, lockResource, ex, "hangfire.distributed_lock.timeout");
-            return;
+            return DiagnosticJobOutcomes.SkippedOverlap;
         }
 
         using (jobLock)
@@ -83,16 +112,10 @@ public sealed class PlatformHangfireJobRunner(
             var executionLocks = scope.ServiceProvider.GetService<IBackgroundJobExecutionLockProvider>();
             await using var executionLock = executionLocks is null
                 ? null
-                : await executionLocks.TryAcquireAsync(new BackgroundJobExecutionLockRequest(
-                        _opts.ConnectionString,
-                        _opts.StorageNamespace,
-                        lockResource,
-                        TimeSpan.FromSeconds(Math.Max(1, _opts.DistributedLockTimeoutSeconds))),
-                    cancellationToken.ShutdownToken);
+                : await AcquireExecutionLockAsync(executionLocks, lockResource, cancellationToken.ShutdownToken);
 
             if (executionLocks is not null && executionLock is null)
             {
-                JobTelemetry.Record("SkippedOverlap", started);
                 await NotifyOverlapAsync(
                     jobId, 
                     runId,
@@ -100,7 +123,7 @@ public sealed class PlatformHangfireJobRunner(
                     new TimeoutException("The previous job run still holds its execution lock."),
                     "execution_lock.timeout");
 
-                return;
+                return DiagnosticJobOutcomes.SkippedOverlap;
             }
 
             var metrics = scope.ServiceProvider.GetRequiredService<IJobRunMetrics>();
@@ -111,14 +134,13 @@ public sealed class PlatformHangfireJobRunner(
             {
                 logger.LogWarning("NGB.BackgroundJobs: no job implementation registered for JobId={JobId}.", jobId);
 
-                JobTelemetry.Record("SkippedNoImplementation", started);
                 metrics.Increment("skipped_no_implementation");
-                var counters = metrics.Snapshot();
+                var counters = JobRunMetrics.Finish(metrics);
                 logger.LogWarning(
                     "NGB.BackgroundJobs: JobRunSummary JobId={JobId} RunId={RunId} Outcome={Outcome} DurationMs={DurationMs} Counters={Counters}",
                     jobId,
                     runId,
-                    "SkippedNoImplementation",
+                    DiagnosticJobOutcomes.SkippedNoImplementation,
                     0,
                     counters);
 
@@ -135,7 +157,7 @@ public sealed class PlatformHangfireJobRunner(
                         0,
                         counters,
                         Error: null));
-                return;
+                return DiagnosticJobOutcomes.SkippedNoImplementation;
             }
 
             using var executionCancellation = executionLock is null
@@ -146,7 +168,7 @@ public sealed class PlatformHangfireJobRunner(
             var startedUtc = _timeProvider.GetUtcNowDateTime();
             logger.LogInformation("NGB.BackgroundJobs: starting JobId={JobId} at {StartedUtc:o}.", jobId, startedUtc);
 
-            var outcome = "Succeeded";
+            var outcome = DiagnosticJobOutcomes.Succeeded;
             Exception? error = null;
             var finishedUtc = startedUtc;
 
@@ -154,10 +176,7 @@ public sealed class PlatformHangfireJobRunner(
             {
                 executionToken.ThrowIfCancellationRequested();
 
-                using (NgbTrace.Start("job.handler"))
-                {
-                    await job.RunAsync(executionToken);
-                }
+                await RunHandlerAsync(job, executionToken);
 
                 executionToken.ThrowIfCancellationRequested();
                 finishedUtc = _timeProvider.GetUtcNowDateTime();
@@ -170,13 +189,15 @@ public sealed class PlatformHangfireJobRunner(
             }
             catch (OperationCanceledException)
             {
-                outcome = "Cancelled";
+                outcome = DiagnosticJobOutcomes.Cancelled;
                 finishedUtc = _timeProvider.GetUtcNowDateTime();
 
                 if (executionLock?.LockLostToken.IsCancellationRequested == true)
                 {
+                    // Losing ownership is an operational failure even though the handler stops cooperatively.
+                    Activity.Current?.SetStatus(ActivityStatusCode.Error);
                     metrics.Increment("execution_lock_lost");
-                    logger.LogError("NGB.BackgroundJobs: execution lock lost for JobId={JobId}; cancellation requested.", jobId);
+                    logger.LogError(DiagnosticEvents.JobLockLost, jobId);
                 }
                 else
                 {
@@ -187,7 +208,7 @@ public sealed class PlatformHangfireJobRunner(
             }
             catch (Exception ex)
             {
-                outcome = "Failed";
+                outcome = DiagnosticJobOutcomes.Failed;
                 error = NgbExceptionPolicy.Apply(
                     ex,
                     operation: jobId,
@@ -202,14 +223,13 @@ public sealed class PlatformHangfireJobRunner(
             }
             finally
             {
-                JobTelemetry.Record(outcome, started);
                 var durationMs = (finishedUtc - startedUtc).TotalMilliseconds;
                 if (durationMs < 0)
                     durationMs = 0;
 
-                var counters = metrics.Snapshot();
+                var counters = JobRunMetrics.Finish(metrics);
 
-                if (string.Equals(outcome, "Failed", StringComparison.Ordinal))
+                if (string.Equals(outcome, DiagnosticJobOutcomes.Failed, StringComparison.Ordinal))
                 {
                     logger.LogError(
                         error,
@@ -222,7 +242,7 @@ public sealed class PlatformHangfireJobRunner(
                         durationMs,
                         counters);
                 }
-                else if (string.Equals(outcome, "Cancelled", StringComparison.Ordinal))
+                else if (string.Equals(outcome, DiagnosticJobOutcomes.Cancelled, StringComparison.Ordinal))
                 {
                     logger.LogWarning(
                         "NGB.BackgroundJobs: JobRunSummary JobId={JobId} RunId={RunId} Outcome={Outcome} StartedUtc={StartedUtc:o} FinishedUtc={FinishedUtc:o} DurationMs={DurationMs} Counters={Counters}",
@@ -262,6 +282,47 @@ public sealed class PlatformHangfireJobRunner(
                 await NotifyIfProblemAsync(logger, notifier, result);
             }
         }
+
+        // Success includes releasing the execution lock and disposing the scoped services.
+        return DiagnosticJobOutcomes.Succeeded;
+    }
+
+    private static async Task RunHandlerAsync(IPlatformBackgroundJob job, CancellationToken executionToken)
+    {
+        using var handler = NgbTrace.Begin(DiagnosticOperations.JobHandler);
+        try
+        {
+            await job.RunAsync(executionToken);
+        }
+        catch (OperationCanceledException error) when (error.InnerException is not TimeoutException)
+        {
+            // A job may cancel itself without requesting shutdown of the worker.
+            handler.Span?.SetTag(DiagnosticAttributes.Outcome, DiagnosticOutcomes.Cancelled);
+            throw;
+        }
+        catch (Exception error)
+        {
+            NgbTrace.RecordFailure(handler.Span, error, CancellationToken.None);
+            throw;
+        }
+    }
+
+    private Task<IBackgroundJobExecutionLock?> AcquireExecutionLockAsync(
+        IBackgroundJobExecutionLockProvider provider,
+        string resource,
+        CancellationToken ct)
+    {
+        var request = new BackgroundJobExecutionLockRequest(
+            _opts.ConnectionString,
+            _opts.StorageNamespace,
+            resource,
+            TimeSpan.FromSeconds(Math.Max(1, _opts.DistributedLockTimeoutSeconds)));
+
+        return NgbTrace.MeasureAsync(
+            DiagnosticOperations.JobExecutionLock,
+            (provider, request),
+            static (state, token) => state.provider.TryAcquireAsync(state.request, token),
+            ct);
     }
 
     private async Task NotifyOverlapAsync(
@@ -298,7 +359,7 @@ public sealed class PlatformHangfireJobRunner(
             "NGB.BackgroundJobs: JobRunSummary JobId={JobId} RunId={RunId} Outcome={Outcome} DurationMs={DurationMs} Counters={Counters}",
             jobId,
             runId,
-            "SkippedOverlap",
+            DiagnosticJobOutcomes.SkippedOverlap,
             0,
             new Dictionary<string, long> { ["skipped_overlap"] = 1 });
 
@@ -331,9 +392,10 @@ public sealed class PlatformHangfireJobRunner(
         catch (Exception ex)
         {
             // Best-effort: never fail a job because the notification channel is down.
+            JobTelemetry.NotificationFailed();
             logger.LogError(
                 ex,
-                "NGB.BackgroundJobs: notification failed for JobId={JobId} RunId={RunId} Outcome={Outcome}.",
+                DiagnosticEvents.JobNotificationFailure,
                 result.JobId,
                 result.RunId,
                 result.Outcome);

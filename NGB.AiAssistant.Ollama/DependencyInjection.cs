@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -25,10 +26,16 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddHttpClient(HttpClientName, (provider, client) =>
-        {
-            client.BaseAddress = new Uri(provider.GetRequiredService<IOptions<OllamaAssistantOptions>>().Value.Endpoint);
-            client.Timeout = Timeout.InfiniteTimeSpan;
-        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
+            {
+                client.BaseAddress = new Uri(provider.GetRequiredService<IOptions<OllamaAssistantOptions>>().Value.Endpoint);
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                ActivityHeadersPropagator = DistributedContextPropagator.CreateNoOutputPropagator()
+            });
 
         services.AddScoped<IChatClient>(provider =>
         {

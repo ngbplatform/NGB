@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using Amazon;
 using Amazon.BedrockRuntime;
+using Amazon.Runtime;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -9,6 +11,20 @@ namespace NGB.AiAssistant.Bedrock;
 
 public static class DependencyInjection
 {
+    private sealed class BedrockHttpClientFactory : HttpClientFactory
+    {
+        public override HttpClient CreateHttpClient(IClientConfig clientConfig)
+            => new(new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                ActivityHeadersPropagator = DistributedContextPropagator.CreateNoOutputPropagator()
+            })
+            {
+                Timeout = clientConfig.Timeout ?? Timeout.InfiniteTimeSpan
+            };
+    }
+
     /// <summary>Uses the AWS SDK credential chain, including workload roles. Credentials never come from the browser.</summary>
     public static IServiceCollection AddNgbBedrockChatClient(this IServiceCollection services,
         Action<BedrockAssistantOptions> configure)
@@ -25,6 +41,7 @@ public static class DependencyInjection
             return new AmazonBedrockRuntimeClient(new AmazonBedrockRuntimeConfig
             {
                 RegionEndpoint = RegionEndpoint.GetBySystemName(settings.Region),
+                HttpClientFactory = new BedrockHttpClientFactory(),
                 MaxErrorRetry = 0
             });
         });

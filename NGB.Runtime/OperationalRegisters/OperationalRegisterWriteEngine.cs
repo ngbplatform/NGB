@@ -61,76 +61,84 @@ public sealed class OperationalRegisterWriteEngine(
             manageTransaction,
             async innerCt =>
             {
-                using var measurement = NgbTrace.Measure("operational_register.write");
-
-                // Fail fast with a clear message (otherwise FK violations come from the DB).
-                if (await registers.GetByIdAsync(registerId, innerCt) is null)
-                    throw new OperationalRegisterNotFoundException(registerId);
-
-                if (await documents.GetAsync(documentId, innerCt) is null)
-                    throw new DocumentNotFoundException(documentId);
-
-                // Concurrency guards must be inside the same transaction as the idempotency state + writes.
-                await locks.LockDocumentAsync(documentId, innerCt);
-
-                IReadOnlyList<DateOnly> periodsToInvalidate = [];
-                if (months.Length > 0)
+                using var measurement = NgbTrace.Measure(DiagnosticOperations.OperationalRegisterWrite);
+                try
                 {
-                    await locks.LockOperationalRegisterAsync(registerId, innerCt);
+                    // Fail fast with a clear message (otherwise FK violations come from the DB).
+                    if (await registers.GetByIdAsync(registerId, innerCt) is null)
+                        throw new OperationalRegisterNotFoundException(registerId);
 
-                    periodsToInvalidate = await BuildInvalidatePeriodsAsync(registerId, months, innerCt);
-                    await locks.LockOperationalRegisterWritePeriodsAsync(periodsToInvalidate, innerCt);
-                }
+                    if (await documents.GetAsync(documentId, innerCt) is null)
+                        throw new DocumentNotFoundException(documentId);
 
-                var startedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-                var begin = await writeLog.TryBeginAsync(registerId, documentId, operation, startedAtUtc, innerCt);
+                    // Concurrency guards must be inside the same transaction as the idempotency state + writes.
+                    await locks.LockDocumentAsync(documentId, innerCt);
 
-                if (begin == PostingStateBeginResult.AlreadyCompleted)
-                {
+                    IReadOnlyList<DateOnly> periodsToInvalidate = [];
+                    if (months.Length > 0)
+                    {
+                        await locks.LockOperationalRegisterAsync(registerId, innerCt);
+
+                        periodsToInvalidate = await BuildInvalidatePeriodsAsync(registerId, months, innerCt);
+                        await locks.LockOperationalRegisterWritePeriodsAsync(periodsToInvalidate, innerCt);
+                    }
+
+                    var startedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
+                    var begin = await writeLog.TryBeginAsync(registerId, documentId, operation, startedAtUtc, innerCt);
+
+                    if (begin == PostingStateBeginResult.AlreadyCompleted)
+                    {
+                        logger.LogInformation(
+                            "Operational register write already completed (idempotent). registerId={RegisterId}, documentId={DocumentId}, operation={Operation}",
+                            registerId,
+                            documentId,
+                            operation);
+
+                        return OperationalRegisterWriteResult.AlreadyCompleted;
+                    }
+
+                    if (begin == PostingStateBeginResult.InProgress)
+                        throw new OperationalRegisterWriteAlreadyInProgressException(registerId, documentId, operation.ToString());
+
+                    // Execute user-supplied write action (must write movements/projections inside this transaction).
+                    await NgbTrace.StageAsync(
+                        DiagnosticOperations.OperationalRegisterHandler,
+                        writeAction,
+                        static (state, token) => state(token),
+                        innerCt);
+
+                    // Any successful write makes projections for affected months dirty.
+                    // For cumulative balances, any change also invalidates all tracked future periods of the same register.
+                    if (periodsToInvalidate.Count > 0)
+                    {
+                        var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
+                        await finalizations.MarkDirtyPeriodsAsync(
+                            registerId,
+                            periodsToInvalidate,
+                            dirtySinceUtc: nowUtc,
+                            nowUtc: nowUtc,
+                            innerCt);
+                    }
+
+                    await writeLog.MarkCompletedAsync(registerId, documentId, operation, timeProvider.GetUtcNow().UtcDateTime, innerCt);
+
                     logger.LogInformation(
-                        "Operational register write already completed (idempotent). registerId={RegisterId}, documentId={DocumentId}, operation={Operation}",
+                        "Operational register write completed. registerId={RegisterId}, documentId={DocumentId}, operation={Operation}, months={Months}",
                         registerId,
                         documentId,
-                        operation);
+                        operation,
+                        periodsToInvalidate.Count);
 
-                    return OperationalRegisterWriteResult.AlreadyCompleted;
+                    if (TransactionEffects.Enabled)
+                        TransactionEffects.RegisterWrite(uow.Transaction, operational: true);
+
+                    return OperationalRegisterWriteResult.Executed;
                 }
-
-                if (begin == PostingStateBeginResult.InProgress)
-                    throw new OperationalRegisterWriteAlreadyInProgressException(registerId, documentId, operation.ToString());
-
-                // Execute user-supplied write action (must write movements/projections inside this transaction).
-                using (NgbTrace.Start("operational_register.handler"))
+                catch (Exception error)
                 {
-                    await writeAction(innerCt);
+                    NgbTrace.RecordFailure(measurement.Span, error, innerCt);
+                    throw;
                 }
-
-                // Any successful write makes projections for affected months dirty.
-                // For cumulative balances, any change also invalidates all tracked future periods of the same register.
-                if (periodsToInvalidate.Count > 0)
-                {
-                    var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-                    await finalizations.MarkDirtyPeriodsAsync(
-                        registerId,
-                        periodsToInvalidate,
-                        dirtySinceUtc: nowUtc,
-                        nowUtc: nowUtc,
-                        innerCt);
-                }
-
-                await writeLog.MarkCompletedAsync(registerId, documentId, operation, timeProvider.GetUtcNow().UtcDateTime, innerCt);
-
-                logger.LogInformation(
-                    "Operational register write completed. registerId={RegisterId}, documentId={DocumentId}, operation={Operation}, months={Months}",
-                    registerId,
-                    documentId,
-                    operation,
-                    periodsToInvalidate.Count);
-
-                if (TransactionEffects.Enabled)
-                    TransactionEffects.RegisterWrite(uow.Transaction, operational: true);
-
-                return OperationalRegisterWriteResult.Executed;
             },
             ct);
     }

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 using NGB.Application.Abstractions.Services;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.Api.Reporting;
 
@@ -24,7 +25,7 @@ public sealed class ReportRequestLimits
 /// <summary>Per-instance limits with bounded FIFO queues before report preparation.</summary>
 public sealed class ReportRequestBudget : IDisposable, IReportRequestAdmission
 {
-    public const string MeterName = "NGB.Reporting";
+    public const string MeterName = DiagnosticSources.Reporting;
     private readonly ReportRequestLimits _limits;
     private readonly ConcurrencyLimiter _pages;
     private readonly ConcurrencyLimiter _downloads;
@@ -42,17 +43,17 @@ public sealed class ReportRequestBudget : IDisposable, IReportRequestAdmission
         _downloads = CreateLimiter(_limits.ConcurrentDownloads, _limits.QueuedDownloads);
         _ownsMeter = meters is null;
         _meter = meters?.Create(MeterName) ?? new Meter(MeterName);
-        _admissions = _meter.CreateCounter<long>("ngb.report.admission.requests", "{request}");
-        _waiting = _meter.CreateHistogram<double>("ngb.report.admission.duration", "s");
-        _meter.CreateObservableGauge("ngb.report.admission.active", () => Observe(queued: false), "{request}");
-        _meter.CreateObservableGauge("ngb.report.admission.queued", () => Observe(queued: true), "{request}");
+        _admissions = _meter.CreateCounter<long>(DiagnosticInstruments.ReportAdmissionRequests, "{request}");
+        _waiting = _meter.CreateHistogram<double>(DiagnosticInstruments.ReportAdmissionDuration, DiagnosticInstruments.Seconds);
+        _meter.CreateObservableGauge(DiagnosticInstruments.ReportAdmissionActive, () => Observe(queued: false), "{request}");
+        _meter.CreateObservableGauge(DiagnosticInstruments.ReportAdmissionQueued, () => Observe(queued: true), "{request}");
     }
 
     /// <summary>Returns an owned execution lease, or null when admission is full or times out.</summary>
     public async ValueTask<RateLimitLease?> AcquireAsync(bool download, CancellationToken ct)
     {
         var started = Stopwatch.GetTimestamp();
-        var outcome = "failed";
+        var outcome = DiagnosticOutcomes.Failed;
 
         using var waiting = CancellationTokenSource.CreateLinkedTokenSource(ct);
         waiting.CancelAfter(TimeSpan.FromSeconds(download
@@ -64,31 +65,35 @@ public sealed class ReportRequestBudget : IDisposable, IReportRequestAdmission
             var lease = await (download ? _downloads : _pages).AcquireAsync(1, waiting.Token);
             if (lease.IsAcquired)
             {
-                outcome = "acquired";
+                outcome = DiagnosticOutcomes.Acquired;
                 return lease;
             }
 
-            outcome = "rejected";
+            outcome = DiagnosticOutcomes.Rejected;
             lease.Dispose();
 
             return null;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            outcome = "cancelled";
+            outcome = DiagnosticOutcomes.Cancelled;
             throw;
         }
         catch (OperationCanceledException) when (waiting.IsCancellationRequested)
         {
             // A queue deadline is capacity exhaustion; client cancellation propagates above.
-            outcome = "timeout";
+            outcome = DiagnosticOutcomes.Timeout;
             return null;
         }
         finally
         {
-            var tags = new TagList { { "report.kind", download ? "download" : "page" }, { "outcome", outcome } };
-            _admissions.Add(1, tags);
-            _waiting.Record(Stopwatch.GetElapsedTime(started).TotalSeconds, tags);
+            ReadOnlySpan<KeyValuePair<string, object?>> tags =
+            [
+                ReportKind(download),
+                new(DiagnosticAttributes.Outcome, outcome)
+            ];
+            _admissions.TryAdd(1, tags);
+            _waiting.TryRecord(Stopwatch.GetElapsedTime(started).TotalSeconds, tags);
         }
     }
 
@@ -115,9 +120,12 @@ public sealed class ReportRequestBudget : IDisposable, IReportRequestAdmission
                     : (download ? _limits.ConcurrentDownloads : _limits.ConcurrentPages) - stats.CurrentAvailablePermits;
             }
 
-            yield return new Measurement<long>(value, new KeyValuePair<string, object?>("report.kind", download ? "download" : "page"));
+            yield return new Measurement<long>(value, ReportKind(download));
         }
     }
+
+    private static KeyValuePair<string, object?> ReportKind(bool download)
+        => new(DiagnosticMetricTags.ReportKind, download ? "download" : "page");
 
     public void Dispose()
     {
@@ -177,6 +185,7 @@ public sealed class ReportRequestBudgetFilter(bool download, ReportRequestBudget
         
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(original);
         deadline.CancelAfter(budget.Timeout(download));
+        using var diagnostics = new ReportDeadline(deadline.Token, original);
         http.RequestAborted = deadline.Token;
 
         try

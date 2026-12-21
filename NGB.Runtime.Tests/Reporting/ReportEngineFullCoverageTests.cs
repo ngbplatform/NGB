@@ -1,5 +1,14 @@
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Options;
+using NGB.Api.Reporting;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
 using NGB.Contracts.Reporting;
@@ -13,6 +22,78 @@ namespace NGB.Runtime.Tests.Reporting;
 [Collection(Observability.TelemetrySerialCollection.Name)]
 public sealed class ReportEngineFullCoverageTests
 {
+    [Theory]
+    [InlineData(true, "cancelled")]
+    [InlineData(false, "timeout")]
+    public async Task Page_outcome_distinguishes_the_client_from_the_server_deadline(bool disconnect, string expected)
+    {
+        using var client = new CancellationTokenSource();
+        using var budget = new ReportRequestBudget(Options.Create(new ReportRequestLimits
+        {
+            PageTimeoutSeconds = disconnect ? 30 : 1
+        }));
+        var http = new DefaultHttpContext { RequestAborted = client.Token };
+        http.Response.Body = new MemoryStream();
+        var context = new ResourceExecutingContext(
+            new ActionContext(http, new RouteData(), new ActionDescriptor()), [], new List<IValueProviderFactory>());
+        var definition = Definition();
+        var fixture = new EngineFixture(definition);
+        fixture.Executor.OnExecute = async token =>
+        {
+            if (disconnect)
+                client.Cancel();
+
+            await Task.Delay(Timeout.Infinite, token);
+            throw new InvalidOperationException("The query should have been cancelled.");
+        };
+        var session = new Moq.Mock<NGB.Persistence.Reporting.IReportReadSession>();
+        using var protector = new ReportCursorProtector(Options.Create(new ReportCursorProtectionOptions()));
+        var service = new ReportQueryService(
+            fixture.Sut,
+            new DefinitionProvider(definition),
+            new(Moq.Mock.Of<IReportVariantService>()),
+            session.Object,
+            protector);
+
+        using var operations = new Observability.RecordedOperations();
+        using var listener = new MeterListener();
+        var outcomes = new List<object?>();
+        listener.InstrumentPublished = (instrument, current) =>
+        {
+            if (instrument.Name == "ngb.report.execution.duration")
+                current.EnableMeasurementEvents(instrument);
+        };
+        listener.SetMeasurementEventCallback<double>((_, _, tags, _) =>
+            outcomes.Add(tags.ToArray().Single(tag => tag.Key == "outcome").Value));
+        listener.Start();
+
+        var filter = new ReportRequestBudgetFilter(false, budget);
+        Func<Task> execute = () => filter.OnResourceExecutionAsync(context, async () =>
+        {
+            await service.ExecuteAsync(definition.ReportCode, new(), http.RequestAborted);
+            return new ResourceExecutedContext(context, []);
+        });
+        if (disconnect)
+        {
+            await execute.Should().ThrowAsync<OperationCanceledException>();
+        }
+        else
+        {
+            await execute();
+            http.Response.StatusCode.Should().Be(StatusCodes.Status504GatewayTimeout);
+        }
+
+        http.RequestAborted.Should().Be(client.Token);
+        session.Verify(x => x.EndAsync(CancellationToken.None), Moq.Times.Once);
+        outcomes.Should().Equal(expected);
+        foreach (var name in new[] { "report.execute", "report.engine.execute" })
+        {
+            var span = operations.Find(name).Should().ContainSingle().Which;
+            span.GetTagItem("outcome").Should().Be(expected);
+            span.Status.Should().Be(disconnect ? ActivityStatusCode.Unset : ActivityStatusCode.Error);
+        }
+    }
+
     [Fact]
     public async Task Query_timeout_finishes_the_read_session_and_records_only_the_registered_code()
     {
@@ -441,6 +522,7 @@ public sealed class ReportEngineFullCoverageTests
 
     private sealed class CapturingExecutor : IReportPlanExecutor
     {
+        public Func<CancellationToken, Task<ReportDataPage>>? OnExecute { get; set; }
         public Exception? Failure { get; set; }
         public ReportDataPage Page { get; set; } = DataPage(Row("A", 1m));
         public ReportPlanPaging? Paging { get; private set; }
@@ -462,6 +544,9 @@ public sealed class ReportEngineFullCoverageTests
             CancellationToken ct)
         {
             CallCount++;
+            if (OnExecute is not null)
+                return OnExecute(ct);
+
             if (Failure is not null)
                 throw Failure;
 

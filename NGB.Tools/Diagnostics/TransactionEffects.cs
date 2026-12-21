@@ -12,7 +12,7 @@ internal static class TransactionEffects
 {
     private static readonly ConditionalWeakTable<DbTransaction, Pending> Transactions = new();
     private static readonly Meter Meter = new(NgbTrace.SourceName, NgbTrace.Version);
-    private static readonly Counter<long> Committed = Meter.CreateCounter<long>("ngb.transaction.effects");
+    private static readonly Counter<long> Committed = Meter.CreateCounter<long>(DiagnosticInstruments.TransactionEffects);
 
     internal static bool Enabled => Committed.Enabled;
 
@@ -52,7 +52,7 @@ internal static class TransactionEffects
     private static void Record(string effect, long count)
     {
         if (count > 0)
-            Committed.Add(count, new KeyValuePair<string, object?>("effect", effect));
+            Committed.TryAdd(count, new KeyValuePair<string, object?>(DiagnosticMetricTags.Effect, effect));
     }
 
     private sealed class Pending

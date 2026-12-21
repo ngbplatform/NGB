@@ -131,7 +131,26 @@ public sealed class ReferenceRegisterIndependentWriteService(
             ct);
     }
 
-    private async Task<ReferenceRegisterWriteResult> UpsertByDimensionSetIdCoreAsync(
+    private Task<ReferenceRegisterWriteResult> UpsertByDimensionSetIdCoreAsync(
+        Guid registerId,
+        Guid dimensionSetId,
+        DateTime? periodUtc,
+        IReadOnlyDictionary<string, object?> values,
+        Guid commandId,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReferenceRegisterUpsertByDimensionSetId,
+            (Service: this, registerId, dimensionSetId, periodUtc, values, commandId),
+            static (state, token) => state.Service.UpsertByDimensionSetIdImplAsync(
+                state.registerId,
+                state.dimensionSetId,
+                state.periodUtc,
+                state.values,
+                state.commandId,
+                token),
+            ct);
+
+    private async Task<ReferenceRegisterWriteResult> UpsertByDimensionSetIdImplAsync(
         Guid registerId,
         Guid dimensionSetId,
         DateTime? periodUtc,
@@ -139,8 +158,6 @@ public sealed class ReferenceRegisterIndependentWriteService(
         Guid commandId,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("reference_register.upsert_by_dimension_set_id");
-
         registerId.EnsureNonEmpty(nameof(registerId));
         commandId.EnsureNonEmpty(nameof(commandId));
         periodUtc?.EnsureUtc(nameof(periodUtc));
@@ -266,15 +283,30 @@ public sealed class ReferenceRegisterIndependentWriteService(
         return ReferenceRegisterWriteResult.Executed;
     }
 
-    private async Task<ReferenceRegisterWriteResult> TombstoneByDimensionSetIdCoreAsync(
+    private Task<ReferenceRegisterWriteResult> TombstoneByDimensionSetIdCoreAsync(
+        Guid registerId,
+        Guid dimensionSetId,
+        DateTime asOfUtc,
+        Guid commandId,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReferenceRegisterTombstoneByDimensionSetId,
+            (Service: this, registerId, dimensionSetId, asOfUtc, commandId),
+            static (state, token) => state.Service.TombstoneByDimensionSetIdImplAsync(
+                state.registerId,
+                state.dimensionSetId,
+                state.asOfUtc,
+                state.commandId,
+                token),
+            ct);
+
+    private async Task<ReferenceRegisterWriteResult> TombstoneByDimensionSetIdImplAsync(
         Guid registerId,
         Guid dimensionSetId,
         DateTime asOfUtc,
         Guid commandId,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("reference_register.tombstone_by_dimension_set_id");
-
         registerId.EnsureNonEmpty(nameof(registerId));
         commandId.EnsureNonEmpty(nameof(commandId));
         asOfUtc.EnsureUtc(nameof(asOfUtc));

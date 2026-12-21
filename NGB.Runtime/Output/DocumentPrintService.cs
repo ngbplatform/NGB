@@ -17,10 +17,15 @@ internal sealed class DocumentPrintService(
     private const int MaxPreviewCells = 100_000;
     private const int MaxPreviewCharacters = 2_000_000;
 
-    public async Task<DocumentPrintPreview> PrepareAsync(string documentType, Guid id, CancellationToken ct)
-    {
-        using var measurement = NgbTrace.Measure("print.prepare");
+    public Task<DocumentPrintPreview> PrepareAsync(string documentType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.PrintPrepare,
+            (Service: this, documentType, id),
+            static (state, token) => state.Service.PrepareCoreAsync(state.documentType, state.id, token),
+            ct);
 
+    private async Task<DocumentPrintPreview> PrepareCoreAsync(string documentType, Guid id, CancellationToken ct)
+    {
         await access.RequireAsync(NgbResourceKinds.Document, documentType, NgbPermissionActions.View, ct);
         await access.RequireAsync(NgbResourceKinds.Document, documentType, NgbPermissionActions.Print, ct);
 

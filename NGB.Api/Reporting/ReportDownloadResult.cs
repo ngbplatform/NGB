@@ -10,7 +10,7 @@ internal sealed class ReportDownloadResult(IReportDownload download, string file
 {
     public async Task ExecuteResultAsync(ActionContext context)
     {
-        using var measurement = NgbTrace.Measure("report.download.response");
+        using var measurement = NgbTrace.Measure(DiagnosticOperations.ReportDownloadResponse);
         await using (download)
         {
             var response = context.HttpContext.Response;
@@ -26,11 +26,13 @@ internal sealed class ReportDownloadResult(IReportDownload download, string file
             {
                 await download.WriteAsync(response.Body, context.HttpContext.RequestAborted);
             }
-            catch when (response.HasStarted)
+            catch (Exception error)
             {
                 // A partial ZIP must never be completed with a JSON error or treated as a successful download.
-                measurement.Span?.SetStatus(System.Diagnostics.ActivityStatusCode.Error);
-                context.HttpContext.Abort();
+                NgbTrace.RecordFailure(measurement.Span, error, context.HttpContext.RequestAborted);
+                if (response.HasStarted)
+                    context.HttpContext.Abort();
+
                 throw;
             }
         }

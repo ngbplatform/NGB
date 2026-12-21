@@ -35,14 +35,27 @@ public sealed class GeneralJournalEntrySystemReversalRunner : IGeneralJournalEnt
         _batchProcessor = batchProcessor;
     }
 
-    public async Task<int> PostDueSystemReversalsAsync(
+    public Task<int> PostDueSystemReversalsAsync(
         DateOnly utcDate,
         int batchSize,
         string postedBy = "SYSTEM",
         CancellationToken ct = default)
-    {
-        using var measurement = NgbTrace.Measure("journal.reversal.post_due_system_reversals");
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalReversalPostDueSystemReversals,
+            (Service: this, utcDate, batchSize, postedBy),
+            static (state, token) => state.Service.PostDueSystemReversalsCoreAsync(
+                state.utcDate,
+                state.batchSize,
+                state.postedBy,
+                token),
+            ct);
 
+    private async Task<int> PostDueSystemReversalsCoreAsync(
+        DateOnly utcDate,
+        int batchSize,
+        string postedBy,
+        CancellationToken ct)
+    {
         if (batchSize <= 0)
             throw new NgbArgumentOutOfRangeException(nameof(batchSize), batchSize, "Argument is out of range.");
 
@@ -130,13 +143,21 @@ internal sealed class GeneralJournalEntrySystemReversalBatchProcessor(IServiceSc
 {
     private const int MaxDegreeOfParallelism = 4;
 
-    public async Task<IReadOnlyList<GeneralJournalEntrySystemReversalPostResult>> ProcessAsync(
+    public Task<IReadOnlyList<GeneralJournalEntrySystemReversalPostResult>> ProcessAsync(
+        IReadOnlyList<GeneralJournalEntryDueSystemReversalCandidate> candidates,
+        string postedBy,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalReversalProcess,
+            (Service: this, candidates, postedBy),
+            static (state, token) => state.Service.ProcessCoreAsync(state.candidates, state.postedBy, token),
+            ct);
+
+    private async Task<IReadOnlyList<GeneralJournalEntrySystemReversalPostResult>> ProcessCoreAsync(
         IReadOnlyList<GeneralJournalEntryDueSystemReversalCandidate> candidates,
         string postedBy,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("journal.reversal.process");
-
         if (candidates.Count == 0)
             return [];
 

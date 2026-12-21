@@ -102,13 +102,15 @@ internal sealed class DocumentPostingService(
     public Task PostAsync(Guid documentId, bool manageTransaction, CancellationToken ct = default)
         => PostInternalAsync(documentId, postingAction: null, manageTransaction, ct);
 
-    public async Task PostManyAsync(
-        IReadOnlyList<Guid> documentIds,
-        bool manageTransaction,
-        CancellationToken ct = default)
-    {
-        using var measurement = NgbTrace.Measure("document.post_many");
+    public Task PostManyAsync(IReadOnlyList<Guid> documentIds, bool manageTransaction, CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentPostMany,
+            (Service: this, documentIds, manageTransaction),
+            static (state, token) => state.Service.PostManyCoreAsync(state.documentIds, state.manageTransaction, token),
+            ct);
 
+    private async Task PostManyCoreAsync(IReadOnlyList<Guid> documentIds, bool manageTransaction, CancellationToken ct)
+    {
         if (documentIds is null)
             throw new NgbArgumentRequiredException(nameof(documentIds));
 
@@ -155,14 +157,27 @@ internal sealed class DocumentPostingService(
         }
     }
 
-    private async Task PostInternalAsync(
+    private Task PostInternalAsync(
+        Guid documentId,
+        Func<IAccountingPostingContext, CancellationToken, Task>? postingAction,
+        bool manageTransaction,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentPost,
+            (Service: this, documentId, postingAction, manageTransaction),
+            static (state, token) => state.Service.PostCoreAsync(
+                state.documentId,
+                state.postingAction,
+                state.manageTransaction,
+                token),
+            ct);
+
+    private async Task PostCoreAsync(
         Guid documentId,
         Func<IAccountingPostingContext, CancellationToken, Task>? postingAction,
         bool manageTransaction,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("document.post");
-
         try
         {
             var didWork = false;
@@ -308,10 +323,15 @@ internal sealed class DocumentPostingService(
     public Task UnpostAsync(Guid documentId, bool manageTransaction, CancellationToken ct = default)
         => UnpostInternalAsync(documentId, manageTransaction, ct);
 
-    private async Task UnpostInternalAsync(Guid documentId, bool manageTransaction, CancellationToken ct)
-    {
-        using var measurement = NgbTrace.Measure("document.unpost");
+    private Task UnpostInternalAsync(Guid documentId, bool manageTransaction, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentUnpost,
+            (Service: this, documentId, manageTransaction),
+            static (state, token) => state.Service.UnpostCoreAsync(state.documentId, state.manageTransaction, token),
+            ct);
 
+    private async Task UnpostCoreAsync(Guid documentId, bool manageTransaction, CancellationToken ct)
+    {
         var didWork = false;
         try
         {
@@ -473,14 +493,27 @@ internal sealed class DocumentPostingService(
         await RepostInternalAsync(documentId, action, manageTransaction, ct);
     }
 
-    private async Task RepostInternalAsync(
+    private Task RepostInternalAsync(
+        Guid documentId,
+        Func<IAccountingPostingContext, CancellationToken, Task>? postNew,
+        bool manageTransaction,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentRepost,
+            (Service: this, documentId, postNew, manageTransaction),
+            static (state, token) => state.Service.RepostCoreAsync(
+                state.documentId,
+                state.postNew,
+                state.manageTransaction,
+                token),
+            ct);
+
+    private async Task RepostCoreAsync(
         Guid documentId,
         Func<IAccountingPostingContext, CancellationToken, Task>? postNew,
         bool manageTransaction,
         CancellationToken ct)
     {
-        using var measurement = NgbTrace.Measure("document.repost");
-
         var didWork = false;
         try
         {
@@ -931,42 +964,53 @@ internal sealed class DocumentPostingService(
         await uow.ExecuteInUowTransactionAsync(manageTransaction, async innerCt =>
         {
             var builder = new ReferenceRegisterRecordsBuilder(doc.Id);
-            using (NgbTrace.Start("reference_register.handler"))
-            {
-                await rrAction(builder, ReferenceRegisterWriteOperation.Post, innerCt);
-            }
+            await NgbTrace.StageAsync(
+                DiagnosticOperations.ReferenceRegisterHandler,
+                (rrAction, builder),
+                static (state, token) => state.rrAction(state.builder, ReferenceRegisterWriteOperation.Post, token),
+                innerCt);
 
             var registerIds = builder.RecordsByRegister.Keys.OrderBy(static id => id).ToArray();
-            using var measurement = registerIds.Length == 0 ? default : NgbTrace.Measure("reference_register.write");
-            var startedAtUtc = timeProvider.GetUtcNowDateTime();
-            await BeginReferenceRegisterWritesAsync(
-                registerIds,
-                doc.Id,
-                ReferenceRegisterWriteOperation.Post,
-                startedAtUtc,
-                innerCt);
-
-            var registers = await LoadReferenceRegistersByIdAsync(registerIds, refregRepository, innerCt);
-            foreach (var registerId in registerIds)
+            using var measurement = registerIds.Length == 0
+                ? default
+                : NgbTrace.Measure(DiagnosticOperations.ReferenceRegisterWrite);
+            try
             {
-                var register = RequireReferenceRegister(registers.GetValueOrDefault(registerId), registerId);
-                if (register.RecordMode == ReferenceRegisterRecordMode.SubordinateToRecorder
-                    && register.Periodicity != ReferenceRegisterPeriodicity.NonPeriodic)
+                var startedAtUtc = timeProvider.GetUtcNowDateTime();
+                await BeginReferenceRegisterWritesAsync(
+                    registerIds,
+                    doc.Id,
+                    ReferenceRegisterWriteOperation.Post,
+                    startedAtUtc,
+                    innerCt);
+
+                var registers = await LoadReferenceRegistersByIdAsync(registerIds, refregRepository, innerCt);
+                foreach (var registerId in registerIds)
                 {
-                    // Also supersede effects cancelled by an older platform before this Draft was posted.
-                    await AppendReferenceRegisterRecorderTombstonesAsync(registerId, doc.Id, keepDimensionSetIds: null, innerCt);
+                    var register = RequireReferenceRegister(registers.GetValueOrDefault(registerId), registerId);
+                    if (register.RecordMode == ReferenceRegisterRecordMode.SubordinateToRecorder
+                        && register.Periodicity != ReferenceRegisterPeriodicity.NonPeriodic)
+                    {
+                        // Also supersede effects cancelled by an older platform before this Draft was posted.
+                        await AppendReferenceRegisterRecorderTombstonesAsync(registerId, doc.Id, keepDimensionSetIds: null, innerCt);
+                    }
+
+                    var records = builder.RecordsByRegister[registerId];
+                    await refregRecordsStore.AppendAsync(registerId, records, innerCt);
                 }
 
-                var records = builder.RecordsByRegister[registerId];
-                await refregRecordsStore.AppendAsync(registerId, records, innerCt);
+                await CompleteReferenceRegisterWritesAsync(
+                    registerIds,
+                    doc.Id,
+                    ReferenceRegisterWriteOperation.Post,
+                    timeProvider.GetUtcNowDateTime(),
+                    innerCt);
             }
-
-            await CompleteReferenceRegisterWritesAsync(
-                registerIds,
-                doc.Id,
-                ReferenceRegisterWriteOperation.Post,
-                timeProvider.GetUtcNowDateTime(),
-                innerCt);
+            catch (Exception error)
+            {
+                NgbTrace.RecordFailure(measurement.Span, error, innerCt);
+                throw;
+            }
         }, ct);
     }
 
@@ -981,70 +1025,78 @@ internal sealed class DocumentPostingService(
             if (registerIds.Count == 0)
                 return;
 
-            using var measurement = NgbTrace.Measure("reference_register.write");
-
-            // For registers in Independent mode, the platform MUST NOT auto-delete ("storno") keys on Unpost.
-            // Instead, we allow the per-document posting handler to emit append-only compensation records
-            // (including tombstones) for Unpost, if the business workflow requires it.
-            IReadOnlyDictionary<Guid, IReadOnlyList<ReferenceRegisterRecordWrite>> unpostRecordsByRegister =
-                new Dictionary<Guid, IReadOnlyList<ReferenceRegisterRecordWrite>>();
-
-            var rrAction = refregPostingActionResolver.TryResolve(doc);
-            if (rrAction is not null)
+            using var measurement = NgbTrace.Measure(DiagnosticOperations.ReferenceRegisterWrite);
+            try
             {
-                var builder = new ReferenceRegisterRecordsBuilder(doc.Id);
-                using (NgbTrace.Start("reference_register.handler"))
+                // For registers in Independent mode, the platform MUST NOT auto-delete ("storno") keys on Unpost.
+                // Instead, we allow the per-document posting handler to emit append-only compensation records
+                // (including tombstones) for Unpost, if the business workflow requires it.
+                IReadOnlyDictionary<Guid, IReadOnlyList<ReferenceRegisterRecordWrite>> unpostRecordsByRegister =
+                    new Dictionary<Guid, IReadOnlyList<ReferenceRegisterRecordWrite>>();
+
+                var rrAction = refregPostingActionResolver.TryResolve(doc);
+                if (rrAction is not null)
                 {
-                    await rrAction(builder, ReferenceRegisterWriteOperation.Unpost, innerCt);
-                }
-                unpostRecordsByRegister = builder.RecordsByRegister;
-            }
-
-            var startedAtUtc = timeProvider.GetUtcNowDateTime();
-            await BeginReferenceRegisterWritesAsync(
-                registerIds,
-                doc.Id,
-                ReferenceRegisterWriteOperation.Unpost,
-                startedAtUtc,
-                innerCt);
-
-            var registersById = (await refregRepository.GetByIdsAsync(registerIds, innerCt))
-                .ToDictionary(static register => register.RegisterId);
-
-            foreach (var registerId in registerIds)
-            {
-
-                var recordMode = RequireReferenceRegister(
-                    registersById.GetValueOrDefault(registerId),
-                    registerId).RecordMode;
-
-                if (recordMode == ReferenceRegisterRecordMode.SubordinateToRecorder)
-                {
-                    // SubordinateToRecorder semantics: Unpost writes tombstones for all currently active keys produced by the recorder.
-                    // Prefer store-side tombstones for performance and correctness (covers future-period rows too).
-                    // Fallback to paging reader if the current persistence implementation doesn't support it.
-                    await AppendReferenceRegisterRecorderTombstonesAsync(
-                        registerId,
-                        doc.Id,
-                        keepDimensionSetIds: null,
+                    var builder = new ReferenceRegisterRecordsBuilder(doc.Id);
+                    await NgbTrace.StageAsync(
+                        DiagnosticOperations.ReferenceRegisterHandler,
+                        (rrAction, builder),
+                        static (state, token) => state.rrAction(state.builder, ReferenceRegisterWriteOperation.Unpost, token),
                         innerCt);
+                    unpostRecordsByRegister = builder.RecordsByRegister;
                 }
-                else
+
+                var startedAtUtc = timeProvider.GetUtcNowDateTime();
+                await BeginReferenceRegisterWritesAsync(
+                    registerIds,
+                    doc.Id,
+                    ReferenceRegisterWriteOperation.Unpost,
+                    startedAtUtc,
+                    innerCt);
+
+                var registersById = (await refregRepository.GetByIdsAsync(registerIds, innerCt))
+                    .ToDictionary(static register => register.RegisterId);
+
+                foreach (var registerId in registerIds)
                 {
-                    // Independent semantics: the platform does not auto-delete keys.
-                    // If the handler emits records for Unpost, append them (still append-only).
-                    if (unpostRecordsByRegister.TryGetValue(registerId, out var records) && records.Count > 0)
-                        await refregRecordsStore.AppendAsync(registerId, records, innerCt);
+
+                    var recordMode = RequireReferenceRegister(
+                        registersById.GetValueOrDefault(registerId),
+                        registerId).RecordMode;
+
+                    if (recordMode == ReferenceRegisterRecordMode.SubordinateToRecorder)
+                    {
+                        // SubordinateToRecorder semantics: Unpost writes tombstones for all currently active keys produced by the recorder.
+                        // Prefer store-side tombstones for performance and correctness (covers future-period rows too).
+                        // Fallback to paging reader if the current persistence implementation doesn't support it.
+                        await AppendReferenceRegisterRecorderTombstonesAsync(
+                            registerId,
+                            doc.Id,
+                            keepDimensionSetIds: null,
+                            innerCt);
+                    }
+                    else
+                    {
+                        // Independent semantics: the platform does not auto-delete keys.
+                        // If the handler emits records for Unpost, append them (still append-only).
+                        if (unpostRecordsByRegister.TryGetValue(registerId, out var records) && records.Count > 0)
+                            await refregRecordsStore.AppendAsync(registerId, records, innerCt);
+                    }
+
                 }
 
+                await CompleteReferenceRegisterWritesAsync(
+                    registerIds,
+                    doc.Id,
+                    ReferenceRegisterWriteOperation.Unpost,
+                    timeProvider.GetUtcNowDateTime(),
+                    innerCt);
             }
-
-            await CompleteReferenceRegisterWritesAsync(
-                registerIds,
-                doc.Id,
-                ReferenceRegisterWriteOperation.Unpost,
-                timeProvider.GetUtcNowDateTime(),
-                innerCt);
+            catch (Exception error)
+            {
+                NgbTrace.RecordFailure(measurement.Span, error, innerCt);
+                throw;
+            }
         }, ct);
     }
 
@@ -1066,10 +1118,11 @@ internal sealed class DocumentPostingService(
             if (rrAction is not null)
             {
                 var builder = new ReferenceRegisterRecordsBuilder(doc.Id);
-                using (NgbTrace.Start("reference_register.handler"))
-                {
-                    await rrAction(builder, ReferenceRegisterWriteOperation.Repost, innerCt);
-                }
+                await NgbTrace.StageAsync(
+                    DiagnosticOperations.ReferenceRegisterHandler,
+                    (rrAction, builder),
+                    static (state, token) => state.rrAction(state.builder, ReferenceRegisterWriteOperation.Repost, token),
+                    innerCt);
                 newRecordsByRegister = builder.RecordsByRegister;
             }
 
@@ -1080,72 +1133,80 @@ internal sealed class DocumentPostingService(
             if (registerIds.Count == 0)
                 return;
 
-            using var measurement = NgbTrace.Measure("reference_register.write");
-            IReadOnlyList<ReferenceRegisterRecordWrite> empty = [];
-            var startedAtUtc = timeProvider.GetUtcNowDateTime();
-
-            await BeginReferenceRegisterWritesAsync(
-                registerIds,
-                doc.Id,
-                ReferenceRegisterWriteOperation.Repost,
-                startedAtUtc,
-                innerCt);
-
-            var oldRegistersById = await LoadReferenceRegistersByIdAsync(
-                oldRegisterIds,
-                refregRepository,
-                innerCt);
-
-            foreach (var registerId in registerIds)
+            using var measurement = NgbTrace.Measure(DiagnosticOperations.ReferenceRegisterWrite);
+            try
             {
-                var records = newRecordsByRegister.GetValueOrDefault(registerId, empty);
+                IReadOnlyList<ReferenceRegisterRecordWrite> empty = [];
+                var startedAtUtc = timeProvider.GetUtcNowDateTime();
 
-                didWork = true;
-                // SubordinateToRecorder semantics: Repost = tombstone removed keys (storno) + append new.
-                // For Independent registers, tombstones (if needed) must be emitted by the handler itself.
-                if (oldRegisterIds.Contains(registerId))
+                await BeginReferenceRegisterWritesAsync(
+                    registerIds,
+                    doc.Id,
+                    ReferenceRegisterWriteOperation.Repost,
+                    startedAtUtc,
+                    innerCt);
+
+                var oldRegistersById = await LoadReferenceRegistersByIdAsync(
+                    oldRegisterIds,
+                    refregRepository,
+                    innerCt);
+
+                foreach (var registerId in registerIds)
                 {
-                    var reg = RequireReferenceRegister(
-                        oldRegistersById.GetValueOrDefault(registerId),
-                        registerId);
+                    var records = newRecordsByRegister.GetValueOrDefault(registerId, empty);
 
-                    if (reg.RecordMode == ReferenceRegisterRecordMode.SubordinateToRecorder)
+                    didWork = true;
+                    // SubordinateToRecorder semantics: Repost = tombstone removed keys (storno) + append new.
+                    // For Independent registers, tombstones (if needed) must be emitted by the handler itself.
+                    if (oldRegisterIds.Contains(registerId))
                     {
-                        IReadOnlyCollection<Guid>? keepDimensionSetIds = null;
+                        var reg = RequireReferenceRegister(
+                            oldRegistersById.GetValueOrDefault(registerId),
+                            registerId);
 
-                        // Periodic nuance:
-                        // The effective key includes PeriodUtc (and PeriodBucketUtc), but the current tombstone writer keep filter
-                        // accepts only DimensionSetId. Therefore, on Repost for periodic registers we must be tombstone ALL
-                        // recorder-produced effective versions (by period) and then append the new versions.
-                        if (reg.Periodicity == ReferenceRegisterPeriodicity.NonPeriodic)
+                        if (reg.RecordMode == ReferenceRegisterRecordMode.SubordinateToRecorder)
                         {
-                            keepDimensionSetIds = records.Count == 0
-                                ? []
-                                : records
-                                    .Where(r => !r.IsDeleted)
-                                    .Select(r => r.DimensionSetId)
-                                    .Distinct()
-                                    .ToArray();
-                        }
+                            IReadOnlyCollection<Guid>? keepDimensionSetIds = null;
 
-                        await AppendReferenceRegisterRecorderTombstonesAsync(
-                            registerId,
-                            doc.Id,
-                            keepDimensionSetIds,
-                            innerCt);
+                            // Periodic nuance:
+                            // The effective key includes PeriodUtc (and PeriodBucketUtc), but the current tombstone writer keep filter
+                            // accepts only DimensionSetId. Therefore, on Repost for periodic registers we must be tombstone ALL
+                            // recorder-produced effective versions (by period) and then append the new versions.
+                            if (reg.Periodicity == ReferenceRegisterPeriodicity.NonPeriodic)
+                            {
+                                keepDimensionSetIds = records.Count == 0
+                                    ? []
+                                    : records
+                                        .Where(r => !r.IsDeleted)
+                                        .Select(r => r.DimensionSetId)
+                                        .Distinct()
+                                        .ToArray();
+                            }
+
+                            await AppendReferenceRegisterRecorderTombstonesAsync(
+                                registerId,
+                                doc.Id,
+                                keepDimensionSetIds,
+                                innerCt);
+                        }
                     }
+
+                    await refregRecordsStore.AppendAsync(registerId, records, innerCt);
+
                 }
 
-                await refregRecordsStore.AppendAsync(registerId, records, innerCt);
-
+                await CompleteReferenceRegisterWritesAsync(
+                    registerIds,
+                    doc.Id,
+                    ReferenceRegisterWriteOperation.Repost,
+                    timeProvider.GetUtcNowDateTime(),
+                    innerCt);
             }
-
-            await CompleteReferenceRegisterWritesAsync(
-                registerIds,
-                doc.Id,
-                ReferenceRegisterWriteOperation.Repost,
-                timeProvider.GetUtcNowDateTime(),
-                innerCt);
+            catch (Exception error)
+            {
+                NgbTrace.RecordFailure(measurement.Span, error, innerCt);
+                throw;
+            }
         }, ct);
 
         return didWork;

@@ -16,9 +16,10 @@ namespace NGB.Mcp.AspNetCore;
 
 internal static class McpProtocolHandlers
 {
-    private static readonly Meter Meter = new("NGB.Mcp");
-    private static readonly Counter<long> Calls = Meter.CreateCounter<long>("ngb.mcp.calls");
-    private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("ngb.mcp.duration", "s");
+    private static readonly Meter Meter = new(DiagnosticSources.Mcp);
+    private static readonly Counter<long> Calls = Meter.CreateCounter<long>(DiagnosticInstruments.McpCalls);
+    private static readonly Histogram<double> Duration =
+        Meter.CreateHistogram<double>(DiagnosticInstruments.McpDuration, DiagnosticInstruments.Seconds);
 
     internal static async ValueTask<ListToolsResult> ListAsync(
         RequestContext<ListToolsRequestParams> context,
@@ -53,12 +54,16 @@ internal static class McpProtocolHandlers
         CancellationToken ct)
     {
         var services = context.Services!;
-        using var activity = NgbTrace.Start("mcp.tool.call");
+        using var activityScope = NgbTrace.Begin(DiagnosticOperations.McpToolCall);
+        var activity = activityScope.Span;
         var started = Stopwatch.GetTimestamp();
-        var outcome = "success";
+        var outcome = DiagnosticOutcomes.Success;
+        var tool = DiagnosticValues.UnknownCode;
 
         try
         {
+            tool = services.GetRequiredService<McpReadToolRegistry>()
+                .RegisteredName(context.Params.Name) ?? DiagnosticValues.UnknownCode;
             var input = JsonSerializer.SerializeToElement(context.Params.Arguments
                 ?? new Dictionary<string, JsonElement>());
             var data = await services.GetRequiredService<McpReadDispatcher>().ExecuteAsync(context.Params.Name, input, ct);
@@ -75,12 +80,12 @@ internal static class McpProtocolHandlers
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            outcome = "cancelled";
+            outcome = DiagnosticOutcomes.Cancelled;
             throw;
         }
         catch (Exception exception)
         {
-            outcome = "error";
+            outcome = FailureOutcome(exception);
             if (exception is McpReadException { Code: "unsupported_tool" })
                 throw new McpProtocolException("The requested read tool is unavailable.", McpErrorCode.InvalidParams);
 
@@ -100,7 +105,7 @@ internal static class McpProtocolHandlers
             {
                 services
                     .GetRequiredService<ILoggerFactory>()
-                    .CreateLogger("NGB.Mcp")
+                    .CreateLogger(DiagnosticSources.Mcp)
                     .LogError("MCP read failed with {ExceptionType}; trace {TraceId}.", exception.GetType().Name, Activity.Current?.TraceId);
             }
             return new CallToolResult
@@ -114,13 +119,32 @@ internal static class McpProtocolHandlers
         }
         finally
         {
-            var tags = new TagList
-            {
-                { "outcome", outcome }
-            };
-            activity?.SetTag("outcome", outcome);
-            Calls.Add(1, tags);
-            Duration.Record(Stopwatch.GetElapsedTime(started).TotalSeconds, tags);
+            ReadOnlySpan<KeyValuePair<string, object?>> tags =
+            [
+                new(DiagnosticAttributes.Outcome, outcome),
+                new(DiagnosticAttributes.ToolName, tool)
+            ];
+            activity?.SetTag(DiagnosticAttributes.ToolName, tool);
+            activity?.SetTag(DiagnosticAttributes.Outcome, outcome);
+            if (outcome is DiagnosticOutcomes.Error or DiagnosticOutcomes.Timeout)
+                activity?.SetStatus(ActivityStatusCode.Error);
+
+            Calls.TryAdd(1, tags);
+            Duration.TryRecord(Stopwatch.GetElapsedTime(started).TotalSeconds, tags);
         }
     }
+
+    internal static string FailureOutcome(Exception error)
+        => error switch
+        {
+            McpReadException { Code: "access_denied" } or NgbForbiddenException => DiagnosticOutcomes.Forbidden,
+            McpReadException { Code: "capacity_exhausted" or "result_too_large" } => DiagnosticOutcomes.LimitExceeded,
+            McpReadException { Code: "timeout" } or TimeoutException or NgbTimeoutException => DiagnosticOutcomes.Timeout,
+            McpReadException { Code: "unsupported_tool" or "invalid_input" or "invalid_cursor" or "unavailable" }
+                or NgbValidationException
+                or NgbNotFoundException
+                or ArgumentException
+                => DiagnosticOutcomes.Rejected,
+            _ => DiagnosticOutcomes.Error
+        };
 }

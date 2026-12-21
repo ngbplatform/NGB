@@ -6,44 +6,44 @@ namespace NGB.Runtime.Observability;
 
 public static class NgbFeatureTelemetry
 {
-    internal const string MeterName = "NGB.Platform";
-    internal const string ActivitySourceName = "NGB.Platform.DocumentActionsWorkCenter";
+    internal const string MeterName = DiagnosticSources.Platform;
+    internal const string ActivitySourceName = DiagnosticSources.DocumentActionsWorkCenter;
 
     internal static readonly ActivitySource Activities = new(ActivitySourceName, NgbTrace.Version);
     private static readonly Meter Meter = new(MeterName, NgbTrace.Version);
 
     internal static readonly Counter<long> DocumentActionExecutions =
-        Meter.CreateCounter<long>("ngb.document_action.executions");
+        Meter.CreateCounter<long>(DiagnosticInstruments.DocumentActionExecutions);
 
     internal static readonly Counter<long> DocumentActionFailures =
-        Meter.CreateCounter<long>("ngb.document_action.failures");
+        Meter.CreateCounter<long>(DiagnosticInstruments.DocumentActionFailures);
 
     internal static readonly Counter<long> DocumentActionConcurrencyConflicts =
-        Meter.CreateCounter<long>("ngb.document_action.concurrency_conflicts");
+        Meter.CreateCounter<long>(DiagnosticInstruments.DocumentActionConcurrencyConflicts);
 
     internal static readonly Histogram<double> DocumentActionDuration =
-        Meter.CreateHistogram<double>("ngb.document_action.duration", "ms");
+        Meter.CreateHistogram<double>(DiagnosticInstruments.DocumentActionDuration, DiagnosticInstruments.Milliseconds);
 
     internal static readonly Counter<long> DocumentActionResults =
-        Meter.CreateCounter<long>("ngb.document_action.results");
+        Meter.CreateCounter<long>(DiagnosticInstruments.DocumentActionResults);
 
     internal static readonly Histogram<double> DeliveryDuration =
-        Meter.CreateHistogram<double>("ngb.outbox.delivery.duration", "s");
+        Meter.CreateHistogram<double>(DiagnosticInstruments.OutboxDeliveryDuration, DiagnosticInstruments.Seconds);
 
     internal static readonly Histogram<double> DeliveryAge =
-        Meter.CreateHistogram<double>("ngb.outbox.delivery.age", "s");
+        Meter.CreateHistogram<double>(DiagnosticInstruments.OutboxDeliveryAge, DiagnosticInstruments.Seconds);
 
-    internal static readonly Counter<long> OutboxFailures = Meter.CreateCounter<long>("ngb.outbox.failures");
-    internal static readonly Counter<long> OutboxProcessed = Meter.CreateCounter<long>("ngb.outbox.processed");
+    internal static readonly Counter<long> OutboxFailures = Meter.CreateCounter<long>(DiagnosticInstruments.OutboxFailures);
+    internal static readonly Counter<long> OutboxProcessed = Meter.CreateCounter<long>(DiagnosticInstruments.OutboxProcessed);
 
     internal static readonly Counter<long> WorkCenterNotificationsCreated =
-        Meter.CreateCounter<long>("ngb.work_center.notifications_created");
+        Meter.CreateCounter<long>(DiagnosticInstruments.WorkCenterNotificationsCreated);
     
     internal static readonly Histogram<double> WorkCenterPolicyDuration =
-        Meter.CreateHistogram<double>("ngb.work_center.policy_duration", "ms");
+        Meter.CreateHistogram<double>(DiagnosticInstruments.WorkCenterPolicyDuration, DiagnosticInstruments.Milliseconds);
 
     internal static readonly Histogram<double> WorkCenterQueryDuration =
-        Meter.CreateHistogram<double>("ngb.work_center.query_duration", "ms");
+        Meter.CreateHistogram<double>(DiagnosticInstruments.WorkCenterQueryDuration, DiagnosticInstruments.Milliseconds);
 
     public static void ObserveOperationalHealth(
         long outboxPending,
@@ -61,10 +61,13 @@ public static class NgbFeatureTelemetry
 
         static LegacySnapshot()
         {
-            Meter.CreateObservableGauge("ngb.outbox.pending", () => Volatile.Read(ref _current).Pending);
-            Meter.CreateObservableGauge("ngb.outbox.oldest_age", () => Volatile.Read(ref _current).Age, "s");
-            Meter.CreateObservableGauge("ngb.work_center.tasks_open", () => Volatile.Read(ref _current).Open);
-            Meter.CreateObservableGauge("ngb.work_center.tasks_overdue", () => Volatile.Read(ref _current).Overdue);
+            Meter.CreateObservableGauge(DiagnosticInstruments.OutboxPending, () => Volatile.Read(ref _current).Pending);
+            Meter.CreateObservableGauge(
+                DiagnosticInstruments.OutboxOldestAge,
+                () => Volatile.Read(ref _current).Age,
+                DiagnosticInstruments.Seconds);
+            Meter.CreateObservableGauge(DiagnosticInstruments.WorkCenterTasksOpen, () => Volatile.Read(ref _current).Open);
+            Meter.CreateObservableGauge(DiagnosticInstruments.WorkCenterTasksOverdue, () => Volatile.Read(ref _current).Overdue);
         }
 
         public static void Publish(long pending, double age, long open, long overdue)

@@ -50,15 +50,28 @@ internal sealed class GenerateMonthlyRentChargesJob(
             return;
 
         using var operation = diagnostics?.StartOperation("pm.rent.continue");
-        backgroundJobs.Enqueue<GenerateMonthlyRentChargesJob>(job => job.ContinueAsync(
-            FormatDate(asOfUtc),
-            FormatDate(next.AfterStartOnUtc),
-            next.AfterLeaseId,
-            FormatDate(next.AfterCandidateDueOnUtc),
-            next.AfterCandidateLeaseId,
-            FormatDate(next.AfterCandidatePeriodFromUtc),
-            CancellationToken.None));
-        operation?.Complete();
+        try
+        {
+            backgroundJobs.Enqueue<GenerateMonthlyRentChargesJob>(job => job.ContinueAsync(
+                FormatDate(asOfUtc),
+                FormatDate(next.AfterStartOnUtc),
+                next.AfterLeaseId,
+                FormatDate(next.AfterCandidateDueOnUtc),
+                next.AfterCandidateLeaseId,
+                FormatDate(next.AfterCandidatePeriodFromUtc),
+                CancellationToken.None));
+            operation?.Complete();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            operation?.Cancel();
+            throw;
+        }
+        catch (Exception error)
+        {
+            operation?.RecordException(error);
+            throw;
+        }
     }
 
     private static string FormatDate(DateOnly value)

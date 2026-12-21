@@ -22,8 +22,12 @@ internal sealed class NgbSampler(double ratio) : Sampler
             return Inherit(parent);
         }
 
-        if (parameters is { Kind: ActivityKind.Consumer, Name: "work_center.outbox.project" or "job.execute", Links: ActivityLink[] { Length: 1 } links })
+        if (parameters.Kind == ActivityKind.Consumer
+            && parameters.Name is DiagnosticOperations.WorkCenterOutboxProject or DiagnosticOperations.JobExecute
+            && parameters.Links is ActivityLink[] { Length: 1 } links)
+        {
             return Inherit(links[0].Context);
+        }
 
         return _root.ShouldSample(parameters);
     }
