@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Reflection;
 using System.Text.Json;
 using FluentAssertions;
@@ -293,6 +294,30 @@ public sealed class DocumentActionDispatcherCoverageTests
     }
 
     [Theory]
+    [InlineData("audit.write")]
+    [InlineData("outbox.publish")]
+    public async Task Failed_writes_mark_the_stage_and_roll_back_the_action(string operation)
+    {
+        using var spans = new Observability.RecordedOperations();
+        var harness = new Harness();
+        var failure = new IOException("private write details");
+        if (operation == "audit.write")
+            harness.Audit.SetReturnsDefault(Task.FromException(failure));
+        else
+            harness.Outbox.SetReturnsDefault(Task.FromException(failure));
+
+        Func<Task> execute = () => harness.ExecuteAsync();
+
+        (await execute.Should().ThrowAsync<IOException>()).Which.Should().BeSameAs(failure);
+        harness.Uow.Verify(unit => unit.RollbackAsync(It.IsAny<CancellationToken>()), Times.Once);
+        harness.Uow.Verify(unit => unit.CommitAsync(It.IsAny<CancellationToken>()), Times.Never);
+        var stage = spans.Find(operation).Should().ContainSingle().Which;
+        stage.Status.Should().Be(ActivityStatusCode.Error);
+        stage.StatusDescription.Should().BeNull();
+        stage.GetTagItem("outcome").Should().Be("error");
+    }
+
+    [Theory]
     [InlineData("cancelled", true)]
     [InlineData("timeout", false)]
     [InlineData("transport", false)]
@@ -300,6 +325,25 @@ public sealed class DocumentActionDispatcherCoverageTests
     public async Task Failed_commits_do_not_report_a_successful_action(string errorKind, bool cancelled)
     {
         using var spans = new Observability.RecordedOperations();
+        var failures = 0L;
+        var results = new List<string>();
+        using var listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, meter) =>
+            {
+                if (instrument.Name is "ngb.document_action.results" or "ngb.document_action.failures")
+                    meter.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<long>((instrument, count, tags, _) =>
+        {
+            if (instrument.Name == "ngb.document_action.failures")
+                failures += count;
+            else
+                results.Add((string)tags.ToArray().Single(tag => tag.Key == "outcome").Value!);
+        });
+        listener.Start();
+
         using var cancellation = new CancellationTokenSource();
         var harness = new Harness();
         Exception failure = errorKind switch
@@ -323,7 +367,9 @@ public sealed class DocumentActionDispatcherCoverageTests
         (await action.Should().ThrowAsync<Exception>()).Which.Should().BeSameAs(failure);
         var activity = spans.Find("document.action.execute").Should().ContainSingle().Which;
         activity.GetTagItem("outcome").Should().Be(cancelled ? "cancelled" : "timeout");
-        activity.Status.Should().Be(ActivityStatusCode.Error);
+        activity.Status.Should().Be(cancelled ? ActivityStatusCode.Unset : ActivityStatusCode.Error);
+        failures.Should().Be(cancelled ? 0 : 1);
+        results.Should().Equal(cancelled ? "cancelled" : "timeout");
     }
 
     [Fact]
@@ -680,7 +726,6 @@ public sealed class DocumentActionDispatcherCoverageTests
                 dispatcherDocumentService = nullDocumentService.Object;
             }
 
-            var audit = new Mock<IAuditLogService>(MockBehavior.Loose);
             Dispatcher = new DocumentActionDispatcher(
                 Uow.Object,
                 Documents.Object,
@@ -692,7 +737,7 @@ public sealed class DocumentActionDispatcherCoverageTests
                 Posting.Object,
                 Derivations.Object,
                 Permissions.Object,
-                audit.Object,
+                Audit.Object,
                 components,
                 TimeProvider.System,
                 new Mock<IAdvisoryLockManager>(MockBehavior.Loose).Object);
@@ -708,6 +753,7 @@ public sealed class DocumentActionDispatcherCoverageTests
         public Mock<IDocumentReader> Reader { get; }
         public Mock<IDocumentActionExecutionRepository> Executions { get; }
         public Mock<IOutboxEventRepository> Outbox { get; }
+        public Mock<IAuditLogService> Audit { get; } = new(MockBehavior.Loose);
         public Mock<IDocumentPostingService> Posting { get; }
         public Mock<IDocumentDerivationService> Derivations { get; }
         public Mock<IPermissionSnapshotProvider> Permissions { get; }

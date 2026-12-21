@@ -27,9 +27,11 @@ public sealed class GenerateMonthlyRentChargesContinuationFullCoverageTests
     private static readonly Guid HighLeaseId = Guid.Parse("00000000-0000-0000-0000-000000000003");
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Job_EnqueuesContinuationAtCandidateChunkBoundary(bool enabled)
+    [InlineData(true, null)]
+    [InlineData(false, null)]
+    [InlineData(true, "error")]
+    [InlineData(true, "cancelled")]
+    public async Task Job_EnqueuesContinuationAtCandidateChunkBoundary(bool enabled, string? failure)
     {
         await using var provider = new ServiceCollection().AddPropertyManagementBackgroundJobsModule().BuildServiceProvider();
         var diagnostics = enabled ? provider.GetRequiredKeyedService<NgbDiagnostics>("pm.rent") : null;
@@ -65,6 +67,30 @@ public sealed class GenerateMonthlyRentChargesContinuationFullCoverageTests
             new FixedTimeProvider(new DateTimeOffset(2026, 8, 21, 23, 59, 59, TimeSpan.Zero)),
             backgroundJobs.Object,
             diagnostics);
+
+        if (failure is not null)
+        {
+            using var cancellation = new CancellationTokenSource();
+            Exception error = failure == "cancelled"
+                ? new OperationCanceledException(cancellation.Token)
+                : new InvalidOperationException("queue unavailable");
+            backgroundJobs.Setup(client => client.Create(It.IsAny<Job>(), It.IsAny<IState>()))
+                .Returns(() =>
+                {
+                    if (failure == "cancelled")
+                        cancellation.Cancel();
+
+                    throw error;
+                });
+
+            Func<Task> run = () => job.RunAsync(cancellation.Token);
+            (await run.Should().ThrowAsync<Exception>()).Which.Should().BeSameAs(error);
+            var continuation = operations.Should()
+                .ContainSingle(span => Equals(span.GetTagItem("operation.code"), "pm.rent.continue")).Which;
+            continuation.GetTagItem("outcome").Should().Be(failure);
+            continuation.Status.Should().Be(failure == "cancelled" ? ActivityStatusCode.Unset : ActivityStatusCode.Error);
+            return;
+        }
 
         await job.RunAsync(CancellationToken.None);
 

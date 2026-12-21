@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -21,6 +22,47 @@ namespace NGB.AiAssistant.AspNetCore.IntegrationTests;
 
 public sealed class AssistantTransportConfigurationTests
 {
+    [Theory]
+    [InlineData("authentication_required", "forbidden")]
+    [InlineData("invalid_input", "rejected")]
+    [InlineData("input_limit", "limit_exceeded")]
+    [InlineData("context_limit", "limit_exceeded")]
+    [InlineData("response_limit", "limit_exceeded")]
+    [InlineData("tool_limit", "limit_exceeded")]
+    [InlineData("too_many_tools", "limit_exceeded")]
+    [InlineData("timeout", "timeout")]
+    [InlineData("unavailable", "error")]
+    public void RequestDiagnosticsSeparateProviderFailuresFromExpectedRefusals(string code, string outcome)
+    {
+        Assert.Equal(outcome, AiAssistantHttpEndpoint.FailureOutcome(new AiAssistantException(code, "private"), code));
+        Assert.Equal("timeout", AiAssistantHttpEndpoint.FailureOutcome(new TimeoutException(), "unavailable"));
+    }
+
+    [Fact]
+    public async Task InternalMcpClientPreservesTheParentsTraceIdOnTheWire()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        await using var app = CreateApplication(new() { ["AiAssistant:McpLoopbackPort"] = port.ToString() });
+        using var http = new HttpClient(CreateHandler(app.Services));
+        using var parent = new Activity("internal-call").SetIdFormat(ActivityIdFormat.W3C).Start();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var ct = timeout.Token;
+        var pending = http.GetAsync($"http://localhost:{port}/mcp", ct);
+        using var peer = await listener.AcceptTcpClientAsync(ct);
+        await using var stream = peer.GetStream();
+        using var reader = new StreamReader(stream, leaveOpen: true);
+        var headers = new List<string>();
+        while (await reader.ReadLineAsync(ct) is { Length: > 0 } line)
+            headers.Add(line);
+
+        await stream.WriteAsync("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8.ToArray(), ct);
+        using var response = await pending;
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Contains(headers, header => header.StartsWith($"traceparent: 00-{parent.TraceId}-", StringComparison.OrdinalIgnoreCase));
+    }
+
     [Theory]
     [InlineData("https://remote.example/mcp", "AiAssistant:McpLoopbackPort", "443", "localhost")]
     [InlineData("https://remote.example/mcp", "AiAssistant:TrustDevelopmentServerCertificate", "true", "localhost")]

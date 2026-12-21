@@ -2,6 +2,7 @@ using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using FluentAssertions;
 using NGB.Hosting.AspNetCore.Logging;
 using NGB.Tools.Diagnostics;
 using OpenTelemetry;
@@ -62,6 +63,54 @@ public sealed class DiagnosticsTests
         }
 
         Assert.False(NgbTrace.IsPolling);
+    }
+
+    [Fact]
+    public async Task Faulty_subscribers_preserve_the_business_exception_and_restore_the_parent()
+    {
+        using var parent = new Activity("caller").Start();
+        var stopped = 0;
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = _ =>
+            {
+                stopped++;
+                throw new InvalidOperationException("faulty stop callback");
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+        using var meter = new MeterListener();
+        meter.InstrumentPublished = (instrument, subscriber) =>
+        {
+            if (instrument.Meter.Name == "NGB.Application")
+                subscriber.EnableMeasurementEvents(instrument);
+        };
+        var recorded = 0;
+        meter.SetMeasurementEventCallback<double>((_, _, _, _) =>
+        {
+            recorded++;
+            throw new InvalidOperationException("faulty histogram");
+        });
+        meter.SetMeasurementEventCallback<long>((_, _, _, _) => throw new InvalidOperationException("faulty counter"));
+        meter.Start();
+        using var diagnostics = new NgbDiagnostics(["test.run"], ["test.stage"],
+            new Dictionary<string, string> { ["test.count"] = "{item}" });
+        var original = new ArgumentException("original");
+
+        Func<Task> run = () => diagnostics.ExecuteAsync("test.run", (operation, _) =>
+        {
+            using var stage = operation.StartStage("test.stage");
+            diagnostics.IncrementCounter("test.count");
+            throw original;
+        });
+        var caught = await run.Should().ThrowAsync<ArgumentException>();
+
+        caught.Which.Should().BeSameAs(original);
+        recorded.Should().Be(1);
+        stopped.Should().Be(2);
+        Activity.Current.Should().BeSameAs(parent);
     }
 
     [Fact]

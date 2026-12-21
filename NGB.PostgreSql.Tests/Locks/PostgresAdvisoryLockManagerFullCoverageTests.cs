@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -11,8 +13,65 @@ using Xunit;
 
 namespace NGB.PostgreSql.Tests.Locks;
 
+[CollectionDefinition("Advisory lock telemetry", DisableParallelization = true)]
+public sealed class AdvisoryLockTelemetryCollection;
+
+[Collection("Advisory lock telemetry")]
 public sealed class PostgresAdvisoryLockManagerFullCoverageTests
 {
+    [Fact]
+    public async Task Single_and_batch_acquisitions_report_bounded_dimensions_and_actual_retries()
+    {
+        var spans = new List<Activity>();
+        using var tracing = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = spans.Add
+        };
+        ActivitySource.AddActivityListener(tracing);
+        var durations = new List<Dictionary<string, object?>>();
+        var retries = new List<Dictionary<string, object?>>();
+        using var listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, meter) =>
+            {
+                if (instrument.Name is "ngb.operation.duration" or "ngb.lock.retries")
+                    meter.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<double>((_, _, tags, _) => durations.Add(tags.ToArray().ToDictionary()));
+        listener.SetMeasurementEventCallback<long>((_, _, tags, _) => retries.Add(tags.ToArray().ToDictionary()));
+        listener.Start();
+
+        var attempts = 0;
+        var fixture = ActiveManager(new RecordingDbConnection(scalar: _ => ++attempts % 2 == 0));
+        await fixture.Manager.LockDocumentsAsync([Guid.NewGuid()]);
+        await fixture.Manager.LockPeriodAsync(new DateOnly(2026, 8, 1));
+
+        var expired = ActiveManager(new RecordingDbConnection(scalar: _ => false),
+            timeoutSeconds: 1, timeProvider: new AdvancingTimeProvider(TimeSpan.FromSeconds(2)));
+        Func<Task> timeout = () => expired.Manager.LockDocumentsAsync([Guid.NewGuid()]);
+        await timeout.Should().ThrowAsync<NgbTimeoutException>();
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        Func<Task> cancel = () => fixture.Manager.LockPeriodAsync(new DateOnly(2026, 8, 1), cancelled.Token);
+        await cancel.Should().ThrowAsync<OperationCanceledException>();
+
+        var broken = ActiveManager(new RecordingDbConnection(scalar: _ => throw new IOException("test")));
+        Func<Task> failure = () => broken.Manager.LockDocumentsAsync([Guid.NewGuid()]);
+        await failure.Should().ThrowAsync<IOException>();
+
+        retries.Select(sample => sample["lock.category"]).Should().Equal("document", "period");
+        durations.Select(sample => sample["outcome"]).Should().Equal("acquired", "acquired", "timeout", "cancelled", "error");
+        durations.Should().OnlyContain(sample => sample.Count == 3);
+        durations[0]["operation.code"].Should().Be("lock.key_set");
+        durations[1]["operation.code"].Should().Be("lock.lock_two_int");
+        spans.Select(span => span.GetTagItem("lock.category")).Should().Equal("document", "period", "document", "period", "document");
+        spans.Where(span => span.Status == ActivityStatusCode.Error)
+            .Select(span => span.GetTagItem("outcome")).Should().Equal("timeout", "error");
+    }
+
     [Fact]
     public void Key_normalization_logging_and_backoff_helpers_cover_collision_boundaries()
     {

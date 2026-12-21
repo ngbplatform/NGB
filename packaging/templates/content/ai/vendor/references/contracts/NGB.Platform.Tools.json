@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Tools",
   "version": "3.6.0",
-  "packageSha256": "41d00129ecd6a70fbc3b30c5b97ea9e07a595d6b284d7df9ac0d265a92624051",
+  "packageSha256": "319a918c10b913a8e0c60628d708cd9deb299e3410d2ec6a285266c86bf2c2b8",
   "assembly": {
     "name": "NGB.Tools",
     "version": "3.0.0.0",
-    "sha256": "584d0045a7eea65115786355a95e44dd91a80a8f95bf06cf7bbbff139e4abf68"
+    "sha256": "0ff93318a274d68cfcd8439cc66b6f6065cb10b8c24115b4ef2402f4e4178952"
   },
-  "contractSha256": "2eee848bfaa07df8db8c99a5e4d43bfce5d529a80d6a6972a6925d831a5b4ce5",
+  "contractSha256": "6ba4c1e3d7d893eef95978f9185aafa5674ad4cd1ab066defe0316d4de6ed2cd",
   "types": [
     {
       "name": "NGB.Tools.Diagnostics.NgbDiagnostics",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d32f51660bb95eb5e8652d29668b0dcd1f1a75dba5165096455cf2fb5ab0563f",
+      "contractSha256": "f2b80b144c1507689e44a60412c185d602c71697c788d300eb835c588a465994",
       "methods": [
         ".ctor",
         "Dispose",
@@ -29,7 +29,7 @@
     {
       "name": "NGB.Tools.Diagnostics.NgbDiagnostics+Operation",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "1f687144fefe9e2bbcf5fe841ce3f8a076fb382c4598ac863d7ef302c16cd350",
+      "contractSha256": "34c8a1e613b29fdc351838c36679db875597fa762505a03609460594d1a6c39c",
       "methods": [
         "Cancel",
         "Complete",

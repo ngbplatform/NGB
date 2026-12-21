@@ -18,10 +18,13 @@
         <InternalsVisibleTo Include="NGB.AiAssistant.AspNetCore" />
         <InternalsVisibleTo Include="NGB.Api" />
         <InternalsVisibleTo Include="NGB.BackgroundJobs" />
+        <InternalsVisibleTo Include="NGB.BackgroundJobs.Tests" />
+        <InternalsVisibleTo Include="NGB.Hosting.AspNetCore" />
         <InternalsVisibleTo Include="NGB.Mcp.AspNetCore" />
         <InternalsVisibleTo Include="NGB.OpenTelemetry" />
         <InternalsVisibleTo Include="NGB.OpenTelemetry.Tests" />
         <InternalsVisibleTo Include="NGB.PostgreSql" />
+        <InternalsVisibleTo Include="NGB.PostgreSql.Tests" />
         <InternalsVisibleTo Include="NGB.Runtime" />
     </ItemGroup>
 

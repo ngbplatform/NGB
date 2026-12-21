@@ -1,0 +1,255 @@
+import assert from 'node:assert/strict'
+import { readdir, readFile } from 'node:fs/promises'
+import test from 'node:test'
+import { checkGrafana } from './grafana-checks.mjs'
+import { domainTargets, renderQuery, verifyDomainFilters, verifyTraffic } from './grafana-traffic.mjs'
+
+const directory = new URL('../../docker/grafana/dashboards/', import.meta.url)
+const dashboards = await Promise.all((await readdir(directory)).filter(name => name.endsWith('.json'))
+  .map(async name => JSON.parse(await readFile(new URL(name, directory), 'utf8'))))
+const overview = dashboards.find(item => item.uid === 'ngb-platform-overview')
+const metric = {
+  service_name: 'NGB.Smoke+API',
+  deployment_environment_name: 'Dev.Test',
+  service_instance_id: 'local(1)'
+}
+const samples = [{ metric, values: [[1, '2']] }]
+
+function fixture({ active = true, ready = true, domain = false } = {}) {
+  const messages = []
+  const queries = []
+  let retries = 0
+
+  function respond({ pathname, searchParams }) {
+    if (pathname === '/api/search') {
+      return ready ? dashboards.map(item => ({ uid: item.uid, folderTitle: 'NGB Platform' })) : []
+    }
+    if (pathname === '/api/dashboards/home') {
+      return active ? { dashboard: overview } : { redirectUri: '/d/ngb-platform-overview' }
+    }
+    const uid = pathname.split('/').at(-1)
+    if (pathname.startsWith('/api/datasources/uid/')) return { uid }
+    if (pathname.startsWith('/api/dashboards/uid/')) {
+      return { meta: { folderTitle: 'NGB Platform' }, dashboard: dashboards.find(item => item.uid === uid) }
+    }
+    if (pathname.includes('/tempo/')) return { traces: [] }
+    assert.ok(pathname.endsWith('/prometheus/api/v1/query_range'))
+    const query = searchParams.get('query')
+    queries.push(query)
+    if (domain && query.startsWith('sum by (document_type)')) {
+      return { status: 'success', data: { result: [{ ...samples[0], metric: { document_type: 'pm.lease' } }] } }
+    }
+    if (domain && query.startsWith('sum by (operation_code)') && !query.includes('a^')) {
+      return { status: 'success', data: { result: [{ ...samples[0], metric: { operation_code: 'document.post' } }] } }
+    }
+    const result = active && !query.includes('a^') ? samples : []
+    return { status: 'success', data: { result } }
+  }
+
+  const options = {
+    get: async (url, init) => {
+      assert.equal(init.redirect, 'error')
+      assert.equal(new URL(url).origin, 'http://127.0.0.1:5190')
+      return Response.json(respond(new URL(url)))
+    },
+    pause: async ms => {
+      assert.equal(ms, 2000)
+      retries++
+    },
+    log: message => messages.push(message)
+  }
+  return { options, messages, queries, retries: () => retries }
+}
+
+test('real dashboard expressions use escaped labels and reject each nonmatching filter', async () => {
+  const { options, queries, messages } = fixture()
+  await checkGrafana(['5190'], options)
+  assert.match(messages.at(-1), /positive and negative filters/)
+  assert.equal(queries.filter(query => query.includes('a^')).length, 9)
+  assert.ok(queries.some(query => query.includes(String.raw`service_name=~"NGB\\.Smoke\\+API"`) &&
+    query.includes(String.raw`service_instance_id=~"local\\(1\\)"`) &&
+    query.includes(String.raw`deployment_environment_name=~"Dev\\.Test"`)))
+})
+
+test('only explicit provisioning accepts empty results', async () => {
+  const { options, messages } = fixture({ active: false })
+  await checkGrafana(['5190', '--provisioning-only'], options)
+  assert.match(messages.at(-1), /Provisioning only/)
+  await assert.rejects(checkGrafana(['5190'], options), /No recent NGB HTTP traffic/)
+})
+
+test('domain checks exercise document counts, all quantiles and operation filters on the loaded dashboards', async () => {
+  const { options, messages, queries } = fixture({ domain: true })
+  await checkGrafana(['5190', '--require-domain-filters'], options)
+  const targets = dashboards.filter(item => item !== overview).flatMap(domainTargets)
+  const documents = targets.filter(item => item.variable === 'document')
+  assert.equal(documents.length, 4)
+  const selected = queries.filter(query => query.includes(String.raw`document_type=~"pm\\.lease"`))
+  assert.equal(selected.length, 4)
+  for (const quantile of ['0.50', '0.95', '0.99']) {
+    assert.ok(selected.some(query => query.startsWith('histogram_quantile(' + quantile)))
+  }
+  assert.ok(queries.some(query => query.includes(String.raw`operation_code=~"document\\.post"`)))
+  assert.equal(queries.filter(query => query.includes('a^')).length, targets.length + 9)
+  assert.match(messages.at(-2), /Verified 4 document/)
+  await assert.rejects(checkGrafana(['5190', '--require-domain-filters'], fixture().options), /No recent activity for the document/)
+})
+
+test('missing selectors fail even without traffic and inactive labels are never counted as verified', async () => {
+  const documents = dashboards.find(item => item.uid === 'ngb-documents-and-catalogs')
+  const jobs = dashboards.find(item => item.uid === 'ngb-jobs-work-center')
+  for (const [dashboard, title, label] of [
+    [documents, 'Action attempts · duration', 'document_type=~"$document"'],
+    [jobs, 'Jobs · lock acquisition', 'operation_code=~"$operation"']
+  ]) {
+    const copy = structuredClone(dashboard)
+    const panel = copy.panels.find(item => item.title === title)
+    panel.targets[1].expr = panel.targets[1].expr.replace(',' + label, '')
+    assert.throws(() => domainTargets(copy), /ignores the/)
+    panel.targets[1].expr = panel.targets[1].expr.replace(/\{[^}]+\}/, '')
+    assert.throws(() => domainTargets(copy), /ignores the/)
+  }
+
+  const targets = domainTargets(documents)
+  const values = [{ metric: { document_type: 'pm.lease' }, values: [[1, '2']] }]
+  await assert.rejects(verifyDomainFilters(targets, async query =>
+    query.startsWith('sum by (document_type)') ? values : [], false), /No positive sample/)
+  await assert.rejects(verifyDomainFilters(targets, async () => values, false), /ignores the document/)
+  await assert.rejects(verifyDomainFilters(targets, async query =>
+    query.includes('a^') ? [] : values, true), /No recent activity for the operation/)
+})
+
+test('strict checks reject document outcomes without duration samples', async () => {
+  const targets = dashboards.filter(item => item !== overview).flatMap(domainTargets)
+  const metric = { document_type: 'pm.lease', operation_code: 'document.post' }
+  const active = [{ metric, values: [[1, '2']] }]
+  const queryRange = async query =>
+    query.includes('a^') || query.includes('ngb_document_action_duration_') ? [] : active
+
+  const verified = await verifyDomainFilters(targets, queryRange, false)
+  assert.equal(verified.document, 1)
+  assert.ok(verified.operation > 0)
+  await assert.rejects(verifyDomainFilters(targets, queryRange, true), /Missing document outcome or duration/)
+})
+
+test('each receiver provisions application dashboards only from its own read-only directory', async () => {
+  const stacks = ['pm', 'crm', 'ab', 'trade'].map(name => [`docker-compose.${name}.yml`, `docker/${name}/grafana`])
+  stacks.push(['packaging/templates/content/compose.yaml', 'infrastructure/application-dashboards'])
+  for (const [file, directory] of stacks) {
+    const compose = await readFile(new URL('../../' + file, import.meta.url), 'utf8')
+    const mounts = compose.split('\n').map(line => line.trim()).filter(line => line.includes(':/otel-lgtm/ngb/application'))
+    assert.deepEqual(mounts, ['- ./' + directory + ':/otel-lgtm/ngb/application:ro'])
+  }
+  const provider = await readFile(new URL('../provisioning/ngb.yaml', directory), 'utf8')
+  assert.match(provider, /folder: NGB Application\n[\s\S]+path: \/otel-lgtm\/ngb\/application/)
+})
+
+test('missing dashboard fails after the bounded startup wait', async () => {
+  const { options, retries } = fixture({ ready: false })
+  await assert.rejects(checkGrafana(['5190'], options), /Missing dashboard/)
+  assert.equal(retries(), 29)
+})
+
+test('invalid options and unknown template variables fail before querying', async () => {
+  await assert.rejects(checkGrafana(['5190', '--skip']), /Usage/)
+  await assert.rejects(checkGrafana(['80']), /local Grafana port/)
+  assert.throws(() => renderQuery('sum($unregistered)'), /Unresolved/)
+})
+
+test('idle, unlabelled and nonfinite samples cannot establish traffic', async () => {
+  const series = [
+    { metric: {}, values: [[1, '8']] },
+    { metric, values: [[1, '0'], [2, 'NaN'], [3, '+Inf']] }
+  ]
+  await assert.rejects(verifyTraffic(overview, async () => series), /No recent NGB HTTP traffic/)
+})
+
+test('a missing panel, empty P95 or ignored filter breaks the smoke test', async () => {
+  await assert.rejects(verifyTraffic({ panels: [] }, async () => samples), /Missing overview panel/)
+  await assert.rejects(verifyTraffic(overview, async query =>
+    query.includes('a^') || query.includes('histogram_quantile') ? [] : samples), /No positive finite samples for HTTP P95/)
+  await assert.rejects(verifyTraffic(overview, async () => samples), /ignores the environment filter/)
+})
+
+test('all shared Work Center gauges select one fresh replica per environment and service', () => {
+  const jobs = dashboards.find(item => item.uid === 'ngb-jobs-work-center')
+  const filters = { environment: 'Test', service: 'Api', instance: 'A|B' }
+  const labels = '{service_namespace="NGB",service_name=~"Api",deployment_environment_name=~"Test",service_instance_id=~"A|B"}'
+  const group = 'deployment_environment_name,service_name'
+  const snapshot = 'ngb_work_center_snapshot_timestamp_seconds' + labels
+  const latest = `topk by (${group}) (1, ${snapshot} >= time() - 90)`
+
+  for (const [title, gauge] of [
+    ['Outbox · pending', 'ngb_outbox_pending'],
+    ['Outbox · failed', 'ngb_outbox_failed'],
+    ['Outbox · oldest pending event', 'ngb_outbox_oldest_age_seconds'],
+    ['Work Center · open tasks', 'ngb_work_center_tasks_open'],
+    ['Work Center · overdue tasks', 'ngb_work_center_tasks_overdue']
+  ]) {
+    const panel = jobs.panels.find(item => item.title === title)
+    const selected = `${gauge}${labels} and on(${group},service_instance_id) ${latest}`
+    assert.equal(renderQuery(panel.targets[0].expr, filters), `max by (${group}) (${selected})`, title)
+  }
+
+  const age = jobs.panels.find(item => item.title === 'Work Center · snapshot age')
+  assert.equal(renderQuery(age.targets[0].expr, filters), 'time() - ' + snapshot)
+})
+
+test('job panels keep counters and final samples separate across instances', () => {
+  const jobs = dashboards.find(item => item.title === 'Background Jobs & Work Center')
+  const expression = title => jobs.panels.find(panel => panel.title === title).targets[0].expr
+  const increments = expression('Jobs · increments')
+  const values = expression('Jobs · final values')
+  const failures = expression('Jobs · notification failures')
+  assert.match(increments, /sum by \(job_metric\) \(rate\(ngb_job_increments_total\{/)
+  assert.match(values, /rate\(ngb_job_values_sum\{.* \/ .*rate\(ngb_job_values_count\{.* > 0\)/)
+  assert.match(failures, /rate\(ngb_job_notification_failures_total\{/)
+
+  for (const query of [increments, values, failures]) {
+    const filtered = renderQuery(query, { environment: 'Test', service: 'Jobs', instance: 'Worker' })
+    assert.ok(filtered.includes('service_namespace="NGB"'))
+    assert.ok(filtered.includes('service_name=~"Jobs"'))
+    assert.ok(filtered.includes('deployment_environment_name=~"Test"'))
+    assert.ok(filtered.includes('service_instance_id=~"Worker"'))
+  }
+  assert.ok(expression('Jobs · lock acquisition').includes('job[.](lock|execution_lock)'))
+})
+
+test('lock retries, acquisition outcomes and MCP tools use separate registered dimensions', () => {
+  const database = dashboards.find(item => item.title === 'Database Performance')
+  const retries = database.panels.find(panel => panel.title === 'Advisory locks · retries')
+  const outcomes = database.panels.find(panel => panel.title === 'Advisory locks · outcomes')
+  const calls = overview.panels.find(panel => panel.title === 'MCP · calls')
+  assert.match(retries.targets[0].expr, /rate\(ngb_lock_retries_total\{/)
+  assert.match(outcomes.targets[0].expr, /sum by \(lock_category,outcome\).*lock_category!=""/)
+  assert.match(calls.targets[0].expr, /sum by \(mcp_tool_name,outcome\)/)
+})
+
+test('domain error panels restrict failed spans while the platform overview stays global', () => {
+  function errorQuery(dashboard) {
+    return dashboard.panels.flatMap(panel => panel.targets ?? [])
+      .find(target => target.query?.includes('status = error')).query
+  }
+
+  const domains = [
+    ['ngb-documents-and-catalogs', ['document.action.execute', 'catalog.update', 'lock.document.acquire',
+      'audit.write', 'idempotency.complete', 'outbox.publish']],
+    ['ngb-accounting-and-registers', ['accounting.balances.validate', 'journal.post_approved',
+      'operational_register.write', 'reference_register.handler', 'period.close_month']]
+  ]
+  const unrelated = ['ai.model.round', 'mcp.tool.call', 'job.execute', 'transaction.commit', 'report.execute']
+  for (const [uid, included] of domains) {
+    const query = errorQuery(dashboards.find(item => item.uid === uid))
+    const pattern = query.match(/status = error && name =~ "([^"]+)"/)[1]
+    const filter = new RegExp(`^(?:${pattern})$`)
+    for (const name of included) assert.match(name, filter)
+    for (const name of unrelated) assert.doesNotMatch(name, filter)
+    for (const [other, names] of domains) {
+      if (other === uid) continue
+      for (const name of names) {
+        assert.doesNotMatch(name, filter)
+      }
+    }
+  }
+  assert.doesNotMatch(errorQuery(overview), /&& name =~/)
+})

@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Mcp.AspNetCore",
   "version": "3.6.0",
-  "packageSha256": "6c14b9d2a6bce0106dc272e5ede6da96c050a29d7fcaae9aac5eae3803294db3",
+  "packageSha256": "55b55231e7654d9a6806d0202f20ff6640e3f0a54ad8ab7066cf635e93ac9a97",
   "assembly": {
     "name": "NGB.Mcp.AspNetCore",
     "version": "3.0.0.0",
-    "sha256": "c8f17fd09b3697aec6ca718790780f4fa283507f71c96d7935eb597225c4c59d"
+    "sha256": "b7389a6078b28fffc13bc7fd18f5e53bfd776d53ef4812dee62b2d9c45e819ec"
   },
-  "contractSha256": "92fd69b269974897fd8c259293bcce0a0b011ec60ece45a0923539559e09e6b6",
+  "contractSha256": "4691bc0930fd0f06c2432d267a154c8136223126ba1db42dc38d7b859f5d7de0",
   "types": [
     {
       "name": "NGB.Mcp.AspNetCore.DependencyInjection",
@@ -26,7 +26,7 @@
     {
       "name": "NGB.Mcp.AspNetCore.NgbMcpOptions",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "58fbe0edbff6d245d0f3118dd86e87812ba43c47ea2a03f82dcc8d6ba8f972eb",
+      "contractSha256": "ec9a108723a277b27bdbb3be9b23b23baa3d081dea89c3696540a9b42ce41b40",
       "methods": [
         ".ctor",
         "get_AllowLocalhostHttp",

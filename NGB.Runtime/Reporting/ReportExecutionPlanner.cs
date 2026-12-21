@@ -10,8 +10,21 @@ public sealed class ReportExecutionPlanner
 {
     public ReportQueryPlan BuildPlan(ReportExecutionContext context)
     {
-        using var activity = NgbTrace.Start("report.plan");
+        using var activityScope = NgbTrace.Begin(DiagnosticOperations.ReportPlan);
 
+        try
+        {
+            return BuildPlanCore(context);
+        }
+        catch (Exception error)
+        {
+            NgbTrace.RecordFailure(activityScope.Span, error, CancellationToken.None);
+            throw;
+        }
+    }
+
+    private static ReportQueryPlan BuildPlanCore(ReportExecutionContext context)
+    {
         if (context is null)
             throw new NgbArgumentRequiredException(nameof(context));
 

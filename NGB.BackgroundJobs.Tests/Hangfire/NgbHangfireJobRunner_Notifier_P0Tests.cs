@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using FluentAssertions;
 using Hangfire;
 using Hangfire.Storage;
@@ -11,6 +12,7 @@ using NGB.BackgroundJobs.Infrastructure;
 using NGB.BackgroundJobs.Observability;
 using NGB.BackgroundJobs.Tests.Observability;
 using NGB.BackgroundJobs.Tests.TestDoubles;
+using NGB.Persistence.BackgroundJobs;
 using NGB.Tools.Exceptions;
 
 namespace NGB.BackgroundJobs.Tests.Hangfire;
@@ -18,6 +20,50 @@ namespace NGB.BackgroundJobs.Tests.Hangfire;
 [Collection(JobTelemetryCollection.Name)]
 public sealed class NgbHangfireJobRunner_Notifier_P0Tests
 {
+    [Theory]
+    [InlineData(true, false, "Cancelled")]
+    [InlineData(false, false, "Failed")]
+    [InlineData(false, true, "Failed")]
+    public async Task Early_lock_failures_record_exactly_one_run_and_preserve_the_original_exception(
+        bool cancelled,
+        bool executionLock,
+        string expected)
+    {
+        var samples = new List<object?>();
+        using var listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, meter) =>
+            {
+                if (instrument.Name == "ngb.job.duration")
+                    meter.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<double>((_, _, tags, _) => samples.Add(tags.ToArray().ToDictionary()["outcome"]));
+        listener.Start();
+
+        Exception original = cancelled ? new OperationCanceledException() : new IOException("offline");
+        var provider = new Mock<IBackgroundJobExecutionLockProvider>(MockBehavior.Strict);
+        var (runner, notifier, connection) = CreateRunner(executionLocks: provider.Object);
+        var acquire = connection.Setup(item => item.AcquireDistributedLock(It.IsAny<string>(), It.IsAny<TimeSpan>()));
+        if (executionLock)
+        {
+            acquire.Returns(new DummyDisposable());
+            provider.Setup(item => item.TryAcquireAsync(It.IsAny<BackgroundJobExecutionLockRequest>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(original);
+        }
+        else
+        {
+            acquire.Throws(original);
+        }
+
+        Func<Task> run = () => runner.RunAsync("platform.schema.validate", Mock.Of<IJobCancellationToken>());
+
+        var error = await run.Should().ThrowAsync<Exception>();
+        error.Which.Should().BeSameAs(original);
+        notifier.Results.Should().BeEmpty();
+        samples.Should().ContainSingle().Which.Should().Be(expected);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("job.execute")]
@@ -121,13 +167,71 @@ public sealed class NgbHangfireJobRunner_Notifier_P0Tests
         notifier.Results.Single().Outcome.Should().Be(PlatformJobRunOutcome.SkippedNoImplementation);
     }
 
-        [Fact]
-    public async Task WhenJobCancelled_NotifiesAndRethrows()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Cancellation_without_a_trace_preserves_the_original_exception_and_job_outcome(bool timeout)
     {
-        var jobId = "platform.schema.validate";
-
+        const string jobId = "platform.schema.validate";
+        OperationCanceledException failure = timeout
+            ? new TaskCanceledException("private", new TimeoutException())
+            : new OperationCanceledException();
         var (runner, notifier, connection) = CreateRunner(
-            jobsFactory: metrics => new IPlatformBackgroundJob[] { new CancellingJob(jobId, metrics) });
+            jobsFactory: metrics => [new CancellingJob(jobId, metrics, failure)]);
+        connection.Setup(item => item.AcquireDistributedLock(It.IsAny<string>(), It.IsAny<TimeSpan>()))
+            .Returns(new DummyDisposable());
+
+        Func<Task> run = () => runner.RunAsync(jobId, Mock.Of<IJobCancellationToken>());
+
+        (await run.Should().ThrowAsync<OperationCanceledException>()).Which.Should().BeSameAs(failure);
+        notifier.Results.Should().ContainSingle().Which.Outcome.Should().Be(PlatformJobRunOutcome.Cancelled);
+    }
+
+    [Fact]
+    public async Task Lost_lock_marks_the_job_as_an_error_while_preserving_cooperative_cancellation()
+    {
+        using var execution = new Activity("job.execute").Start();
+        var lease = new Mock<IBackgroundJobExecutionLock>();
+        lease.SetupGet(item => item.LockLostToken).Returns(new CancellationToken(canceled: true));
+        var provider = new Mock<IBackgroundJobExecutionLockProvider>();
+        provider.Setup(item => item.TryAcquireAsync(It.IsAny<BackgroundJobExecutionLockRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lease.Object);
+        const string jobId = "platform.schema.validate";
+        var (runner, notifier, connection) = CreateRunner(
+            metrics => [new SucceedingJob(jobId, metrics)],
+            provider.Object);
+        connection.Setup(item => item.AcquireDistributedLock(It.IsAny<string>(), It.IsAny<TimeSpan>()))
+            .Returns(new DummyDisposable());
+
+        Func<Task> run = () => runner.RunAsync(jobId, Mock.Of<IJobCancellationToken>());
+
+        await run.Should().ThrowAsync<OperationCanceledException>();
+        execution.Status.Should().Be(ActivityStatusCode.Error);
+        execution.GetTagItem("outcome").Should().Be("Cancelled");
+        notifier.Results.Should().ContainSingle().Which.Counters["execution_lock_lost"].Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(false, "cancelled", ActivityStatusCode.Unset)]
+    [InlineData(true, "timeout", ActivityStatusCode.Error)]
+    public async Task WhenJobCancelled_NotifiesAndRethrows(bool timeout, string outcome, ActivityStatusCode status)
+    {
+        var stopped = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = stopped.Add
+        };
+        ActivitySource.AddActivityListener(listener);
+        using var ambient = new Activity("caller").Start();
+
+        const string jobId = "platform.schema.validate";
+        OperationCanceledException failure = timeout
+            ? new TaskCanceledException("private", new TimeoutException())
+            : new OperationCanceledException();
+        var (runner, notifier, connection) = CreateRunner(
+            jobsFactory: metrics => [new CancellingJob(jobId, metrics, failure)]);
 
         connection
             .Setup(x => x.AcquireDistributedLock(It.IsAny<string>(), It.IsAny<TimeSpan>()))
@@ -136,14 +240,22 @@ public sealed class NgbHangfireJobRunner_Notifier_P0Tests
         var token = new Mock<IJobCancellationToken>();
         token.SetupGet(x => x.ShutdownToken).Returns(CancellationToken.None);
 
-        var act = async () => await runner.RunAsync(jobId, token.Object);
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        Func<Task> act = () => runner.RunAsync(jobId, token.Object);
+        (await act.Should().ThrowAsync<OperationCanceledException>()).Which.Should().BeSameAs(failure);
 
-        notifier.Results.Should().HaveCount(1);
-        notifier.Results.Single().Outcome.Should().Be(PlatformJobRunOutcome.Cancelled);
+        notifier.Results.Should().ContainSingle().Which.Outcome.Should().Be(PlatformJobRunOutcome.Cancelled);
+        var execution = stopped.Should().ContainSingle(span => span.OperationName == "job.execute").Which;
+        var handler = stopped.Should().ContainSingle(span => span.OperationName == "job.handler").Which;
+        handler.ParentSpanId.Should().Be(execution.SpanId);
+        handler.GetTagItem("outcome").Should().Be(outcome);
+        handler.Status.Should().Be(status);
+        handler.StatusDescription.Should().BeNull();
+        execution.GetTagItem("outcome").Should().Be("Cancelled");
+        execution.Status.Should().Be(status);
+        Activity.Current.Should().BeSameAs(ambient);
     }
 
-[Fact]
+    [Fact]
     public async Task WhenNotifierThrows_DoesNotFailSuccessfulRun()
     {
         var jobId = "platform.schema.validate";
@@ -226,7 +338,9 @@ public sealed class NgbHangfireJobRunner_Notifier_P0Tests
     }
 
     private static (PlatformHangfireJobRunner Runner, RecordingPlatformJobNotifier Notifier, Mock<IStorageConnection> ConnectionMock)
-        CreateRunner(Func<IJobRunMetrics, IEnumerable<IPlatformBackgroundJob>>? jobsFactory = null)
+        CreateRunner(
+            Func<IJobRunMetrics, IEnumerable<IPlatformBackgroundJob>>? jobsFactory = null,
+            IBackgroundJobExecutionLockProvider? executionLocks = null)
     {
         var logger = new RecordingLogger<PlatformHangfireJobRunner>();
         var metrics = new JobRunMetrics();
@@ -234,6 +348,8 @@ public sealed class NgbHangfireJobRunner_Notifier_P0Tests
 
         var services = new ServiceCollection();
         services.AddSingleton<IJobRunMetrics>(metrics);
+        if (executionLocks is not null)
+            services.AddSingleton(executionLocks);
 
         if (jobsFactory is not null)
             foreach (var job in jobsFactory(metrics))
@@ -296,7 +412,10 @@ public sealed class NgbHangfireJobRunner_Notifier_P0Tests
         }
     }
 
-    private sealed class CancellingJob(string jobId, IJobRunMetrics metrics) : IPlatformBackgroundJob
+    private sealed class CancellingJob(
+        string jobId,
+        IJobRunMetrics metrics,
+        OperationCanceledException failure) : IPlatformBackgroundJob
     {
         public string JobId => jobId;
 
@@ -304,7 +423,7 @@ public sealed class NgbHangfireJobRunner_Notifier_P0Tests
         {
             metrics.Set("items_total", 1);
             metrics.Increment("items_cancelled", 1);
-            throw new OperationCanceledException();
+            throw failure;
         }
     }
 

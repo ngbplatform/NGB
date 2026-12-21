@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Diagnostics.Metrics;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NGB.PostgreSql.Locks;
@@ -6,6 +7,7 @@ using NGB.PostgreSql.OperationalRegisters;
 using NGB.PostgreSql.ReferenceRegisters;
 using NGB.PostgreSql.Tests.TestDoubles;
 using NGB.PostgreSql.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using Xunit;
 
@@ -13,6 +15,40 @@ namespace NGB.PostgreSql.Tests;
 
 public sealed class LocksAndUnitOfWorkFullCoverageTests
 {
+    [Fact]
+    public async Task Faulty_effect_listener_cannot_turn_a_commit_into_a_failure_or_strand_the_transaction()
+    {
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, subscriber) =>
+        {
+            if (instrument.Name == "ngb.transaction.effects")
+                subscriber.EnableMeasurementEvents(instrument);
+        };
+        var samples = 0;
+        listener.SetMeasurementEventCallback<long>((_, _, _, _) =>
+        {
+            Interlocked.Increment(ref samples);
+            throw new InvalidOperationException("subscriber failed");
+        });
+        listener.Start();
+
+        var connection = new RecordingDbConnection(transactionFactory: c => new RecordingDbTransaction(c));
+        await using var sut = new PostgresUnitOfWork(connection, NullLogger<PostgresUnitOfWork>.Instance);
+        await sut.BeginTransactionAsync();
+        var transaction = sut.Transaction.Should().BeOfType<RecordingDbTransaction>().Which;
+        TransactionEffects.Accounting(transaction, 1, 1);
+
+        await sut.CommitAsync();
+
+        samples.Should().BeGreaterThanOrEqualTo(2);
+        transaction.Committed.Should().BeTrue();
+        transaction.Disposed.Should().BeTrue();
+        sut.Transaction.Should().BeNull();
+        sut.TransactionIdentity.Should().BeNull();
+        await sut.BeginTransactionAsync();
+        await sut.RollbackAsync();
+    }
+
     [Fact]
     public async Task Transaction_extension_validates_unit_of_work_and_preserves_call_order()
     {

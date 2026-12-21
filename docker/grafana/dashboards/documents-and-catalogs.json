@@ -278,7 +278,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.50, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.50, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",document_type=~\"$document\"}[$__rate_interval])))",
           "legendFormat": "P50 · {{service_name}}",
           "range": true,
           "editorMode": "code"
@@ -289,7 +289,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",document_type=~\"$document\"}[$__rate_interval])))",
           "legendFormat": "P95 · {{service_name}}",
           "range": true,
           "editorMode": "code"
@@ -300,7 +300,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le,service_name) (rate(ngb_document_action_duration_milliseconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",document_type=~\"$document\"}[$__rate_interval])))",
           "legendFormat": "P99 · {{service_name}}",
           "range": true,
           "editorMode": "code"
@@ -1137,7 +1137,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{ resource.service.namespace = \"NGB\" && resource.service.name =~ \"$service\" && resource.deployment.environment.name =~ \"$environment\" && resource.service.instance.id =~ \"$instance\" && status = error }",
+          "query": "{ resource.service.namespace = \"NGB\" && resource.service.name =~ \"$service\" && resource.deployment.environment.name =~ \"$environment\" && resource.service.instance.id =~ \"$instance\" && status = error && name =~ \"(document|catalog)[.].+|lock[.]document[.]acquire|audit[.]write|idempotency[.]complete|outbox[.]publish\" }",
           "limit": 20,
           "tableType": "traces"
         }

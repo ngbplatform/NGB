@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
@@ -13,8 +14,42 @@ using Xunit;
 
 namespace NGB.AiAssistant.AspNetCore.IntegrationTests;
 
+[CollectionDefinition("AI endpoint diagnostics", DisableParallelization = true)]
+public sealed class AssistantEndpointTelemetryCollection;
+
+[Collection("AI endpoint diagnostics")]
 public sealed class AssistantEndpointBoundaryTests
 {
+    [Fact]
+    public async Task SpansDistinguishAdmissionRejectionsFromProviderFailures()
+    {
+        var spans = new List<Activity>();
+        using var tracing = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = spans.Add
+        };
+        ActivitySource.AddActivityListener(tracing);
+
+        var access = new Mock<INgbAccessChecker>();
+        access.Setup(value => value.GetSnapshotAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PermissionSnapshot(null, "operator", true, false, false, 0, []));
+        using var services = new ServiceCollection().AddSingleton(access.Object).BuildServiceProvider();
+        await AiAssistantHttpEndpoint.HandleAsync(new DefaultHttpContext { RequestServices = services });
+
+        using var busy = new EndpointFixture();
+        Assert.True(busy.Admission.TryEnter("operator"));
+        await AiAssistantHttpEndpoint.HandleAsync(busy.Http);
+        using var failed = new EndpointFixture();
+        failed.Http.Request.Body = new FailingReadStream(false);
+        await AiAssistantHttpEndpoint.HandleAsync(failed.Http);
+
+        Assert.Equal(new[] { "forbidden", "limit_exceeded", "error" },
+            spans.Select(span => span.GetTagItem("outcome") as string));
+        Assert.Equal(ActivityStatusCode.Error, spans[^1].Status);
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]

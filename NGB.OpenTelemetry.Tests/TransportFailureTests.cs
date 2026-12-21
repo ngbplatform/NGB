@@ -234,11 +234,18 @@ public sealed class TransportFailureTests
             using var scope = logger.BeginScope(new Dictionary<string, object>
             {
                 ["DocumentId"] = id,
+                ["EventCode"] = "canary",
                 ["Query"] = "access_token=canary"
             });
             logger.LogError(
                 new InvalidOperationException("canary", new Exception("canary")),
                 "canary {File} {@Payload}", "canary", new { Body = "canary" });
+            logger.LogWarning(DiagnosticEvents.SnapshotFailure, nameof(TimeoutException));
+            logger.LogWarning(DiagnosticEvents.ExpirationFailure, nameof(IOException));
+            logger.LogError(DiagnosticEvents.JobLockLost, "platform.schema.validate");
+            logger.LogError(new InvalidOperationException("canary"), DiagnosticEvents.JobNotificationFailure,
+                "platform.schema.validate", id, "Failed");
+            logger.LogWarning(DiagnosticEvents.OutboxFailure, nameof(ArgumentException), id, 1);
         }
 
         await receiver.StopAsync(timeout.Token);
@@ -248,5 +255,12 @@ public sealed class TransportFailureTests
         Assert.Contains(activity.TraceId.ToHexString(), payload);
         Assert.Contains(activity.SpanId.ToHexString(), payload);
         Assert.Contains("InvalidOperationException", payload);
+        Assert.Contains("TimeoutException", payload);
+        Assert.Contains("IOException", payload);
+        Assert.Contains("\"EventCode\":\"work_center.snapshot.failed\"", payload);
+        Assert.Contains("\"EventCode\":\"attachments.expiration.failed\"", payload);
+        Assert.Contains("\"EventCode\":\"job.execution_lock_lost\"", payload);
+        Assert.Contains("\"EventCode\":\"job.notification.failed\"", payload);
+        Assert.Contains("\"EventCode\":\"outbox.delivery.failed\"", payload);
     }
 }

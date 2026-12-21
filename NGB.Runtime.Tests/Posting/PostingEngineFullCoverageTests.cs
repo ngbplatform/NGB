@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -22,9 +23,28 @@ using Xunit;
 
 namespace NGB.Runtime.Tests.Posting;
 
+[Collection(Observability.TelemetrySerialCollection.Name)]
 public sealed class PostingEngineFullCoverageTests
 {
     private static readonly DateTime MarchUtc = new(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public async Task Handler_failure_marks_the_stage_and_the_post_without_exposing_the_message()
+    {
+        using var recorded = new Observability.RecordedOperations();
+        var fixture = new Fixture();
+        var error = new InvalidOperationException("private balance");
+        Func<Task> post = () => fixture.Sut.PostAsync((_, _) => throw error, fixture.Token);
+
+        (await post.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(error);
+        var handler = recorded.Find("accounting.handler").Should().ContainSingle().Which;
+        var operation = recorded.Find("accounting.post").Should().ContainSingle().Which;
+        handler.ParentSpanId.Should().Be(operation.SpanId);
+        handler.Status.Should().Be(ActivityStatusCode.Error);
+        handler.StatusDescription.Should().BeNull();
+        operation.Status.Should().Be(ActivityStatusCode.Error);
+        fixture.Uow.Verify(x => x.BeginTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
 
     [Fact]
     public async Task PostAsync_BooleanOverload_DelegatesToValidatedPipeline()

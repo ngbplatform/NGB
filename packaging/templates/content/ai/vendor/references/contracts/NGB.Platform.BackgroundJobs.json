@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.BackgroundJobs",
   "version": "3.6.0",
-  "packageSha256": "6cac7bcf18cc2fdcc1d45a5415cd9d0568ef93216cf51cdad9dfd7b787814d65",
+  "packageSha256": "0e06e917d20080304b42c8b5cb7c25147efa09efb9d2fd47dcfbc539890347cd",
   "assembly": {
     "name": "NGB.BackgroundJobs",
     "version": "3.0.0.0",
-    "sha256": "19acac592660f9a603066be7cf844886002d28ed383e35ac84651d81c78b95a7"
+    "sha256": "992fa0de0ca115b739216a6ec8ffda325775e1894b6122415a5c542e5e2755f2"
   },
-  "contractSha256": "ddc6bb973dc8e017d136d4d96212668f92730d4e66cf28504960303471f93692",
+  "contractSha256": "70acbdc6f03be94d1fe0cb43fc4b08e2255f9e31d1b225f686b00973bc84d104",
   "types": [
     {
       "name": "NGB.BackgroundJobs.Catalog.BackgroundJobCatalog",
@@ -104,7 +104,7 @@
     {
       "name": "NGB.BackgroundJobs.Contracts.BackgroundJobHealthRow",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0e19f5bf12f432d2d37c8f0e8699487cfdaa2f5ac41b2f4e600edec969a8a5e5",
+      "contractSha256": "04c44acd4d06c3b764fd6cbc85dca92f489d958de784c616f8064508f38544ef",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -144,7 +144,7 @@
     {
       "name": "NGB.BackgroundJobs.Contracts.BackgroundJobsHealthReport",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "dddf6aac4f9a161b448720f095b89121a79f7d84a4b34e96687dcfc4c0e82fac",
+      "contractSha256": "580b7cf1d200d42bc1f8d6305b0087d1bd23968edb377b2c06aa96e093d58856",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -201,7 +201,7 @@
     {
       "name": "NGB.BackgroundJobs.Contracts.IPlatformBackgroundJob",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "60dd97f4d079cca9112981c743939c3d1fcc866fd33296b5a4f524b65a0be6c1",
+      "contractSha256": "812af0e745d34ecd51bd03cf1d34f15e7101e6557e98b286d200ff599c28cec2",
       "methods": [
         "RunAsync",
         "get_JobId"
@@ -211,7 +211,7 @@
     {
       "name": "NGB.BackgroundJobs.Contracts.IPlatformJobNotifier",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "92f16e699f1c7061e578737bdfa39a70feffdd2dcaf3ea44bf37537bab4ac529",
+      "contractSha256": "361c6dbe5161713c82b3f92f0f0215836f6a33fc9edf4cd7519016029cc54640",
       "methods": [
         "NotifyAsync"
       ],
@@ -220,7 +220,7 @@
     {
       "name": "NGB.BackgroundJobs.Contracts.JobSchedule",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b058e284092468772e4e4bb9c9844e73ec15f81aad2d98b5bb09593fd2f85d74",
+      "contractSha256": "98a799cd9bb4b5df04380bdc43aa799a9ec821c301adb63bccad790cb4d209b0",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -258,7 +258,7 @@
     {
       "name": "NGB.BackgroundJobs.Contracts.PlatformJobRunResult",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "020ac8cf43fa15ee08207ddf475085ba28167304fc7c188a86003e6fb439578b",
+      "contractSha256": "aba3fa239a5b8e562ea51fee68eb3c01fae158e900071bad70e22db9623bf9ca",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -291,7 +291,7 @@
     {
       "name": "NGB.BackgroundJobs.DependencyInjection.NullPlatformJobNotifier",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4c2933d41aa1070bfce05ec5348b401f264c3b74864bcfbf9145da7ad38386e0",
+      "contractSha256": "dd270e422ddfe25d944971843a98768288ddaddd0c246c5ac15da4b7e3313d14",
       "methods": [
         ".ctor",
         "NotifyAsync"
@@ -301,7 +301,7 @@
     {
       "name": "NGB.BackgroundJobs.DependencyInjection.PlatformBackgroundJobsSchedulingServiceCollectionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "9ddc6063ce4d042fc5497482aa9b8c1ec6cdf05339342293c630532466f30e65",
+      "contractSha256": "d072cdb4ccbc55a8b9243db8afb6f578ba0a87862e8359a6c7fd65d012a5cdbb",
       "methods": [
         "AddPlatformBackgroundJobSchedulesFromConfiguration"
       ],
@@ -310,7 +310,7 @@
     {
       "name": "NGB.BackgroundJobs.DependencyInjection.PlatformBackgroundJobsServiceCollectionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "3281750c6cc73e88eae5b912a85b44a23fc9c850444afd4bd4b47945bcd8885f",
+      "contractSha256": "df57324f4b444b62c135da9845c578556441168190e6c1d609b703144bd2edb0",
       "methods": [
         "AddPlatformBackgroundJobsHangfire"
       ],
@@ -340,7 +340,7 @@
     {
       "name": "NGB.BackgroundJobs.Hosting.BackgroundJobsHostingBootstrap",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "aea200a459df282fa24d2659b3d08af32be1f9871a88aaff509e8b817f3347f4",
+      "contractSha256": "29f7fd0328783767785ccebca2bd702777bb7e4758260376ecd23ee737b6e57d",
       "methods": [
         ".ctor",
         "EnsureInfrastructureAsync",
@@ -353,7 +353,7 @@
     {
       "name": "NGB.BackgroundJobs.Hosting.BackgroundJobsHostingExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "37115eb2afc79ae0b5cf67977d271ad66300373a35c3f56f732808f7758a49fa",
+      "contractSha256": "a14edc32b3bcc3afb04ea72aaa67c952f4a6085ad27864600a2e88ca342f7709",
       "methods": [
         "AddNgbBackgroundJobs",
         "MapNgbBackgroundJobs",
@@ -414,7 +414,7 @@
     {
       "name": "NGB.BackgroundJobs.Hosting.BackgroundJobStorageFactory",
       "attributes": "Public, Sealed",
-      "contractSha256": "2dffcc6e951121400590e43b589305252dda3d1fef43e95d518476134d6bb59b",
+      "contractSha256": "48ba32a5b2432fff226337e77b1821844aaaba6fb3657db67fa418450de1e899",
       "methods": [
         ".ctor",
         "BeginInvoke",
@@ -426,7 +426,7 @@
     {
       "name": "NGB.BackgroundJobs.Infrastructure.HangfireDashboardAuthorizationFilter",
       "attributes": "Public, BeforeFieldInit",
-      "contractSha256": "12c8ecd4a211c05b3d424711345ced288f33b3d17fa2f9c2b2b83747aba72a5f",
+      "contractSha256": "08b4de3bf4cbf1b401c48e8d37a8ce2b24cd1cec49b128ee256c7a30efd8a1fa",
       "methods": [
         ".ctor",
         "Authorize"
@@ -436,7 +436,7 @@
     {
       "name": "NGB.BackgroundJobs.Infrastructure.PlatformHangfireJobRunner",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "05753cdc993924e4896c2ae9cfeb3577d5637090c3b6fa7224eefa7284626ab4",
+      "contractSha256": "ed938395cba3c99234add1ac56c328cf1ff9efd7b9f8311caa3b57ca5ec85804",
       "methods": [
         ".ctor",
         "RunAsync"
@@ -446,7 +446,7 @@
     {
       "name": "NGB.BackgroundJobs.Infrastructure.PlatformHangfireRecurringJobsHostedService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "895823e268ac76f651e9eb58f510be1222c3103af48df7fb5eb3aaf6828a8ad5",
+      "contractSha256": "8afffb57c5102efdde983f4e741c91dca7bdc71ad560e8876435ca6467b73635",
       "methods": [
         ".ctor",
         "StartAsync",
@@ -457,7 +457,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.AccountingAggregatesDriftCheckJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8516a74ada393231daacaee2903f1d378356897dfd87f20c012330d67e295fc9",
+      "contractSha256": "3b28db707f2cc9da8a6087cdc474ecac6b55f43ab57f3f1cfb2ba5717886216e",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -468,7 +468,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.AccountingIntegrityScanJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0f3c459630fc981cbac46e28dfc6386d41bca61bd271050e405f485f7c51b3f6",
+      "contractSha256": "f93aed6ea5b35a7a318ace4dba0a903afe51d63a675cb009a45a748a122786f6",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -479,7 +479,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.AccountingOperationsStuckMonitorJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4a218424d9bbaa97bb3f756d8fa9b3203ca13aeae6d4eeaed87468847c839ce3",
+      "contractSha256": "2f0b3619e1488dcc18c9cda21ebfd06d2379f243712b00724993ddbf5180263e",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -490,7 +490,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.AuditHealthJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "174dc992b82267e095d3008e5d80a74ce91c59a914d4dacca3fc7e6406a26a2e",
+      "contractSha256": "f530ab32a78b02f11c924590fb1e18f07765aca6b0e3c0496127458c45ab122a",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -501,7 +501,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.GeneralJournalEntryAutoReversePostingJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6951844ce1cd25c3c98571b24859aeeb158c9b740d17691617066720e6577248",
+      "contractSha256": "55b84c4254d9d359eecae9b4464a0dc9998024b344a11a248ffb7c66cbc86604",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -512,7 +512,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.OperationalRegistersEnsureSchemaJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3397a8a0c5d9892147e62f5409e310b2a9814fb1b173fb55201070fbde73e058",
+      "contractSha256": "7e9237e7f75cfed1bbf3e608ef9269fe8cf4c698208cc8d79fb84b18852f8577",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -523,7 +523,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.OperationalRegistersFinalizeDirtyMonthsJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0d066696f19f2762c16c168865625b1b0618cb3fa10fa9c811dd52f6daa4fe11",
+      "contractSha256": "f6a9b916c14c611d340660186e1ad9392288658cda72f9aba2f4724c496ba854",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -534,7 +534,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.PlatformSchemaValidateJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "17121d90567685788903315ec4ada09f0426a3e9ce3c563f9530649ab8d99187",
+      "contractSha256": "4091a0db85e33330afe6516d939297c04daefc278a07ca64d53bd9b56d1f0011",
       "methods": [
         ".ctor",
         "RunAsync",
@@ -545,7 +545,7 @@
     {
       "name": "NGB.BackgroundJobs.Jobs.ReferenceRegistersEnsureSchemaJob",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7ad958ee9de03e166b2b198c29888b72c3111c5e5ca6faa2bb2359c0e739e12d",
+      "contractSha256": "31d1d58f43de3d5a8f0d003ffa9c99a6de681cc986c386d94e6881ae5f3268a1",
       "methods": [
         ".ctor",
         "RunAsync",

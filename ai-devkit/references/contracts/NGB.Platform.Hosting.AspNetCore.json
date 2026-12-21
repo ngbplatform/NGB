@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Hosting.AspNetCore",
   "version": "3.6.0",
-  "packageSha256": "af546a6a37754d521bdb6a830528acba248a65e1ed0a5ee72aecd55b7e6e0dcb",
+  "packageSha256": "585c0d244adbbf1a646a10fdaf82b9ae5a7fbb4a46be7928452e0b4334f267eb",
   "assembly": {
     "name": "NGB.Hosting.AspNetCore",
     "version": "3.0.0.0",
-    "sha256": "b4b6ebd5ed49f085c0f017ef5b8657398a4b0fd97079adc156733253f2a66864"
+    "sha256": "3e19c9a9e4ce37f11d5da2cce530158c8891d5f6cbe17aa0dd175372986d26fa"
   },
-  "contractSha256": "a32cf188dd2fb28738be1d78995824fc02de0b7de12aff192729ae88a8bff25c",
+  "contractSha256": "60db92bcaa2323c90017a9021c3d3137bf1c3c65a9eba27957f654afb75a54b0",
   "types": [
     {
       "name": "NGB.Hosting.AspNetCore.Branding.NgbBrandingAssets",
@@ -62,7 +62,7 @@
     {
       "name": "NGB.Hosting.AspNetCore.ErrorHandling.GlobalExceptionHandler",
       "attributes": "Public, BeforeFieldInit",
-      "contractSha256": "e8559764cd8c73857b8acddab51611ade79cf844f13f6e54016a0315e3e1777f",
+      "contractSha256": "d39d14809abf0bab72f23e7bc3bddf36eab1207bd15205eb542871f6a003f1c8",
       "methods": [
         ".ctor",
         "TryHandleAsync"
@@ -72,7 +72,7 @@
     {
       "name": "NGB.Hosting.AspNetCore.ErrorHandling.INgbExceptionHttpMapper",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "cdb55baf246cbd2975c7d000a98bd707fc8c9e85c0abf79c0e1a5a77c9f00e3b",
+      "contractSha256": "33ff45b165ce00e913e3f60bba89234c652913ca41c827ba8a925748ef0c624f",
       "methods": [
         "TryMap"
       ],
@@ -81,7 +81,7 @@
     {
       "name": "NGB.Hosting.AspNetCore.ErrorHandling.NgbExceptionHttpMapping",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e4e17f9950c4b8a6e7bd5917ab658a7672c02e1c760580346fdd7708696bb953",
+      "contractSha256": "48a3ad1152c808f0a5707317235cb475aa4d4cf32fec569d900659bd0be3f14c",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -139,7 +139,7 @@
     {
       "name": "NGB.Hosting.AspNetCore.Identity.DependencyInjection",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "67fc4988c287c7feebaf9970318d4a63d98bcc39e744449d8ac4e82044a709ea",
+      "contractSha256": "57f3b4b497d40b89e1688e6df32580b5a7bf23c424f9c3fd9776ec0bfca80809",
       "methods": [
         "AddKeycloak",
         "AddKeycloakForAdminConsole",
@@ -164,7 +164,7 @@
     {
       "name": "NGB.Hosting.AspNetCore.Identity.KeycloakHealthCheck",
       "attributes": "Public, BeforeFieldInit",
-      "contractSha256": "6f8bd001029674995e60f3883ae564062241e335c3f8c1f6318f5a3c3e91f26b",
+      "contractSha256": "235cb2d28e4cea046dba276eb3b21ef9a0e995945283541efff3331b9bc5d65f",
       "methods": [
         ".ctor"
       ],
@@ -173,7 +173,7 @@
     {
       "name": "NGB.Hosting.AspNetCore.Identity.KeycloakSettings",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8e02014d9c70cc5084ccec8e88c04ec48d6c3529ebd20451d6ea3b287bfeb760",
+      "contractSha256": "482c8064d0e631c8f65db9a809cda385cc00454fed767ef025e8defa1705d469",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -210,7 +210,7 @@
     {
       "name": "NGB.Hosting.AspNetCore.Identity.SecurityKeyParameters",
       "attributes": "Public, BeforeFieldInit",
-      "contractSha256": "ed77336791764c6bbb6e18e9e64faca88b9e14fc840673098a15489856a3fa42",
+      "contractSha256": "3067c6e5bfc4a23d37ac438b6a74b680a102b830431741c8d92f257a9b8e9ea2",
       "methods": [
         ".ctor",
         "<Clone>$",

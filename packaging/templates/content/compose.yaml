@@ -24,6 +24,7 @@ services:
       - grafana-data:/data
       - ./infrastructure/grafana/provisioning/ngb.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ngb.yaml:ro
       - ./infrastructure/grafana/dashboards:/otel-lgtm/ngb/dashboards:ro
+      - ./infrastructure/application-dashboards:/otel-lgtm/ngb/application:ro
       - ./infrastructure/grafana/prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
       - ./infrastructure/grafana/tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro
 

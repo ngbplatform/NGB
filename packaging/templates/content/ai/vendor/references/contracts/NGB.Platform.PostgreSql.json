@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.PostgreSql",
   "version": "3.6.0",
-  "packageSha256": "52da15d157b57d12f0e0491bce8df0f0219442f6f5f28e28d3af1798b06c04ca",
+  "packageSha256": "d8bbbffc0516dbba34e107c90d2c8b9f8e817c4922b0bbce380f270d9b5cf824",
   "assembly": {
     "name": "NGB.PostgreSql",
     "version": "3.0.0.0",
-    "sha256": "be374a7241b1c299771bb8a217a4068e6b3907ad67674cc8f72cedfe84eb1c0a"
+    "sha256": "c9101450c72469eb82ff21357af93d9527f81d776760f220f8a6016042460078"
   },
-  "contractSha256": "6ed21c388dd76bc89162d970b56ded8dd26c9fff6a2a0488c193c9e844de3317",
+  "contractSha256": "fa11ac903b69c98b3d4f499b024e6d36a12b209ae211e1924dae1cd3f6fe404a",
   "types": [
     {
       "name": "NGB.PostgreSql.Accounts.PostgresCashFlowLineRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "84df012c5cd9dde0df6e78cefa61909f8fcc1b9914d9b566c61e8251ac618d3d",
+      "contractSha256": "e0d705af5fe86a9d5ee182b694bdd8e47f0cdbd6a6ca6838b8f0846195fb3597",
       "methods": [
         ".ctor",
         "GetAllAsync",
@@ -24,7 +24,7 @@
     {
       "name": "NGB.PostgreSql.Accounts.PostgresChartOfAccountsRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "fccff622c8cc3634aa074d4a1c5e9315941587f43cff034a0ef923037180ff96",
+      "contractSha256": "e6fcd7e370d9d0dfc06b97275a43667039343aac8e21888aea3b85181d806c75",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -46,7 +46,7 @@
     {
       "name": "NGB.PostgreSql.AuditLog.PostgresAuditEventReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "719dfc695b7e7e967b55823e80935a3322c9778fce33c701e88a8cbeed845538",
+      "contractSha256": "a030566dcecf4ae3c7d9c2c75a195d30ac3f6e40eca6759a7cd6dab504bcbdfc",
       "methods": [
         ".ctor",
         "QueryAsync"
@@ -56,7 +56,7 @@
     {
       "name": "NGB.PostgreSql.AuditLog.PostgresAuditEventWriter",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b7f2b5fbbd4a583aa81bb3332084908d8c12a44f2b1fc67194273eb478797bfa",
+      "contractSha256": "36f17b5de82468f295a629ca144fa2bf88c6561981c6393562ccda8b5694424e",
       "methods": [
         ".ctor",
         "WriteAsync",
@@ -67,7 +67,7 @@
     {
       "name": "NGB.PostgreSql.AuditLog.PostgresAuditHealthReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "fdbe2028777789208d2ff14dea3a07aeaf65ae039e4443289da77cc03a7b34e0",
+      "contractSha256": "e6845fdbbfa1d6ce0cda338e7457b216ec24a9b9eb3bf16cb3d5096681d64f5a",
       "methods": [
         ".ctor",
         "ReadAsync"
@@ -77,7 +77,7 @@
     {
       "name": "NGB.PostgreSql.AuditLog.PostgresPlatformUserRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1158a053b80f4a299854c715fa9c4c2ed68b94a55e8f23fc7118aa0e160ce7ca",
+      "contractSha256": "3ec050c68aac1c8a57071ed14a1a210e61154bfc184933cd373d8082002e5065",
       "methods": [
         ".ctor",
         "GetByAuthSubjectAsync",
@@ -94,7 +94,7 @@
     {
       "name": "NGB.PostgreSql.Bootstrap.DatabaseBootstrapper",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "d2eb43aa196cddde0be881ce268277204f42285fe97a6f67997b92e3d9d264d9",
+      "contractSha256": "aa405c01686e8ffe1899bc475c41646620e005cd90299a1fd739925e7f6a5900",
       "methods": [
         "InitializeAsync",
         "RepairAsync"
@@ -114,7 +114,7 @@
     {
       "name": "NGB.PostgreSql.Bootstrap.SchemaInitMode",
       "attributes": "Public, Sealed",
-      "contractSha256": "fd1cfec03b07e7b33cbb792f841e4919ac564b6e022055efcf07c4c19fcdfd73",
+      "contractSha256": "70dd32546e1759b276420b344a6995d424940eeb127c3c26c866a686df78bfc3",
       "methods": [],
       "fields": [
         "Migrate",
@@ -127,7 +127,7 @@
     {
       "name": "NGB.PostgreSql.Bootstrap.SchemaInitRunner",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "3442aebc73ddbb4122f930f9901e9cca39dd1456b64d789aa2df8ed9ac4e20ee",
+      "contractSha256": "c039895abc634a91e80adf23183795859a386c9e2a9e3f9c6e425c1f5622d80c",
       "methods": [
         "RunAsync"
       ],
@@ -136,7 +136,7 @@
     {
       "name": "NGB.PostgreSql.Catalogs.PostgresCatalogEnrichmentReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8d36094e48dd08805b3908a320f2e02b32038a75f633aa78f9d8bb98bb61317c",
+      "contractSha256": "40c6944246a4ae74fca09dcbb596367e26ae371a7e1909e337c8ae05842203d0",
       "methods": [
         ".ctor",
         "ResolveAsync",
@@ -147,7 +147,7 @@
     {
       "name": "NGB.PostgreSql.Catalogs.PostgresCatalogRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d74322a482492bb50ad71e755d2e06e9936331d1e88e5796759a1270bf1b5663",
+      "contractSha256": "7891317f5d9e22270f1960d08f3b9710bd76e0293b8fbdd8a5a00d2b71e2bcbb",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -164,7 +164,7 @@
     {
       "name": "NGB.PostgreSql.Catalogs.PostgresHeadCatalogTypeStorage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "23dfac7bd963d78e49aa09d22c60e772809b442b7670a476fcbe06d21c11136e",
+      "contractSha256": "3cc3e848894e5659893940169a3f1fa3493ab1cc1ed8827035505d54ee6011f6",
       "methods": [
         ".ctor",
         "DeleteAsync",
@@ -176,7 +176,7 @@
     {
       "name": "NGB.PostgreSql.Catalogs.PostgresHeadCatalogTypeStorage+Column",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "82be137c9afb22248b415462ded1973e8b09f14a232a5e363eeddca710e01ff9",
+      "contractSha256": "d48ee7028e605962e6269c9dc0686dd0ba1d7519ef6ac6e340cd348200c5fcdd",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -219,7 +219,7 @@
     {
       "name": "NGB.PostgreSql.Dapper.DateOnlyTypeHandler",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1aa7df32daedcd4c97f01e7c31c48543de85470e06bac559dcf0278f9276ba2b",
+      "contractSha256": "0e4b259ef49b4d3d88e34a0adeed62f2cabf576d40220ea29f3b990757397bbe",
       "methods": [
         ".ctor",
         "Parse",
@@ -249,7 +249,7 @@
     {
       "name": "NGB.PostgreSql.DependencyInjection.PostgresServiceCollectionExtensions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "fd7a80f4b819ead7d660128d81209a62be412b181a5335db18f547c8c1de0f8a",
+      "contractSha256": "c184d20047deaab12d2122f560e386470f8b148bba5d2e8eba6e41e7b7a0a4e4",
       "methods": [
         "AddNgbPostgres",
         "AddPostgres"
@@ -259,7 +259,7 @@
     {
       "name": "NGB.PostgreSql.Dimensions.PostgresDimensionDefinitionReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "60364d73a3b4ed862711659bdc0f648977b94859e493113228153bfef4ed4ce1",
+      "contractSha256": "32a67c57026ae4fa889bfc9ceb6d8a14704b360cf89a64b2aa25de981e2d691a",
       "methods": [
         ".ctor",
         "GetDimensionIdsByCodesAsync"
@@ -269,7 +269,7 @@
     {
       "name": "NGB.PostgreSql.Dimensions.PostgresDimensionSetReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d297692c4aba5166503a240b7ba5153c932a80fb85e131b495210d943fcdcc7b",
+      "contractSha256": "513036b79d1262bf81034218090bafacece7e625bc1381ebd3b8ddc4cc9a04a8",
       "methods": [
         ".ctor",
         "GetBagsByIdsAsync"
@@ -279,7 +279,7 @@
     {
       "name": "NGB.PostgreSql.Dimensions.PostgresDimensionSetWriter",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ce2ec22e789c7467dafe2a53b034ac60fd3a01d5002556511365411c9f4f5d4f",
+      "contractSha256": "53d1c7113dd649ccc03d60fe08c59dd34b750b18519b59cf5fa849dbb80f2d84",
       "methods": [
         ".ctor",
         "EnsureExistsAsync",
@@ -290,7 +290,7 @@
     {
       "name": "NGB.PostgreSql.Dimensions.PostgresDimensionValueEnrichmentReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cd04caf916adf3d7338cfda78a08ffea40cd30b44dbb1d919fe5b45c2b01d390",
+      "contractSha256": "0b68eacaff94c3530d42b7858dff6da464d332114b835a191b458098df082898",
       "methods": [
         ".ctor",
         "ResolveAsync"
@@ -300,7 +300,7 @@
     {
       "name": "NGB.PostgreSql.Documents.Actions.PostgresDocumentActionExecutionRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9996953d17696612f81b897b9a51d66e1f1c9df7f55258bba6b0f9b928e942b1",
+      "contractSha256": "83a77ce7418eb866a0b47020e92ff64f991e704f9ed21215b49dbb146087ba0c",
       "methods": [
         ".ctor",
         "MarkCompletedAsync",
@@ -311,7 +311,7 @@
     {
       "name": "NGB.PostgreSql.Documents.GeneralJournalEntry.PostgresGeneralJournalEntryRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "47084da1baab4c3d13b4cbb9da145d30580565d4380659261f6855d4e24f826d",
+      "contractSha256": "f8ea8122961f4cfdf94472612edc58e0ab5b88ef2482c7d91ecaeb23eef6c336",
       "methods": [
         ".ctor",
         "GetAllocationsAsync",
@@ -331,7 +331,7 @@
     {
       "name": "NGB.PostgreSql.Documents.GeneralJournalEntry.PostgresGeneralJournalEntryTypeStorage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "77c57bc0f70f254808682d50b732d6ab16da219d256ffc712d8b15e8032ea245",
+      "contractSha256": "f02a1bbbf4f3bbb6c5e4658802f4aec30b4801e6450b0265098299b8fc43226c",
       "methods": [
         ".ctor",
         "CreateDraftAsync",
@@ -344,7 +344,7 @@
     {
       "name": "NGB.PostgreSql.Documents.GeneralJournalEntry.PostgresGeneralJournalEntryUiQueryRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "810214cc6a2bee8a11467e50b8ce5bbf7e70f7a76df23bb8e86870c0a84bf14c",
+      "contractSha256": "40236dde7eae434cd2572052392aa3574df7a75f6f75d315489ea4426973ac02",
       "methods": [
         ".ctor",
         "GetCursorPageAsync",
@@ -355,7 +355,7 @@
     {
       "name": "NGB.PostgreSql.Documents.IPostgresDocumentListFilterSqlContributor",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "75b5d0520bc6de59c9286fef820b45ab8430add2f1831613883469355bf018b1",
+      "contractSha256": "fa374d8bbea339604b992b995c58023116b491436ffdf2045abd504633f5d446",
       "methods": [
         "TryBuildClause"
       ],
@@ -375,7 +375,7 @@
     {
       "name": "NGB.PostgreSql.Documents.PostgresDocumentFilterSql",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "d9cf662cbde16f318a453604a19d40ea2c3bab47c6f97a8031c7702947c9534b",
+      "contractSha256": "6fa082cd5b4e3a57ae3233418564b87d9051d9454d87b17dd631cafa7e7ec540",
       "methods": [
         "BuildPredicate",
         "Qualify",
@@ -386,7 +386,7 @@
     {
       "name": "NGB.PostgreSql.Documents.PostgresDocumentOperationStateRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cc440d7e04fdc6da8c5066b23c7fa5606400c1ddbaa70c942fd1241abad98c03",
+      "contractSha256": "2c30aca7ebff8cbabf53792d0442008151e5d8edc1bd118820b33618793176f2",
       "methods": [
         ".ctor",
         "ClearCompletedStateAsync",
@@ -399,7 +399,7 @@
     {
       "name": "NGB.PostgreSql.Documents.PostgresDocumentRelationshipRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "86dd3fd16f373e26ff3285bc674342ff7503f37d1985dd3ef7f0282b62ab29f5",
+      "contractSha256": "902fed6e6e529f0fa4cea5ae63aaf65287aed56f429505283818b142d95580e8",
       "methods": [
         ".ctor",
         "ExistsPathAsync",
@@ -420,7 +420,7 @@
     {
       "name": "NGB.PostgreSql.Documents.PostgresDocumentRelationshipsPhysicalSchemaHealthReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7c886e5818173ddc4199d67b9d960690652a56fe3d70c863a110873a3a4b329a",
+      "contractSha256": "907ecdb9b16240d4a3942542f8f16200f4569f4389132ea3d6b6f3989cef7c05",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -430,7 +430,7 @@
     {
       "name": "NGB.PostgreSql.Documents.PostgresDocumentRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "08e8366400486fd7a10df6daf8cbc388533ded06a5ecc74d765a979b232ae97d",
+      "contractSha256": "3f33cbbbe717c89b40b2a6dbb2fbe594c3df2212c551afdd113510d825b0642b",
       "methods": [
         ".ctor",
         "CreateAsync",
@@ -450,7 +450,7 @@
     {
       "name": "NGB.PostgreSql.Documents.PostgresHeadDocumentTypeStorage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "40123d62ab7faa071ba2751b088a809ee86f608a414ec7aad85fd584f21ce00b",
+      "contractSha256": "6b7b2eaeb32235e2d5c32de97cec4dd9684ce1c1b89ba9c225b7941cb78544c0",
       "methods": [
         ".ctor",
         "CreateDraftAsync",
@@ -463,7 +463,7 @@
     {
       "name": "NGB.PostgreSql.Documents.PostgresHeadDocumentTypeStorage+Column",
       "attributes": "NestedPublic, Sealed, BeforeFieldInit",
-      "contractSha256": "11f9545bdedef97f47e30a6fe69c8f153f5124661d435e06eb9dca98dd2daea5",
+      "contractSha256": "d887876e80d110cbfc4c40d5319b9849b1dd1db36399bf697ca7214254c4220c",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -507,7 +507,7 @@
     {
       "name": "NGB.PostgreSql.Locks.PostgresAdvisoryLockManager",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8993797f0cc42ca3322d56f41d9048faf059ab59c3895c660fb5016775e43202",
+      "contractSha256": "bf734ec725a58ca50348b7fd4377304503386626d8e8e89562b6a499037cca20",
       "methods": [
         ".ctor",
         "LockAccountingHistoryChangeAsync",
@@ -1002,7 +1002,7 @@
     {
       "name": "NGB.PostgreSql.Migrations.Evolve.MigrationAssemblyDiscovery",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "9075b4b04a154babc502d521c94f8267702dadcd452455b9c382dc9aa8500f30",
+      "contractSha256": "06ab774c1a031795db6c35deb5684b32627c578bc4ca896ebd00849b91658f3b",
       "methods": [
         "LoadForPackDiscovery"
       ],
@@ -1011,7 +1011,7 @@
     {
       "name": "NGB.PostgreSql.Migrations.Evolve.PlatformMigrationPackContributor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "04004071484806c9f1ffe54dc7c7c9c319bcb029a781b40b5b81c2234d8401c5",
+      "contractSha256": "98d999f0f510443f80ab70e5d2a202efac2c51e56b4d1a2896e5c724aaf73340",
       "methods": [
         ".ctor",
         "GetPacks"
@@ -1021,7 +1021,7 @@
     {
       "name": "NGB.PostgreSql.Migrations.Evolve.PostgresEvolveMigrator",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "e666c3cc1031e120b055f57b59e44ffd30de5c43e49c5c1534443f1cde366524",
+      "contractSha256": "a444b5077ec7ecf8355cb3b1514b08267426cef1c8c8f6ba2dad3a6aedb07f3d",
       "methods": [
         "MigrateAsync"
       ],
@@ -1030,7 +1030,7 @@
     {
       "name": "NGB.PostgreSql.Migrations.Evolve.SchemaMigrationExecutionOptions",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ad4cd0fdc1ad56229423660ba94346a635960ee4aecb5dd34a4fc15d9a9a4def",
+      "contractSha256": "d6a4701db30bff630dc2f223fcf3fc979814abc950f3897a29edf109d20cba05",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1064,7 +1064,7 @@
     {
       "name": "NGB.PostgreSql.Migrations.Evolve.SchemaMigrationLockNotAcquiredException",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8143f1ba1a955f4700bb89486e1a7753ba7c6132fa241506e6ae43cf0dbaedf2",
+      "contractSha256": "ca732aeb9fe6e4929a3ade7d50b672ebe483a5f855ca574bb14fb14bb8101fa6",
       "methods": [
         ".ctor",
         "get_Mode",
@@ -1077,7 +1077,7 @@
     {
       "name": "NGB.PostgreSql.Migrations.Evolve.SchemaMigrator",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "4fe7c7b55bf08548c801e7e51af414a3deb519083ff09ee6d3ca600d1b2eaf89",
+      "contractSha256": "8bafbe5b38a117adb3d579aa12077dc82c7d684305ca79c764465564eb8520b1",
       "methods": [
         "DiscoverPacks",
         "MigrateAsync",
@@ -1451,7 +1451,7 @@
     {
       "name": "NGB.PostgreSql.Migrations.PostgresMigrationRunner",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9412f62d25e5cc2f3929e767aca2cd01404839ad8e284f0169f328c1c1cc3593",
+      "contractSha256": "cfdc753ba7366f3c6d64c69bb656a232e77fd5f279b1d7396308d862806b6f34",
       "methods": [
         ".ctor",
         "RunAsync"
@@ -1582,7 +1582,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.OperationalRegisterMetadataCache",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "52e1190c7b9af726dc411587cb1507ec889baad27010d2dc59085594a9f7bb9d",
+      "contractSha256": "643ee311ee1f9eaca0483d1cfc2ea711a43bac76fc2294a8beaaf19a6bd55ebe",
       "methods": [
         ".ctor",
         "GetOrCreateAsync",
@@ -1594,7 +1594,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.OperationalRegisterMetadataContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "10c39d10af6236b2949d59f4c9522a90ee61704598d8cdc16dfcb789af70df20",
+      "contractSha256": "a8ba4454834174f0ed9ecbc836b991c46552fe0f1eb69540d00ca654d6acbb75",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -1640,7 +1640,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.OperationalRegisterReadContextCache",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7ee4ce0199b254cd6300342f620c61e63748947c78956ffaa615e666881ea7a2",
+      "contractSha256": "a3094c995c942dfda6d59f850fac8740fa3f186fca564724ddec931d4f18a9fd",
       "methods": [
         ".ctor",
         "GetOrCreateAsync",
@@ -1651,7 +1651,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterAdminReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7b407fbe97467f73959ba2fecdf71577a266584339b9121f747b8b0def6d0ebf",
+      "contractSha256": "973bbaf27b05518ae267715724347cdfb8761a04abec576b42903b518c6fdc1b",
       "methods": [
         ".ctor",
         "GetDetailsByCodeAsync",
@@ -1663,7 +1663,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterBalancesReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e76791e96a9f42e8bb6d5ca0c5fa8f3abce21e1cad2615df22f5c84da56f9e8d",
+      "contractSha256": "ace3a9ad4b536f49740d8a2867a66fb43925f42291e5c102738133d3c31e7396",
       "methods": [
         ".ctor",
         "GetByMonthsAsync",
@@ -1674,7 +1674,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterBalancesStore",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "20647cff196d39bbb09ea2c104b310140fefad2bf5540166ed0a3690d2f1f3c0",
+      "contractSha256": "4a45284a6a8c64cf932104ec72bf5a3035b8ece531e89762a0854340bf9c33f1",
       "methods": [
         ".ctor",
         "EnsureReadyForWriteAsync",
@@ -1687,7 +1687,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterDefaultProjectionRebuilder",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b2470882a8e03e7c24ed8fd0b51af842ef42193aaf3bc6721c533fb3c9c4b8ae",
+      "contractSha256": "2734a899a1c7f07bcdd7246038555f9aa1182607b6a7fb65335267f0b39a6d45",
       "methods": [
         ".ctor",
         "PrepareMonthAsync",
@@ -1698,7 +1698,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterDimensionRuleRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f891b93c622748d878fb69a453811fb33f6a5e76df8c59721d118f53dee938db",
+      "contractSha256": "43c8d2615b32648674dc4af4d62bd7aad07775df0b295b9438cfdd7a30b71381",
       "methods": [
         ".ctor",
         "GetByRegisterIdAsync",
@@ -1709,7 +1709,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterFinalizationRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3882078e0d8adcedce53bc7cd7bcb7fb9cf47ee3c9616b96c2d0293424a62c0a",
+      "contractSha256": "a8e6342f9b04f426c0e652a2e5fd5d67c3d760c1b674d59130f79f327c00d17b",
       "methods": [
         ".ctor",
         "GetAsync",
@@ -1729,7 +1729,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMonthlyProjectionAggregator",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "caa2b0c830c160425e2c54ef4902b99c1f828351ad996ced2c78c5857f0b7394",
+      "contractSha256": "b976217ead6b5d521126fa61e605939cd4fccff14e40a165b44c96aa67185632",
       "methods": [
         ".ctor",
         "AggregateMonthAsync"
@@ -1739,7 +1739,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMovementsQueryReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "20099a8918d88ca69e445ca803def8240a38dbb3391efe8e0bb8836fc9713795",
+      "contractSha256": "5d5115bb37d2dbdbc12bbd2bab17270a4f21645f3d32658f17e7abb01baf676e",
       "methods": [
         ".ctor",
         "GetByMonthsAsync",
@@ -1757,7 +1757,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMovementsReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2a3419240de5d5777005eac71f9a50362ffc33b905b42a3c1cea5b82a63d4ffd",
+      "contractSha256": "774dbd9f4cba1ca502c674a96448ee7a44584158ef2549e7c5da5c018802f208",
       "methods": [
         ".ctor",
         "GetByMonthAsync",
@@ -1768,7 +1768,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterMovementsStore",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "75af3f75a26275b52291ade93f062b5a1163ee08e4a021629486734f7706ac8f",
+      "contractSha256": "d795ea5bceb21e38cfe4db9d761e86c1a6779551d64736c4e529fadb4ef653aa",
       "methods": [
         ".ctor",
         "AppendAsync",
@@ -1781,7 +1781,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterPhysicalSchemaHealthReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4daf88925a9f8123763bd0c523733e3ce270be2cf30cd73736179e5f6f01aa82",
+      "contractSha256": "5c60e137c350ff33917ab79d8f5bd7b708c0dc2bbda94f8375146b8b303a1d45",
       "methods": [
         ".ctor",
         "GetByRegisterIdAsync",
@@ -1792,7 +1792,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c24e29e10be2b036e4496c2bd18562b12d13fcbfa71e638bd33e28dc0db1719c",
+      "contractSha256": "3430e4f1897833bbab3ac96ff55211d084aae3330d27e153b5033b638547b68c",
       "methods": [
         ".ctor",
         "GetAllAsync",
@@ -1807,7 +1807,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterResourceNetReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "46fe7bf4ea89bac806b6fa446b3dd65e7491e4bc2e34500b9f928fc40b628e8b",
+      "contractSha256": "5bf1098d1851fb88689fb9da5a780320644b018bcfab73828437aad095905faf",
       "methods": [
         ".ctor",
         "GetNetByDimensionSetAsync",
@@ -1820,7 +1820,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterResourceRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5906dbfd50929d388b49bab99d6c7ed58e36cde0ac00a633f2e3763cde7b7c3f",
+      "contractSha256": "08611158c70a3a17cada3b9d190875dd2948577ecfb0e883085a8beae0997504",
       "methods": [
         ".ctor",
         "GetByRegisterIdAsync",
@@ -1831,7 +1831,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterTurnoversReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a96045df9e0ead0371fdddd04f91ffe04903af7d19f2019dc2838e6b812a0d22",
+      "contractSha256": "f1339091d9a131426d486c6dbb001f0404a34d3f6a39cf93d19e7bd89a08fd30",
       "methods": [
         ".ctor",
         "GetByMonthsAsync",
@@ -1842,7 +1842,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterTurnoversStore",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2b2b1b9cd8e05ef3d2bd2e036b287a601299275d6b2ee48a1eea5c3c2aef98cd",
+      "contractSha256": "efbd34dfe34d26724feb94b3f6568c93008f6f8d5514091dc3e1aae028efda87",
       "methods": [
         ".ctor",
         "EnsureReadyForWriteAsync",
@@ -1855,7 +1855,7 @@
     {
       "name": "NGB.PostgreSql.OperationalRegisters.PostgresOperationalRegisterWriteStateRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0d3e90faed3d2d85d4ed3f0df59c95d6b4d05f94fbde441091421585bb46299b",
+      "contractSha256": "9269049a01a21b0e5394d7177e6e8e5c15a5d8197b2f93ca7e00aacc6146260c",
       "methods": [
         ".ctor",
         "ClearCompletedStateByDocumentAsync",
@@ -1868,7 +1868,7 @@
     {
       "name": "NGB.PostgreSql.Outbox.PostgresOutboxEventRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "bffc79f9a19e41e45ba8421e7527177e0312a82cddf8d6eefe8bc1cb88773ec1",
+      "contractSha256": "2f0e6f0628e55e0e064651ada8a743fa5873567495e3f00ca64fc9e9bd3758f6",
       "methods": [
         ".ctor",
         "AppendAsync",
@@ -1896,7 +1896,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountCardEffectivePageReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "804f14502a71b03dc2120ed2dbe6d96dcf10dc9781856081c5dcf9604605437d",
+      "contractSha256": "f81a50ecfe380649cd46cca451c119b4380fb023aa4d5b197abdcc9c8d9efeed",
       "methods": [
         ".ctor",
         "GetOpeningBalanceAsync",
@@ -1908,7 +1908,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountCardReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "17de0b58629a27bc0b30455570d1331d1cc0fc439d0b465867a90102609dccfb",
+      "contractSha256": "033cb13a618ac03816d3b0596061aac25863fa860b34302148e8180062fdbc7c",
       "methods": [
         ".ctor",
         "GetAsync",
@@ -1919,7 +1919,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingBalanceReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1651b95b76bf9db33f1608b28c0c010d3b2ef3a8570f1766ea4c6bbd23057dcc",
+      "contractSha256": "8c02bc6ae83110a8d0c2ecd859230b5e4d447bdcf3e74084c2200cd3ffe1c560",
       "methods": [
         ".ctor",
         "GetForPeriodAsync",
@@ -1930,7 +1930,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingConsistencyPageReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "445167554151940832145613464c97234ccd455a3e6ec7165e64aea6d109b63a",
+      "contractSha256": "f25a5a24bacaf2a89b26d36ec2ec869cf39990ad74b3b85653b9439e0c1d7db2",
       "methods": [
         ".ctor",
         "CountAsync",
@@ -1941,7 +1941,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingConsistencySnapshotReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "823f7c6368b913681e9d73c798cba1832b624737457bb0e50afd4ffe3d13ad11",
+      "contractSha256": "cfe25b5872e51b48475b0b7131d03c1d9ef43225643c3daff6290fbf8d4a3ab2",
       "methods": [
         ".ctor",
         "GetAsync",
@@ -1953,7 +1953,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingEntryReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4c507318c6066b6dcfe5e2129cb4e05f7dcbd6d49a715f188fa44c91ee04c92d",
+      "contractSha256": "3c8a881f6bd4fe7febf0e1585b3cfc4691a5201a7e29a2b45af03027201bd704",
       "methods": [
         ".ctor",
         "GetByDocumentAsync"
@@ -1963,7 +1963,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingOperationalBalanceReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "78690fe48fccb42154a9f5c13b1968bddcea730798f6bd15588ce152347e2575",
+      "contractSha256": "ec63363ec5ce10ade04d4499a94c3d0ce7007040d818dab91560945a8bf30e9a",
       "methods": [
         ".ctor",
         "GetForKeysAsync"
@@ -1984,7 +1984,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingStatementAccountReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "43e2fe22fa6e0b7184e117de00be09595fa9205a0aac7c0f9cac2dc99c6a0fcc",
+      "contractSha256": "0607b3f16fc4592c338d1d08a874199041a0f7f8fe8f4e141278b6559aca18c1",
       "methods": [
         ".ctor",
         "ReadAsync",
@@ -1995,7 +1995,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingSummaryPageReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7b708168f577b2f158d19730dab4c9f432e27417c00d7d0643e4ef5cdd8d47d0",
+      "contractSha256": "44eec4890994e47bb08bab6cf9e0b70cb27952a3c8efc72f79e6d16e9d53d4a9",
       "methods": [
         ".ctor",
         "ReadAccountsAsync",
@@ -2017,7 +2017,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountingTurnoverReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5f353e0cac0a73a6fec43885a76f51980b7665e0b36abd70e93e7df8aa170764",
+      "contractSha256": "34faef122f55738cb4a5c2483cfec2f3198b6334774e6218dc2d77b43ec014d2",
       "methods": [
         ".ctor",
         "GetForPeriodAsync",
@@ -2028,7 +2028,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresAccountLookupReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "11cf56683710d5ec66a6a5a39ec9e92e686c97a6e682194f8f698ea3a2973bf3",
+      "contractSha256": "7dd96b4ed585c5d8dcba603d4f29095e1d387e8ea17e867ad1e821f46b789972",
       "methods": [
         ".ctor",
         "GetByIdsAsync"
@@ -2038,7 +2038,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresBalanceSheetSnapshotReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "eaf3d125a65be6d7dec0192460dbaa6021a053ed0454bbd91a013027c6a1ee2b",
+      "contractSha256": "1064b2658427c231b866c6998e35fe0344ac19303d71c8fd7e07e55844c9843a",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -2048,7 +2048,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresCashFlowIndirectSnapshotReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0e2542e0469f62dc37d74550994dcc7d415635f05d14b7ca50296a96b9a3b99d",
+      "contractSha256": "d1fc4113e847bae76fda361874464db80cc14de2aafc66781bdf05776f931409",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -2058,7 +2058,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresClosedPeriodReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ab918468fbbbe5521989a13258bb165078c8936bf97f3d21008a0ab0f4eccfb4",
+      "contractSha256": "b9c80f873615d4106139f364e7df47851f4076337e4614cebc479d2aa206ce89",
       "methods": [
         ".ctor",
         "ExistsClosedAfterAsync",
@@ -2070,7 +2070,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresDocumentDisplayReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f631135a296096965b203b4bbf907a6c88a2f964aa324cb4d0f76ade9852e537",
+      "contractSha256": "a8036fa1a0bc3235603ddc1c09e6a9b4967a8c09c245bb6d72c96265423252de",
       "methods": [
         ".ctor",
         "ResolveAsync",
@@ -2081,7 +2081,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresDocumentRelationshipGraphReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3e0a17442298980277d5c98d25d94fafef1b786f497ac9b5a277c471b5114256",
+      "contractSha256": "d48fd3136863b1a6b489ac31ea63273db18deb4b646f0773cdf430bced13a222",
       "methods": [
         ".ctor",
         "GetGraphAsync",
@@ -2093,7 +2093,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresGeneralJournalReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a5408613d2c21ca6b03fd76710d055ec9cd69b7e9165fad5a7e6a77e39e84574",
+      "contractSha256": "537369188481de4e9f733edb51328a128592b1208d9229714d5e886a16fb3077",
       "methods": [
         ".ctor",
         "GetPageAsync"
@@ -2103,7 +2103,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresGeneralLedgerAggregatedReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "37e486dce40b06fbd9e8af86b88de5ba0845f4ac21d709b72d3726a9927bfffc",
+      "contractSha256": "05eecb38d6a07ba0f6aa20615ba3b8325ba4bceffc0c1ec9fbc29c5007a0e2df",
       "methods": [
         ".ctor",
         "GetPageAsync",
@@ -2114,7 +2114,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresGeneralLedgerAggregatedSnapshotReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0da14931ef804a713cdc59bcfc810adc8fe2ca1100e5a559341ebc236ede247d",
+      "contractSha256": "3ce25ac12232d61e9b53f857aba703af84773f7bf610dcfd87a9099139007d2f",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -2124,7 +2124,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresIncomeStatementSnapshotReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "347d950748a2fbfee32ae010fca42cea511e9cc5be9231db1bb136dffed4a7da",
+      "contractSha256": "916d9142049026b7671c74bd5ca5571fb9fa7e5e46e3f5fcb6ee574a62c9ad8c",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -2134,7 +2134,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresLedgerAnalysisFlatDetailReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "23f6b3ba65553de56c8c69fa0a12bf31ac891974703e8a24d5b12ebe981d1568",
+      "contractSha256": "9c392df38e7e2e96cb6efa0028645aa3ab83539981d91ec186877b98ad219002",
       "methods": [
         ".ctor",
         "GetPageAsync"
@@ -2144,7 +2144,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresPostingStateReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7386c9c582bf5dd86669a28f3bd868ae18681d1864a43ada185f40d02e23e6fc",
+      "contractSha256": "eb267a6554e379831b934098275f331c229906a21a3a7360f6017d9072126ca1",
       "methods": [
         ".ctor",
         "GetPageAsync"
@@ -2154,7 +2154,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresRecordReadScopeFactory",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e3e34fc227d50cf0c62ad0afb0a442c476fbe20dccbdfac4931e112e619f2689",
+      "contractSha256": "e9f4c5fd3bb42e4a3c1dc404cdd83f93f22d1c212a83546847c4fabcd3e73ec9",
       "methods": [
         ".ctor",
         "OpenAsync"
@@ -2164,7 +2164,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresReferencePayloadBatchEnrichmentReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6a820a410641dbfd6ee731f0de5ba3f6b7c96c65a9c2a706b5b7a1361c526ccd",
+      "contractSha256": "5ee620e7d381e4f782879c3493177a4053ab22ba3319f483d6247c8d0a460de4",
       "methods": [
         ".ctor",
         "ResolveAsync"
@@ -2174,7 +2174,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresRetainedEarningsAccountLookupReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ff350cf0aaf3509467790e118d7ab05395d49eaf4bb9d9d674477f3be647e220",
+      "contractSha256": "0b4cd1db28f236ba75452d34a6683a238c7cfebe968cd10bc82e02bc3e3f3b68",
       "methods": [
         ".ctor",
         "SearchAsync"
@@ -2184,7 +2184,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresStatementOfChangesInEquitySnapshotReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1df23bca054805a8149acc9fcf317d8c00965d3ab04ad2db891a1cebd140e272",
+      "contractSha256": "30c8fc8a2bf808016b21ee674818366084e92e1d8984c388c4c75e935a07c500",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -2194,7 +2194,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresTrialBalanceAccountSummaryReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "636e6c72927398271c6382ad57bab785641858ff8cb1fd8d67bd13b213448699",
+      "contractSha256": "c937f5c6f3ac69ceeeb1a44d4fb6ea164ccdf97f014b8a2c90b6b0d8174cb82b",
       "methods": [
         ".ctor",
         "ReadAsync"
@@ -2204,7 +2204,7 @@
     {
       "name": "NGB.PostgreSql.Readers.PostgresTrialBalanceSnapshotReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6fcec0d87946252cc6751db4c647dfcae7291f883bd1514141397d34e452b22e",
+      "contractSha256": "1e77c324b8c640998a044e470e437d79a6cfef58981efede38b7428ca4395085",
       "methods": [
         ".ctor",
         "GetAsync"
@@ -2214,7 +2214,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterDimensionRuleRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f8bc9b15ff65737bc57dffdca89e9d9ba6599af1cf33a058621c781853b1d446",
+      "contractSha256": "64d86c79c4800f0e6c4d23e41d413dabd1800cd7b63597fd19f47e6db56e7aae",
       "methods": [
         ".ctor",
         "CountByRegisterIdsAsync",
@@ -2226,7 +2226,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterFieldRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0df201468a6968c50734f3f170a7c10b45d3cac8252aa6ee255a91099fd1e4dc",
+      "contractSha256": "32c9bc9379ea3c333f4c03e1dcbd16a6ae98fcc5851f09bee8bfdcacfde60833",
       "methods": [
         ".ctor",
         "CountByRegisterIdsAsync",
@@ -2238,7 +2238,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterIndependentWriteStateRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "89b2af169176ab3170b4b97542145b6a65d7bad415aa3bcf44b46ab024aa85da",
+      "contractSha256": "a7461b90b175b597d22764c12fc7a336b4d278ad4c138e94e460fbc84647f1e0",
       "methods": [
         ".ctor",
         "MarkCompletedAsync",
@@ -2259,7 +2259,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterPhysicalSchemaHealthReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5ca153bc623ac2c7faaac4214218832c9f7535290bb6e1b9d0dcba1d4078d819",
+      "contractSha256": "39927468e98e4e632450fabd8e44023028f739e04cb131059c8c3f9fbe689d46",
       "methods": [
         ".ctor",
         "GetByRegisterIdAsync",
@@ -2270,7 +2270,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterRecordsReader",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d6265a14832e8d19f95411b8f3c676e187c75d521a6bebd2d4fc53c17fda069e",
+      "contractSha256": "1f4041dc3872aed4f3f2960b8bd4bfa520f256071a1a0ef89f85407be8fb89c8",
       "methods": [
         ".ctor",
         "ListByRecorderDocumentAsync",
@@ -2290,7 +2290,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterRecordsStore",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5d6c8d2a5de61359006eec351307bc59a4477ddc37c466423c71bbc4e5613318",
+      "contractSha256": "2d72f73b16a986c5ff4842e7eb089220a344cfa3f2d56367c461f1679599ddd8",
       "methods": [
         ".ctor",
         "AppendAsync",
@@ -2303,7 +2303,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "77a19cb85098a566c759cf370a36efd337c6a2620cc202a399d62d3364fb178a",
+      "contractSha256": "10393e5d7ac24384c10af78f7a19dd154f9c9f3dd0bd7cf4ec774f9ab56ceb95",
       "methods": [
         ".ctor",
         "GetAllAsync",
@@ -2318,7 +2318,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.PostgresReferenceRegisterWriteStateRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d31c6cdbd631af0d7f688db238ca9f19b05a741cb28a13682dbd1bbb0c1567ee",
+      "contractSha256": "b25bd692970377e435049307e89e65857ad2ce1bc8ba9550000a6f8a23031d4c",
       "methods": [
         ".ctor",
         "ClearCompletedStateByDocumentAsync",
@@ -2333,7 +2333,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.ReferenceRegisterMetadataCache",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9f39ec324b40f26ca19dee4a5a821bf23e523518abaa2aec31b12d2abd7ad128",
+      "contractSha256": "5e9214daffc6ecc950c5c8491053a8ba11c67d498ed9773a3b6a3406cc9d3e58",
       "methods": [
         ".ctor",
         "GetOrCreateAsync",
@@ -2345,7 +2345,7 @@
     {
       "name": "NGB.PostgreSql.ReferenceRegisters.ReferenceRegisterMetadataContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "73b2ca4ce73e2e4e60aa9530c7c326109a94d14272016ea2a1482c368aaa9248",
+      "contractSha256": "5c8b2ec36f1b13ec745f8380445059cbd0df85a205f3999881dbd005b654494e",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2387,7 +2387,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportCursorColumn",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c9413fc1fa35fa02f236203289a16f823a6b4e63ad7f5d3e07130bd9d4c83be6",
+      "contractSha256": "b95a7d6d641790b7606d2ffa6aa4ecf1d89d1a103b92b7148962cc5b6aab5f41",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2411,7 +2411,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportCursorStream",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "3d355a6bdbfa5327528ac8e574d6456c8e6f0d62d5b745e5345ec79e190330dd",
+      "contractSha256": "8abde936a23602cec46b6bddd11929865dbaa0161daaccccae98400405a8673b",
       "methods": [
         "ReadAsync"
       ],
@@ -2420,7 +2420,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportDatasetBinding",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e68b02411b4c992944bce22eeb029d6ac40bc5e9f2703f55407230832932d579",
+      "contractSha256": "cc979bb476bce3b9cd1dc04f8c724601891a7e9d3c6687c5c4bbeab95cdb5ed5",
       "methods": [
         ".ctor",
         "GetField",
@@ -2447,7 +2447,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportDatasetExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3989f205e63272ea13dd0e78b6f628d1b86d650d821c4de9a0ddb45aeccfc156",
+      "contractSha256": "27f4f0cc21c7c0d1ce05e625571aa361e1853e34828bd8c1fdac0362777b3249",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -2458,7 +2458,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportExecutionRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9aa35f6b9dbd10ed3d4c67368f4b929514fde4fa53d6df2df7b45cbf5fd0ca61",
+      "contractSha256": "24622c0e1c90c031e41c95a87995b74cf4669f34463353a97578ae1af90ca47f",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2497,7 +2497,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportExecutionResult",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e14ca101bc52f4ad593b7427476aab5f6f1f3ff42eb36c69774039580afcefd6",
+      "contractSha256": "839d0af1bb5cbaa9fa8f1edd63cd1b523d4053d4315984173a13996dd55d9b46",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2529,7 +2529,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportExecutionRow",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2bfb76e8ac6fc25a0a0f02ff2519323730f5cabff4c53bbaef3ccb93d3ab4aca",
+      "contractSha256": "a6d0579b85e95d8a186ffca196d08e2c4b4680485ab77c920f7b4e1e465b0413",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2547,7 +2547,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportFieldBinding",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8a12dc1732385945946c2255ae3ccdba2cefe3db1e80afdd95dc457de4ec6ee6",
+      "contractSha256": "23b02038e765153370a0ed4062ec5513e1d81895cbd6fa799b1078443ea3fdc1",
       "methods": [
         ".ctor",
         "ResolveExpression",
@@ -2589,7 +2589,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportGroupingSelection",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "a7f5db55efc1b6903038041f5d0eefae189a155bbbc70d9655f83246a3908719",
+      "contractSha256": "c0291688d163c8cc0e719a3dd456b8444ace1f7996da9751d86751c513651757",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2623,7 +2623,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportMeasureBinding",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0b916e0f427f9e82dc6f9218ff47f54b0baad2b19ced777fd25defc39bb9f9c3",
+      "contractSha256": "07c5e64e18f876a84ef3794dfcfc9162ae63ed347820d826bcac77e21c3e628f",
       "methods": [
         ".ctor",
         "ResolveAggregateExpression",
@@ -2636,7 +2636,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportMeasureSelection",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d5b4721da45610c98e73d895fa6e749ab72a903a1564367aed3afb2d2fc5f2b1",
+      "contractSha256": "7961a2cc79fa0e4f7f362c6fd9dae49c1545895e1a535cbd525f3cd2cc2eeebe",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2712,7 +2712,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportPlanExecutor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2c5316744d966c42f1120a84e801ef572594cd1432250bb8bcbb1d86f6b3ba8f",
+      "contractSha256": "37667e60466917980ced34e8bd6843996f921adb01f7363f4676c9c16bcc6cd9",
       "methods": [
         ".ctor",
         "ExecuteAsync",
@@ -2724,7 +2724,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportPredicateSelection",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d458c48034f42c639e0aa72db1cb35a791ae64ba19f96f5dea647e61d522c3d6",
+      "contractSha256": "1b11d0b3bee9803ac930ee8d0e271707e95001243715a4a68e3bd5e5c80b525e",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2764,7 +2764,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportSortSelection",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "dedda181992f723533f1b4af99a375823fc0ed49d25b55e7dbc794b8607e41c8",
+      "contractSha256": "c99d4215f1e6bf3feb69871e2b94673f61d6e23644dc1efa5a79c2dd7a74e9db",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2822,7 +2822,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportSqlStatement",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "df119ee3e4c5f8b18f7bbde8d5bfe347e83074788f0a6c393d541f4fbe0b3b14",
+      "contractSha256": "7839e449ed145b6807928c2e5fe741498f25999578c51cfcbf243a1e167eb94d",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -2854,7 +2854,7 @@
     {
       "name": "NGB.PostgreSql.Reporting.PostgresReportVariantRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e50fd89598a4ba25b71ad2df0a3580b8cdae933639714ec83888f75d358ec299",
+      "contractSha256": "84eae43d5b6793a761b70e5c7f62b03d745722ea1cf9d2bc64426eeb3330839b",
       "methods": [
         ".ctor",
         "ClearDefaultAsync",
@@ -2870,7 +2870,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresAccountingCoreSchemaValidationService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c3409fae998c0b42b819e24a55bedbd5c4b3daebff4b7ec705bdba05db2a5506",
+      "contractSha256": "a3ba74f9a8ef3b1045694c05dd4d22dcfd2f83ce577bab6b3f9f2312278ee400",
       "methods": [
         ".ctor",
         "ValidateAsync"
@@ -2880,7 +2880,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresDbTypeMapper",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "02852c6cac363f12a8c5b1cbb123c8524f52b430b18afa63cbcb2d86d501165b",
+      "contractSha256": "be27a93d925a964f18834f9fe5ecd0550b42798f001aa18071ab20a88c8f944b",
       "methods": [
         ".ctor",
         "GetExpectedDbType",
@@ -2892,7 +2892,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresDocumentsCoreSchemaValidationService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ff53b9c05515123e5ce9be1028b52937ec9d5aa6bfb1a4dfae79f5a8411d9ece",
+      "contractSha256": "7854f5806c82f5cf4d6b7a0622125512b1042852cdaa061b6324e346d72ce8e7",
       "methods": [
         ".ctor",
         "ValidateAsync"
@@ -2902,7 +2902,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresOperationalRegistersCoreSchemaValidationService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ed0a7d910e459255e7c59302567a4dd2d162e08a63f1ac2fadd26221ba456c54",
+      "contractSha256": "a55bc7c80db8e167e826c23dc5e9ccc880cfa93749776877ae9baff4013059f3",
       "methods": [
         ".ctor",
         "ValidateAsync"
@@ -2912,7 +2912,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresReferenceRegistersCoreSchemaValidationService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "40d99760c28638904981baaa6f12a1fbd1cea65991c91b65f4bb7acb69f8c33b",
+      "contractSha256": "06e6edb2f82a91476e66275b802d9ea8af66937f6846b0567d0de30463d2b68c",
       "methods": [
         ".ctor",
         "ValidateAsync"
@@ -2922,7 +2922,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresRelationPresenceCache",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4e8b70b8793b30405c0b5e569fe2ac966e04f3d9c53d276db3fd8e8de4454b36",
+      "contractSha256": "f1bf20b7206e2aafd1ad386f9a3446b658cde99a81595479060a3760f2480a87",
       "methods": [
         ".ctor",
         "ExistsAsync",
@@ -2933,7 +2933,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresRelationShapeCache",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "64c943d8548a32e9e0bf29a67f58ee22b6dc5df20f5ef5c8be1724c53ab657f8",
+      "contractSha256": "cdd5c90d0d57bb37327467c1546fcfdda1b4adbcbe8924806764cafece0db252",
       "methods": [
         ".ctor",
         "Invalidate",
@@ -2945,7 +2945,7 @@
     {
       "name": "NGB.PostgreSql.Schema.PostgresSchemaInspector",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c716a38e53203d1eb6c126d228070f53f1105f89c9f093a4440b328b84d706a2",
+      "contractSha256": "a9edae7ceaebc80ee528e0e8b3a75d8a54267b46d79c9869cb57285bafbc0743",
       "methods": [
         ".ctor",
         "BeginSnapshotScopeAsync",
@@ -2956,7 +2956,7 @@
     {
       "name": "NGB.PostgreSql.Security.PostgresPermissionSnapshotRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "c60fc14e8c8abf834f61d72eb568b83613e48dd088207e9a6a727ab7ff06c0c7",
+      "contractSha256": "0f3b4c5d7228058f7a367e0adb664001c74148d26690b3f5d9848f155c33317b",
       "methods": [
         ".ctor",
         "GetEffectivePermissionsAsync",
@@ -2969,7 +2969,7 @@
     {
       "name": "NGB.PostgreSql.Security.PostgresPlatformRoleRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1ab7e66ea10049ab5191ca255d9d03ccf84bf1c9bb52ed7c489a904ca64447be",
+      "contractSha256": "d4053605dc4ee4924dd13b978885c7cbcbf677d1943e934d114666f0c6a07f32",
       "methods": [
         ".ctor",
         "GetAllAsync",
@@ -2985,7 +2985,7 @@
     {
       "name": "NGB.PostgreSql.Security.PostgresPlatformUserRoleRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "132de710762ccedf49d8c201a93387f6cee5730f9df7ac4c7e25d1197457f61e",
+      "contractSha256": "cfc413a799dcba303007ffb30ae00129782642da741afa3d3fb9602099288599",
       "methods": [
         ".ctor",
         "GetRolesForUserAsync",
@@ -2998,7 +2998,7 @@
     {
       "name": "NGB.PostgreSql.Security.PostgresUserAccessVersionRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f70a0c797b5f20b3eabfd02bf89deaa8c84d3dd3d1981b21cfa04de33aadc5ce",
+      "contractSha256": "c9a37749910c5db5b0858062a7ee32f68b86803ee2631d1c496fd3ac5fdbdacc",
       "methods": [
         ".ctor",
         "GetAsync",
@@ -3012,7 +3012,7 @@
     {
       "name": "NGB.PostgreSql.Security.PostgresUserProvisioningOperationRepository",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "9d504a9763b24367e434cc29e6bf6211c2bc2227d354b1c93a886065d8ff5ef4",
+      "contractSha256": "df5be4169099dd777aa22f29d1eee59512e199ab97d2d0158fcb7dadf3378db0",
       "methods": [
         ".ctor",
         "GetByIdAsync",

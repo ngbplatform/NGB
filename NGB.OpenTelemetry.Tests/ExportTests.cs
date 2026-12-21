@@ -73,6 +73,8 @@ public sealed class ExportTests
 
     [Theory]
     [InlineData(null, "command")]
+    [InlineData("", "command")]
+    [InlineData("  \t\r\n", "command")]
     [InlineData(";", "command")]
     [InlineData("SELECT /* secret */ id", "SELECT")]
     [InlineData("SELECT -- secret", "SELECT")]
@@ -85,7 +87,7 @@ public sealed class ExportTests
     [InlineData("SELECT id FROM documents WHERE id = @canary", "SELECT id FROM documents WHERE id = ?")]
     [InlineData("select * from documents where version = $1", "SELECT * FROM documents WHERE version = ?")]
     public void SqlShapeOnlyAcceptsKnownTokens(string? text, string expected)
-        => Assert.Equal(expected, ExportPolicy.QueryShape(text));
+        => Assert.Equal(expected, SqlQuerySanitizer.QueryShape(text));
 
     [Theory]
     [InlineData(false, true, true)]
@@ -184,6 +186,25 @@ public sealed class ExportTests
             }
         }
 
+        using (var parent = new Activity("upstream").Start())
+        {
+            parent.ActivityTraceFlags = ActivityTraceFlags.Recorded;
+            parent.TraceStateString = "vendor=canary-parent";
+            using (NgbTrace.Start("test.child"))
+            using (NgbTrace.Start("test.grandchild"))
+            {
+                using var duplicate = NgbTrace.Start("test.duplicate");
+                duplicate?.AddTag("outcome", "success");
+                duplicate?.AddTag("outcome", "canary?private");
+                using var unsafeRoute = new ActivitySource("Microsoft.AspNetCore");
+                using var request = unsafeRoute.StartActivity("test.route", ActivityKind.Server);
+                request?.AddTag("http.route", "/registered");
+                request?.AddTag("http.route", "/canary?secret");
+            }
+
+            Assert.Equal("vendor=canary-parent", parent.TraceStateString);
+        }
+
         using (var unsafeEvent = NgbTrace.Start("test.unsafe_event"))
             unsafeEvent?.AddEvent(new ActivityEvent("canary-event"));
 
@@ -246,6 +267,10 @@ public sealed class ExportTests
                 Assert.Equal(8, consumer.Value(2).Length);
                 var projected = Assert.Single(signals, span => span.Text(5) == "test.projection");
                 Assert.Equal("success", projected.Attribute(9, "outcome"));
+                Assert.Single(signals, span => span.Text(5) == "test.child");
+                Assert.Single(signals, span => span.Text(5) == "test.grandchild");
+                Assert.DoesNotContain("test.duplicate", payload);
+                Assert.DoesNotContain("HTTP /registered", payload);
                 Assert.DoesNotContain("test.unsafe_event", payload);
                 Assert.DoesNotContain("test.unsafe_link", payload);
                 Assert.Contains("application.stage", payload);

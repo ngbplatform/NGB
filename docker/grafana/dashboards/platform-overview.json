@@ -878,8 +878,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (outcome) (rate(ngb_mcp_calls_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
-          "legendFormat": "{{outcome}}",
+          "expr": "sum by (mcp_tool_name,outcome) (rate(ngb_mcp_calls_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{mcp_tool_name}} · {{outcome}}",
           "range": true,
           "editorMode": "code"
         }

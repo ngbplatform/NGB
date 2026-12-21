@@ -12,8 +12,8 @@
     "package": "NGB.Platform.Templates",
     "version": "3.6.0"
   },
-  "payloadSha256": "a7854b7ce4e5b236bbf13155e20ff170278af6aa82b1dbe2de6129f8d805eb8d",
-  "capabilitySha256": "93ee076900258161fb80ebc53ea3df604418718d163e8d49834dd784c4e367fb",
+  "payloadSha256": "6d0d646cdf13f099c84043f4bb985b077031d9cfb42d3c561a54b72dd97d8752",
+  "capabilitySha256": "ad1eae4f9e3de589e10914bd6cc1daa414ea55cc7196d2b493037fa89319f810",
   "files": [
     {
       "path": ".agents/skills/ngb-accounting/SKILL.md",
@@ -183,7 +183,7 @@
     {
       "path": "ai/vendor/capability-registry.json",
       "role": "file",
-      "sha256": "93ee076900258161fb80ebc53ea3df604418718d163e8d49834dd784c4e367fb"
+      "sha256": "ad1eae4f9e3de589e10914bd6cc1daa414ea55cc7196d2b493037fa89319f810"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/ai/application-upgrade.json",
@@ -1548,167 +1548,167 @@
     {
       "path": "ai/vendor/references/contracts/index.json",
       "role": "file",
-      "sha256": "70f4ef90c892d88c7755c839d1399c85f670d46f0518adf8c571926cd41aba24"
+      "sha256": "140c39fcab0add29dc69bc3fb450bcd20f29b04531383ef11085498b922cab86"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Accounting.json",
       "role": "file",
-      "sha256": "da52a76c5f1c358a6778e763ec054653e7f6ea3a5b335d897e284564bab3487b"
+      "sha256": "460938cae8972ee2ad15de5d03f3cea8a59bcfc72c376a92281ad707dc191d0a"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Anthropic.json",
       "role": "file",
-      "sha256": "284a9a671c08964556186c0cf07d42e2c173e4bc91e481b222163a1848095089"
+      "sha256": "5b5a4e4feec28b57f367f52f93b56b6d52c266d4ec2a7f958666670be0f81675"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.AspNetCore.json",
       "role": "file",
-      "sha256": "11ee6c50bbef8ebb56cf15b0fd675456b1a516efa340b9f3c43b1139815b39c2"
+      "sha256": "fe543a1f2f28707fcb3b6916f2c39152d8ffed65fcfd42b5aec2ec78f44fa391"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Bedrock.json",
       "role": "file",
-      "sha256": "8e37afbcdf70758436806419d27fe4c53b0d7cdebecf12eedfb6551e5aaabd61"
+      "sha256": "6cd6472f2a1f280c24bd7bc1830bd85b140c66f4d4c517fb56ad3ef1a71ddd1d"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.json",
       "role": "file",
-      "sha256": "0fa032408945ec789f9227d586fb71977e36f74339839daa0ce4f0e737addf98"
+      "sha256": "7f24155f4514867136eef041e3ed29631903092ca54c722ef493bd2683e5d9bd"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.Ollama.json",
       "role": "file",
-      "sha256": "74caf6c3efb63bbbf6be34b98bd631eaba7b89f9ee6fbd1d603b6c0369ffef7c"
+      "sha256": "471172631d7cc12fe56931071a4ab85a633f38d2343b2be4f84386eac5d32461"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.AiAssistant.OpenAI.json",
       "role": "file",
-      "sha256": "00fb5e5a6e26729524ed0b99bb635576357a77bd833c4c26b8e01eda75d6b7de"
+      "sha256": "71e7736189c013f156ad74e5f936aee9328a3b5d5741eb4264e30179c1ecc695"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Api.json",
       "role": "file",
-      "sha256": "f731d426d72d266ccebb0609703c5cfb860f8f8bca66acb450185f346c64618f"
+      "sha256": "56e8d338abefd98c7e711d0a0eb05d4577998a5861289cb8a06b4ed98168cc87"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Application.Abstractions.json",
       "role": "file",
-      "sha256": "8141328391248c3613fcce0fde3263fad8b842843d23de29b342e48a79bb4dab"
+      "sha256": "04a9a0b0985bf36131e3ec4b0997de0b536f2cd1835cda8f532884e8b832a63f"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Attachments.json",
       "role": "file",
-      "sha256": "67633870228714c95d187808187d81dcf5cefbb359aec8e87f6ad108901e4068"
+      "sha256": "4a4cb53f8fe34bcd29362a24ae050df04bcc10bf194e829a74250a83f291d674"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Attachments.MinIO.json",
       "role": "file",
-      "sha256": "4159ab728017fa2eefabee66a6d130734b55f5b7f77b866c00f69555b30618ce"
+      "sha256": "c9cce21d8c82293e0082f35b8af5b447f445dc322dfb67ac340e93693bdcf32e"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.BackgroundJobs.json",
       "role": "file",
-      "sha256": "d5cbeae24b39893915ab0b66ed59df2a679f2b60cbbbd418819182d9dc2a5fa5"
+      "sha256": "916d9aaaa8937fd7cd9ecf2a74684bd6e462f3b74c8bcbd71cd4b7518cb1aa13"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.BackgroundJobs.PostgreSql.json",
       "role": "file",
-      "sha256": "e3550cb3cad73259fb128dd712da40a52057bbf13915053067f0d8d7ee48a07b"
+      "sha256": "1d516f81ce4c01683a7e834ae40723bc984326b85fcd96390459d197c7963635"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Contracts.json",
       "role": "file",
-      "sha256": "e306256ccfda04e4b898da23d829a3d5c398226a408657dc3ff4c8c2bbda6e2c"
+      "sha256": "2c79876f60dc8f9cbc46b45425ecfa991de17075b882b73b99f68cdbcbef63ce"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Core.json",
       "role": "file",
-      "sha256": "41c379cbf805f197f98c0f72f54b1359db71c4e836a9d34c4303dc1e6365d291"
+      "sha256": "b9d8443872acb71371b8a1ffd7f6b1f888736878799902eb2cff2f41558dbe7d"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Definitions.json",
       "role": "file",
-      "sha256": "08f9f18cce5c6f894aa0dc2fe64f6520c77e53e3deece0353d92c3610947ac5c"
+      "sha256": "0864e63d85797b884dd173046774404b3e7a379ae003ade3a08711eab355512d"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Hosting.AspNetCore.json",
       "role": "file",
-      "sha256": "54c74ef5788e4a5e3069a30d4caa058a7d5862f910d59410053430d403fa635d"
+      "sha256": "e5c1ef6315595d036914d7bcd19f376eb931839a83b81b6ff3868304ec72d0cb"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Mcp.AspNetCore.json",
       "role": "file",
-      "sha256": "d9207a34d62411cbfc1cc0213022e7ef7fe7b983ba96479765c969f79b7e290c"
+      "sha256": "16baae51b37edc4f543538fdd2351347dada812f715047182040c51a63ef4d57"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Mcp.json",
       "role": "file",
-      "sha256": "c159e3f3aaa3d475250ae8d49efd61bff42494b7fc07993f093edf98ff911eb6"
+      "sha256": "7b8494d25b7a8c5c319edcf6e2239137c83f6b4519b83abb76fed35f424695c9"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Metadata.json",
       "role": "file",
-      "sha256": "6c8f470d5e3b493e34bb47017a4eee70577736d68eb77341b8f62140d8af01fd"
+      "sha256": "d3cfe7ce51a5109e0a6ac855d7e47502435ca30e713320a96e01231da073cbd5"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Migrator.Core.json",
       "role": "file",
-      "sha256": "0deec04e9ce495aa322819d9e42c51c72f18d80ac7c6e7c02e12cf9462a10ebf"
+      "sha256": "a7dac2c5dff2215766e14b0f87daec2f44219ed15e4605e2115747733d891df1"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Notes.json",
       "role": "file",
-      "sha256": "c5ac7a2c9737a6fce9b6b0739fd54e05019ba424775adfc53e28236573c67165"
+      "sha256": "f838f882be99984c7ed162da97721814223ddb8b99070785451038418eb8013f"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.OpenTelemetry.json",
       "role": "file",
-      "sha256": "be02a297aa7ec07d9b0756c042fc1f9ade5b619f9371a1eef58c9ba05e1f9b94"
+      "sha256": "4ce0a3746d2b4a811c0764fc95e14182533f046133a8e90412d1911be82fe137"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.OperationalRegisters.json",
       "role": "file",
-      "sha256": "2e0fe9d333fed76de39315e679f7dd0a8f32b139ba83509c4bd53eb965c9468c"
+      "sha256": "ee61eff98390f0d8ea2e51756b2810056683bfed77f27c4fd91f9d4d5d39acb5"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Persistence.json",
       "role": "file",
-      "sha256": "0840cd503c991083b206cd619b00946d735a4ef22031357abb3fd0aa7fdcd4ce"
+      "sha256": "95d68a6b888fbcf34f9e397c7fdadae7eb6b9e37e47f41b7bfa13c7236112eea"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.PostgreSql.AspNetCore.json",
       "role": "file",
-      "sha256": "0915b3a957a4cfbed17b031eb20e844f43c6950e74fd793098a27e38a7cdd159"
+      "sha256": "745b2e12f06b35a3e3ab0e4ed9620472ac2786602b7bc48ecba9d4462af1a81d"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.PostgreSql.json",
       "role": "file",
-      "sha256": "8c3d1dba67bd1259e5250dd77d0afe4de0d88650e29ad5dd2b885a963f3e5928"
+      "sha256": "fee673d71135a13f0e44282e9a4499ddddfc79bfc6dec54093f6198a202dc462"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.ReferenceRegisters.json",
       "role": "file",
-      "sha256": "3bcd31286c70ec3b32c06be58780f6a3e892fd55fae3f3ba6991be0ce8b48cd1"
+      "sha256": "4d31f5a79dbfe0011e428ae47257dd86b255b677ed0367c8c28e4ebc0d899b1a"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Runtime.Hosting.json",
       "role": "file",
-      "sha256": "065da954769a70d63f3137546abdc7dd6e62f5c02a596950704f55c188329153"
+      "sha256": "cc2fac6cd3cf2ee9f004fea35bb775fe49764431cd0a3a0580cf8e253d6d81b1"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Runtime.json",
       "role": "file",
-      "sha256": "c8bff4bbaf1bbc956be7be7cf41314ea21eeb08aa7943a5cb8ac9b49bb1ec9ae"
+      "sha256": "13fa4eb16417d307cff6b7094a1f1877bd86600418cb7ee89c347a2bdb5c0e0e"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Tools.json",
       "role": "file",
-      "sha256": "c73b9dd1893256e528de184da1a681316a2e3a437b75c1ade8e96a669e0dc184"
+      "sha256": "5cc62d32fbabf4151e7d659e5dcfea2b01b831848570d5a8c7456ac5c1dda399"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Watchdog.json",
       "role": "file",
-      "sha256": "5e3621456a9a477ba712ae9bab9e7d3f0e4308b9fe2e99c020af31f512030d89"
+      "sha256": "b061ea5232a1f2901089aba2443a321a15efd4d73a0841ac8947e8fa7f45dc83"
     },
     {
       "path": "ai/vendor/references/contracts/ui.json",

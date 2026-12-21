@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NGB.Attachments;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.Api.Attachments;
 
@@ -29,7 +30,7 @@ internal sealed class AttachmentUploadExpirationHostedService(
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError("Attachment upload expiration failed with {ErrorType}; retrying on next interval.", ex.GetType().Name);
+                    logger.LogError(DiagnosticEvents.ExpirationFailure, ex.GetType().Name);
                 }
 
                 await Task.Delay(TimeSpan.FromSeconds(30), clock, stoppingToken);

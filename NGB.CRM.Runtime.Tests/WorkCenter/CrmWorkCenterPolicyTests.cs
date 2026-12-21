@@ -13,6 +13,7 @@ using NGB.CRM.Runtime.WorkCenter;
 using NGB.CRM.WorkCenter;
 using NGB.Persistence.Documents;
 using NGB.Tools.Diagnostics;
+using NGB.Tools.Exceptions;
 using ContractDocumentStatus = NGB.Contracts.Metadata.DocumentStatus;
 
 namespace NGB.CRM.Runtime.Tests.WorkCenter;
@@ -21,6 +22,59 @@ public sealed class CrmWorkCenterPolicyTests
 {
     private static readonly DateTimeOffset Now =
         new(2026, 7, 26, 18, 30, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData("error", true)]
+    [InlineData("timeout", true)]
+    [InlineData("cancelled", true)]
+    [InlineData("error", false)]
+    [InlineData("cancelled", false)]
+    public async Task Qualification_preserves_failures_and_reports_the_outcome_when_enabled(
+        string expected,
+        bool enabled)
+    {
+        await using var provider = new ServiceCollection().AddCrmRuntimeModule().BuildServiceProvider();
+        var sut = CreatePolicy(enabled ? provider.GetRequiredKeyedService<NgbDiagnostics>("crm.lead") : null);
+        var id = Guid.NewGuid();
+        using var caller = new CancellationTokenSource();
+        if (expected == "cancelled")
+            caller.Cancel();
+
+        Exception failure = expected switch
+        {
+            "timeout" => new NgbTimeoutException("read", new TimeoutException()),
+            "cancelled" => new OperationCanceledException(caller.Token),
+            _ => new InvalidOperationException("private")
+        };
+        sut.TypedDocuments.Setup(reader => reader.ReadLeadIntakeHeadAsync(id, caller.Token)).ThrowsAsync(failure);
+        using var parent = new Activity("test").Start();
+        var stopped = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = span =>
+            {
+                if (span.TraceId == parent.TraceId && span.OperationName == "application.operation")
+                    stopped.Add(span);
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+        Func<Task> execute = () => sut.Policy.HandleAsync(Context(id, CrmCodes.LeadIntake, "post"), caller.Token);
+
+        (await execute.Should().ThrowAsync<Exception>()).Which.Should().BeSameAs(failure);
+        sut.Tasks.VerifyNoOtherCalls();
+        if (!enabled)
+        {
+            stopped.Should().BeEmpty();
+            return;
+        }
+
+        var operation = stopped.Should().ContainSingle().Which;
+        operation.GetTagItem("outcome").Should().Be(expected);
+        operation.Status.Should().Be(expected == "cancelled" ? ActivityStatusCode.Unset : ActivityStatusCode.Error);
+        operation.StatusDescription.Should().BeNull();
+    }
 
     [Fact]
     public void Implements_the_typed_document_action_projection_contract()

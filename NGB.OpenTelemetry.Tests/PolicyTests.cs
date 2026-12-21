@@ -8,6 +8,7 @@ using NGB.Hosting.AspNetCore.Logging;
 using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using OpenTelemetry;
+using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Serilog.Events;
@@ -82,6 +83,38 @@ public sealed class PolicyTests
         Assert.Throws<NgbConfigurationViolationException>(() => ObservabilityOptions.Read(configuration, null!));
         Assert.Throws<NgbConfigurationViolationException>(() => ObservabilityOptions.Read(configuration, ""));
         Assert.Throws<NgbConfigurationViolationException>(() => ObservabilityOptions.Read(configuration, new string('a', 129)));
+    }
+
+    [Fact]
+    public void Otlp_accepts_bounded_headers_and_preserves_the_base_path_for_both_signals()
+    {
+        var name = new string('a', 128);
+        var headers = "x=" + new string('s', 8190);
+        var configuration = new ConfigurationManager
+        {
+            ["Observability:Enabled"] = "true",
+            ["OTEL_EXPORTER_OTLP_ENDPOINT"] = "https://collector.example/ingest/",
+            ["OTEL_EXPORTER_OTLP_HEADERS"] = headers
+        };
+        var options = Assert.IsType<ObservabilityOptions>(ObservabilityOptions.Read(configuration, name));
+        var traces = new OtlpExporterOptions();
+        var metrics = new OtlpExporterOptions();
+
+        options.ConfigureTraces(traces);
+        options.ConfigureMetrics(metrics);
+
+        Assert.Equal(name, options.ServiceName);
+        Assert.Equal(new Uri("https://collector.example/ingest/v1/traces"), traces.Endpoint);
+        Assert.Equal(new Uri("https://collector.example/ingest/v1/metrics"), metrics.Endpoint);
+        foreach (var exporter in new[] { traces, metrics })
+        {
+            Assert.Equal(3000, exporter.TimeoutMilliseconds);
+            Assert.Equal(headers, exporter.Headers);
+        }
+
+        configuration["OTEL_EXPORTER_OTLP_HEADERS"] = headers + "x";
+        var error = Assert.Throws<NgbConfigurationViolationException>(() => ObservabilityOptions.Read(configuration, name));
+        Assert.DoesNotContain(headers, error.Message);
     }
 
     [Fact]
@@ -178,6 +211,35 @@ public sealed class PolicyTests
     }
 
     [Fact]
+    public void Operations_and_stages_have_separate_limits_while_custom_instruments_share_one()
+    {
+        var codes = Enumerable.Range(0, 511).Select(index => $"demo.code{index}").ToList();
+        var lastCode = new string('x', 96);
+        codes.Add(lastCode);
+        var counters = Enumerable.Range(0, 511).ToDictionary(index => $"demo.count{index}", _ => "s");
+        var measurements = new Dictionary<string, string> { ["demo.time"] = new string('u', 32) };
+        using var provider = Sdk.CreateTracerProviderBuilder().AddNgbSources().Build();
+        using var diagnostics = new NgbDiagnostics(codes, codes, counters, measurements);
+        using var operation = diagnostics.StartOperation(lastCode);
+
+        Assert.Equal(lastCode, Activity.Current!.GetTagItem("operation.code"));
+        using (operation.StartStage(lastCode))
+            Assert.Equal(lastCode, Activity.Current!.GetTagItem("stage.code"));
+
+        measurements.Add("demo.extra", "s");
+        Assert.Throws<ArgumentException>(() => new NgbDiagnostics([], [], counters, measurements));
+        Assert.Throws<ArgumentException>(() => new NgbDiagnostics([], codes.Append("demo.extra")));
+    }
+
+    [Fact]
+    public void Custom_instruments_require_an_application_prefix()
+    {
+        var counters = new Dictionary<string, string> { ["requests"] = "{request}" };
+
+        Assert.Throws<ArgumentException>(() => new NgbDiagnostics([], [], counters));
+    }
+
+    [Fact]
     public void Platform_spans_keep_supported_identifiers_codes_and_counts()
     {
         using var policy = new ExportPolicy();
@@ -205,7 +267,9 @@ public sealed class PolicyTests
             ["messaging.system"] = "postgresql",
             ["messaging.destination.name"] = "work-center",
             ["messaging.message.type"] = "document.action.completed.v1",
-            ["policy.type"] = "CrmWorkCenterPolicy"
+            ["policy.type"] = "CrmWorkCenterPolicy",
+            ["lock.category"] = "document",
+            ["mcp.tool.name"] = "ngb_read"
         };
 
         foreach (var pair in attributes)
@@ -295,7 +359,7 @@ public sealed class PolicyTests
         policy.OnEnd(span);
 
         Assert.Equal(expected, span.DisplayName);
-        Assert.Null(span.TraceStateString);
+        Assert.Equal(string.Empty, span.TraceStateString);
         Assert.Null(span.StatusDescription);
         Assert.Null(span.GetTagItem("url.full"));
         Assert.Equal("GET", span.GetTagItem("http.request.method"));
@@ -305,7 +369,9 @@ public sealed class PolicyTests
 
     [Theory]
     [InlineData("HTTP validation", "unknown", 99, "not-a-version")]
+    [InlineData("HEAD", "00000", 100, "1.1")]
     [InlineData("HEAD", "00000", 200, "1.1")]
+    [InlineData("GET", "00000", 599, "1.1")]
     [InlineData("PATCH", "22001", 200, "1.1")]
     [InlineData("PUT", "22003", 200, "1.1")]
     [InlineData("OPTIONS", "XX000", 200, "1.1")]
@@ -348,17 +414,36 @@ public sealed class PolicyTests
     [InlineData("SELECT id FROM documents WHERE id = 'canary' OR id = 42", "SELECT")]
     public void DatabaseShapesKeepSupportedOperatorsAndOnlyRegisteredNames(string sql, string expected)
     {
-        Assert.Equal(expected, ExportPolicy.QueryShape(sql));
+        Assert.Equal(expected, SqlQuerySanitizer.QueryShape(sql));
+    }
+
+    [Fact]
+    public void Routes_and_application_codes_keep_their_last_allowed_character()
+    {
+        using var policy = new ExportPolicy();
+        using var source = new ActivitySource("Microsoft.AspNetCore");
+        using var provider = Sdk.CreateTracerProviderBuilder().AddSource(source.Name).Build();
+        using var request = source.StartActivity("request")!;
+        var route = "/".PadRight(256, 'a');
+        request.SetTag("http.route", route);
+        policy.OnEnd(request);
+        Assert.Equal("HTTP " + route, request.DisplayName);
+
+        using var operation = new Activity("application.operation").Start();
+        var code = new string('x', 160);
+        operation.SetTag("ngb.document.type", code);
+        policy.OnEnd(operation);
+        Assert.Equal(code, operation.GetTagItem("ngb.document.type"));
     }
 
     [Fact]
     public void DatabaseIdentifiersAndStatementBudgetsFailClosed()
     {
-        Assert.Equal("command", ExportPolicy.QueryShape(new string('a', 8193)));
+        Assert.Equal("command", SqlQuerySanitizer.QueryShape(new string('a', 8193)));
         Assert.Equal("SELECT id FROM platform_outbox_events FOR UPDATE SKIP LOCKED",
-            ExportPolicy.QueryShape("select id from platform_outbox_events for update skip locked"));
-        Assert.Equal("SELECT", ExportPolicy.QueryShape("SELECT " + new string('a', 129)));
-        Assert.Equal("SELECT", ExportPolicy.QueryShape("SELECT " + string.Concat(Enumerable.Repeat("id ", 700))));
+            SqlQuerySanitizer.QueryShape("select id from platform_outbox_events for update skip locked"));
+        Assert.Equal("SELECT", SqlQuerySanitizer.QueryShape("SELECT " + new string('a', 129)));
+        Assert.Equal("SELECT", SqlQuerySanitizer.QueryShape("SELECT " + string.Concat(Enumerable.Repeat("id ", 700))));
 
         using var policy = new ExportPolicy();
         using var source = new ActivitySource("Npgsql");
@@ -444,7 +529,12 @@ public sealed class PolicyTests
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => throw new InvalidOperationException("listener")
         };
         ActivitySource.AddActivityListener(listener);
-        Assert.Throws<InvalidOperationException>(() => new NgbTrace.ConsumerScope(source, "job.execute", null));
+        using (var consumer = new NgbTrace.ConsumerScope(source, "job.execute", null))
+        {
+            Assert.Null(consumer.Span);
+            Assert.Null(Activity.Current);
+        }
+
         Assert.Same(current, Activity.Current);
     }
 
@@ -553,6 +643,9 @@ public sealed class PolicyTests
             Assert.DoesNotContain(key, Project((key, "canary")).Properties.Keys);
         }
 
+        var elapsed = Project(("Elapsed", 12.5f));
+        Assert.Equal(12.5f, Assert.IsType<ScalarValue>(elapsed.Properties["Elapsed"]).Value);
+
         foreach (var method in new[] { "HEAD", "PATCH", "POST", "PUT", "OPTIONS", "DELETE" })
             Assert.Contains("RequestMethod", Project(("RequestMethod", method)).Properties.Keys);
 
@@ -585,6 +678,29 @@ public sealed class PolicyTests
             Assert.DoesNotContain(error, failure.RenderMessage());
             Assert.Contains("Exception", failure.RenderMessage());
         }
+    }
+
+    [Fact]
+    public void Log_fields_at_their_length_limits_survive_projection_without_truncation()
+    {
+        var source = "NGB.".PadRight(160, 'a');
+        var request = new string('A', 64);
+        var job = new string('j', 96);
+        var error = "Exception".PadLeft(96, 'E');
+        var projected = Project(
+            ("SourceContext", source),
+            ("RequestId", request),
+            ("JobId", job),
+            ("ExceptionType", error));
+
+        Assert.Equal(source, Assert.IsType<ScalarValue>(projected.Properties["SourceContext"]).Value);
+        Assert.Equal(request, Assert.IsType<ScalarValue>(projected.Properties["RequestId"]).Value);
+        Assert.Equal(job, Assert.IsType<ScalarValue>(projected.Properties["JobId"]).Value);
+        Assert.Equal(error, Assert.IsType<ScalarValue>(projected.Properties["ExceptionType"]).Value);
+
+        var overflow = Project(("SourceContext", source + "x"), ("ExceptionType", "E" + error));
+        Assert.Equal("Application", Assert.IsType<ScalarValue>(overflow.Properties["SourceContext"]).Value);
+        Assert.Equal("Exception", Assert.IsType<ScalarValue>(overflow.Properties["ExceptionType"]).Value);
     }
 
     private static LogEvent Project(params (string Name, object Value)[] attributes)

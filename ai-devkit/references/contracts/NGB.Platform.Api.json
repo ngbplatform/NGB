@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Api",
   "version": "3.6.0",
-  "packageSha256": "b6b4f178441387d847694164a9ebefd2a35b8ef1f38cce242a17c972ba8f003f",
+  "packageSha256": "1069536b4ae29cc59be19aad020ba3f6ce7479fd916c4fdaed3ce1fb41dadeb9",
   "assembly": {
     "name": "NGB.Api",
     "version": "3.0.0.0",
-    "sha256": "74883318694e503781ae026566c05771b34cbbdeeaa1ffeb8d1b2e10d6625971"
+    "sha256": "a4d64c4528c79453fab7095aefa6fe6d649ad7e47489967dbdd6ce41ec24e259"
   },
-  "contractSha256": "7c008cbaa62657a955f945e59f82e6d5cd76c3a5b13684fd26410be53c01a81c",
+  "contractSha256": "e311c9c03d6885472ef0356bfc8b2565a34941621985900a8687cfe1abc7b594",
   "types": [
     {
       "name": "NGB.Api.Attachments.AttachmentsNotesApiExtensions",
@@ -22,7 +22,7 @@
     {
       "name": "NGB.Api.Controllers.AccountingPeriodClosingController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ffd1eb89f0bac5a3f30072bb9bd21db9b92d8eac908ec929a599a4d608dc3daf",
+      "contractSha256": "f59bf58597d105541bf3ba86e3eba3b42c19d330421d4f5d09428da96b7070a0",
       "methods": [
         ".ctor",
         "CloseFiscalYear",
@@ -39,7 +39,7 @@
     {
       "name": "NGB.Api.Controllers.AdminControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "c0e72a4548a77d2db5ab5e64065cd758372d7eb23b0abbe9220db0bceb387384",
+      "contractSha256": "3b4497a383c494971b3f11221b4e351f5674a233bdc276707a4b6c6fddc249c4",
       "methods": [
         ".ctor",
         "CreateChartOfAccount",
@@ -58,7 +58,7 @@
     {
       "name": "NGB.Api.Controllers.AttachmentsController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4188254948d08f6e0d438c3da6a5f4ebfe9ace04d8c13c4c3a5f5ab36b4bace7",
+      "contractSha256": "5a2a8483847321afc3f753837dce18217907606255497a174ef2590cade775cc",
       "methods": [
         ".ctor",
         "Complete",
@@ -73,7 +73,7 @@
     {
       "name": "NGB.Api.Controllers.AuditControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "532fb91fc5da2fb654c8120573ea43b53bca1fafc95596528dcd1516633e8561",
+      "contractSha256": "b837c689dcd8c04b97abd576c8270943b9d1b4c25f580f83a47756233a154ebf",
       "methods": [
         ".ctor",
         "GetEntityAuditLog"
@@ -83,7 +83,7 @@
     {
       "name": "NGB.Api.Controllers.BusinessObjectContentController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d60da91d1221d0e5d2e627986f3815e7f639f033af4657791403ee61c8ccbb4f",
+      "contractSha256": "05efd7fbe0d58d1b10662992b83d0f00852f8bbb305cdc0977c56d527ee57241",
       "methods": [
         ".ctor",
         "Get"
@@ -93,7 +93,7 @@
     {
       "name": "NGB.Api.Controllers.CatalogControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "7a10e17a008d374b098a59f78841d9a4a7056cab4a13e64195192e39c3cfae3b",
+      "contractSha256": "50350a1cf9e140b032467c984ef050dd80c2ce10a37f0959a1f4ca7d56ef895b",
       "methods": [
         ".ctor",
         "Create",
@@ -112,7 +112,7 @@
     {
       "name": "NGB.Api.Controllers.DocumentControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "63ed128df4022e81ca3750d4ebc904cbd6b587e7908598a314f211e7429b8eb9",
+      "contractSha256": "03e6f9f83aa451688ff5f949ed11567a39e7d8aa858c3833f74a3fcfc118db21",
       "methods": [
         ".ctor",
         "CreateDraft",
@@ -139,7 +139,7 @@
     {
       "name": "NGB.Api.Controllers.DocumentPrintController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "91a7cd0ed3facedbe06861c8ba0e6d28ec22a08faab526998f571fc38216f536",
+      "contractSha256": "6f4a668700d5d83ef15c8ecd18def83d39badeab2838221ca865a2dfb407ff68",
       "methods": [
         ".ctor",
         "Get"
@@ -149,7 +149,7 @@
     {
       "name": "NGB.Api.Controllers.FeaturesController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5187139ce13fc74df7a8d306be2be9aca414c275175470171b4f732296ea1e78",
+      "contractSha256": "ad30af40d7e564a0a3d403913866c30bacd27d3fec272613608e6a7d372c5065",
       "methods": [
         ".ctor",
         "Get"
@@ -159,7 +159,7 @@
     {
       "name": "NGB.Api.Controllers.GeneralJournalEntriesController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "15590872d4c142500bb8f9c5cd48e7215c1ae19108830f6af15361df68491164",
+      "contractSha256": "ac63eb9c2572c6b7c40b1034bb21b31b4de452b3a3ed2491143435a5a90739cc",
       "methods": [
         ".ctor",
         "Approve",
@@ -181,7 +181,7 @@
     {
       "name": "NGB.Api.Controllers.NotesController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5ceac382acbd79eabcf5d2889400420d192b44ba12afae852138f9b41b5ce950",
+      "contractSha256": "b854911e10084fe31d2538fc291e0713422cd9a7cb1f9fdc3fd3d09d795bd3cf",
       "methods": [
         ".ctor",
         "Create",
@@ -194,7 +194,7 @@
     {
       "name": "NGB.Api.Controllers.ReferenceUsageController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e57e669efe53dc0804a8e0cc70897eba94da23a9551ba9e213432894c98672a8",
+      "contractSha256": "d31d66694a1b0d2ebf8f730ca15a24a68bd8c705e133771ee9a6b597c6238165",
       "methods": [
         ".ctor",
         "Get"
@@ -204,7 +204,7 @@
     {
       "name": "NGB.Api.Controllers.ReportControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "01b502881908bd80032733c856a548b84b8fac5b0ca12d77a402a2294c7812dd",
+      "contractSha256": "f622051c1afe2a7e3530e868a91438a5feb915b159105550e90015fcf7d284ae",
       "methods": [
         ".ctor",
         "DeleteVariant",
@@ -222,7 +222,7 @@
     {
       "name": "NGB.Api.Controllers.SecurityControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "272df4e5d633e480e6254f29183809351d4cf32398dfc753a2f7076b20b12a97",
+      "contractSha256": "cd9bec232a4c4af41d4d6e0e9c04840b62a2e0c2423a16e9da5c558d5e17c5f1",
       "methods": [
         ".ctor",
         "CreateRole",
@@ -248,7 +248,7 @@
     {
       "name": "NGB.Api.Controllers.WorkCenterControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "f19004b9ef215790adbaf6035ded5a45904dfb3f91775cab2ed205384e2f7320",
+      "contractSha256": "6b7458ed6ef24ef21d4121496fee4754bdb74c6d99223fc05d56590197159cd5",
       "methods": [
         ".ctor",
         "ClaimTask",
@@ -266,7 +266,7 @@
     {
       "name": "NGB.Api.CurrentUser.HttpCurrentActorContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5748b1070571bb3e0b94d8ad471d25c6f936ec09a5c330f37a9fab28a1709f35",
+      "contractSha256": "28c9f570f292c68cb5fc5fa16874f3f5b9e8d1613d238c84d10dc52790d46402",
       "methods": [
         ".ctor",
         "get_Current"
@@ -293,7 +293,7 @@
     {
       "name": "NGB.Api.Features.NgbFeatureAttribute",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "98fa26442dbaab93410e440383a3a2c4fd6f6f8a92d3ebe25e698f43f90fe776",
+      "contractSha256": "8c27de308338059c671a5038aab261a86d3b9abe72b7f0e86de1d237dac5b824",
       "methods": [
         ".ctor",
         "OnResourceExecutionAsync"
@@ -388,7 +388,7 @@
     {
       "name": "NGB.Api.Reporting.ReportRequestBudgetFilter",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "cc6b805f9b342919429c7916f5d658d40bb16a6f10c9c9fedd9ac7dbff12534e",
+      "contractSha256": "c174f40364297ad89ea9ac714d38f8ffc54acb72dd2426070df76467cd8c20ed",
       "methods": [
         ".ctor",
         "OnResourceExecutionAsync"

@@ -234,9 +234,9 @@
       }
     },
     {
-      "title": "Jobs · execution",
+      "title": "Jobs · runner duration",
       "id": 2,
-      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate.",
+      "description": "One sample per run, including lock acquisition, execution, notifications and cleanup.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -500,7 +500,7 @@
     {
       "title": "Jobs · lock acquisition",
       "id": 4,
-      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate.",
+      "description": "Waiting time for the Hangfire distributed lock and the PostgreSQL execution lock, shown separately.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -519,7 +519,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.50, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=\"job.lock\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.50, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"job[.](lock|execution_lock)\",operation_code=~\"$operation\"}[$__rate_interval])))",
           "legendFormat": "P50 · {{operation_code}}",
           "range": true,
           "editorMode": "code"
@@ -530,7 +530,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=\"job.lock\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"job[.](lock|execution_lock)\",operation_code=~\"$operation\"}[$__rate_interval])))",
           "legendFormat": "P95 · {{operation_code}}",
           "range": true,
           "editorMode": "code"
@@ -541,7 +541,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=\"job.lock\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le,operation_code) (rate(ngb_operation_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",operation_code=~\"job[.](lock|execution_lock)\",operation_code=~\"$operation\"}[$__rate_interval])))",
           "legendFormat": "P99 · {{operation_code}}",
           "range": true,
           "editorMode": "code"
@@ -630,6 +630,336 @@
       }
     },
     {
+      "title": "Jobs · increments",
+      "id": 17,
+      "description": "Positive increments per second by registered metric, including execution lock losses.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 16
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (job_metric) (rate(ngb_job_increments_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{job_metric}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Jobs · final values",
+      "id": 18,
+      "description": "Mean final value per reporting run for each registered metric. Missing values are omitted.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 16
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (job_metric) (rate(ngb_job_values_sum{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])) / (sum by (job_metric) (rate(ngb_job_values_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])) > 0)",
+          "legendFormat": "{{job_metric}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "title": "Jobs · notification failures",
+      "id": 19,
+      "description": "Failed notification attempts per second. Job outcomes are recorded independently.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 16
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (rate(ngb_job_notification_failures_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(error|failed|dead_letter|timeout|rejected|version_conflict)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(success|committed|completed|acquired)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(cancelled|retry|skipped)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(replay)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "title": "Outbox · delivery attempts",
       "id": 5,
       "description": "Rate per second across selected instances, adjusted for counter resets.",
@@ -637,7 +967,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 24
       },
       "type": "timeseries",
       "datasource": {
@@ -747,7 +1077,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 24
       },
       "type": "timeseries",
       "datasource": {
@@ -874,12 +1204,12 @@
     {
       "title": "Outbox · pending",
       "id": 7,
-      "description": "Shared queue or tasks, maximum across replicas. Samples older than 90 seconds are excluded.",
+      "description": "Latest Work Center snapshot per environment and service. All shared gauges use the same API replica. Snapshots older than 90 seconds are excluded.",
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 24
+        "y": 32
       },
       "type": "timeseries",
       "datasource": {
@@ -893,8 +1223,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service_name) (ngb_outbox_pending{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(service_instance_id) (time() - ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} <= 90))",
-          "legendFormat": "{{service_name}}",
+          "expr": "max by (deployment_environment_name,service_name) (ngb_outbox_pending{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(deployment_environment_name,service_name,service_instance_id) topk by (deployment_environment_name,service_name) (1, ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} >= time() - 90))",
+          "legendFormat": "{{deployment_environment_name}} · {{service_name}}",
           "range": true,
           "editorMode": "code"
         }
@@ -984,12 +1314,12 @@
     {
       "title": "Outbox · failed",
       "id": 8,
-      "description": "Shared queue or tasks, maximum across replicas. Samples older than 90 seconds are excluded.",
+      "description": "Latest Work Center snapshot per environment and service. All shared gauges use the same API replica. Snapshots older than 90 seconds are excluded.",
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 24
+        "y": 32
       },
       "type": "timeseries",
       "datasource": {
@@ -1003,8 +1333,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service_name) (ngb_outbox_failed{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(service_instance_id) (time() - ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} <= 90))",
-          "legendFormat": "{{service_name}}",
+          "expr": "max by (deployment_environment_name,service_name) (ngb_outbox_failed{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(deployment_environment_name,service_name,service_instance_id) topk by (deployment_environment_name,service_name) (1, ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} >= time() - 90))",
+          "legendFormat": "{{deployment_environment_name}} · {{service_name}}",
           "range": true,
           "editorMode": "code"
         }
@@ -1094,12 +1424,12 @@
     {
       "title": "Outbox · oldest pending event",
       "id": 9,
-      "description": "Shared queue or tasks, maximum across replicas. Samples older than 90 seconds are excluded.",
+      "description": "Latest Work Center snapshot per environment and service. All shared gauges use the same API replica. Snapshots older than 90 seconds are excluded.",
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 32
+        "y": 40
       },
       "type": "timeseries",
       "datasource": {
@@ -1113,8 +1443,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service_name) (ngb_outbox_oldest_age_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(service_instance_id) (time() - ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} <= 90))",
-          "legendFormat": "{{service_name}}",
+          "expr": "max by (deployment_environment_name,service_name) (ngb_outbox_oldest_age_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(deployment_environment_name,service_name,service_instance_id) topk by (deployment_environment_name,service_name) (1, ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} >= time() - 90))",
+          "legendFormat": "{{deployment_environment_name}} · {{service_name}}",
           "range": true,
           "editorMode": "code"
         }
@@ -1227,7 +1557,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 32
+        "y": 40
       },
       "type": "timeseries",
       "datasource": {
@@ -1332,12 +1662,12 @@
     {
       "title": "Work Center · open tasks",
       "id": 11,
-      "description": "Shared queue or tasks, maximum across replicas. Samples older than 90 seconds are excluded.",
+      "description": "Latest Work Center snapshot per environment and service. All shared gauges use the same API replica. Snapshots older than 90 seconds are excluded.",
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 40
+        "y": 48
       },
       "type": "timeseries",
       "datasource": {
@@ -1351,8 +1681,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service_name) (ngb_work_center_tasks_open{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(service_instance_id) (time() - ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} <= 90))",
-          "legendFormat": "{{service_name}}",
+          "expr": "max by (deployment_environment_name,service_name) (ngb_work_center_tasks_open{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(deployment_environment_name,service_name,service_instance_id) topk by (deployment_environment_name,service_name) (1, ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} >= time() - 90))",
+          "legendFormat": "{{deployment_environment_name}} · {{service_name}}",
           "range": true,
           "editorMode": "code"
         }
@@ -1442,12 +1772,12 @@
     {
       "title": "Work Center · overdue tasks",
       "id": 12,
-      "description": "Shared queue or tasks, maximum across replicas. Samples older than 90 seconds are excluded.",
+      "description": "Latest Work Center snapshot per environment and service. All shared gauges use the same API replica. Snapshots older than 90 seconds are excluded.",
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 40
+        "y": 48
       },
       "type": "timeseries",
       "datasource": {
@@ -1461,8 +1791,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service_name) (ngb_work_center_tasks_overdue{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(service_instance_id) (time() - ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} <= 90))",
-          "legendFormat": "{{service_name}}",
+          "expr": "max by (deployment_environment_name,service_name) (ngb_work_center_tasks_overdue{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} and on(deployment_environment_name,service_name,service_instance_id) topk by (deployment_environment_name,service_name) (1, ngb_work_center_snapshot_timestamp_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"} >= time() - 90))",
+          "legendFormat": "{{deployment_environment_name}} · {{service_name}}",
           "range": true,
           "editorMode": "code"
         }
@@ -1557,7 +1887,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 48
+        "y": 56
       },
       "type": "timeseries",
       "datasource": {
@@ -1689,7 +2019,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 48
+        "y": 56
       },
       "type": "timeseries",
       "datasource": {
@@ -1821,7 +2151,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 56
+        "y": 64
       },
       "type": "table",
       "datasource": {
@@ -1858,7 +2188,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 56
+        "y": 64
       },
       "type": "table",
       "datasource": {

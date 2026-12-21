@@ -1466,7 +1466,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{ resource.service.namespace = \"NGB\" && resource.service.name =~ \"$service\" && resource.deployment.environment.name =~ \"$environment\" && resource.service.instance.id =~ \"$instance\" && status = error }",
+          "query": "{ resource.service.namespace = \"NGB\" && resource.service.name =~ \"$service\" && resource.deployment.environment.name =~ \"$environment\" && resource.service.instance.id =~ \"$instance\" && status = error && name =~ \"(accounting|journal|operational_register|reference_register|period)[.].+\" }",
           "limit": 20,
           "tableType": "traces"
         }

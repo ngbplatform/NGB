@@ -15,6 +15,59 @@ namespace NGB.Runtime.Tests.Observability;
 public sealed class WorkCenterMetricsHostedServiceTests
 {
     [Fact]
+    public async Task Concurrent_health_and_metrics_reads_share_the_result_but_never_reuse_a_completed_read()
+    {
+        using var metrics = new WorkCenterOperationalMetrics(TimeProvider.System);
+        var source = new TaskCompletionSource<WorkCenterOperationalHealthSnapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reads = 0;
+        Task<WorkCenterOperationalHealthSnapshot> Read(CancellationToken ct)
+        {
+            reads++;
+            return source.Task.WaitAsync(ct);
+        }
+
+        var owner = metrics.RefreshAsync(Read, default);
+        var health = metrics.RefreshAsync(Read, default);
+        using var cancellation = new CancellationTokenSource();
+        var waiting = metrics.RefreshAsync(Read, cancellation.Token);
+        cancellation.Cancel();
+        Func<Task> cancelled = () => waiting;
+        await cancelled.Should().ThrowAsync<OperationCanceledException>();
+        reads.Should().Be(1);
+        owner.IsCompleted.Should().BeFalse();
+
+        var snapshot = new WorkCenterOperationalHealthSnapshot(1, 0, 12, 5, 2);
+        source.SetResult(snapshot);
+        (await owner).Should().BeSameAs(snapshot);
+        (await health).Should().BeSameAs(snapshot);
+        metrics.IsDue.Should().BeFalse();
+
+        var failure = new IOException("offline");
+        Func<Task> check = () => metrics.RefreshAsync(_ => throw failure, default);
+        var error = await check.Should().ThrowAsync<IOException>();
+        error.Which.Should().BeSameAs(failure);
+        await metrics.RefreshAsync(Read, default);
+        reads.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task An_active_health_request_retries_with_its_own_reader_when_the_poll_is_cancelled()
+    {
+        using var metrics = new WorkCenterOperationalMetrics(TimeProvider.System);
+        var source = new TaskCompletionSource<WorkCenterOperationalHealthSnapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var cancellation = new CancellationTokenSource();
+        var polling = metrics.RefreshAsync(ct => source.Task.WaitAsync(ct), cancellation.Token);
+        var fresh = new WorkCenterOperationalHealthSnapshot(0, 0, 0, 2, 1);
+        var health = metrics.RefreshAsync(_ => Task.FromResult(fresh), default);
+
+        cancellation.Cancel();
+        Func<Task> cancelled = () => polling;
+        await cancelled.Should().ThrowAsync<OperationCanceledException>();
+        (await health.WaitAsync(TimeSpan.FromSeconds(5))).Should().BeSameAs(fresh);
+        metrics.IsDue.Should().BeFalse();
+    }
+
+    [Fact]
     public void Only_a_metrics_host_registers_the_reader_loop_and_only_once()
     {
         var disabled = new ServiceCollection();
