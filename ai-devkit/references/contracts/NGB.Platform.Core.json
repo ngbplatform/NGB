@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Core",
   "version": "3.6.0",
-  "packageSha256": "0f97c1cdc9bf8e64867e766d1a24d1ea7197bb9d631bc9d9ddc18c95544107e5",
+  "packageSha256": "55b7cfeb5c94bff6e9c9ced7ee82a33f3006380830e7219290e1ea4cdd79a843",
   "assembly": {
     "name": "NGB.Core",
     "version": "3.0.0.0",
-    "sha256": "aa2fc016658a00cb155263a6723fb0fc4dc4825d118f66d41cef5f69de68eb76"
+    "sha256": "20f038715f23618b788f82bb29e067f7f2bd2f64055f617284174f9e2a8b4034"
   },
   "contractSha256": "91dc14b8981f0df7edb1cbb4e5bc2b96185710201a342d9356682aff857c1144",
   "types": [

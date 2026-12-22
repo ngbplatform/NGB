@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant.OpenAI",
   "version": "3.6.0",
-  "packageSha256": "8da158bc49ed869fc06ddc11c2b2beec905a82e06d26b35f7122f6b63089d0cf",
+  "packageSha256": "b9e235704c42993500b2c87ab36a3c0582d0cadbb21ff7369357d6df0be7ab51",
   "assembly": {
     "name": "NGB.AiAssistant.OpenAI",
     "version": "3.0.0.0",
-    "sha256": "f654694a777d12d74d3a16a139971b79f1bf4dba84f666f9859f2f126ce7e6ed"
+    "sha256": "b628a62e7952d2d56f5a47e8878b52fc5214a8e97588c3940f6ee2d13b3eb6d8"
   },
   "contractSha256": "ae0c212c4ff6b71580a3bc7b4742281436d4c36a0bd9759fc3c26e0807d9331e",
   "types": [

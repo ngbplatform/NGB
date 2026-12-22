@@ -19,6 +19,9 @@ test('the actual starter Compose includes operational services and defaults to p
     'api', 'grafana', 'jobs', 'keycloak', 'migrator', 'minio', 'minio-init', 'pgadmin', 'postgres', 'seq', 'watchdog', 'web',
   ])
   assert.equal(services.api.environment.FeatureManagement__Attachments, 'true')
+  assert.equal(services.grafana.environment.GF_AUTH_ANONYMOUS_ENABLED, 'false')
+  assert.equal(services.grafana.environment.GF_USERS_ALLOW_SIGN_UP, 'false')
+  assert.match(services.grafana.environment.GF_SECURITY_ADMIN_PASSWORD, /^Aa1!/)
   assert.equal(services.api.environment.FeatureManagement__Notes, 'true')
   assert.equal(services.jobs.environment.FeatureManagement__Attachments, 'true')
   assert.equal(services.jobs.environment.FeatureManagement__Notes, 'true')
@@ -33,6 +36,9 @@ test('the actual starter Compose includes operational services and defaults to p
   assert.equal(services.api.environment.Attachments__MinIO__AccessKey, services['minio-init'].environment.MINIO_APP_ACCESS_KEY)
   assert.ok(!Object.hasOwn(services.api.environment, 'MINIO_ROOT_PASSWORD'))
   for (const service of ['api', 'jobs', 'watchdog']) {
+    assert.equal(services[service].environment.Observability__Logs__Enabled, 'false')
+    assert.equal(services[service].environment.Observability__Logs__MinimumLevel, 'Information')
+    assert.ok(!Object.hasOwn(services[service].environment, 'GF_SECURITY_ADMIN_PASSWORD'))
     assert.equal(services[service].environment.Serilog__WriteTo__1__Args__serverUrl, 'http://seq')
   }
   assert.equal(services.watchdog.environment.WebClient, 'http://web:8080/')

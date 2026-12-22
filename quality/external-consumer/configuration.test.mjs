@@ -22,6 +22,13 @@ test('configuration creates private unique secrets without overwriting an existi
   const names = ['BOOTSTRAP_PASSWORD', 'POSTGRES_PASSWORD', 'KEYCLOAK_ADMIN_CLIENT_SECRET',
     'KEYCLOAK_MASTER_PASSWORD', 'PGADMIN_PASSWORD', 'SEQ_PASSWORD', 'MINIO_ROOT_PASSWORD', 'MINIO_APP_SECRET_KEY']
   const secrets = names.map(name => settings[name])
+  assert.equal(settings.GRAFANA_DEFAULT_ADMIN_NAME, 'admin')
+  assert.match(settings.GRAFANA_DEFAULT_ADMIN_PASSWORD, /^Aa1![A-Za-z0-9_-]{43}$/)
+  assert.equal(settings.OBSERVABILITY_LOGS_ENABLED, 'false')
+  assert.equal(settings.OBSERVABILITY_LOGS_MINIMUM_LEVEL, 'Information')
+  const second = join(root, 'second.env')
+  await initializeConfiguration(second, 'administrator@example.test')
+  assert.ok(!(await readFile(second, 'utf8')).includes(settings.GRAFANA_DEFAULT_ADMIN_PASSWORD))
   assert.equal(new Set(secrets).size, names.length)
   for (const secret of secrets) assert.match(secret, /^[A-Za-z0-9_-]{43}$/)
   assert.match(settings.MINIO_ROOT_USER, /^[A-Za-z0-9_-]{20}$/)

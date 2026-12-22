@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "3.6.0",
-  "surfaceSha256": "0bf6999f85c9e5142a3d291623717f014758725a8c3986102fcb61463543f53a",
+  "surfaceSha256": "2ea3e544b4e65f342117731f87a0a984b9ce13789391a5df30f2814ea7ee82a5",
   "capabilities": [
     {
       "id": "accounting.account-card",
@@ -2619,7 +2619,7 @@
         },
         {
           "id": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.ErrorHandling.INgbExceptionHttpMapper",
-          "sha256": "33ff45b165ce00e913e3f60bba89234c652913ca41c827ba8a925748ef0c624f",
+          "sha256": "91891f93d78c5ec2811de8f357e55d760d048896167c2660fa95e857a0d6ad98",
           "members": [
             "TryMap"
           ]
@@ -12540,7 +12540,7 @@
         },
         {
           "id": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Health.BaseHttpExternalHealthCheck",
-          "sha256": "a10e8dc47d8fceb4caf8cdc4b1bf693e6dfcbda5e1d153e4988e21246ca12416",
+          "sha256": "77797e96cdc9828f40d144b2790760292e92411f13192a6d1bbb1ec1ca9a1534",
           "members": [
             "CheckHealthAsync"
           ]
@@ -19831,7 +19831,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.ErrorHandling.GlobalExceptionHandler",
-      "sha256": "d39d14809abf0bab72f23e7bc3bddf36eab1207bd15205eb542871f6a003f1c8",
+      "sha256": "1530f1c6d19a945ccfd535816cd63e7cf421cd187c22b0ead519410ed69b7a26",
       "kind": "implementation-visible",
       "reason": "Standard handler registered by AddGlobalErrorHandling; application-specific provider translation uses INgbExceptionHttpMapper rather than duplicating the shared error envelope.",
       "capabilities": [
@@ -19840,7 +19840,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.ErrorHandling.INgbExceptionHttpMapper",
-      "sha256": "33ff45b165ce00e913e3f60bba89234c652913ca41c827ba8a925748ef0c624f",
+      "sha256": "91891f93d78c5ec2811de8f357e55d760d048896167c2660fa95e857a0d6ad98",
       "kind": "extension",
       "reason": "Composition-boundary extension for recognized provider failures; unrelated exceptions return null and mappings contain only safe public context.",
       "capabilities": [
@@ -19849,7 +19849,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.ErrorHandling.NgbExceptionHttpMapping",
-      "sha256": "48a3ad1152c808f0a5707317235cb475aa4d4cf32fec569d900659bd0be3f14c",
+      "sha256": "824f925954535aa5ebb2b8f7db4945b05fd86f844a80381b88afad32a2373bfe",
       "kind": "data-contract",
       "reason": "Supported HTTP status, stable error code/kind and deliberately public provider context, returned by a registered exception mapper.",
       "capabilities": [
@@ -19858,7 +19858,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Health.BaseHttpExternalHealthCheck",
-      "sha256": "a10e8dc47d8fceb4caf8cdc4b1bf693e6dfcbda5e1d153e4988e21246ca12416",
+      "sha256": "77797e96cdc9828f40d144b2790760292e92411f13192a6d1bbb1ec1ca9a1534",
       "kind": "supporting-contract",
       "reason": "Shared HTTP dependency availability behavior used by the packaged web-client check; this mapping does not claim every custom provider or transport failure.",
       "capabilities": [
@@ -19867,7 +19867,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Health.NgbHealthCheckResponseWriter",
-      "sha256": "94ec702ba7dcf2f409c5d51d85b1c876eaf1389f898ee90fbeb64f964a2d8271",
+      "sha256": "732b4380e427a29c06adfbcb0f0352acc9a5625ab06d9d099ec7c0a233ce38c2",
       "kind": "supporting-contract",
       "reason": "Canonical health JSON transport writer used by the real host response.",
       "capabilities": [
@@ -19886,7 +19886,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Identity.DependencyInjection",
-      "sha256": "57f3b4b497d40b89e1688e6df32580b5a7bf23c424f9c3fd9776ec0bfca80809",
+      "sha256": "9d9d392511618b279777bb0daf14ed2ffc67ed71fa5d680146722db2f4b105de",
       "kind": "supporting-contract",
       "reason": "Host authentication composition validates the configured issuer and allowed audience/client claims, maps trusted realm/client roles, and separately configures cookie/OIDC administrative UI. Query access tokens are restricted to hub paths; form tokens require endpoint opt-in. Configure proxy trust and public origins for the actual deployment, preserving active-account and application permission checks.",
       "capabilities": [
@@ -19896,7 +19896,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Identity.FormBearerTokenAttribute",
-      "sha256": "df932a21b1836061bc2c25b9d9789c7431bc486cf1463963c25b6f28624d4cd8",
+      "sha256": "c01b757826806d44aa95d7737a15e246c5d45fbddf7e91bc4a0fe5e455ec2f60",
       "kind": "supporting-contract",
       "reason": "Explicit endpoint opt-in for a bounded form-urlencoded POST bearer token, leaving an Authorization header authoritative. It requires a single access_token and bounded form parsing. This transport adapter does not validate the token or establish report permission.",
       "capabilities": [
@@ -19905,7 +19905,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Identity.KeycloakHealthCheck",
-      "sha256": "235cb2d28e4cea046dba276eb3b21ef9a0e995945283541efff3331b9bc5d65f",
+      "sha256": "1ad941eaddab4e6ee9787e2b709d05e9339ad48283eed821561b19bdaff17297",
       "kind": "implementation-visible",
       "reason": "External HTTP health check of the configured discovery endpoint or issuer metadata URL. Discovery reachability is distinct from completed user login, token validation and administrative permission.",
       "capabilities": [
@@ -19914,7 +19914,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Identity.KeycloakSettings",
-      "sha256": "482c8064d0e631c8f65db9a809cda385cc00454fed767ef025e8defa1705d469",
+      "sha256": "ac61ab88a2fbeb1988e9c93b10ca814c78198bc258de446b39ef14e0e5098bec",
       "kind": "data-contract",
       "reason": "Trusted public token issuer, allowed client IDs, optional privately reachable discovery URL and HTTPS metadata requirement. A private MetadataAddress does not replace the public trusted issuer/browser authority.",
       "capabilities": [
@@ -19924,7 +19924,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Identity.MemoryCacheTicketStore",
-      "sha256": "6e29d375165d1de8b9e51c2355ac18674971ebf3051117e3208cf761c04c4252",
+      "sha256": "7a8a4c8d56d054855aa5d5e5613318c6f97bf52d1ad5931c8d5bd7be80aa669b",
       "kind": "implementation-visible",
       "reason": "Bounded process-local authentication ticket cache with sliding/absolute expiry. It does not provide distributed sessions; restart and multi-replica routing require explicit deployment decisions.",
       "capabilities": [
@@ -19933,7 +19933,7 @@
     },
     {
       "contract": "NGB.Platform.Hosting.AspNetCore:NGB.Hosting.AspNetCore.Identity.SecurityKeyParameters",
-      "sha256": "3067c6e5bfc4a23d37ac438b6a74b680a102b830431741c8d92f257a9b8e9ea2",
+      "sha256": "09d02280cd5fc7f071bbf51ffd097760ce44ef8dca6aa0be5d3649473e426b02",
       "kind": "implementation-visible",
       "reason": "Public key-parameter declaration retained by the host package. Current authentication registration does not invoke the private GetSigningKey helper that consumes it; configuring this record does not enable custom key injection. Follow the active discovery/issuer validation path.",
       "capabilities": [
@@ -20969,7 +20969,7 @@
     },
     {
       "contract": "NGB.Platform.OpenTelemetry:NGB.OpenTelemetry.DependencyInjection",
-      "sha256": "e356394586cff3fa19ad289dfa7caeabf35f45b7c385a35edb1b0adf647f6953",
+      "sha256": "eee6f01280ac4e2b8637130dd7fd0ab993d12ec6130b9e9c51970c19ef1fd317",
       "kind": "extension",
       "reason": "Optional diagnostics in application composition. Export configuration and delivery are tested separately.",
       "capabilities": [
@@ -29356,7 +29356,7 @@
     },
     {
       "contract": "NGB.Platform.Tools:NGB.Tools.Diagnostics.NgbDiagnostics",
-      "sha256": "f2b80b144c1507689e44a60412c185d602c71697c788d300eb835c588a465994",
+      "sha256": "85952b1b24d7708f80ff8415994db2986700b8fb7f28c83d83a1af9b6af3dbd8",
       "kind": "extension",
       "reason": "Optional diagnostics in application composition. Export configuration and delivery are tested separately.",
       "capabilities": [
@@ -29365,7 +29365,7 @@
     },
     {
       "contract": "NGB.Platform.Tools:NGB.Tools.Diagnostics.NgbDiagnostics+Operation",
-      "sha256": "34c8a1e613b29fdc351838c36679db875597fa762505a03609460594d1a6c39c",
+      "sha256": "a82462b6d4f3d907d78e92630bb2367808eb88b8927f53187b1f22234ee19e52",
       "kind": "extension",
       "reason": "Optional diagnostics in application composition. Export configuration and delivery are tested separately.",
       "capabilities": [

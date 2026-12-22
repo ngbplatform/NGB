@@ -1,6 +1,6 @@
 # NGB.Platform.OpenTelemetry
 
-Optional OTLP traces and metrics for NGB hosts. Install this package in the API, Background Jobs or Watchdog executable.
+Optional OTLP traces, metrics and structured logs for NGB hosts. Install this package in the API, Background Jobs or Watchdog executable.
 
 ```csharp
 using NGB.OpenTelemetry;
@@ -10,7 +10,12 @@ builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment)
 
 Export is disabled until `Observability__Enabled=true`. For development, point
 `Observability__Otlp__Endpoint` at an isolated HTTP/protobuf receiver. Use HTTPS and a
-secret store for production. Serilog and audit logging remain independent.
+secret store for production.
+
+With the NGB Serilog host, set `Observability__Logs__Enabled=true` to send a
+second copy of projected events to the OTLP collector. The additional
+`Observability__Logs__MinimumLevel` filter defaults to `Information`. Console,
+Seq and audit continue to work when the receiver is unavailable.
 
 Applications with their own OpenTelemetry providers can call `AddNgbSources()` and
 `AddNgbMeters()` on the respective builders. The application retains ownership of

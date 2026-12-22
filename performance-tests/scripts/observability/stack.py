@@ -128,7 +128,7 @@ def configuration(seed, ports, project):
                   GRAFANA_HTTP_HOST_PORT=str(ports['grafana']), SEQ_URL='http://ngb.pm.seq',
                   ASPNET_CERT_PATH='/https/servercert.pfx', FEATURE_AI_ASSISTANT='false',
                   MINIO_INTERNAL_ENDPOINT='http://ngb.pm.minio:9000', MINIO_PUBLIC_ENDPOINT='http://ngb.pm.minio:9000',
-                  OBSERVABILITY_ENABLED='false',
+                  OBSERVABILITY_ENABLED='false', OBSERVABILITY_LOGS_ENABLED='false',
                   OBSERVABILITY_OTLP_ENDPOINT='http://receiver:4318', OBSERVABILITY_OTLP_PROTOCOL='HttpProtobuf')
     return values
 

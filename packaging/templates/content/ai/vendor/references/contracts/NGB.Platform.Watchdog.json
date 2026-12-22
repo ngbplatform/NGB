@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Watchdog",
   "version": "3.6.0",
-  "packageSha256": "8ac30355166a539b5576e5baea52e258af873a18ae159dc09c3f45ee243953af",
+  "packageSha256": "b7b5fd345a46fb53b229e8c96a3b43faefa565a0c3a3bbdaff5db201873889a1",
   "assembly": {
     "name": "NGB.Watchdog",
     "version": "3.0.0.0",
-    "sha256": "cb4162e9e8bbb510d148e6407754b8f85452698dfdb400cea3ebd34fd23d8250"
+    "sha256": "dd56a7e068fd9697e4e1882255936c690b33cd3ba1a9e82039bd69fc680263c6"
   },
   "contractSha256": "23dcd9c065ae83ec530910d2a0dca1e77172da411b71d956d07b851efebf00cd",
   "types": [

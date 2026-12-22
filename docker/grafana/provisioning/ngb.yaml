@@ -7,9 +7,9 @@ providers:
     options:
       path: /otel-lgtm/ngb/dashboards
   - name: NGB Application
-    folder: NGB Application
     type: file
     allowUiUpdates: false
     updateIntervalSeconds: 30
     options:
-      path: /otel-lgtm/ngb/application
+      path: /otel-lgtm/ngb/applications
+      foldersFromFilesStructure: true

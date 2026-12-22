@@ -23,6 +23,8 @@ public sealed class ExportTests
 {
     [Theory]
     [InlineData("Observability:Enabled", "invalid")]
+    [InlineData("Observability:Logs:Enabled", "invalid")]
+    [InlineData("Observability:Otlp:Endpoint", "http://localhost/v1/logs")]
     [InlineData("Observability:Tracing:SamplingRatio", "-1")]
     [InlineData("Observability:Tracing:SamplingRatio", "NaN")]
     [InlineData("Observability:Tracing:SamplingRatio", "1.01")]

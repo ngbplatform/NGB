@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Attachments",
   "version": "3.6.0",
-  "packageSha256": "22cc64754ca2857234fa947e814c6c16ba5a219078a686d999a93f8e848ab822",
+  "packageSha256": "597db66da135b707df0652c11b577fb7acb45f7efd5eda4e2b85561affcd5d5d",
   "assembly": {
     "name": "NGB.Attachments",
     "version": "3.0.0.0",
-    "sha256": "bc914002900053c6d6026bdb1c144dcc3bab8841e905be8c417c3e825c3fc2bf"
+    "sha256": "b6f16e8a4c825678bdcdc80f67071d4fa4f8108e67bc684646c51eb3faf8a077"
   },
   "contractSha256": "e75d995ee7a626bceb215845a8756d699032eb5581b7514b2516367a78ae382f",
   "types": [

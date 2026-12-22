@@ -371,4 +371,13 @@ is configured. Apply the same deployment controls to the jobs dashboard.
 
 ## Observability
 
-The starter includes Grafana on loopback port 5190. Application export is disabled by default. Set OBSERVABILITY_ENABLED=true in the private Compose environment and recreate the application containers to enable it. See [Getting Started with Observability](https://docs.ngbplatform.com/guides/observability).
+The starter includes Grafana on loopback port 5190. Sign in with the local
+`GRAFANA_DEFAULT_ADMIN_NAME` and `GRAFANA_DEFAULT_ADMIN_PASSWORD` generated in
+the private `.env`. Those values initialize a new volume only. Keep the file
+private and preserve the volume on upgrades.
+
+Application export is disabled by default. Set `OBSERVABILITY_ENABLED=true`
+for metrics and traces. Also set `OBSERVABILITY_LOGS_ENABLED=true` to copy
+projected Serilog events to Loki alongside Seq. Recreate the affected application
+containers. [Getting Started with Observability](https://docs.ngbplatform.com/guides/observability)
+includes the password reset procedure and the trace-to-log walkthrough.

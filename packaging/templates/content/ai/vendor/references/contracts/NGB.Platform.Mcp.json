@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Mcp",
   "version": "3.6.0",
-  "packageSha256": "57c01437a98bcc3134e0dda4a11eacb395bb27afbeb495a1a5a29f9be21ce9c3",
+  "packageSha256": "470c18f3d078190c87ba48c0656d8389773d887070aab43f0f5bdcf8d8415b26",
   "assembly": {
     "name": "NGB.Mcp",
     "version": "3.0.0.0",
-    "sha256": "e96f642bb7e083f365b9839f3ab335e1e02a433101d36d3fa799abf4ced95912"
+    "sha256": "3465c487899cc59ac3e67b197fb23f5f64a10f758cf26a8ff20551ce5bd634d2"
   },
   "contractSha256": "db6995c031408fff90d26afc6a4ecd24eab0122f634e628c2fb7d8989d52d8a7",
   "types": [

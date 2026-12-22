@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.OperationalRegisters",
   "version": "3.6.0",
-  "packageSha256": "172cc1019611eeb5126efd8442de73aab5948804c2e9101f76e6743b1d55ceb4",
+  "packageSha256": "3683a1b753ba97f9ab481f721d8c749b6ec09056d9ccdde1b3bddd52c315b382",
   "assembly": {
     "name": "NGB.OperationalRegisters",
     "version": "3.0.0.0",
-    "sha256": "5709b9c721f157bf4aa05c91b78e8967d4f6ef94fae8190ee31bdcecfd0e755a"
+    "sha256": "08c91fcd24237d477b396d0d84eb5d2163e39bd7f7f5489a4c7510d6b4b817b2"
   },
   "contractSha256": "64c1b1ee32acfaa32662a4422570f36f2c5e4b6adbfd29e6c20e06b711e642d0",
   "types": [

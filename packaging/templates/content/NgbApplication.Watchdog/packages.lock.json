@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[3.6.0, 3.6.0]",
         "resolved": "3.6.0",
-        "contentHash": "FjdGYMKp4UzYPSUr3I6KpySb7FI9TrhdDFxIkGVL9FYkLcJMMm7iyNpMwp+zIj/wAJ1GuMJK+iBtWqfx5yh4DQ==",
+        "contentHash": "uqTD9iETLs5ck9Klv/XNRmJIwlt87vykNcfeRbtLrRbscG/4oNizet3gSgdUBFTjBs6ZCPiOHoQtxa6RV2O+Dg==",
         "dependencies": {
           "NGB.Platform.Tools": "3.6.0",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.22.0",
@@ -17,7 +17,7 @@
         "type": "Direct",
         "requested": "[3.6.0, 3.6.0]",
         "resolved": "3.6.0",
-        "contentHash": "UPctiubr5xqrg3ds/2voME/0XacvRGThQA/q3eBiOooUL3S0IRUsYIgiRz6yWZzeOhQ63Gpg6CTKMnZkhdmlxA==",
+        "contentHash": "Gf9OC8wUB+s4v0lcui1g2OvQG6F8GyD29ZwHBg+ttOrjDXGMnEre/yeLYYoLGqCOct1/yF1PC3YLqF0JHyrCcw==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI": "9.0.0",
           "AspNetCore.HealthChecks.UI.InMemory.Storage": "9.0.0",
@@ -308,7 +308,7 @@
       "NGB.Platform.Hosting.AspNetCore": {
         "type": "Transitive",
         "resolved": "3.6.0",
-        "contentHash": "AUWWDTqe8urvzrQ/8hf0jP1yrm2xZILzlHJ9vLxwfqOSaLYkxrfy73S8bOK0d1uj0KuiUFQ95kPvKeGlw+6iZQ==",
+        "contentHash": "3by5iBfC1KgHcFh2tiKqRKumlXHGf0N4JLLn/tUHsh1o8sxNM+avWAPkK/1ND9/YUkyf3WqdI5AtzdZblRd7JQ==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI.Client": "9.0.0",
           "IdentityModel": "5.2.0",
@@ -322,7 +322,7 @@
       "NGB.Platform.Tools": {
         "type": "Transitive",
         "resolved": "3.6.0",
-        "contentHash": "HBBNglsePPn3kQGhdvTKYDi5mBPP4EF+xQ4Srsu7fqOY+lawrNXFN/BLq5nIiHhzpDQWtu6qL+5Durcuc8q0kA==",
+        "contentHash": "fK+DG/LA/29fO7ys/p2akZCfrZOSNVRiCHRhQvY8uVhEKHpiJOCSXkNqT7ZCF9VjXI3aD/a+74Fh2fS4oNp1EA==",
         "dependencies": {
           "FastEnum": "2.1.0"
         }

@@ -28,7 +28,28 @@ function fixture({ active = true, ready = true, domain = false } = {}) {
       return active ? { dashboard: overview } : { redirectUri: '/d/ngb-platform-overview' }
     }
     const uid = pathname.split('/').at(-1)
-    if (pathname.startsWith('/api/datasources/uid/')) return { uid }
+    if (uid === 'tempo') {
+      return {
+        uid,
+        jsonData: {
+          tracesToLogsV2: {
+            datasourceUid: 'loki',
+            customQuery: true,
+            tags: [{ key: 'service.name', value: 'service_name' }],
+            query: '{${__tags}} | trace_id = "${__trace.traceId}"'
+          }
+        }
+      }
+    }
+    if (uid === 'loki') {
+      return {
+        uid,
+        jsonData: {
+          derivedFields: [{ datasourceUid: 'tempo', matcherType: 'label', matcherRegex: 'trace_id', url: '${__value.raw}' }]
+        }
+      }
+    }
+    if (uid === 'prometheus') return { uid }
     if (pathname.startsWith('/api/dashboards/uid/')) {
       return { meta: { folderTitle: 'NGB Platform' }, dashboard: dashboards.find(item => item.uid === uid) }
     }
@@ -47,9 +68,15 @@ function fixture({ active = true, ready = true, domain = false } = {}) {
   }
 
   const options = {
+    env: { GRAFANA_DEFAULT_ADMIN_PASSWORD: 'test-only' },
     get: async (url, init) => {
       assert.equal(init.redirect, 'error')
       assert.equal(new URL(url).origin, 'http://127.0.0.1:5190')
+      if (!init.headers.Authorization) {
+        assert.equal(new URL(url).pathname, '/api/search')
+        return new Response(null, { status: 401 })
+      }
+      assert.equal(init.headers.Authorization, 'Basic ' + Buffer.from('admin:test-only').toString('base64'))
       return Response.json(respond(new URL(url)))
     },
     pause: async ms => {
@@ -60,6 +87,34 @@ function fixture({ active = true, ready = true, domain = false } = {}) {
   }
   return { options, messages, queries, retries: () => retries }
 }
+
+test('anonymous access, invalid credentials and missing private passwords fail closed without retries', async () => {
+  const { options, retries } = fixture()
+  await assert.rejects(checkGrafana(['5190'], { ...options, env: {} }), /GRAFANA_DEFAULT_ADMIN_PASSWORD/)
+  for (const status of [200, 401, 403]) {
+    const get = async (url, { headers }) =>
+      new Response(null, { status: headers.Authorization || status === 200 ? status : 401 })
+    await assert.rejects(checkGrafana(['5190'], { ...options, get }),
+      status === 200 ? /anonymous/ : /rejected credentials/)
+  }
+  assert.equal(retries(), 0)
+})
+
+test('all four local stacks use one demo login, with explicit overrides for an existing volume', async () => {
+  const headers = new Set()
+  for (const port of [3001, 3002, 3003, 3004]) {
+    const get = async (url, { headers: request }) => {
+      assert.equal(new URL(url).port, String(port))
+      if (request.Authorization) headers.add(request.Authorization)
+      return new Response(null, { status: 401 })
+    }
+    await assert.rejects(checkGrafana([String(port)], { get, env: {} }), /rejected credentials/)
+    const env = { GRAFANA_DEFAULT_ADMIN_NAME: 'operator', GRAFANA_DEFAULT_ADMIN_PASSWORD: 'override' }
+    await assert.rejects(checkGrafana([String(port)], { get, env }), /rejected credentials/)
+  }
+  assert.equal(headers.size, 2)
+  assert.ok(headers.has('Basic ' + Buffer.from('operator:override').toString('base64')))
+})
 
 test('real dashboard expressions use escaped labels and reject each nonmatching filter', async () => {
   const { options, queries, messages } = fixture()
@@ -138,10 +193,20 @@ test('each receiver provisions application dashboards only from its own read-onl
   for (const [file, directory] of stacks) {
     const compose = await readFile(new URL('../../' + file, import.meta.url), 'utf8')
     const mounts = compose.split('\n').map(line => line.trim()).filter(line => line.includes(':/otel-lgtm/ngb/application'))
-    assert.deepEqual(mounts, ['- ./' + directory + ':/otel-lgtm/ngb/application:ro'])
+    assert.deepEqual(mounts, ['- ./' + directory + ':/otel-lgtm/ngb/applications/NGB Application:ro'])
+    for (const [key, value] of Object.entries({
+      GF_AUTH_ANONYMOUS_ENABLED: false, GF_USERS_ALLOW_SIGN_UP: false, GF_AUTH_BASIC_ENABLED: true,
+      GF_AUTH_BASIC_PASSWORD_POLICY: true, GF_AUTH_DISABLE_LOGIN_FORM: false
+    })) {
+      assert.ok(compose.includes(`${key}: "${value}"`))
+    }
+    assert.match(compose, /GF_SECURITY_ADMIN_PASSWORD: \$\{GRAFANA_DEFAULT_ADMIN_PASSWORD:\?/)
+    assert.ok(compose.includes(':/otel-lgtm/loki-config.yaml:ro'))
+    assert.ok(compose.includes('Observability__Logs__Enabled: "${OBSERVABILITY_LOGS_ENABLED:-false}"'))
   }
   const provider = await readFile(new URL('../provisioning/ngb.yaml', directory), 'utf8')
-  assert.match(provider, /folder: NGB Application\n[\s\S]+path: \/otel-lgtm\/ngb\/application/)
+  assert.doesNotMatch(provider, /folder: NGB Application/)
+  assert.match(provider, /path: \/otel-lgtm\/ngb\/applications\n\s+foldersFromFilesStructure: true/)
 })
 
 test('missing dashboard fails after the bounded startup wait', async () => {
