@@ -1,7 +1,135 @@
 name: ngb-ab
 
-services:
+x-stack-networks: &stack-networks
+  - ngb_ab_network
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  networks: *stack-networks
+
+x-init-service: &init-service
+  restart: "no"
+  networks: *stack-networks
+
+x-healthcheck-timing: &healthcheck-timing
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 10s
+
+x-postgres-healthy: &postgres-healthy
   ngb.ab.postgres:
+    condition: service_healthy
+
+x-databases-ready: &databases-ready
+  ngb.ab.postgres.bootstrap:
+    condition: service_completed_successfully
+
+x-postgres-environment: &postgres-environment
+  KEYCLOAK_DB_NAME: ${KEYCLOAK_DB_NAME}
+  KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER}
+  KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+  APP_DB_NAME: ${AB_DB_NAME}
+  APP_DB_USER: ${AB_DB_USER}
+  APP_DB_PASSWORD: ${AB_DB_PASSWORD}
+
+x-minio-image: &minio-image
+  build:
+    context: .
+    dockerfile: docker/minio/Dockerfile
+    args:
+      MINIO_IMAGE_REPOSITORY: ${MINIO_IMAGE_REPOSITORY}
+      MINIO_IMAGE_TAG: ${MINIO_IMAGE_TAG}
+      MINIO_IMAGE_DIGEST: ${MINIO_IMAGE_DIGEST}
+  image: ngb.ab.minio:${MINIO_IMAGE_TAG}
+
+x-minio-environment: &minio-environment
+  MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+
+x-keycloak-image: &keycloak-image
+  build:
+    context: .
+    dockerfile: docker/keycloak/Dockerfile
+    args:
+      KEYCLOAK_VERSION: ${KEYCLOAK_IMAGE_TAG}
+  image: ngb.ab.keycloak:${KEYCLOAK_IMAGE_TAG}
+
+x-keycloak-environment: &keycloak-environment
+  KC_DB: postgres
+  KC_DB_URL_HOST: ngb.ab.postgres
+  KC_DB_URL_PORT: "5432"
+  KC_DB_URL_DATABASE: ${KEYCLOAK_DB_NAME}
+  KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
+  KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+  KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_MASTER_ADMIN_USERNAME}
+  KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_MASTER_ADMIN_PASSWORD}
+  KC_HEALTH_ENABLED: "true"
+  KC_METRICS_ENABLED: "true"
+  KC_HTTP_MANAGEMENT_HEALTH_ENABLED: "true"
+
+x-dotnet-build: &dotnet-build
+  context: .
+  args:
+    BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+
+x-aspnet-dependencies: &aspnet-dependencies
+  ngb.ab.seq:
+    condition: service_started
+  ngb.ab.keycloak:
+    condition: service_started
+  ngb.ab.migrator:
+    condition: service_completed_successfully
+
+x-aspnet-service: &aspnet-service
+  <<: *service-defaults
+  extra_hosts:
+    - "${KEYCLOAK_PUBLIC_HOST}:host-gateway"
+  volumes:
+    - ${HOME}/.aspnet/https:/https/:ro
+
+x-observability-environment: &observability-environment
+  Observability__Enabled: "${OBSERVABILITY_ENABLED}"
+  Observability__Metrics__Enabled: "${OBSERVABILITY_METRICS_ENABLED}"
+  Observability__Tracing__Enabled: "${OBSERVABILITY_TRACING_ENABLED}"
+  Observability__Tracing__SamplingRatio: "${OBSERVABILITY_TRACING_SAMPLING_RATIO}"
+  Observability__Otlp__Endpoint: "${OBSERVABILITY_OTLP_ENDPOINT}"
+  Observability__Otlp__Protocol: "${OBSERVABILITY_OTLP_PROTOCOL}"
+
+x-aspnet-environment: &aspnet-environment
+  <<: *observability-environment
+  ASPNETCORE_ENVIRONMENT: Development
+  ASPNETCORE_URLS: https://+;http://+
+  ASPNETCORE_HTTPS_PORTS: "443"
+  ASPNETCORE_Kestrel__Certificates__Default__Password: ${ASPNET_CERT_PASS}
+  ASPNETCORE_Kestrel__Certificates__Default__Path: ${ASPNET_CERT_PATH}
+  Serilog__WriteTo__1__Args__serverUrl: ${SEQ_URL}
+  KeycloakSettings__Issuer: ${KEYCLOAK_PUBLIC_URL}/realms/${KEYCLOAK_REALM}
+  KeycloakSettings__RequireHttpsMetadata: "false"
+
+x-app-db-environment: &app-db-environment
+  ConnectionStrings__DefaultConnection: Host=ngb.ab.postgres;Port=5432;Database=${AB_DB_NAME};Username=${AB_DB_USER};Password=${AB_DB_PASSWORD}
+
+services:
+  ngb.ab.grafana:
+    image: grafana/otel-lgtm:${GRAFANA_IMAGE_TAG}
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/ngb/dashboards/platform-overview.json
+    ports:
+      - "127.0.0.1:${GRAFANA_HTTP_HOST_PORT}:3000"
+      - "127.0.0.1:${GRAFANA_OTLP_HTTP_HOST_PORT}:4318"
+      - "127.0.0.1:${GRAFANA_OTLP_GRPC_HOST_PORT}:4317"
+    volumes:
+      - grafana-ab-data:/data
+      - ./docker/grafana/provisioning/ngb.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ngb.yaml:ro
+      - ./docker/grafana/dashboards:/otel-lgtm/ngb/dashboards:ro
+      - ./docker/ab/grafana:/otel-lgtm/ngb/application:ro
+      - ./docker/grafana/prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
+      - ./docker/grafana/tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro
+    networks: *stack-networks
+
+  ngb.ab.postgres:
+    <<: *service-defaults
     container_name: ngb.ab.postgres
     build:
       context: .
@@ -9,70 +137,41 @@ services:
       args:
         POSTGRES_IMAGE_TAG: ${POSTGRES_IMAGE_TAG}
     image: ngb.ab.postgres:${POSTGRES_IMAGE_TAG}
-    restart: unless-stopped
     shm_size: ${POSTGRES_SHM_SIZE:-4gb}
     environment:
+      <<: *postgres-environment
       POSTGRES_DB: postgres
       POSTGRES_USER: ${POSTGRES_ADMIN_USER}
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
-      KEYCLOAK_DB_NAME: ${KEYCLOAK_DB_NAME}
-      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER}
-      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
-      APP_DB_NAME: ${AB_DB_NAME}
-      APP_DB_USER: ${AB_DB_USER}
-      APP_DB_PASSWORD: ${AB_DB_PASSWORD}
     volumes:
       - pg-ab-data:/var/lib/postgresql
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT}:5432"
     healthcheck:
+      <<: *healthcheck-timing
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER} -d postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-    networks:
-      - ngb_ab_network
 
   ngb.ab.postgres.bootstrap:
+    <<: *init-service
     container_name: ngb.ab.postgres.bootstrap
     image: postgres:${POSTGRES_IMAGE_TAG}
-    restart: "no"
-    depends_on:
-      ngb.ab.postgres:
-        condition: service_healthy
+    depends_on: *postgres-healthy
     environment:
+      <<: *postgres-environment
       POSTGRES_HOST: ngb.ab.postgres
       POSTGRES_PORT: "5432"
       POSTGRES_ADMIN_USER: ${POSTGRES_ADMIN_USER}
       POSTGRES_ADMIN_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
-      KEYCLOAK_DB_NAME: ${KEYCLOAK_DB_NAME}
-      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER}
-      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
-      APP_DB_NAME: ${AB_DB_NAME}
-      APP_DB_USER: ${AB_DB_USER}
-      APP_DB_PASSWORD: ${AB_DB_PASSWORD}
     entrypoint: ["sh", "/bootstrap/bootstrap-application-databases.sh"]
     volumes:
       - ./docker/postgres/bootstrap-application-databases.sh:/bootstrap/bootstrap-application-databases.sh:ro
-    networks:
-      - ngb_ab_network
 
   ngb.ab.minio:
+    <<: [*service-defaults, *minio-image]
     container_name: ngb.ab.minio
-    build:
-      context: .
-      dockerfile: docker/minio/Dockerfile
-      args:
-        MINIO_IMAGE_REPOSITORY: ${MINIO_IMAGE_REPOSITORY}
-        MINIO_IMAGE_TAG: ${MINIO_IMAGE_TAG}
-        MINIO_IMAGE_DIGEST: ${MINIO_IMAGE_DIGEST}
-    image: ngb.ab.minio:${MINIO_IMAGE_TAG}
-    restart: unless-stopped
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      <<: *minio-environment
       MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_CORS_ORIGINS}
       MC_HOST_health: http://localhost:9000
     volumes:
@@ -81,64 +180,30 @@ services:
       - "127.0.0.1:${MINIO_HTTP_HOST_PORT}:9000"
       - "127.0.0.1:${MINIO_CONSOLE_HOST_PORT}:9001"
     healthcheck:
+      <<: *healthcheck-timing
       test: ["CMD", "mc", "ready", "health"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-    networks:
-      - ngb_ab_network
 
   ngb.ab.minio.init:
+    <<: [*init-service, *minio-image]
     container_name: ngb.ab.minio.init
-    build:
-      context: .
-      dockerfile: docker/minio/Dockerfile
-      args:
-        MINIO_IMAGE_REPOSITORY: ${MINIO_IMAGE_REPOSITORY}
-        MINIO_IMAGE_TAG: ${MINIO_IMAGE_TAG}
-        MINIO_IMAGE_DIGEST: ${MINIO_IMAGE_DIGEST}
-    image: ngb.ab.minio:${MINIO_IMAGE_TAG}
-    restart: "no"
     depends_on:
       ngb.ab.minio:
         condition: service_healthy
     entrypoint: ["sh", "/bootstrap/bootstrap-attachments.sh"]
     environment:
+      <<: *minio-environment
       MINIO_ENDPOINT: http://ngb.ab.minio:9000
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET: ${MINIO_BUCKET}
       MINIO_APP_ACCESS_KEY: ${MINIO_APP_ACCESS_KEY}
       MINIO_APP_SECRET_KEY: ${MINIO_APP_SECRET_KEY}
-    networks:
-      - ngb_ab_network
 
   ngb.ab.keycloak.init:
+    <<: [*init-service, *keycloak-image]
     container_name: ngb.ab.keycloak.init
-    build:
-      context: .
-      dockerfile: docker/keycloak/Dockerfile
-      args:
-        KEYCLOAK_VERSION: ${KEYCLOAK_IMAGE_TAG}
-    image: ngb.ab.keycloak:${KEYCLOAK_IMAGE_TAG}
-    restart: "no"
-    depends_on:
-      ngb.ab.postgres.bootstrap:
-        condition: service_completed_successfully
+    depends_on: *databases-ready
     entrypoint: ["/opt/keycloak/bootstrap/import-realm.sh"]
     environment:
-      KC_DB: postgres
-      KC_HEALTH_ENABLED: "true"
-      KC_METRICS_ENABLED: "true"
-      KC_HTTP_MANAGEMENT_HEALTH_ENABLED: "true"
-      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_MASTER_ADMIN_USERNAME}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_MASTER_ADMIN_PASSWORD}
-      KC_DB_URL_HOST: ngb.ab.postgres
-      KC_DB_URL_PORT: "5432"
-      KC_DB_URL_DATABASE: ${KEYCLOAK_DB_NAME}
-      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
-      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      <<: *keycloak-environment
       KEYCLOAK_REALM: ${KEYCLOAK_REALM}
       KEYCLOAK_REALM_DISPLAY_NAME: ${KEYCLOAK_REALM_DISPLAY_NAME}
       KEYCLOAK_REALM_DISPLAY_NAME_HTML: ${KEYCLOAK_REALM_DISPLAY_NAME_HTML}
@@ -167,52 +232,31 @@ services:
       KEYCLOAK_DEMO_ADMIN_LAST_NAME: ${KEYCLOAK_DEMO_ADMIN_LAST_NAME}
       KEYCLOAK_DEMO_ADMIN_EMAIL: ${KEYCLOAK_DEMO_ADMIN_EMAIL}
       KEYCLOAK_DEMO_ADMIN_PASSWORD: ${KEYCLOAK_DEMO_ADMIN_PASSWORD}
-    networks:
-      - ngb_ab_network
 
   ngb.ab.keycloak:
+    <<: [*service-defaults, *keycloak-image]
     container_name: ngb.ab.keycloak
-    build:
-      context: .
-      dockerfile: docker/keycloak/Dockerfile
-      args:
-        KEYCLOAK_VERSION: ${KEYCLOAK_IMAGE_TAG}
-    image: ngb.ab.keycloak:${KEYCLOAK_IMAGE_TAG}
-    restart: unless-stopped
     depends_on:
-      ngb.ab.postgres:
-        condition: service_healthy
+      <<: *postgres-healthy
       ngb.ab.keycloak.init:
         condition: service_completed_successfully
     command: ["start", "--optimized"]
     environment:
-      KC_DB: postgres
-      KC_DB_URL_HOST: ngb.ab.postgres
-      KC_DB_URL_PORT: "5432"
-      KC_DB_URL_DATABASE: ${KEYCLOAK_DB_NAME}
-      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
-      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
-      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_MASTER_ADMIN_USERNAME}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_MASTER_ADMIN_PASSWORD}
+      <<: *keycloak-environment
       KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL}
       KC_HOSTNAME_STRICT: "true"
       KC_HTTP_ENABLED: "true"
-      KC_HEALTH_ENABLED: "true"
-      KC_METRICS_ENABLED: "true"
-      KC_HTTP_MANAGEMENT_HEALTH_ENABLED: "true"
       KC_HTTP_MANAGEMENT_PORT: "9000"
       KC_LOG_LEVEL: ${KEYCLOAK_LOG_LEVEL}
     ports:
       - "127.0.0.1:${KEYCLOAK_HTTP_HOST_PORT}:8080"
     expose:
       - "9000"
-    networks:
-      - ngb_ab_network
 
   ngb.ab.seq:
+    <<: *service-defaults
     container_name: ngb.ab.seq
     image: datalust/seq:${SEQ_IMAGE_TAG}
-    restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
       SEQ_APIKEY: ${SEQ_API_KEY}
@@ -222,21 +266,15 @@ services:
       - seq-ab-data:/data
     ports:
       - "127.0.0.1:${SEQ_HTTP_HOST_PORT}:80"
-    networks:
-      - ngb_ab_network
 
   ngb.ab.migrator:
+    <<: *init-service
     container_name: ngb.ab.migrator
     build:
-      context: .
+      <<: *dotnet-build
       dockerfile: NGB.AgencyBilling.Migrator/Dockerfile
-      args:
-        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
     image: ngb.ab.migrator
-    restart: "no"
-    depends_on:
-      ngb.ab.postgres.bootstrap:
-        condition: service_completed_successfully
+    depends_on: *databases-ready
     environment:
       AB_DB_HOST: ngb.ab.postgres
       AB_DB_PORT: "5432"
@@ -256,33 +294,23 @@ services:
     entrypoint: ["sh", "/bootstrap/seed-and-migrate.sh"]
     volumes:
       - ./docker/ab/migrator/seed-and-migrate.sh:/bootstrap/seed-and-migrate.sh:ro
-    networks:
-      - ngb_ab_network
 
   ngb.ab.api:
+    <<: *aspnet-service
     container_name: ngb.ab.api
     image: ngb.ab.api
     build:
-      context: .
+      <<: *dotnet-build
       dockerfile: NGB.AgencyBilling.Api/Dockerfile
-      args:
-        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
-    restart: unless-stopped
     ports:
       - "127.0.0.1:${AB_API_HTTP_PORT}:80"
       - "127.0.0.1:${AB_API_HTTPS_PORT}:443"
     depends_on:
+      <<: *aspnet-dependencies
       ngb.ab.minio.init:
         condition: service_completed_successfully
-      ngb.ab.seq:
-        condition: service_started
-      ngb.ab.keycloak:
-        condition: service_started
-      ngb.ab.migrator:
-        condition: service_completed_successfully
-    extra_hosts:
-      - "${KEYCLOAK_PUBLIC_HOST}:host-gateway"
     environment:
+      <<: [*aspnet-environment, *app-db-environment]
       Ngb__Hosting__PublicApiUrl: ${AB_API_PUBLIC_URL:-https://localhost:${AB_API_HTTPS_PORT}}
       FeatureManagement__Mcp: ${FEATURE_MCP:-false}
       FeatureManagement__AiAssistant: ${FEATURE_AI_ASSISTANT:-false}
@@ -302,98 +330,47 @@ services:
       Attachments__MinIO__AccessKey: ${MINIO_APP_ACCESS_KEY}
       Attachments__MinIO__SecretKey: ${MINIO_APP_SECRET_KEY}
       Attachments__MinIO__AllowInsecureHttp: ${MINIO_ALLOW_INSECURE_HTTP}
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: https://+;http://+
-      ASPNETCORE_HTTPS_PORTS: "443"
-      ASPNETCORE_Kestrel__Certificates__Default__Password: ${ASPNET_CERT_PASS}
-      ASPNETCORE_Kestrel__Certificates__Default__Path: ${ASPNET_CERT_PATH}
-      ConnectionStrings__DefaultConnection: Host=ngb.ab.postgres;Port=5432;Database=${AB_DB_NAME};Username=${AB_DB_USER};Password=${AB_DB_PASSWORD}
-      Serilog__WriteTo__1__Args__serverUrl: ${SEQ_URL}
-      KeycloakSettings__Issuer: ${KEYCLOAK_PUBLIC_URL}/realms/${KEYCLOAK_REALM}
-      KeycloakSettings__RequireHttpsMetadata: "false"
       KeycloakAdminClientSettings__BaseUrl: ${KEYCLOAK_INTERNAL_URL}
       KeycloakAdminClientSettings__Realm: ${KEYCLOAK_REALM}
       KeycloakAdminClientSettings__ClientId: ${KEYCLOAK_TESTER_CLIENT_ID}
       KeycloakAdminClientSettings__ClientSecret: ${KEYCLOAK_TESTER_CLIENT_SECRET}
       ExternalLinksSettings__HealthUiUrl: https://localhost:${AB_WATCHDOG_HTTPS_PORT}/health-ui
       ExternalLinksSettings__BackgroundJobsUiUrl: https://localhost:${AB_BACKGROUNDJOBS_HTTPS_PORT}/hangfire
-    volumes:
-      - ${HOME}/.aspnet/https:/https/:ro
-    networks:
-      - ngb_ab_network
 
   ngb.ab.backgroundjobs:
+    <<: *aspnet-service
     container_name: ngb.ab.backgroundjobs
     image: ngb.ab.backgroundjobs
     build:
-      context: .
+      <<: *dotnet-build
       dockerfile: NGB.AgencyBilling.BackgroundJobs/Dockerfile
-      args:
-        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
-    restart: unless-stopped
     ports:
       - "127.0.0.1:${AB_BACKGROUNDJOBS_HTTP_PORT}:80"
       - "127.0.0.1:${AB_BACKGROUNDJOBS_HTTPS_PORT}:443"
-    depends_on:
-      ngb.ab.seq:
-        condition: service_started
-      ngb.ab.keycloak:
-        condition: service_started
-      ngb.ab.migrator:
-        condition: service_completed_successfully
-    extra_hosts:
-      - "${KEYCLOAK_PUBLIC_HOST}:host-gateway"
+    depends_on: *aspnet-dependencies
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: https://+;http://+
-      ASPNETCORE_HTTPS_PORTS: "443"
-      ASPNETCORE_Kestrel__Certificates__Default__Password: ${ASPNET_CERT_PASS}
-      ASPNETCORE_Kestrel__Certificates__Default__Path: ${ASPNET_CERT_PATH}
-      ConnectionStrings__DefaultConnection: Host=ngb.ab.postgres;Port=5432;Database=${AB_DB_NAME};Username=${AB_DB_USER};Password=${AB_DB_PASSWORD}
-      Serilog__WriteTo__1__Args__serverUrl: ${SEQ_URL}
-      KeycloakSettings__Issuer: ${KEYCLOAK_PUBLIC_URL}/realms/${KEYCLOAK_REALM}
-      KeycloakSettings__RequireHttpsMetadata: "false"
-    volumes:
-      - ${HOME}/.aspnet/https:/https/:ro
-    networks:
-      - ngb_ab_network
+      <<: [*aspnet-environment, *app-db-environment]
 
   ngb.ab.watchdog:
+    <<: *aspnet-service
     container_name: ngb.ab.watchdog
     image: ngb.ab.watchdog
     build:
-      context: .
+      <<: *dotnet-build
       dockerfile: NGB.AgencyBilling.Watchdog/Dockerfile
-      args:
-        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
-    restart: unless-stopped
     ports:
       - "127.0.0.1:${AB_WATCHDOG_HTTP_PORT}:80"
       - "127.0.0.1:${AB_WATCHDOG_HTTPS_PORT}:443"
     depends_on:
-      ngb.ab.seq:
-        condition: service_started
-      ngb.ab.keycloak:
-        condition: service_started
-      ngb.ab.migrator:
-        condition: service_completed_successfully
+      <<: *aspnet-dependencies
       ngb.ab.api:
         condition: service_started
       ngb.ab.backgroundjobs:
         condition: service_started
       ngb.ab.web:
         condition: service_started
-    extra_hosts:
-      - "${KEYCLOAK_PUBLIC_HOST}:host-gateway"
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: https://+;http://+
-      ASPNETCORE_HTTPS_PORTS: "443"
-      ASPNETCORE_Kestrel__Certificates__Default__Password: ${ASPNET_CERT_PASS}
-      ASPNETCORE_Kestrel__Certificates__Default__Path: ${ASPNET_CERT_PATH}
-      Serilog__WriteTo__1__Args__serverUrl: ${SEQ_URL}
-      KeycloakSettings__Issuer: ${KEYCLOAK_PUBLIC_URL}/realms/${KEYCLOAK_REALM}
-      KeycloakSettings__RequireHttpsMetadata: "false"
+      <<: *aspnet-environment
       WebClient: http://ngb.ab.web:8080/
       HealthChecksUI__HealthChecks__0__Name: Agency Billing Watchdog
       HealthChecksUI__HealthChecks__0__Uri: https://ngb.ab.watchdog/health
@@ -401,18 +378,14 @@ services:
       HealthChecksUI__HealthChecks__1__Uri: https://ngb.ab.api/health
       HealthChecksUI__HealthChecks__2__Name: Agency Billing Background Jobs
       HealthChecksUI__HealthChecks__2__Uri: https://ngb.ab.backgroundjobs/health
-    volumes:
-      - ${HOME}/.aspnet/https:/https/:ro
-    networks:
-      - ngb_ab_network
 
   ngb.ab.web:
+    <<: *service-defaults
     container_name: ngb.ab.web
     image: ngb.ab.web
     build:
       context: ./ui
       dockerfile: ngb-agency-billing-web/Dockerfile
-    restart: unless-stopped
     ports:
       - "127.0.0.1:${AB_WEB_HTTP_PORT}:8080"
     depends_on:
@@ -430,16 +403,12 @@ services:
       VITE_KEYCLOAK_POST_LOGOUT_REDIRECT_URL: http://localhost:${AB_WEB_HTTP_PORT}/
       VITE_BACKGROUND_JOB_URL: https://localhost:${AB_BACKGROUNDJOBS_HTTPS_PORT}/hangfire
       VITE_WATCHDOG_URL: https://localhost:${AB_WATCHDOG_HTTPS_PORT}/health-ui
-    networks:
-      - ngb_ab_network
 
   ngb.ab.pgadmin:
+    <<: *service-defaults
     container_name: ngb.ab.pgadmin
     image: dpage/pgadmin4:${PGADMIN_IMAGE_TAG}
-    restart: unless-stopped
-    depends_on:
-      ngb.ab.postgres:
-        condition: service_healthy
+    depends_on: *postgres-healthy
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
@@ -450,10 +419,10 @@ services:
     volumes:
       - pgadmin-ab-data:/var/lib/pgadmin
       - ./docker/ab/pgadmin/servers.json:/pgadmin4/servers.json:ro
-    networks:
-      - ngb_ab_network
 
 volumes:
+  grafana-ab-data:
+    name: grafana-ab-data
   minio-ab-data:
   pg-ab-data:
     name: pg-ab-data
