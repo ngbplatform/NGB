@@ -1,6 +1,8 @@
 # Backend integration-test execution
 
-Integration tests use one isolated PostgreSQL container per xUnit collection. Production migrations run once when a collection fixture starts; ordinary test isolation is data-only through Respawn.
+PostgreSQL integration tests use one isolated container per xUnit collection. API and Runtime fixtures run production migrations once at startup and use Respawn for ordinary data resets.
+
+The shared PostgreSQL fixture checks the forwarded Docker port with an unpooled Npgsql connection. Background Jobs startup tests for all four verticals check both the `postgres` maintenance database and the application database before starting the host. Transient connection failures are retried for up to 30 seconds per database. If that deadline expires or Ryuk fails to initialize, the fixture can start a fresh container, up to three attempts in total. This retry loop ends before migrations and application startup.
 
 Tests that execute DDL or intentionally damage schema objects must use the project's `*Schema*Collection`. Those collections rebuild and migrate `public` between test cases. A missing relation during an ordinary Respawn reset fails fast with a message directing the test to the schema-changing collection.
 

@@ -27,4 +27,8 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
     </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="..\quality\integration\PostgreSqlContainerFixture.cs" Link="Infrastructure\PostgreSqlContainerFixture.cs"/>
+    </ItemGroup>
 </Project>
