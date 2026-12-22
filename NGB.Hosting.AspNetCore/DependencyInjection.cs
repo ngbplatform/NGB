@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using NGB.Hosting.AspNetCore.Logging;
+using NGB.Tools.Diagnostics;
 using Serilog;
 
 namespace NGB.Hosting.AspNetCore;
@@ -14,7 +16,7 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        host.UseSerilog((context, configuration) =>
+        host.UseSerilog((context, services, configuration) =>
         {
             var settings = context.Configuration.GetSection("Serilog").AsEnumerable()
                 .Where(entry => entry.Value is not null)
@@ -37,7 +39,10 @@ public static class DependencyInjection
                 .MinimumLevel.Verbose()
                 .ReadFrom.Configuration(sinks)
                 .CreateLogger();
-            configuration.ReadFrom.Configuration(source).WriteTo.Sink(new DiagnosticSink(output));
+            var logs = services.GetKeyedService<ILoggerFactory>(typeof(DiagnosticLogRecord))
+                ?.CreateLogger(DiagnosticSources.Operations);
+            var sink = new DiagnosticSink(output, context.HostingEnvironment.ApplicationName, logs);
+            configuration.ReadFrom.Configuration(source).WriteTo.Sink(sink);
         });
     }
 

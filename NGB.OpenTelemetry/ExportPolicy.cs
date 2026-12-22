@@ -20,6 +20,9 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
     private const string FirstResponseEvent = "received-first-response";
     private const string RedactedExceptionMessage = "Operation failed.";
 
+    // Retain standalone database work when it is slow enough to investigate.
+    private static readonly TimeSpan SlowDatabaseOperation = TimeSpan.FromMilliseconds(100);
+
     private readonly ActivityListener _exceptions = new()
     {
         ShouldListenTo = source => TelemetrySources.IsTransport(source.Name)
@@ -55,6 +58,9 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
         }
 
         var source = activity.Source.Name;
+        if (IsRoutineDatabaseRoot(activity, source))
+            activity.ActivityTraceFlags &= ~ActivityTraceFlags.Recorded;
+
         if (!TelemetrySources.IsTransport(source))
         {
             activity.DisplayName = activity.OperationName;
@@ -79,6 +85,26 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
             var route = activity.GetTagItem(TelemetryAttributes.HttpRoute) as string;
             activity.DisplayName = route is null ? HttpDisplayName : $"{HttpDisplayName} {route}";
         }
+    }
+
+    private static bool IsRoutineDatabaseRoot(Activity activity, string source)
+    {
+        if (source != TelemetrySources.Npgsql
+            && !(source == DiagnosticSources.Operations && activity.OperationName
+                     is DiagnosticOperations.TransactionBeginTransaction
+                     or DiagnosticOperations.TransactionCommit))
+        {
+            return false;
+        }
+
+        // Decide at completion, when failures, timings and explicit error events are known.
+        return activity.ParentSpanId == default
+            && activity.Status != ActivityStatusCode.Error
+            && activity.Duration < SlowDatabaseOperation
+            && activity.GetTagItem(TelemetryAttributes.DbResponseStatusCode) is null
+            && activity.GetTagItem(DiagnosticAttributes.Outcome) is null
+            && !activity.Events.Any()
+            && !activity.Links.Any();
     }
 
     private static void FilterTags(Activity activity, Func<string, object?, bool> allowed)

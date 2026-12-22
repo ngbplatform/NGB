@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Http;
@@ -18,9 +19,11 @@ internal sealed class ObservabilityOptions
     private const string GrpcProtocol = "grpc";
     private const string TracesPath = "/v1/traces";
     private const string MetricsPath = "/v1/metrics";
+    private const string LogsPath = "/v1/logs";
 
     public required bool Metrics { get; init; }
     public required bool Tracing { get; init; }
+    public LogLevel? LogsMinimumLevel { get; init; }
     public required double Ratio { get; init; }
     public required Uri Endpoint { get; init; }
     public required OtlpExportProtocol Protocol { get; init; }
@@ -34,7 +37,9 @@ internal sealed class ObservabilityOptions
 
         var metrics = ReadSwitch(configuration, Keys.MetricsEnabled, true);
         var tracing = ReadSwitch(configuration, Keys.TracingEnabled, true);
-        if (!metrics && !tracing)
+        var logs = ReadSwitch(configuration, Keys.LogsEnabled, false);
+
+        if (!metrics && !tracing && !logs)
             throw Invalid(Keys.Enabled);
 
         var ratio = ObservabilityDefaults.SamplingRatio;
@@ -70,12 +75,28 @@ internal sealed class ObservabilityOptions
         {
             Metrics = metrics,
             Tracing = tracing,
+            LogsMinimumLevel = logs ? ReadLogLevel(configuration) : null,
             Ratio = ratio,
             Endpoint = endpoint,
             Protocol = protocol,
             Headers = headers,
             ServiceName = name
         };
+    }
+
+    private static LogLevel ReadLogLevel(IConfiguration configuration)
+    {
+        if (configuration[Keys.LogsMinimumLevel] is not { } value)
+            return LogLevel.Information;
+
+        if (!Enum.TryParse<LogLevel>(value, true, out var level)
+            || level >= LogLevel.None 
+            || !Enum.GetNames<LogLevel>().Contains(value, StringComparer.OrdinalIgnoreCase))
+        {
+            throw Invalid(Keys.LogsMinimumLevel);
+        }
+
+        return level;
     }
 
     private static bool ReadSwitch(IConfiguration configuration, string key, bool fallback)
@@ -112,6 +133,7 @@ internal sealed class ObservabilityOptions
             || (protocol == OtlpExportProtocol.Grpc && (endpoint.AbsolutePath != "/" || endpoint.Port == ObservabilityDefaults.OtlpHttpPort))
             || (protocol == OtlpExportProtocol.HttpProtobuf && endpoint.Port == ObservabilityDefaults.OtlpGrpcPort)
             || endpoint.AbsolutePath.TrimEnd('/').EndsWith(TracesPath, StringComparison.OrdinalIgnoreCase)
+            || endpoint.AbsolutePath.TrimEnd('/').EndsWith(LogsPath, StringComparison.OrdinalIgnoreCase)
             || endpoint.AbsolutePath.TrimEnd('/').EndsWith(MetricsPath, StringComparison.OrdinalIgnoreCase))
         {
             throw Invalid(endpointOverride is null ? Keys.Endpoint : Keys.ExporterEndpoint);
@@ -148,6 +170,8 @@ internal sealed class ObservabilityOptions
     public void ConfigureTraces(OtlpExporterOptions exporter) => Configure(exporter, TracesPath);
 
     public void ConfigureMetrics(OtlpExporterOptions exporter) => Configure(exporter, MetricsPath);
+
+    public void ConfigureLogs(OtlpExporterOptions exporter) => Configure(exporter, LogsPath);
 
     private void Configure(OtlpExporterOptions exporter, string signalPath)
     {

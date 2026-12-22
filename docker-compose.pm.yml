@@ -97,6 +97,8 @@ x-aspnet-service: &aspnet-service
 x-observability-environment: &observability-environment
   Observability__Enabled: "${OBSERVABILITY_ENABLED}"
   Observability__Metrics__Enabled: "${OBSERVABILITY_METRICS_ENABLED}"
+  Observability__Logs__Enabled: "${OBSERVABILITY_LOGS_ENABLED:-false}"
+  Observability__Logs__MinimumLevel: "${OBSERVABILITY_LOGS_MINIMUM_LEVEL:-Information}"
   Observability__Tracing__Enabled: "${OBSERVABILITY_TRACING_ENABLED}"
   Observability__Tracing__SamplingRatio: "${OBSERVABILITY_TRACING_SAMPLING_RATIO}"
   Observability__Otlp__Endpoint: "${OBSERVABILITY_OTLP_ENDPOINT}"
@@ -117,6 +119,13 @@ services:
   ngb.pm.grafana:
     image: grafana/otel-lgtm:${GRAFANA_IMAGE_TAG}
     environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "true"
+      GF_AUTH_BASIC_PASSWORD_POLICY: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_DEFAULT_ADMIN_NAME:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_DEFAULT_ADMIN_PASSWORD:?Set the initial Grafana password}
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/ngb/dashboards/platform-overview.json
     ports:
       - "127.0.0.1:${GRAFANA_HTTP_HOST_PORT}:3000"
@@ -126,7 +135,8 @@ services:
       - grafana-pm-data:/data
       - ./docker/grafana/provisioning/ngb.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ngb.yaml:ro
       - ./docker/grafana/dashboards:/otel-lgtm/ngb/dashboards:ro
-      - ./docker/pm/grafana:/otel-lgtm/ngb/application:ro
+      - ./docker/pm/grafana:/otel-lgtm/ngb/applications/NGB Application:ro
+      - ./docker/grafana/loki-config.yaml:/otel-lgtm/loki-config.yaml:ro
       - ./docker/grafana/prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
       - ./docker/grafana/tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro
     networks: *stack-networks

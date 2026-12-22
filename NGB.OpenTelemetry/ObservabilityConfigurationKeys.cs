@@ -5,6 +5,8 @@ internal static class ObservabilityConfigurationKeys
     private const string Section = "Observability:";
     public const string Enabled = Section + "Enabled";
     public const string MetricsEnabled = Section + "Metrics:Enabled";
+    public const string LogsEnabled = Section + "Logs:Enabled";
+    public const string LogsMinimumLevel = Section + "Logs:MinimumLevel";
     public const string TracingEnabled = Section + "Tracing:Enabled";
     public const string SamplingRatio = Section + "Tracing:SamplingRatio";
     public const string Protocol = Section + "Otlp:Protocol";

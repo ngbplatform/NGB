@@ -1,7 +1,10 @@
 using System.Diagnostics;
+using System.Globalization;
+using Microsoft.Extensions.Logging;
 using NGB.Tools.Diagnostics;
 using Serilog.Core;
 using Serilog.Events;
+using Serilog.Extensions.Logging;
 using Serilog.Parsing;
 
 namespace NGB.Hosting.AspNetCore.Logging;
@@ -10,7 +13,7 @@ namespace NGB.Hosting.AspNetCore.Logging;
 /// Project the event before either sink renders it. Filters and property enrichers
 /// alone cannot remove exception text or a dynamically constructed message template.
 /// </summary>
-internal sealed class DiagnosticSink(Logger output) : ILogEventSink, IDisposable
+internal sealed class DiagnosticSink(Logger output, string application, ILogger? logs) : ILogEventSink, IDisposable
 {
     // Preallocate for a typical projected event. This is not a property count limit.
     private const int InitialPropertyCapacity = 12;
@@ -38,7 +41,31 @@ internal sealed class DiagnosticSink(Logger output) : ILogEventSink, IDisposable
     private static readonly MessageTemplate InfrastructureFailure =
         Parser.Parse("{EventCode} from {SourceContext} with {ExceptionType}");
 
-    public void Emit(LogEvent logEvent) => output.Write(Project(logEvent));
+    public void Emit(LogEvent logEvent)
+    {
+        var projected = Project(logEvent);
+        // Use the host identity, never an Application field supplied by a scope or message.
+        projected.AddPropertyIfAbsent(new LogEventProperty(ApplicationComponent, new ScalarValue(application)));
+        output.Write(projected);
+
+        var level = LevelConvert.ToExtensionsLevel(projected.Level);
+        if (logs is null || !logs.IsEnabled(level))
+            return;
+
+        var record = new DiagnosticLogRecord(
+            projected.RenderMessage(CultureInfo.InvariantCulture),
+            projected.Timestamp.UtcDateTime,
+            projected.TraceId.GetValueOrDefault(),
+            projected.SpanId.GetValueOrDefault(),
+            projected.Properties.Count);
+
+        foreach (var (key, value) in projected.Properties)
+        {
+            record.Add(new KeyValuePair<string, object?>(key, ((ScalarValue)value).Value));
+        }
+
+        logs.Log(level, default, record, null, static (entry, _) => entry.Message);
+    }
 
     internal static LogEvent Project(LogEvent input)
     {

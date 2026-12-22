@@ -3,6 +3,7 @@ using System.Reflection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using NGB.Tools.Diagnostics;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
@@ -46,6 +47,14 @@ public static class DependencyInjection
         }
 
         services.AddSingleton(new Registration());
+        if (options.LogsMinimumLevel is { } minimumLevel)
+        {
+            // A separate factory never receives unprojected host logs, exceptions or scopes.
+            services.AddKeyedSingleton<ILoggerFactory>(
+                typeof(DiagnosticLogRecord),
+                (_, _) => new DiagnosticLogExport(options, minimumLevel, Resource()).CreateFactory());
+        }
+
         var builder = services.AddOpenTelemetry();
 
         if (options.Tracing)
