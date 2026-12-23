@@ -1,5 +1,7 @@
 using System.Buffers;
+using System.Collections.Frozen;
 using System.Diagnostics;
+using NGB.OpenTelemetry.Http;
 using NGB.Tools.Diagnostics;
 using OpenTelemetry;
 
@@ -13,13 +15,18 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
     private const int SqlStateLength = 5;
 
     // NGB limits metadata size independently of the SDK's general attribute limits.
-    private const int MaxHttpRouteLength = 256;
     private const int MaxDiagnosticCodeLength = 160;
 
     private const string HttpDisplayName = "HTTP";
     private const string ExceptionEvent = "exception";
     private const string FirstResponseEvent = "received-first-response";
     private const string RedactedExceptionMessage = "Operation failed.";
+
+    private static readonly FrozenSet<string> ClientFailures = new[]
+    {
+        "name_resolution_error", "connection_error", "secure_connection_error", "connection_timeout",
+        "timeout", "http_protocol_error", "proxy_tunnel_error", "invalid_response", "response_ended"
+    }.ToFrozenSet(StringComparer.Ordinal);
 
     // Only the span name needs a bounded vocabulary. The statement is a separate attribute.
     private static readonly SearchValues<char> OperationSeparators = SearchValues.Create(" \t\n\r\f\v(;");
@@ -53,6 +60,8 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
         tags.Add(TelemetryAttributes.ExceptionStackTrace, string.Empty);
     }
 
+    public override void OnStart(Activity activity) => HealthProbe.Inherit(activity);
+
     public override void OnEnd(Activity activity)
     {
         // A null value falls back to the parent's tracestate while the child is being exported.
@@ -68,7 +77,7 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
         }
 
         var source = activity.Source.Name;
-        if (IsRoutineDatabaseRoot(activity, source))
+        if (HealthProbe.IsRoutine(activity) || IsRoutineDatabaseRoot(activity, source))
         {
             activity.ActivityTraceFlags &= ~ActivityTraceFlags.Recorded;
             return;
@@ -82,6 +91,7 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
         }
 
         var sql = activity.GetTagItem(TelemetryAttributes.DbQueryText) as string;
+        var error = activity.GetTagItem(TelemetryAttributes.ErrorType);
         FilterTags(activity, IsTransportTag);
 
         if (source == TelemetrySources.Npgsql)
@@ -96,10 +106,28 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
         }
         else
         {
-            var route = activity.GetTagItem(TelemetryAttributes.HttpRoute) as string;
-            activity.DisplayName = route is null ? HttpDisplayName : $"{HttpDisplayName} {route}";
+            HttpSpanDetails.From(activity)?.Export(activity);
+            if (source == TelemetrySources.HttpClient && error is not null)
+                activity.SetTag(TelemetryAttributes.ErrorType, ClientError(error));
+
+            var method = activity.GetTagItem(TelemetryAttributes.HttpRequestMethod) as string
+                ?? HttpDisplayName;
+
+            activity.DisplayName = activity.GetTagItem(TelemetryAttributes.HttpRoute) is not string route
+                ? method
+                : $"{method} {route}";
         }
     }
+
+    private static string ClientError(object value)
+        => value switch
+        {
+            string failure when ClientFailures.Contains(failure) => failure,
+            "System.OperationCanceledException" or "System.Threading.Tasks.TaskCanceledException" => "cancelled",
+            "System.TimeoutException" => "timeout",
+            string { Length: 3 } status when status[0] is '4' or '5' && status.All(char.IsAsciiDigit) => status,
+            _ => DiagnosticValues.UnknownCode
+        };
 
     private static string DatabaseOperation(string? sql)
     {
@@ -159,10 +187,7 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
         => key switch
         {
             TelemetryAttributes.HttpRequestMethod => DiagnosticValues.IsHttpMethod(value),
-            TelemetryAttributes.HttpRoute => value is string { Length: > 0 and <= MaxHttpRouteLength } route
-                && !route.Contains('=')
-                && !route.Contains('@')
-                && !route.Any(char.IsControl),
+            TelemetryAttributes.HttpRoute => DiagnosticValues.IsHttpRoute(value),
             TelemetryAttributes.HttpResponseStatusCode => value is >= MinHttpStatusCode and <= MaxHttpStatusCode
                 or long and >= MinHttpStatusCode and <= MaxHttpStatusCode,
             TelemetryAttributes.DbSystemName => value is DiagnosticValues.PostgreSql,

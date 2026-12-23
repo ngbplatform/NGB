@@ -31,6 +31,8 @@ internal sealed class DiagnosticSink(Logger output, string application, ILogger?
     private static readonly MessageTemplateParser Parser = new();
     private static readonly MessageTemplate Request =
         Parser.Parse("HTTP {RequestMethod} responded {StatusCode} in {Elapsed:0.0000} ms");
+    private static readonly MessageTemplate RoutedRequest =
+        Parser.Parse("HTTP {RequestMethod} {RequestRoute} responded {StatusCode} in {Elapsed:0.0000} ms");
     private static readonly MessageTemplate Failure = Parser.Parse("{SourceContext} failed with {ExceptionType}");
     private static readonly MessageTemplate Job =
         Parser.Parse("Background job {JobId} finished with {Outcome} in {DurationMs} ms");
@@ -81,7 +83,7 @@ internal sealed class DiagnosticSink(Logger output, string application, ILogger?
 
         foreach (var (key, value) in input.Properties)
         {
-            if (value is ScalarValue { Value: { } scalar } && IsAllowedProperty(key, scalar))
+            if (value is ScalarValue { Value: { } scalar } && IsAllowedProperty(key, scalar, component))
                 properties.Add(new LogEventProperty(key, value));
         }
 
@@ -122,7 +124,7 @@ internal sealed class DiagnosticSink(Logger output, string application, ILogger?
             _ => ApplicationComponent
         };
 
-    private static bool IsAllowedProperty(string key, object scalar)
+    private static bool IsAllowedProperty(string key, object scalar, string component)
         => key switch
         {
             DiagnosticLogProperties.DocumentId
@@ -141,6 +143,7 @@ internal sealed class DiagnosticSink(Logger output, string application, ILogger?
             DiagnosticLogProperties.JobId => scalar is string { Length: <= MaxJobIdLength } job
                 && job.All(DiagnosticValues.IsIdentifierCharacter),
             DiagnosticLogProperties.RequestMethod => DiagnosticValues.IsHttpMethod(scalar),
+            DiagnosticLogProperties.RequestRoute => component == HttpComponent && DiagnosticValues.IsHttpRoute(scalar),
             DiagnosticLogProperties.Outcome => DiagnosticJobOutcomes.IsKnown(scalar),
             DiagnosticLogProperties.StatusCode
                 or DiagnosticLogProperties.Attempt
@@ -164,7 +167,9 @@ internal sealed class DiagnosticSink(Logger output, string application, ILogger?
         List<LogEventProperty> properties)
     {
         if (component == HttpComponent)
-            return Request;
+            return properties.Exists(p => p.Name == DiagnosticLogProperties.RequestRoute) 
+                ? RoutedRequest
+                : Request;
 
         if (eventCode is not null)
             return error is null ? InfrastructureEvent : InfrastructureFailure;

@@ -1,11 +1,16 @@
 using System.Diagnostics.Metrics;
 using System.Reflection;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Logging;
+using NGB.OpenTelemetry.Http;
 using NGB.Tools.Diagnostics;
 using OpenTelemetry.Exporter;
+using OpenTelemetry.Instrumentation.AspNetCore;
+using OpenTelemetry.Instrumentation.Http;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -24,7 +29,7 @@ public static class DependencyInjection
         if (services.Any(descriptor => descriptor.ServiceType == typeof(Registration)))
             return services;
 
-        var options = ObservabilityOptions.Read(configuration, environment.ApplicationName);
+        var options = ObservabilityOptions.Read(configuration, environment.ApplicationName, environment.IsDevelopment());
         if (options is null)
             return services;
 
@@ -47,6 +52,7 @@ public static class DependencyInjection
         }
 
         services.AddSingleton(new Registration());
+        services.AddSingleton<IHostedService>(_ => new ExportMonitor(options));
         if (options.LogsMinimumLevel is { } minimumLevel)
         {
             // A separate factory never receives unprojected host logs, exceptions or scopes.
@@ -59,11 +65,18 @@ public static class DependencyInjection
 
         if (options.Tracing)
         {
+            services.AddSingleton(provider => new HttpTraceEnrichment(options, provider.GetService<DiagnosticMcpPath>()));
+            services.AddOptions<AspNetCoreTraceInstrumentationOptions>()
+                .Configure<HttpTraceEnrichment>((server, http) => http.ConfigureServer(server));
+            services.AddOptions<HttpClientTraceInstrumentationOptions>()
+                .Configure<HttpTraceEnrichment>((client, http) => http.ConfigureClient(client));
             builder.WithTracing(tracing => tracing
                 .SetResourceBuilder(Resource())
                 .SetSampler(new NgbSampler(options.Ratio))
                 .AddNgbSources()
-                .AddSource(TelemetrySources.AspNetCore, TelemetrySources.HttpClient, TelemetrySources.Npgsql)
+                .AddSource(TelemetrySources.Npgsql)
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
                 .AddProcessor(new ExportPolicy())
                 .AddOtlpExporter(options.ConfigureTraces));
         }
@@ -71,6 +84,8 @@ public static class DependencyInjection
         if (options.Metrics)
         {
             services.AddSingleton(NgbMetricsEnabled.Instance);
+            services.AddSingleton<IStartupFilter, ProbeMetrics>();
+            services.AddSingleton<IHttpMessageHandlerBuilderFilter, ProbeMetrics>();
             builder.WithMetrics(metrics => metrics
                 .SetResourceBuilder(Resource())
                 .AddNgbMeters()
@@ -78,6 +93,7 @@ public static class DependencyInjection
                 // on exemplars. Never export a pool name or HTTP peer this way.
                 .SetExemplarFilter(ExemplarFilterType.AlwaysOff)
                 .AddMeter(
+                    ExportMonitor.MeterName,
                     TelemetrySources.Runtime,
                     TelemetrySources.AspNetCoreHosting,
                     TelemetrySources.HttpClient,
@@ -123,6 +139,7 @@ public static class DependencyInjection
                     TelemetryAttributes.HttpRequestMethod,
                     TelemetryAttributes.HttpResponseStatusCode,
                     TelemetryAttributes.HttpRoute,
+                    TelemetryAttributes.Probe,
                     TelemetryAttributes.GcHeapGeneration
                 ],
                 CardinalityLimit = ObservabilityDefaults.RuntimeMetricCardinalityLimit

@@ -21,6 +21,7 @@ internal static class DiagnosticLogProperties
     public const string ConnectionId = "ConnectionId";
     public const string JobId = "JobId";
     public const string RequestMethod = "RequestMethod";
+    public const string RequestRoute = "RequestRoute";
     public const string Outcome = "Outcome";
 
     public const string StatusCode = "StatusCode";

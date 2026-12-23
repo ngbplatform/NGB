@@ -50,6 +50,7 @@ public static class DependencyInjection
         var endpoint = new McpEndpointAddress(settings, hosting);
         services.AddOptions<NgbHostingOptions>().Bind(configuration.GetSection(NgbHostingOptions.ConfigurationSection));
         services.AddSingleton(endpoint);
+        services.AddSingleton(endpoint.DiagnosticPath);
 
         if (settings.PublicUiOrigin is not null)
         {

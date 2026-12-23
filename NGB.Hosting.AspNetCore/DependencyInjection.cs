@@ -1,10 +1,14 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NGB.Hosting.AspNetCore.Logging;
 using NGB.Tools.Diagnostics;
 using Serilog;
+using Serilog.AspNetCore;
+using Serilog.Events;
 
 namespace NGB.Hosting.AspNetCore;
 
@@ -15,6 +19,29 @@ public static class DependencyInjection
     public static void AddSerilog(this ConfigureHostBuilder host)
     {
         ArgumentNullException.ThrowIfNull(host);
+
+        host.ConfigureServices((_, services) => services.Configure<RequestLoggingOptions>(options =>
+        {
+            var defaultLevel = options.GetLevel;
+            options.GetLevel = (context, elapsed, error) =>
+            {
+                if (!DiagnosticHealthProbe.Matches(context.Request.Path.Value))
+                    return defaultLevel(context, elapsed, error);
+
+                if (error is not null || context.Response.StatusCode is < 200 or >= 300)
+                    return LogEventLevel.Error;
+
+                return elapsed >= DiagnosticHealthProbe.SlowCheck.TotalMilliseconds
+                    ? LogEventLevel.Warning
+                    : LogEventLevel.Debug;
+            };
+
+            options.EnrichDiagnosticContext = (diagnostics, context) =>
+            {
+                if ((context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText is { } route)
+                    diagnostics.Set(DiagnosticLogProperties.RequestRoute, DiagnosticValues.RouteTemplate(route));
+            };
+        }));
 
         host.UseSerilog((context, services, configuration) =>
         {

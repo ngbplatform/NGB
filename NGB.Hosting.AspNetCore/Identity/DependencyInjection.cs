@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Hosting.AspNetCore.Identity;
@@ -138,7 +139,9 @@ public static class DependencyInjection
         var adminConsoleAuthOptions = new AdminConsoleAuthOptions();
         configure?.Invoke(adminConsoleAuthOptions);
         adminConsoleAuthOptions.ValidateAndNormalize();
+        var callbackPath = adminConsoleAuthOptions.CallbackPath ?? "/signin-oidc";
 
+        services.AddSingleton(new DiagnosticCallbackPath(callbackPath));
         services.AddSingleton(keycloakSettings);
         services.AddSingleton<MemoryCacheTicketStore>();
 
@@ -173,14 +176,12 @@ public static class DependencyInjection
             })
             .AddOpenIdConnect(options =>
             {
-                var callbackPath = adminConsoleAuthOptions.CallbackPath ?? "/signin-oidc";
-
                 options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                 
                 options.Authority = keycloakSettings.Issuer;
                 options.MetadataAddress = keycloakSettings.MetadataAddress;
                 options.ClientId = primaryClientId;
-                options.CallbackPath= callbackPath;
+                options.CallbackPath = callbackPath;
                 options.SignedOutCallbackPath = "/logout-callback";
                 options.RequireHttpsMetadata = keycloakSettings.RequireHttpsMetadata;
                 options.GetClaimsFromUserInfoEndpoint = true;

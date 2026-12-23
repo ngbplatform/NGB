@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using NGB.OpenTelemetry.Http;
 using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Http;
@@ -21,8 +22,19 @@ internal sealed class ObservabilityOptions
     private const string MetricsPath = "/v1/metrics";
     private const string LogsPath = "/v1/logs";
 
+    private static readonly string[] CertificateSettings =
+    [
+        "OTEL_EXPORTER_OTLP_CERTIFICATE", "OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE", "OTEL_EXPORTER_OTLP_CLIENT_KEY"
+    ];
+
+    private bool UseSdkCertificates { get; init; }
+    public required ExportMonitor.Signal TraceDelivery { get; init; }
+    public required ExportMonitor.Signal MetricDelivery { get; init; }
+    public required ExportMonitor.Signal LogDelivery { get; init; }
     public required bool Metrics { get; init; }
     public required bool Tracing { get; init; }
+    public bool CaptureQueryString { get; init; }
+    public int RequestBodyBytes { get; init; }
     public LogLevel? LogsMinimumLevel { get; init; }
     public required double Ratio { get; init; }
     public required Uri Endpoint { get; init; }
@@ -30,7 +42,10 @@ internal sealed class ObservabilityOptions
     public required string ServiceName { get; init; }
     public string? Headers { get; init; }
 
-    public static ObservabilityOptions? Read(IConfiguration configuration, string applicationName)
+    public static ObservabilityOptions? Read(
+        IConfiguration configuration,
+        string applicationName,
+        bool development = false)
     {
         if (!ReadSwitch(configuration, Keys.Enabled, false))
             return null;
@@ -73,8 +88,16 @@ internal sealed class ObservabilityOptions
 
         return new ObservabilityOptions
         {
+            TraceDelivery = new("traces", endpoint, protocol, "/opentelemetry.proto.collector.trace.v1.TraceService/Export"),
+            MetricDelivery = new("metrics", endpoint, protocol, "/opentelemetry.proto.collector.metrics.v1.MetricsService/Export"),
+            LogDelivery = new("logs", endpoint, protocol, "/opentelemetry.proto.collector.logs.v1.LogsService/Export"),
+            UseSdkCertificates = CertificateSettings.Any(key => !string.IsNullOrWhiteSpace(configuration[key])),
             Metrics = metrics,
             Tracing = tracing,
+            CaptureQueryString = tracing && ReadSwitch(configuration, Keys.CaptureQueryString, development),
+            RequestBodyBytes = tracing && ReadSwitch(configuration, Keys.CaptureRequestBody, development)
+                ? ReadBodyLimit(configuration)
+                : 0,
             LogsMinimumLevel = logs ? ReadLogLevel(configuration) : null,
             Ratio = ratio,
             Endpoint = endpoint,
@@ -82,6 +105,20 @@ internal sealed class ObservabilityOptions
             Headers = headers,
             ServiceName = name
         };
+    }
+
+    private static int ReadBodyLimit(IConfiguration configuration)
+    {
+        if (configuration[Keys.MaxRequestBodyBytes] is not { } value)
+            return ObservabilityDefaults.RequestBodyBytes;
+
+        if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var bytes)
+            || bytes is < 1 or > ObservabilityDefaults.RequestBodyByteLimit)
+        {
+            throw Invalid(Keys.MaxRequestBodyBytes);
+        }
+
+        return bytes;
     }
 
     private static LogLevel ReadLogLevel(IConfiguration configuration)
@@ -167,19 +204,21 @@ internal sealed class ObservabilityOptions
     private static NgbConfigurationViolationException Invalid(string key)
         => new($"Invalid configuration for '{key}'.");
 
-    public void ConfigureTraces(OtlpExporterOptions exporter) => Configure(exporter, TracesPath);
+    public void ConfigureTraces(OtlpExporterOptions exporter) => Configure(exporter, TraceDelivery);
 
-    public void ConfigureMetrics(OtlpExporterOptions exporter) => Configure(exporter, MetricsPath);
+    public void ConfigureMetrics(OtlpExporterOptions exporter) => Configure(exporter, MetricDelivery);
 
-    public void ConfigureLogs(OtlpExporterOptions exporter) => Configure(exporter, LogsPath);
+    public void ConfigureLogs(OtlpExporterOptions exporter) => Configure(exporter, LogDelivery);
 
-    private void Configure(OtlpExporterOptions exporter, string signalPath)
+    private void Configure(OtlpExporterOptions exporter, ExportMonitor.Signal signal)
     {
         exporter.Protocol = Protocol;
-        exporter.Endpoint = Protocol == OtlpExportProtocol.Grpc
-            ? Endpoint
-            : new Uri($"{Endpoint.AbsoluteUri.TrimEnd('/')}{signalPath}");
-        exporter.Headers = Headers;
+        exporter.Endpoint = Protocol == OtlpExportProtocol.Grpc ? Endpoint : new Uri(signal.Endpoint);
         exporter.TimeoutMilliseconds = (int)ObservabilityDefaults.ExportTimeout.TotalMilliseconds;
+        exporter.Headers = Headers;
+
+        // Preserve SDK CA and client certificate handling when explicitly configured.
+        var certificateClient = UseSdkCertificates ? exporter.HttpClientFactory : null;
+        exporter.HttpClientFactory = () => ExportTransport.CreateClient(signal, Protocol, exporter.MaxResponseSizeBytes, certificateClient);
     }
 }
