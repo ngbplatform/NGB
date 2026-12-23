@@ -202,11 +202,23 @@ test('each receiver provisions application dashboards only from its own read-onl
     }
     assert.match(compose, /GF_SECURITY_ADMIN_PASSWORD: \$\{GRAFANA_DEFAULT_ADMIN_PASSWORD:\?/)
     assert.ok(compose.includes(':/otel-lgtm/loki-config.yaml:ro'))
+    const grafana = file.endsWith('compose.yaml') ? 'infrastructure/grafana' : 'docker/grafana'
+    assert.ok(compose.includes(`./${grafana}/tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro`))
     assert.ok(compose.includes('Observability__Logs__Enabled: "${OBSERVABILITY_LOGS_ENABLED:-false}"'))
   }
   const provider = await readFile(new URL('../provisioning/ngb.yaml', directory), 'utf8')
   assert.doesNotMatch(provider, /folder: NGB Application/)
   assert.match(provider, /path: \/otel-lgtm\/ngb\/applications\n\s+foldersFromFilesStructure: true/)
+})
+
+test('Tempo preserves long statements and the slow SQL panel points to the query attribute', async () => {
+  const tempo = await readFile(new URL('../tempo-config.yaml', directory), 'utf8')
+  assert.match(tempo, /^distributor:\n(?:  #.*\n)*  max_attribute_bytes: 0$/m)
+
+  const database = dashboards.find(item => item.uid === 'ngb-database-performance')
+  const slowSql = database.panels.find(panel => panel.title.startsWith('Slow SQL'))
+  assert.equal(slowSql.datasource.uid, 'tempo')
+  assert.match(slowSql.description, /db\.query\.text/)
 })
 
 test('missing dashboard fails after the bounded startup wait', async () => {

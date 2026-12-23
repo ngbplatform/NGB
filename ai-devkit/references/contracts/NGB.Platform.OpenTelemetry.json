@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.OpenTelemetry",
   "version": "3.6.0",
-  "packageSha256": "d769b0c01282c63a5fb3df443025d8fa163b499dbbcffba4c549c570d2028011",
+  "packageSha256": "d5e1fa04e42445c035dfbf13d5c31a3161785ee33d29740fcbfe18270910281d",
   "assembly": {
     "name": "NGB.OpenTelemetry",
     "version": "3.0.0.0",
-    "sha256": "11ba1343b1cbeae8ce3a50ab241a02b0b972932c861f7911ade71efa854f8417"
+    "sha256": "59273fc7877e954b90331c6c19636542c424db55ec50c29ebd139ad9068fd591"
   },
   "contractSha256": "eee6f01280ac4e2b8637130dd7fd0ab993d12ec6130b9e9c51970c19ef1fd317",
   "types": [

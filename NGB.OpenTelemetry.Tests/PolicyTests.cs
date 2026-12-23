@@ -400,23 +400,6 @@ public sealed class PolicyTests
         Assert.Equal(sqlState.Length == 5, activity.GetTagItem("db.response.status_code") is not null);
     }
 
-    [Theory]
-    [InlineData("INSERT INTO documents ( id, version ) VALUES ( @id @value ) RETURNING id",
-        "INSERT INTO documents ( id, version ) VALUES ( ? ? ) RETURNING id")]
-    [InlineData("UPDATE documents SET status = @status WHERE document_id <> 100 AND id > 1",
-        "UPDATE documents SET status = ? WHERE document_id <> ? AND id > ?")]
-    [InlineData("SELECT type_code AS status FROM platform_outbox_consumer_state WHERE id IS NOT NULL OR id < 7 ORDER BY id ASC LIMIT 10",
-        "SELECT type_code AS status FROM platform_outbox_consumer_state WHERE id IS NOT NULL OR id < ? ORDER BY id ASC LIMIT ?")]
-    [InlineData("SELECT id FROM documents WHERE id IN ( 1 ) ORDER BY id DESC",
-        "SELECT id FROM documents WHERE id IN ( ? ) ORDER BY id DESC")]
-    [InlineData("WITH private_cte AS ( SELECT 1 ) SELECT * FROM private_cte", "WITH")]
-    [InlineData("DELETE FROM documents WHERE id = $key$canary$key$", "DELETE")]
-    [InlineData("SELECT id FROM documents WHERE id = 'canary' OR id = 42", "SELECT")]
-    public void DatabaseShapesKeepSupportedOperatorsAndOnlyRegisteredNames(string sql, string expected)
-    {
-        Assert.Equal(expected, SqlQuerySanitizer.QueryShape(sql));
-    }
-
     [Fact]
     public void Routes_and_application_codes_keep_their_last_allowed_character()
     {
@@ -437,14 +420,8 @@ public sealed class PolicyTests
     }
 
     [Fact]
-    public void DatabaseIdentifiersAndStatementBudgetsFailClosed()
+    public void DatabaseCommandPreservesTextAndValidatesTransportMetadata()
     {
-        Assert.Equal("command", SqlQuerySanitizer.QueryShape(new string('a', 8193)));
-        Assert.Equal("SELECT id FROM platform_outbox_events FOR UPDATE SKIP LOCKED",
-            SqlQuerySanitizer.QueryShape("select id from platform_outbox_events for update skip locked"));
-        Assert.Equal("SELECT", SqlQuerySanitizer.QueryShape("SELECT " + new string('a', 129)));
-        Assert.Equal("SELECT", SqlQuerySanitizer.QueryShape("SELECT " + string.Concat(Enumerable.Repeat("id ", 700))));
-
         using var policy = new ExportPolicy();
         using var source = new ActivitySource("Npgsql");
         using var provider = Sdk.CreateTracerProviderBuilder().AddSource(source.Name).Build();
@@ -456,7 +433,7 @@ public sealed class PolicyTests
         Assert.Equal("42P01", span.GetTagItem("db.response.status_code"));
         Assert.Equal("postgresql", span.GetTagItem("db.system.name"));
         Assert.Equal("postgresql SELECT", span.DisplayName);
-        Assert.Equal("SELECT id FROM documents WHERE id = ?", span.GetTagItem("db.query.text"));
+        Assert.Equal("SELECT id FROM documents WHERE id = 42", span.GetTagItem("db.query.text"));
 
         span.SetTag("db.response.status_code", "abcde");
         span.SetTag("db.system.name", "unknown");

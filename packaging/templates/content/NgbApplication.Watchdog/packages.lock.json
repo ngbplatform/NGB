@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[3.6.0, 3.6.0]",
         "resolved": "3.6.0",
-        "contentHash": "uqTD9iETLs5ck9Klv/XNRmJIwlt87vykNcfeRbtLrRbscG/4oNizet3gSgdUBFTjBs6ZCPiOHoQtxa6RV2O+Dg==",
+        "contentHash": "rmR9lOG4Ei7WLrwOEyijc9WZWXMIXGmujYkWa175NSeDePJ5S/cfFz/eKai7fGCpkZfTCOJDb6hSa9WD0iAodA==",
         "dependencies": {
           "NGB.Platform.Tools": "3.6.0",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.22.0",
@@ -17,13 +17,14 @@
         "type": "Direct",
         "requested": "[3.6.0, 3.6.0]",
         "resolved": "3.6.0",
-        "contentHash": "Gf9OC8wUB+s4v0lcui1g2OvQG6F8GyD29ZwHBg+ttOrjDXGMnEre/yeLYYoLGqCOct1/yF1PC3YLqF0JHyrCcw==",
+        "contentHash": "xCDti1xJozVXpHeBVmKUoNkj5dfJf7VnlVnGaqa76vofjBQcMkncB+XU2dF2POpw/YBFpeviWInSqmtKPsHWqg==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI": "9.0.0",
           "AspNetCore.HealthChecks.UI.InMemory.Storage": "9.0.0",
           "KubernetesClient": "21.0.41",
           "NGB.Platform.Hosting.AspNetCore": "3.6.0",
-          "NGB.Platform.Tools": "3.6.0"
+          "NGB.Platform.Tools": "3.6.0",
+          "YamlDotNet": "18.1.2"
         }
       },
       "Serilog.Sinks.Console": {
@@ -308,7 +309,7 @@
       "NGB.Platform.Hosting.AspNetCore": {
         "type": "Transitive",
         "resolved": "3.6.0",
-        "contentHash": "3by5iBfC1KgHcFh2tiKqRKumlXHGf0N4JLLn/tUHsh1o8sxNM+avWAPkK/1ND9/YUkyf3WqdI5AtzdZblRd7JQ==",
+        "contentHash": "WJOuCDz3uGKHoCC96TMOS4nr54jrOokt/eXNxgACnnsxqT7ft1a8PEnNEpOl5Hx4U0GSYifnXpcfEUcAC3DCJQ==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI.Client": "9.0.0",
           "IdentityModel": "5.2.0",
@@ -322,7 +323,7 @@
       "NGB.Platform.Tools": {
         "type": "Transitive",
         "resolved": "3.6.0",
-        "contentHash": "fK+DG/LA/29fO7ys/p2akZCfrZOSNVRiCHRhQvY8uVhEKHpiJOCSXkNqT7ZCF9VjXI3aD/a+74Fh2fS4oNp1EA==",
+        "contentHash": "yYA2aYxI4f2WaMr/VOX4FBoQZx3FtQA+IT4MfofxrkpNlNTo1U2xTI+s0tYp4BDrb8xa6ZrRI3+azuvLvT3iLQ==",
         "dependencies": {
           "FastEnum": "2.1.0"
         }
@@ -505,8 +506,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "18.1.0",
-        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       }
     }
   }

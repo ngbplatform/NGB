@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using NGB.Tools.Diagnostics;
 using OpenTelemetry;
@@ -19,6 +20,15 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
     private const string ExceptionEvent = "exception";
     private const string FirstResponseEvent = "received-first-response";
     private const string RedactedExceptionMessage = "Operation failed.";
+
+    // Only the span name needs a bounded vocabulary. The statement is a separate attribute.
+    private static readonly SearchValues<char> OperationSeparators = SearchValues.Create(" \t\n\r\f\v(;");
+
+    private static readonly string[] DatabaseOperations =
+    [
+        "SELECT", "INSERT", "UPDATE", "DELETE", "WITH", "MERGE", "CALL", "COPY",
+        "CREATE", "ALTER", "DROP", "TRUNCATE", "EXPLAIN"
+    ];
 
     // Retain standalone database work when it is slow enough to investigate.
     private static readonly TimeSpan SlowDatabaseOperation = TimeSpan.FromMilliseconds(100);
@@ -59,7 +69,10 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
 
         var source = activity.Source.Name;
         if (IsRoutineDatabaseRoot(activity, source))
+        {
             activity.ActivityTraceFlags &= ~ActivityTraceFlags.Recorded;
+            return;
+        }
 
         if (!TelemetrySources.IsTransport(source))
         {
@@ -73,18 +86,34 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
 
         if (source == TelemetrySources.Npgsql)
         {
-            var shape = SqlQuerySanitizer.QueryShape(sql);
-            var separator = shape.IndexOf(' ');
-            var operation = separator < 0 ? shape : shape[..separator];
-            activity.DisplayName = $"{DiagnosticValues.PostgreSql} {operation}";
-            activity.SetTag(TelemetryAttributes.DbQueryText, shape);
-            activity.SetTag(TelemetryAttributes.SqlFingerprint, SqlQueryFingerprint.Create(shape));
+            activity.DisplayName = $"{DiagnosticValues.PostgreSql} {DatabaseOperation(sql)}";
+            if (!string.IsNullOrWhiteSpace(sql))
+            {
+                // Keep Npgsql's CommandText verbatim. Never collect or interpolate bound parameter values.
+                activity.SetTag(TelemetryAttributes.DbQueryText, sql);
+                activity.SetTag(TelemetryAttributes.SqlFingerprint, SqlQueryFingerprint.Create(sql));
+            }
         }
         else
         {
             var route = activity.GetTagItem(TelemetryAttributes.HttpRoute) as string;
             activity.DisplayName = route is null ? HttpDisplayName : $"{HttpDisplayName} {route}";
         }
+    }
+
+    private static string DatabaseOperation(string? sql)
+    {
+        var text = sql.AsSpan().TrimStart();
+        var end = text.IndexOfAny(OperationSeparators);
+        var token = end < 0 ? text : text[..end];
+
+        foreach (var operation in DatabaseOperations)
+        {
+            if (token.Equals(operation, StringComparison.OrdinalIgnoreCase))
+                return operation;
+        }
+
+        return "command";
     }
 
     private static bool IsRoutineDatabaseRoot(Activity activity, string source)
@@ -103,7 +132,10 @@ internal sealed class ExportPolicy : BaseProcessor<Activity>
             && activity.Duration < SlowDatabaseOperation
             && activity.GetTagItem(TelemetryAttributes.DbResponseStatusCode) is null
             && activity.GetTagItem(DiagnosticAttributes.Outcome) is null
-            && !activity.Events.Any()
+            // Npgsql emits this timing marker on normal reads. HasUnsafeMetadata already checked its tags.
+            && (source == TelemetrySources.Npgsql
+                ? activity.Events.All(item => item.Name == FirstResponseEvent)
+                : !activity.Events.Any())
             && !activity.Links.Any();
     }
 

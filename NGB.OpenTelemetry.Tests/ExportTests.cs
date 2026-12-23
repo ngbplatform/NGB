@@ -74,24 +74,6 @@ public sealed class ExportTests
     }
 
     [Theory]
-    [InlineData(null, "command")]
-    [InlineData("", "command")]
-    [InlineData("  \t\r\n", "command")]
-    [InlineData(";", "command")]
-    [InlineData("SELECT /* secret */ id", "SELECT")]
-    [InlineData("SELECT -- secret", "SELECT")]
-    [InlineData("SELECT 124", "SELECT ?")]
-    [InlineData("SELECT 'canary'::text", "SELECT")]
-    [InlineData("DELETE FROM catalog_items WHERE version = 19", "DELETE FROM catalog_items WHERE version = ?")]
-    [InlineData("DO $canary$", "command")]
-    [InlineData("SELECT 'canary'", "SELECT")]
-    [InlineData("SELECT 1 /* canary */", "SELECT")]
-    [InlineData("SELECT id FROM documents WHERE id = @canary", "SELECT id FROM documents WHERE id = ?")]
-    [InlineData("select * from documents where version = $1", "SELECT * FROM documents WHERE version = ?")]
-    public void SqlShapeOnlyAcceptsKnownTokens(string? text, string expected)
-        => Assert.Equal(expected, SqlQuerySanitizer.QueryShape(text));
-
-    [Theory]
     [InlineData(false, true, true)]
     [InlineData(false, false, true)]
     [InlineData(true, true, true)]
@@ -162,18 +144,33 @@ public sealed class ExportTests
         var attempts = legacy.CreateCounter<long>("ngb.document_action.executions");
         attempts.Add(1);
         milliseconds.Record(200);
+
+        var columns = Enumerable.Range(1, 1500).Select(i => $"d.amount_{i}");
+        var query = $"select {string.Join(", ", columns)} from documents d /* отчёт */\n" +
+                    "where d.id = @document_id and d.status = 'Posted';";
         await diagnostics.ExecuteAsync("test.execute", (operation, _) =>
         {
             using var stage = operation.StartStage("test.stage");
             using var activity = database.StartActivity("command", ActivityKind.Client);
             Assert.Equal(tracing, activity is not null);
-            activity?.SetTag("db.query.text", "select * from documents where id = @canary");
+            activity?.SetTag("db.query.text", query);
+            activity?.SetTag("db.query.parameter.document_id", "canary-named");
+            activity?.SetTag("db.query.parameter.1", "canary-positional");
+            activity?.SetTag("db.statement", "canary-legacy");
+            activity?.AddEvent(new ActivityEvent("received-first-response"));
             activity?.SetTag("db.connection.string", "canary");
             activity?.SetStatus(ActivityStatusCode.Error, "canary");
             activity?.AddException(new InvalidOperationException("canary"));
             commands.Add(2, new KeyValuePair<string, object?>("db.client.connection.pool.name", "canary"));
             return Task.CompletedTask;
         }, timeout.Token);
+
+        using (var poll = database.StartActivity("command", ActivityKind.Client))
+        {
+            poll?.SetTag("db.query.text", "SELECT * FROM ignored_fast_root");
+            poll?.AddEvent(new ActivityEvent("received-first-response"));
+            poll?.SetEndTime(poll.StartTimeUtc.AddMilliseconds(1));
+        }
 
         using (var operation = NgbTrace.Start("test.projection"))
         {
@@ -276,8 +273,13 @@ public sealed class ExportTests
                 Assert.DoesNotContain("test.unsafe_event", payload);
                 Assert.DoesNotContain("test.unsafe_link", payload);
                 Assert.Contains("application.stage", payload);
-                Assert.Contains("ngb.sql.fingerprint", payload);
-                Assert.Contains("SELECT * FROM documents WHERE id = ?", payload);
+
+                var querySpan = Assert.Single(signals, span => span.Text(5) == "postgresql SELECT");
+                Assert.Equal(query, querySpan.Attribute(9, "db.query.text"));
+                Assert.Equal(SqlQueryFingerprint.Create(query), querySpan.Attribute(9, "ngb.sql.fingerprint"));
+                Assert.Single(querySpan.Children(11), item => item.Text(2) == "received-first-response");
+                Assert.DoesNotContain("db.query.parameter", payload);
+                Assert.DoesNotContain("ignored_fast_root", payload);
             }
             else
             {
@@ -296,6 +298,9 @@ public sealed class ExportTests
                 Assert.Equal(1UL, point.UInt64(4));
                 Assert.Equal("test.execute", point.Attribute(9, "operation.code"));
                 Assert.Equal("success", point.Attribute(9, "outcome"));
+                Assert.DoesNotContain("db.query.text", payload);
+                Assert.DoesNotContain(query, payload);
+
                 var counter = Assert.Single(signals, item => item.Text(1) == "test.commands");
                 var sum = Assert.Single(Assert.Single(counter.Children(7)).Children(1));
                 Assert.Equal(2UL, sum.UInt64(6));

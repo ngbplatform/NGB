@@ -3,6 +3,8 @@ server:
   grpc_listen_port: 9096
 
 distributor:
+  # Preserve complete SQL in local traces, including long report queries.
+  max_attribute_bytes: 0
   receivers:
     otlp:
       protocols:
