@@ -2146,7 +2146,7 @@
     {
       "title": "Job continuations",
       "id": 15,
-      "description": "Sampled traces only. Open the trace and copy its trace ID to Seq. The built-in Loki link does not contain NGB logs.",
+      "description": "Sampled traces only. Use Related logs for Loki when log export is enabled, or search Seq by @TraceId. A span may have no matching log event.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -2183,7 +2183,7 @@
     {
       "title": "Linked consumers",
       "id": 16,
-      "description": "Sampled traces only. Open the trace and copy its trace ID to Seq. The built-in Loki link does not contain NGB logs.",
+      "description": "Sampled traces only. Use Related logs for Loki when log export is enabled, or search Seq by @TraceId. A span may have no matching log event.",
       "gridPos": {
         "h": 8,
         "w": 12,

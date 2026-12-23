@@ -125,12 +125,14 @@ public sealed partial class McpHttpTests
         Assert.DoesNotContain("ngb_get", metadata);
     }
 
-    [Fact]
-    public async Task CustomMappedRouteDerivesItsAddressFromThePublicApiUrl()
+    [Theory]
+    [InlineData("/integrations/mcp")]
+    [InlineData("/integrations/assistant")]
+    public async Task CustomMappedRouteDerivesItsAddressFromThePublicApiUrl(string pattern)
     {
-        await using var host = await TestHost.StartAsync(pattern: "/integrations/mcp");
+        await using var host = await TestHost.StartAsync(pattern: pattern);
         using var http = new HttpClient();
-        using var metadata = JsonDocument.Parse(await http.GetStringAsync(host.Origin + "/.well-known/oauth-protected-resource/integrations/mcp"));
+        using var metadata = JsonDocument.Parse(await http.GetStringAsync(host.Origin + "/.well-known/oauth-protected-resource" + pattern));
         Assert.Equal(host.Resource, metadata.RootElement.GetProperty("resource").GetString());
 
         await using var client = await McpClient.CreateAsync(new HttpClientTransport(new HttpClientTransportOptions

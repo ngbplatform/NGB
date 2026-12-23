@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 const activeRequests = 'sum by (deployment_environment_name,service_name,service_instance_id) ' +
-  '(rate(http_server_request_duration_seconds_count{service_namespace="NGB"}[2m]))'
+  '(rate(http_server_request_duration_seconds_count{service_namespace="NGB",ngb_probe!="true"}[2m]))'
 
 const required = [
   ['Runtime working set', /dotnet_process_memory_working_set_bytes\{/],

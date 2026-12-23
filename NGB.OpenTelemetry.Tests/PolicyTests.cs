@@ -338,11 +338,11 @@ public sealed class PolicyTests
     }
 
     [Theory]
-    [InlineData(null, "HTTP")]
-    [InlineData("/api/item/{id}", "HTTP /api/item/{id}")]
-    [InlineData("/api/item?token=canary", "HTTP")]
-    [InlineData("canary@example.com", "HTTP")]
-    [InlineData("/path\ncanary", "HTTP")]
+    [InlineData(null, "GET")]
+    [InlineData("/api/item/{id}", "GET /api/item/{id}")]
+    [InlineData("/api/item?token=canary", "GET")]
+    [InlineData("canary@example.com", "GET")]
+    [InlineData("/path\ncanary", "GET")]
     public void TransportAttributesKeepOnlyTheRouteTemplate(string? route, string expected)
     {
         using var policy = new ExportPolicy();
@@ -594,6 +594,7 @@ public sealed class PolicyTests
 
         var unknown = Project(
             ("SourceContext", "Microsoft.AspNetCore"),
+            ("RequestRoute", "/untrusted"),
             ("JobId", "invalid job"),
             ("RunId", "invalid id"),
             ("StatusCode", "invalid code"));

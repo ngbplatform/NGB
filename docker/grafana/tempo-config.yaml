@@ -1,5 +1,8 @@
 server:
+  # Grafana runs inside the same container. Do not expose the unauthenticated query API to peers.
+  http_listen_address: 127.0.0.1
   http_listen_port: 3200
+  grpc_listen_address: 127.0.0.1
   grpc_listen_port: 9096
 
 distributor:

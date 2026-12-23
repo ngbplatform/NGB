@@ -12,6 +12,7 @@ public sealed class McpEndpointAddressTests
     [InlineData("https://api.example", "/mcp", "https://api.example/mcp")]
     [InlineData("https://api.example/", "/mcp", "https://api.example/mcp")]
     [InlineData("https://api.example/ngb/", "/mcp", "https://api.example/ngb/mcp")]
+    [InlineData("https://api.example/ngb/", "/integrations/assistant", "https://api.example/ngb/integrations/assistant")]
     [InlineData("https://api.example", "/integration/mcp", "https://api.example/integration/mcp")]
     [InlineData("http://pm-api.localhost:5051", "/mcp", "http://pm-api.localhost:5051/mcp")]
     public void PublicApiBaseAndMappedRouteDetermineTheCanonicalAddress(string baseUrl, string route, string expected)
@@ -32,6 +33,8 @@ public sealed class McpEndpointAddressTests
 
         address.Map(route);
 
+        Assert.Same(address.DiagnosticPath, provider.GetRequiredService(address.DiagnosticPath.GetType()));
+        Assert.Same(address.Resource, provider.GetNgbMcpEndpoint());
         Assert.Equal(expected, address.Resource.AbsoluteUri);
         Assert.Equal(new Uri(expected).GetLeftPart(UriPartial.Authority)
             + "/.well-known/oauth-protected-resource" + new Uri(expected).AbsolutePath, address.MetadataUri.AbsoluteUri);

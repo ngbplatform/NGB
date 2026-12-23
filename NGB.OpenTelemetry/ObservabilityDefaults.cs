@@ -5,6 +5,8 @@ internal static class ObservabilityDefaults
     public const double SamplingRatio = 1.0;
     public const int OtlpGrpcPort = 4317;
     public const int OtlpHttpPort = 4318;
+    public const int RequestBodyBytes = 8 * 1024;
+    public const int RequestBodyByteLimit = 64 * 1024;
 
     // Keep the receiver wait shorter than the metric collection interval.
     public static readonly TimeSpan ExportTimeout = TimeSpan.FromSeconds(3);

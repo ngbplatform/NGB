@@ -5,6 +5,9 @@ x-application-environment: &application-environment
   Observability__Logs__MinimumLevel: "${OBSERVABILITY_LOGS_MINIMUM_LEVEL:-Information}"
   Observability__Tracing__Enabled: "${OBSERVABILITY_TRACING_ENABLED}"
   Observability__Tracing__SamplingRatio: "${OBSERVABILITY_TRACING_SAMPLING_RATIO}"
+  Observability__Http__CaptureQueryString: "${OBSERVABILITY_HTTP_CAPTURE_QUERY_STRING:-false}"
+  Observability__Http__CaptureRequestBody: "${OBSERVABILITY_HTTP_CAPTURE_REQUEST_BODY:-false}"
+  Observability__Http__MaxRequestBodyBytes: "${OBSERVABILITY_HTTP_MAX_REQUEST_BODY_BYTES:-8192}"
   Observability__Otlp__Endpoint: "${OBSERVABILITY_OTLP_ENDPOINT}"
   Observability__Otlp__Protocol: "${OBSERVABILITY_OTLP_PROTOCOL}"
   ConnectionStrings__DefaultConnection: Host=postgres;Database=application;Username=postgres;Password=${POSTGRES_PASSWORD:?Initialize private configuration}

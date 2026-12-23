@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant.AspNetCore",
   "version": "3.6.0",
-  "packageSha256": "1e227cd9cd8848c4df3d3f1dcf18a62cb054dbb7bb8d3af673a9d753423bb821",
+  "packageSha256": "12ce0e7a4c3ed6cf452584fb2d0b92592c64e76f2d1458c2367eb6f60fdcd05d",
   "assembly": {
     "name": "NGB.AiAssistant.AspNetCore",
     "version": "3.0.0.0",
-    "sha256": "3f5fc4ff5fc2a5b91b949f0196691c0a0669986ab1b0424d9a9788cd1cf252cb"
+    "sha256": "545314ed942c58146d07305c4d8de1f0780284828b506420df82e3e06e872356"
   },
   "contractSha256": "6b48888391e522afd5fe229e2f5d4f308ba4eb2881b3c23742de13818cacfb84",
   "types": [

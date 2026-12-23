@@ -58,6 +58,17 @@ public sealed class NgbException_Contract_P0Tests
     }
 
     [Fact]
+    public void ToString_WithoutContext_ReportsAnEmptyObject()
+    {
+        var ex = new FakeException(
+            message: "boom",
+            errorCode: "it.code",
+            kind: NgbErrorKind.Infrastructure);
+
+        ex.ToString().Should().EndWith("Context: {}");
+    }
+
+    [Fact]
     public void ToString_WhenContextSerializationFails_DoesNotThrow_AndProvidesFallback()
     {
         var cycle = new Cycle();

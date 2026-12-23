@@ -9,6 +9,9 @@ internal static class ObservabilityConfigurationKeys
     public const string LogsMinimumLevel = Section + "Logs:MinimumLevel";
     public const string TracingEnabled = Section + "Tracing:Enabled";
     public const string SamplingRatio = Section + "Tracing:SamplingRatio";
+    public const string CaptureQueryString = Section + "Http:CaptureQueryString";
+    public const string CaptureRequestBody = Section + "Http:CaptureRequestBody";
+    public const string MaxRequestBodyBytes = Section + "Http:MaxRequestBodyBytes";
     public const string Protocol = Section + "Otlp:Protocol";
     public const string Endpoint = Section + "Otlp:Endpoint";
 

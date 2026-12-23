@@ -120,6 +120,7 @@ test('real dashboard expressions use escaped labels and reject each nonmatching 
   const { options, queries, messages } = fixture()
   await checkGrafana(['5190'], options)
   assert.match(messages.at(-1), /positive and negative filters/)
+  assert.ok(queries.some(query => query.includes('http_server_request_duration_seconds_count{service_namespace="NGB",ngb_probe!="true"}')))
   assert.equal(queries.filter(query => query.includes('a^')).length, 9)
   assert.ok(queries.some(query => query.includes(String.raw`service_name=~"NGB\\.Smoke\\+API"`) &&
     query.includes(String.raw`service_instance_id=~"local\\(1\\)"`) &&
@@ -205,14 +206,90 @@ test('each receiver provisions application dashboards only from its own read-onl
     const grafana = file.endsWith('compose.yaml') ? 'infrastructure/grafana' : 'docker/grafana'
     assert.ok(compose.includes(`./${grafana}/tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro`))
     assert.ok(compose.includes('Observability__Logs__Enabled: "${OBSERVABILITY_LOGS_ENABLED:-false}"'))
+    assert.ok(compose.includes('Observability__Http__CaptureQueryString: "${OBSERVABILITY_HTTP_CAPTURE_QUERY_STRING:-false}"'))
+    assert.ok(compose.includes('Observability__Http__CaptureRequestBody: "${OBSERVABILITY_HTTP_CAPTURE_REQUEST_BODY:-false}"'))
+    assert.ok(compose.includes('Observability__Http__MaxRequestBodyBytes: "${OBSERVABILITY_HTTP_MAX_REQUEST_BODY_BYTES:-8192}"'))
   }
   const provider = await readFile(new URL('../provisioning/ngb.yaml', directory), 'utf8')
   assert.doesNotMatch(provider, /folder: NGB Application/)
   assert.match(provider, /path: \/otel-lgtm\/ngb\/applications\n\s+foldersFromFilesStructure: true/)
 })
 
-test('Tempo preserves long statements and the slow SQL panel points to the query attribute', async () => {
+test('Loki and Tempo listen on loopback for both HTTP and gRPC', async () => {
+  for (const service of ['loki', 'tempo']) {
+    const config = await readFile(new URL(`../${service}-config.yaml`, directory), 'utf8')
+    const server = config.match(/^server:\n((?:[ \t]+.*\n)+)/m)[1]
+    for (const protocol of ['http', 'grpc']) {
+      assert.ok(server.split('\n').includes(`  ${protocol}_listen_address: 127.0.0.1`))
+    }
+  }
+})
+
+test('overview separates health probes, outbound calls, runtime and export diagnostics', () => {
+  const rows = overview.panels.filter(panel => panel.type === 'row')
+  const all = overview.panels.concat(rows.flatMap(row => row.panels))
+  assert.equal(new Set(all.map(panel => panel.id)).size, all.length)
+
+  for (const [name, metrics] of [
+    ['Outgoing HTTP', ['http_client_request_duration_seconds_count', 'http_client_request_duration_seconds_bucket',
+      'http_client_active_requests', 'http_client_request_time_in_queue_seconds_bucket']],
+    ['.NET Runtime', ['dotnet_gc_collections_total', 'dotnet_gc_pause_time_seconds_total',
+      'dotnet_gc_heap_allocated_bytes_total', 'dotnet_gc_last_collection_heap_size_bytes',
+      'dotnet_thread_pool_thread_count', 'dotnet_thread_pool_queue_length']],
+    ['Telemetry delivery', ['ngb_otlp_export_failures_total', 'ngb_otlp_queue_dropped_total', 'ngb_otlp_last_success_seconds',
+      'ngb_otlp_serialization_dropped_total', 'ngb_otlp_size_dropped_total', 'ngb_otlp_rejected_total']]
+  ]) {
+    const row = rows.find(item => item.title === name)
+    assert.ok(row.collapsed)
+    const queries = row.panels.flatMap(panel => panel.targets.map(target => target.expr))
+    for (const metric of metrics) assert.ok(queries.some(query => query.includes(metric + '{')), metric)
+    for (const query of queries) {
+      assert.ok(query.includes('service_name=~"$service"'))
+      assert.ok(query.includes('deployment_environment_name=~"$environment"'))
+      assert.ok(query.includes('service_instance_id=~"$instance"'))
+    }
+  }
+
+  const probes = all.find(panel => panel.title === 'Health probes · failed checks')
+  assert.equal(probes.targets.length, 2)
+  for (const panel of all) {
+    for (const { expr } of panel.targets ?? []) {
+      if (!/http_(client|server)_request_duration_seconds/.test(expr)) continue
+      if (panel === probes) assert.ok(expr.includes('ngb_probe="true",http_response_status_code!~"2.."'))
+      else assert.ok(expr.includes('ngb_probe!="true"'), panel.title)
+    }
+  }
+})
+
+test('Collector diagnostics cover all signals independently of application filters', () => {
+  const row = overview.panels.find(panel => panel.title === 'Collector · all services')
+  assert.ok(row.collapsed)
+  const expressions = row.panels.flatMap(panel => panel.targets.map(target => target.expr))
+  for (const query of expressions) {
+    assert.ok(query.includes('service_name="otelcol-contrib"'))
+    assert.doesNotMatch(query, /\$(service|environment|instance)/)
+    if (query.includes('otelcol_receiver_')) assert.ok(query.includes('receiver="otlp"'))
+  }
+  for (const signal of ['log_records', 'spans', 'metric_points']) {
+    for (const action of ['receiver_accepted', 'receiver_failed', 'receiver_refused',
+      'exporter_sent', 'exporter_enqueue_failed', 'exporter_send_failed']) {
+      assert.ok(expressions.some(query => query.includes(`otelcol_${action}_${signal}_total{`)))
+    }
+  }
+  assert.ok(expressions.some(query => /otelcol_exporter_queue_size.*\/.*otelcol_exporter_queue_capacity.*> 0/.test(query)))
+})
+
+test('trace panels explain both available log destinations', () => {
+  const panels = dashboards.flatMap(dashboard => dashboard.panels)
+    .filter(panel => panel.description?.startsWith('Sampled traces only.'))
+  assert.equal(panels.length, 8)
+  for (const panel of panels) assert.match(panel.description, /Related logs.*Loki.*Seq.*@TraceId/)
+})
+
+test('Tempo keeps query listeners private and preserves long statements for the slow SQL panel', async () => {
   const tempo = await readFile(new URL('../tempo-config.yaml', directory), 'utf8')
+  assert.match(tempo, /^  http_listen_address: 127\.0\.0\.1$/m)
+  assert.match(tempo, /^  grpc_listen_address: 127\.0\.0\.1$/m)
   assert.match(tempo, /^distributor:\n(?:  #.*\n)*  max_attribute_bytes: 0$/m)
 
   const database = dashboards.find(item => item.uid === 'ngb-database-performance')

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
+using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -18,11 +19,13 @@ namespace NGB.OpenTelemetry.Tests;
 public sealed class TransportFailureTests
 {
     [Theory]
-    [InlineData(429, false)]
-    [InlineData(503, false)]
-    [InlineData(8, true)]
-    [InlineData(14, true)]
-    public async Task UnavailableCollectorDoesNotChangeTheResultAndRecovers(int failure, bool grpc)
+    [InlineData(429, false, false)]
+    [InlineData(503, false, false)]
+    [InlineData(503, false, true)]
+    [InlineData(8, true, false)]
+    [InlineData(14, true, false)]
+    [InlineData(14, true, true)]
+    public async Task UnavailableCollectorDoesNotChangeTheResultAndRecovers(int failure, bool grpc, bool metrics)
     {
         var server = WebApplication.CreateSlimBuilder();
         server.Logging.ClearProviders();
@@ -62,7 +65,7 @@ public sealed class TransportFailureTests
         var builder = Host.CreateApplicationBuilder();
         builder.Logging.ClearProviders();
         builder.Configuration["Observability:Enabled"] = "true";
-        builder.Configuration["Observability:Metrics:Enabled"] = "false";
+        builder.Configuration["Observability:Metrics:Enabled"] = metrics.ToString();
         builder.Configuration["Observability:Otlp:Protocol"] = grpc ? "Grpc" : "HttpProtobuf";
         builder.Configuration["Observability:Otlp:Endpoint"] = collector.Urls.Single();
         builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment);
@@ -98,6 +101,10 @@ public sealed class TransportFailureTests
         await ExecuteAsync(3);
         provider.ForceFlush(5000);
         await recovered.Task.WaitAsync(timeout.Token);
+        var signal = host.Services.GetServices<IHostedService>().OfType<ExportMonitor>()
+            .Single().Signals.Single(item => item.Name == "traces");
+        signal.Failures.Should().BePositive();
+        signal.LastSuccess.Should().BePositive();
         Assert.Equal([1, 2, 3], results);
         await host.StopAsync(timeout.Token);
         await collector.StopAsync(timeout.Token);
@@ -195,6 +202,8 @@ public sealed class TransportFailureTests
         Assert.True(await flush.WaitAsync(timeout.Token));
         Assert.True(provider.Shutdown(8000));
         Assert.InRange(received, 2, attempts - 1);
+        var signal = host.Services.GetServices<IHostedService>().OfType<ExportMonitor>().Single().Signals.Single();
+        signal.Dropped.Should().Be(attempts + 1 - received);
         await host.StopAsync(timeout.Token);
         await collector.StopAsync(timeout.Token);
     }

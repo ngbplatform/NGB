@@ -323,7 +323,7 @@
     {
       "title": "HTTP · request rate",
       "id": 3,
-      "description": "Rate per second across selected instances, adjusted for counter resets.",
+      "description": "Rate per second across selected instances, adjusted for counter resets. Excludes /health probes.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -342,7 +342,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval]))",
           "legendFormat": "{{service_name}}",
           "range": true,
           "editorMode": "code"
@@ -431,9 +431,9 @@
       }
     },
     {
-      "title": "HTTP · client and server errors",
+      "title": "HTTP · incoming 4xx and 5xx",
       "id": 4,
-      "description": "Rate per second across selected instances, adjusted for counter resets.",
+      "description": "Rate per second across selected instances, adjusted for counter resets. Excludes /health probes.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -452,7 +452,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service_name,http_response_status_code) (rate(http_server_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
+          "expr": "sum by (service_name,http_response_status_code) (rate(http_server_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
           "legendFormat": "{{service_name}} · {{http_response_status_code}}",
           "range": true,
           "editorMode": "code"
@@ -543,7 +543,7 @@
     {
       "title": "HTTP · response time",
       "id": 5,
-      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate.",
+      "description": "Quantiles from aggregated histogram buckets. Empty intervals have no estimate. Excludes /health probes.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -562,7 +562,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.50, sum by (le,service_name) (rate(http_server_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.50, sum by (le,service_name) (rate(http_server_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval])))",
           "legendFormat": "P50 · {{service_name}}",
           "range": true,
           "editorMode": "code"
@@ -573,7 +573,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le,service_name) (rate(http_server_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le,service_name) (rate(http_server_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval])))",
           "legendFormat": "P95 · {{service_name}}",
           "range": true,
           "editorMode": "code"
@@ -584,7 +584,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le,service_name) (rate(http_server_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le,service_name) (rate(http_server_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval])))",
           "legendFormat": "P99 · {{service_name}}",
           "range": true,
           "editorMode": "code"
@@ -785,7 +785,7 @@
     {
       "title": "Traces · failures",
       "id": 7,
-      "description": "Sampled traces only. Open the trace and copy its trace ID to Seq. The built-in Loki link does not contain NGB logs.",
+      "description": "Sampled traces only. Use Related logs for Loki when log export is enabled, or search Seq by @TraceId. A span may have no matching log event.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -822,7 +822,7 @@
     {
       "title": "Traces · spans over one second",
       "id": 8,
-      "description": "Sampled traces only. Open the trace and copy its trace ID to Seq. The built-in Loki link does not contain NGB logs.",
+      "description": "Sampled traces only. Use Related logs for Loki when log export is enabled, or search Seq by @TraceId. A span may have no matching log event.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -1836,6 +1836,1349 @@
         "h": 1,
         "x": 0,
         "y": 56
+      }
+    },
+    {
+      "id": 18,
+      "title": "Outgoing HTTP",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "title": "Outgoing HTTP · request rate",
+          "id": 19,
+          "description": "Completed requests per second, excluding /health and marked external health checks.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 58
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(http_client_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Outgoing HTTP · failures",
+          "id": 20,
+          "description": "Responses grouped by status code and attempts with no HTTP response, including cancellations. Excludes marked probes.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 58
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name,http_response_status_code) (rate(http_client_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · {{http_response_status_code}}",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(http_client_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\",http_response_status_code=\"\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · no response",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Outgoing HTTP · response time",
+          "id": 21,
+          "description": "Latency distribution across selected instances, excluding marked probes.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 66
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.50, sum by (le,service_name) (rate(http_client_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval])))",
+              "legendFormat": "P50 · {{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le,service_name) (rate(http_client_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval])))",
+              "legendFormat": "P95 · {{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.99, sum by (le,service_name) (rate(http_client_request_duration_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe!=\"true\"}[$__rate_interval])))",
+              "legendFormat": "P99 · {{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Outgoing HTTP · active requests",
+          "id": 22,
+          "description": "All in-flight client requests at collection time, including probes.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 66
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (http_client_active_requests{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"})",
+              "legendFormat": "{{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Outgoing HTTP · connection queue",
+          "id": 23,
+          "description": "P95 time spent waiting for an HTTP connection, including probes.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 74
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le,service_name) (rate(http_client_request_time_in_queue_seconds_bucket{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval])))",
+              "legendFormat": "P95 · {{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Health probes · failed checks",
+          "id": 24,
+          "description": "Non-2xx checks and calls with no response. Incoming and outgoing observations of the same check are shown separately.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 74
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe=\"true\",http_response_status_code!~\"2..\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · server",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(http_client_request_duration_seconds_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\",ngb_probe=\"true\",http_response_status_code!~\"2..\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · client",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "w": 24,
+        "h": 1,
+        "x": 0,
+        "y": 57
+      }
+    },
+    {
+      "id": 25,
+      "title": ".NET Runtime",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "title": "GC · collections",
+          "id": 26,
+          "description": "Collections per second by garbage collection generation.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 59
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name,gc_heap_generation) (rate(dotnet_gc_collections_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · {{gc_heap_generation}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "GC · pause time",
+          "id": 27,
+          "description": "Seconds spent paused for garbage collection per second, summed across selected processes.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 59
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(dotnet_gc_pause_time_seconds_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "GC · allocation rate",
+          "id": 28,
+          "description": "Managed bytes allocated per second.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 67
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(dotnet_gc_heap_allocated_bytes_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "GC · heap size",
+          "id": 29,
+          "description": "Heap size after the last collection, summed across generations and instances.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 67
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (dotnet_gc_last_collection_heap_size_bytes{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"})",
+              "legendFormat": "{{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Thread pool · threads",
+          "id": 30,
+          "description": "Current number of thread pool threads.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 75
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (dotnet_thread_pool_thread_count{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"})",
+              "legendFormat": "{{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Thread pool · queued work",
+          "id": 31,
+          "description": "Work items waiting to run on the thread pool.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 75
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (dotnet_thread_pool_queue_length{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"})",
+              "legendFormat": "{{service_name}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "w": 24,
+        "h": 1,
+        "x": 0,
+        "y": 58
+      }
+    },
+    {
+      "id": 32,
+      "title": "Telemetry delivery",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "title": "OTLP · failed export attempts",
+          "id": 33,
+          "description": "Failed requests per second, including retries. A failed attempt can still succeed on retry.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 60
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name,signal) (rate(ngb_otlp_export_failures_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · {{signal}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "OTLP · queue drops",
+          "id": 34,
+          "description": "Spans or log records discarded per second because the SDK queue was full.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 60
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name,signal) (rate(ngb_otlp_queue_dropped_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · {{signal}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "OTLP · time since last success",
+          "id": 35,
+          "description": "Seconds since the exporter last received a successful transport response. A partial acceptance updates this time. Check rejected records and Collector metrics for delivery problems.",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 68
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "time() - ngb_otlp_last_success_seconds{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}",
+              "legendFormat": "{{service_name}} · {{signal}} · {{service_instance_id}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "OTLP · local discards",
+          "id": 36,
+          "description": "Items lost per second before delivery. The SDK reports serialization failures and payload size limits separately.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 76
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name,signal) (rate(ngb_otlp_serialization_dropped_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · {{signal}} · serialization",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name,signal) (rate(ngb_otlp_size_dropped_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · {{signal}} · size limit",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "OTLP · rejected records",
+          "id": 37,
+          "description": "Items rejected per second in partial OTLP responses. A warning with zero rejected items does not increment the counter.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 76
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name,signal) (rate(ngb_otlp_rejected_total{service_namespace=\"NGB\",service_name=~\"$service\",deployment_environment_name=~\"$environment\",service_instance_id=~\"$instance\"}[$__rate_interval]))",
+              "legendFormat": "{{service_name}} · {{signal}} · partial response",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "w": 24,
+        "h": 1,
+        "x": 0,
+        "y": 59
+      }
+    },
+    {
+      "id": 38,
+      "title": "Collector · all services",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "title": "Collector · OTLP intake",
+          "id": 39,
+          "description": "Items accepted per second by the shared OTLP receiver across all services. Excludes internal Prometheus scrapes.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 61
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_accepted_spans_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · spans",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_accepted_log_records_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · logs",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_accepted_metric_points_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · metric points",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Collector · receiver errors",
+          "id": 40,
+          "description": "Items refused or failed per second at the shared OTLP receiver across all services. Retries can recover transient errors.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 61
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_refused_spans_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · spans · refused",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_refused_log_records_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · logs · refused",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_refused_metric_points_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · metric points · refused",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_failed_spans_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · spans · failed",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "E",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_failed_log_records_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · logs · failed",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "F",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (transport) (rate(otelcol_receiver_failed_metric_points_total{service_name=\"otelcol-contrib\",receiver=\"otlp\"}[$__rate_interval]))",
+              "legendFormat": "{{transport}} · metric points · failed",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Collector · exporter queue utilization",
+          "id": 41,
+          "description": "Highest queue utilization across Collector instances for each exporter. Sustained saturation can cause data loss.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 69
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "max by (exporter) (otelcol_exporter_queue_size{service_name=\"otelcol-contrib\"} / (otelcol_exporter_queue_capacity{service_name=\"otelcol-contrib\"} > 0))",
+              "legendFormat": "{{exporter}}",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Collector · exporter errors",
+          "id": 42,
+          "description": "Items the Collector could not enqueue or send per second across all services. Error series may be absent until the first failure.",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 69
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_enqueue_failed_spans_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · spans · enqueue",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_enqueue_failed_log_records_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · logs · enqueue",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_enqueue_failed_metric_points_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · metric points · enqueue",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_send_failed_spans_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · spans · send",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "E",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_send_failed_log_records_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · logs · send",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "F",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_send_failed_metric_points_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · metric points · send",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "title": "Collector · downstream exports",
+          "id": 43,
+          "description": "Records sent per second by the shared Collector, including its own telemetry. Compare trends with intake and errors.",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 77
+          },
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_sent_spans_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · spans",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_sent_log_records_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · logs",
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (exporter) (rate(otelcol_exporter_sent_metric_points_total{service_name=\"otelcol-contrib\"}[$__rate_interval]))",
+              "legendFormat": "{{exporter}} · metric points",
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "No data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "w": 24,
+        "h": 1,
+        "x": 0,
+        "y": 60
       }
     }
   ]

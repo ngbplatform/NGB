@@ -1,6 +1,7 @@
 using NgbApplication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Serilog;
 using NGB.AiAssistant.AspNetCore;
 using NGB.AiAssistant.Ollama;
 using NGB.Api;
@@ -74,6 +75,7 @@ builder.Services.AddNgbAiAssistant(builder.Configuration, services =>
     services.AddNgbOllamaChatClient(builder.Configuration.GetSection(OllamaAssistantOptions.SectionName).Bind));
 
 var app = builder.Build();
+app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseCors();
 app.UseAuthentication();
