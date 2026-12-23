@@ -8,6 +8,7 @@ const directory = new URL('../../docker/grafana/dashboards/', import.meta.url)
 const dashboards = await Promise.all((await readdir(directory)).filter(name => name.endsWith('.json'))
   .map(async name => JSON.parse(await readFile(new URL(name, directory), 'utf8'))))
 const overview = dashboards.find(item => item.uid === 'ngb-platform-overview')
+const documents = dashboards.find(item => item.uid === 'ngb-documents-and-catalogs')
 const metric = {
   service_name: 'NGB.Smoke+API',
   deployment_environment_name: 'Dev.Test',
@@ -53,9 +54,18 @@ function fixture({ active = true, ready = true, domain = false } = {}) {
     if (pathname.startsWith('/api/dashboards/uid/')) {
       return { meta: { folderTitle: 'NGB Platform' }, dashboard: dashboards.find(item => item.uid === uid) }
     }
-    if (pathname.includes('/tempo/')) return { traces: [] }
-    assert.ok(pathname.endsWith('/prometheus/api/v1/query_range'))
+    if (pathname.includes('/tempo/')) {
+      assert.doesNotMatch(searchParams.get('q'), /\$/)
+      return { traces: [] }
+    }
     const query = searchParams.get('query')
+    if (pathname.endsWith('/prometheus/api/v1/query')) {
+      assert.ok(Number(searchParams.get('time')) > 0)
+      assert.doesNotMatch(query, /rate\(|increase\(/)
+      const result = active ? [{ metric, value: [1, '1'] }] : []
+      return { status: 'success', data: { result } }
+    }
+    assert.ok(pathname.endsWith('/prometheus/api/v1/query_range'))
     queries.push(query)
     if (domain && query.startsWith('sum by (document_type)')) {
       return { status: 'success', data: { result: [{ ...samples[0], metric: { document_type: 'pm.lease' } }] } }
@@ -138,21 +148,20 @@ test('domain checks exercise document counts, all quantiles and operation filter
   const { options, messages, queries } = fixture({ domain: true })
   await checkGrafana(['5190', '--require-domain-filters'], options)
   const targets = dashboards.filter(item => item !== overview).flatMap(domainTargets)
-  const documents = targets.filter(item => item.variable === 'document')
-  assert.equal(documents.length, 4)
+  const documentTargets = targets.filter(item => item.variable === 'document')
+  assert.equal(documentTargets.length, 5)
   const selected = queries.filter(query => query.includes(String.raw`document_type=~"pm\\.lease"`))
-  assert.equal(selected.length, 4)
+  assert.equal(selected.length, 5)
   for (const quantile of ['0.50', '0.95', '0.99']) {
     assert.ok(selected.some(query => query.startsWith('histogram_quantile(' + quantile)))
   }
   assert.ok(queries.some(query => query.includes(String.raw`operation_code=~"document\\.post"`)))
   assert.equal(queries.filter(query => query.includes('a^')).length, targets.length + 9)
-  assert.match(messages.at(-2), /Verified 4 document/)
+  assert.match(messages.at(-2), /Verified 5 document/)
   await assert.rejects(checkGrafana(['5190', '--require-domain-filters'], fixture().options), /No recent activity for the document/)
 })
 
 test('missing selectors fail even without traffic and inactive labels are never counted as verified', async () => {
-  const documents = dashboards.find(item => item.uid === 'ngb-documents-and-catalogs')
   const jobs = dashboards.find(item => item.uid === 'ngb-jobs-work-center')
   for (const [dashboard, title, label] of [
     [documents, 'Action attempts · duration', 'document_type=~"$document"'],
@@ -183,9 +192,105 @@ test('strict checks reject document outcomes without duration samples', async ()
     query.includes('a^') || query.includes('ngb_document_action_duration_') ? [] : active
 
   const verified = await verifyDomainFilters(targets, queryRange, false)
-  assert.equal(verified.document, 1)
+  assert.equal(verified.document, 2)
   assert.ok(verified.operation > 0)
   await assert.rejects(verifyDomainFilters(targets, queryRange, true), /Missing document outcome or duration/)
+})
+
+test('a first sample verifies both totals without claiming recent traffic', async () => {
+  const targets = domainTargets(documents)
+  const totals = targets.filter(target => target.instant)
+  assert.equal(totals.length, 2)
+  const queryRange = async query => {
+    if (query.includes('a^') || query.includes('rate(')) return []
+    const metric = { document_type: 'crm.activity_log', operation_code: 'document.post' }
+    return [{ metric, values: [[1, '1']] }]
+  }
+
+  assert.deepEqual(await verifyDomainFilters(targets, queryRange, false), { document: 1, operation: 1 })
+  await assert.rejects(verifyDomainFilters(targets, queryRange, true), /No recent activity/)
+  for (const { query, expr } of totals) {
+    assert.doesNotMatch(query, /rate\(|increase\(/)
+    assert.doesNotMatch(expr, /rate\(|increase\(/)
+    const panel = documents.panels.find(item => item.targets[0].expr === expr)
+    assert.match(panel.title, /since instance start/)
+    assert.equal(panel.targets[0].range, false)
+    assert.equal(panel.targets[0].format, 'table')
+    assert.equal(panel.transformations[0].options.renameByName.Value, 'Total')
+  }
+})
+
+test('document filters cascade and apply only to dimensions present on the metric', () => {
+  const variables = new Map(documents.templating.list.map(item => [item.name, item]))
+  for (const [name, tag] of [['document', 'document_type'], ['action', 'action_code'], ['outcome', 'outcome']]) {
+    const variable = variables.get(name)
+    assert.equal(variable.allValue, '.*')
+    assert.equal(variable.multi, true)
+    assert.equal(variable.query.query, variable.definition)
+    assert.ok(variable.definition.endsWith(', ' + tag + ')'))
+  }
+  assert.ok(variables.get('action').definition.includes('document_type=~"$document"'))
+  assert.ok(variables.get('outcome').definition.includes('action_code=~"$action"'))
+
+  for (const { expr, variable } of domainTargets(documents)) {
+    if (variable === 'operation') {
+      assert.doesNotMatch(expr, /\$(document|action|outcome)\b/)
+      continue
+    }
+    assert.ok(expr.includes('action_code=~"$action"'))
+    assert.equal(expr.includes('outcome=~"$outcome"'), expr.includes('ngb_document_action_results_total'))
+  }
+  assert.throws(() => renderQuery('${unregistered:regex}'), /Unresolved/)
+})
+
+test('recent document tables use matching spans and retain the native Tempo trace links', () => {
+  const panels = documents.panels
+  assert.equal(new Set(panels.map(panel => panel.id)).size, panels.length)
+  const filters = {
+    environment: 'Development', service: 'NGB[.]CRM[.]Api', instance: 'demo',
+    document: 'crm[.]activity_log', action: '(post|unpost)', outcome: 'committed'
+  }
+  for (const title of ['Recent Document Actions', 'Recent Document Operations']) {
+    const panel = panels.find(item => item.title === title)
+    const target = panel.targets[0]
+    assert.equal(target.datasource.uid, 'tempo')
+    assert.equal(target.tableType, 'spans')
+    assert.ok(target.spss > 1)
+    const query = renderQuery(target.query, filters)
+    assert.ok(query.includes('with (most_recent=true)'))
+    assert.doesNotMatch(query, /status = error|duration >|\$/)
+    for (const value of Object.values(filters)) assert.ok(query.includes(value), value)
+    const columns = panel.transformations[0].options
+    assert.equal(columns.renameByName['Span ID'], 'Trace')
+    assert.equal(columns.renameByName['Start time'], 'Time')
+    assert.ok(!columns.excludeByName.traceIdHidden)
+    assert.deepEqual(panel.options.sortBy, [{ displayName: 'Time', desc: true }])
+    const trace = panel.fieldConfig.overrides.find(item => item.matcher.options === 'Trace')
+    assert.ok(!trace.properties.some(property => property.id === 'links'))
+  }
+})
+
+test('action results include unresolved failures and operation filters preserve standalone reads', () => {
+  const query = title => documents.panels.find(panel => panel.title === title).targets[0].query
+  const actions = renderQuery(query('Recent Document Actions'))
+  assert.match(actions, /name = "document\.action\.execute"/)
+  assert.ok(actions.includes('select(span.ngb.document.type, span.ngb.document.action, span.outcome)'))
+  for (const tag of ['type', 'action']) {
+    assert.ok(actions.includes('span.ngb.document.' + tag + ' = nil && "unknown" =~ `.*`'))
+  }
+
+  const operations = renderQuery(query('Recent Document Operations'), { operation: 'document[.]post' })
+  assert.ok(operations.includes('name =~ `document[.]post`'))
+  assert.ok(operations.includes('kind = server && span.url.path =~ `.*/api/documents/'))
+  assert.ok(operations.includes('>> { name =~ "document[.][a-z_]+" }'))
+  assert.ok(operations.includes('"" =~ `.*` && "" =~ `.*` && "" =~ `.*`'))
+  const lifecycle = new RegExp('^' + operations.match(/>> \{ name =~ "([^"]+)"/)[1] + '$')
+  for (const name of ['create_draft', 'update_draft', 'get_by_id', 'post', 'unpost', 'repost', 'delete_draft']) {
+    assert.match('document.' + name, lifecycle)
+  }
+  for (const name of ['document.action.execute', 'catalog.update', 'transaction.commit']) {
+    assert.doesNotMatch(name, lifecycle)
+  }
 })
 
 test('each receiver provisions application dashboards only from its own read-only directory', async () => {
@@ -204,6 +309,7 @@ test('each receiver provisions application dashboards only from its own read-onl
     assert.match(compose, /GF_SECURITY_ADMIN_PASSWORD: \$\{GRAFANA_DEFAULT_ADMIN_PASSWORD:\?/)
     assert.ok(compose.includes(':/otel-lgtm/loki-config.yaml:ro'))
     const grafana = file.endsWith('compose.yaml') ? 'infrastructure/grafana' : 'docker/grafana'
+    assert.ok(compose.includes(`./${grafana}/dashboards:/otel-lgtm/ngb/dashboards:ro`))
     assert.ok(compose.includes(`./${grafana}/tempo-config.yaml:/otel-lgtm/tempo-config.yaml:ro`))
     assert.ok(compose.includes('Observability__Logs__Enabled: "${OBSERVABILITY_LOGS_ENABLED:-false}"'))
     assert.ok(compose.includes('Observability__Http__CaptureQueryString: "${OBSERVABILITY_HTTP_CAPTURE_QUERY_STRING:-false}"'))
@@ -282,7 +388,7 @@ test('Collector diagnostics cover all signals independently of application filte
 test('trace panels explain both available log destinations', () => {
   const panels = dashboards.flatMap(dashboard => dashboard.panels)
     .filter(panel => panel.description?.startsWith('Sampled traces only.'))
-  assert.equal(panels.length, 8)
+  assert.equal(panels.length, 10)
   for (const panel of panels) assert.match(panel.description, /Related logs.*Loki.*Seq.*@TraceId/)
 })
 

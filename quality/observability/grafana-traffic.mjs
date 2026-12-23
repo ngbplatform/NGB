@@ -31,7 +31,7 @@ function literal(value) {
 export function domainTargets(dashboard) {
   const targets = []
   for (const panel of dashboard.panels) {
-    for (const { expr } of panel.targets) {
+    for (const { expr, instant } of panel.targets) {
       const match = expr?.match(/\b(ngb_[a-z_]+)(\{[^}]+\})?/)
       if (!match || !domainMetrics.has(match[1])) continue
 
@@ -44,8 +44,10 @@ export function domainTargets(dashboard) {
       assert.ok(selector.includes(label + '=~"$' + variable + '"'), name + ' ignores the ' + variable + ' filter')
 
       const counter = metric.replace(/_bucket$/, '_count')
-      const query = renderQuery(`sum by (${label}) (rate(${counter}${selector}[2m]))`)
-      targets.push({ expr, query, variable, label, name })
+      // An instant total can be positive even if the first sample is the only one.
+      const sample = instant ? counter + selector : `rate(${counter}${selector}[2m])`
+      const query = renderQuery(`sum by (${label}) (${sample})`)
+      targets.push({ expr, query, variable, label, name, instant })
     }
   }
   return targets
@@ -54,7 +56,8 @@ export function domainTargets(dashboard) {
 export async function verifyDomainFilters(targets, queryRange, requireBoth) {
   const active = new Map()
   const verified = { document: 0, operation: 0 }
-  for (const { expr, query, variable, label, name } of targets) {
+  const recent = new Set()
+  for (const { expr, query, variable, label, name, instant } of targets) {
     if (!active.has(query)) {
       const series = await queryRange(query)
       active.set(query, series.find(item => item.metric[label] && hasPositiveSample(item)))
@@ -69,11 +72,12 @@ export async function verifyDomainFilters(targets, queryRange, requireBoth) {
     const excluded = await queryRange(renderQuery(expr, { [variable]: 'a^' }))
     assert.equal(excluded.length, 0, name + ' ignores the ' + variable + ' filter')
     verified[variable]++
+    if (!instant) recent.add(variable)
   }
 
   if (requireBoth) {
-    for (const [variable, count] of Object.entries(verified)) {
-      assert.ok(count > 0, 'No recent activity for the ' + variable + ' filter')
+    for (const variable of Object.keys(verified)) {
+      assert.ok(recent.has(variable), 'No recent activity for the ' + variable + ' filter')
     }
     const documents = targets.filter(target => target.variable === 'document')
     assert.equal(verified.document, documents.length, 'Missing document outcome or duration samples')
@@ -82,8 +86,9 @@ export async function verifyDomainFilters(targets, queryRange, requireBoth) {
 }
 
 export function renderQuery(expression, filters = {}) {
-  const variables = /\$(service|environment|instance|operation|document)\b/g
+  const variables = /\$(service|environment|instance|operation|document|action|outcome)\b/g
   const query = expression.replaceAll('$__rate_interval', '2m')
+    .replace(/\$\{(\w+):regex\}/g, (_, key) => '$' + key)
   assert.ok(!query.replace(variables, '').includes('$'), 'Unresolved dashboard filter')
   return query.replace(variables, (_, key) => filters[key] ?? '.*')
 }

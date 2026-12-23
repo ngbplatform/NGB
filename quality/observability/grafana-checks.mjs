@@ -108,8 +108,13 @@ export async function checkGrafana(args, { get = fetch, pause = delay, log = con
         const query = renderQuery(target.expr ?? target.query)
         let result
         if (trace) {
-          const params = new URLSearchParams({ start: end - 3600, end, q: query, limit: '20' })
+          const params = new URLSearchParams({ start: end - 3600, end, q: query, limit: target.limit })
           result = (await request('/api/datasources/proxy/uid/tempo/api/search?' + params)).traces
+        } else if (target.instant) {
+          const params = new URLSearchParams({ time: end, query })
+          const response = await request('/api/datasources/proxy/uid/prometheus/api/v1/query?' + params)
+          assert.equal(response.status, 'success')
+          result = response.data.result
         } else {
           result = await prometheus(query, 3600)
         }
