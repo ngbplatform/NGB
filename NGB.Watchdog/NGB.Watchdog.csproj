@@ -17,6 +17,8 @@
         <PackageReference Include="AspNetCore.HealthChecks.UI" Version="9.0.0"/>
         <PackageReference Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="9.0.0"/>
         <PackageReference Include="KubernetesClient" Version="21.0.41" />
+        <!-- KubernetesClient 21.0.41 still resolves YamlDotNet 18.1.0 (GHSA-r5w3-c3gf-w53h). -->
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
     </ItemGroup>
 
     <ItemGroup>
