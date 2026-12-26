@@ -13,6 +13,8 @@ using Microsoft.Diagnostics.Tracing;
 // Test tooling only: uses the deployed worker's configuration and assemblies.
 // No production endpoint, database schema change or alternate finalization implementation.
 const string jobId = "opreg.finalization.run_dirty_months";
+const string reportMeter = "NGB.Reporting";
+const string workerMeter = "NGB.BackgroundJobs";
 try
 {
     if (args.Length == 1 && args[0] is "validate-worker" or "trigger")
@@ -42,7 +44,7 @@ try
     }
     if (args.Length == 1 && args[0] == "self-test")
     {
-        using var meter = new Meter("NGB.Reporting");
+        using var meter = new Meter(reportMeter);
         var requests = meter.CreateCounter<long>("ngb.report.admission.requests");
         var duration = meter.CreateHistogram<double>("ngb.report.admission.duration");
         meter.CreateObservableGauge("ngb.report.admission.active", () => 2);
@@ -57,26 +59,59 @@ try
                 await Task.Delay(100);
             }
         });
-        Collect(Environment.ProcessId, stop.Token);
+        Collect(Environment.ProcessId, reportMeter, stop.Token);
         await producer;
         return 0;
     }
-    if (args.Length == 1 && args[0] == "meters")
+    if (args.Length == 1 && args[0] == "self-test-worker")
     {
-        // Resolve the API process, never assume PID 1 (entrypoint wrappers are allowed).
+        using var meter = new Meter(workerMeter);
+        var values = meter.CreateHistogram<long>("ngb.job.values");
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var producer = Task.Run(async () =>
+        {
+            while (!values.Enabled)
+                await Task.Delay(50, stop.Token);
+
+            values.Record(50, new KeyValuePair<string, object?>("job.metric", "max_items"));
+            values.Record(6, new KeyValuePair<string, object?>("job.metric", "finalized_count"));
+        });
+        Collect(Environment.ProcessId, workerMeter, stop.Token);
+        await producer;
+        return 0;
+    }
+    if (args.Length == 1 && args[0] is "meters" or "worker-meters")
+    {
+        // Resolve the application process, never assume PID 1 (entrypoint wrappers are allowed).
+        var worker = args[0] == "worker-meters";
+        var assembly = worker ? "NGB.PropertyManagement.BackgroundJobs.dll" : "NGB.PropertyManagement.Api.dll";
         var processes = Directory.GetDirectories("/proc")
             .Where(path => int.TryParse(Path.GetFileName(path), out _))
             .Where(path =>
             {
-                try { return File.ReadAllText(Path.Combine(path, "cmdline")).Split('\0')
-                    .Any(arg => Path.GetFileName(arg) == "NGB.PropertyManagement.Api.dll"); }
-                catch (IOException) { return false; }
-            }).Select(path => int.Parse(Path.GetFileName(path))).ToArray();
-        if (processes.Length != 1) throw new InvalidOperationException();
+                try
+                {
+                    return File.ReadAllText(Path.Combine(path, "cmdline")).Split('\0')
+                        .Any(arg => Path.GetFileName(arg) == assembly);
+                }
+                catch (IOException)
+                {
+                    return false;
+                }
+            })
+            .Select(path => int.Parse(Path.GetFileName(path)))
+            .ToArray();
+        if (processes.Length != 1)
+            throw new InvalidOperationException();
+
         using var stop = new CancellationTokenSource();
-        // docker exec -i: closing stdin ends the collector without signaling the API.
-        _ = Task.Run(async () => { await Console.In.ReadLineAsync(); stop.Cancel(); });
-        Collect(processes[0], stop.Token);
+        // docker exec -i: closing stdin ends the collector without signaling the application.
+        _ = Task.Run(async () =>
+        {
+            await Console.In.ReadLineAsync();
+            stop.Cancel();
+        });
+        Collect(processes[0], worker ? workerMeter : reportMeter, stop.Token);
         return 0;
     }
     throw new ArgumentException();
@@ -90,13 +125,13 @@ catch (Exception error)
 
 static void Emit(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
 
-static void Collect(int pid, CancellationToken stop)
+static void Collect(int pid, string meterName, CancellationToken stop)
 {
     var sessionId = Guid.NewGuid().ToString("N");
     var provider = new EventPipeProvider("System.Diagnostics.Metrics", EventLevel.Informational, 2,
         new Dictionary<string, string>
         {
-            ["SessionId"] = sessionId, ["Metrics"] = "NGB.Reporting", ["RefreshInterval"] = "1",
+            ["SessionId"] = sessionId, ["Metrics"] = meterName, ["RefreshInterval"] = "1",
             ["MaxTimeSeries"] = "100", ["MaxHistograms"] = "20"
         });
     using var session = new DiagnosticsClient(pid).StartEventPipeSession([provider], false);
@@ -110,7 +145,7 @@ static void Collect(int pid, CancellationToken stop)
         if (data.EventName.Contains("Error", StringComparison.Ordinal) || data.EventName.EndsWith("LimitReached", StringComparison.Ordinal))
             Emit(new { kind = "error", eventName = data.EventName, at = data.TimeStamp.ToUniversalTime() });
         else if (data.EventName is "CollectionStart" or "CollectionStop" ||
-                 payload.TryGetValue("meterName", out var meter) && Equals(meter, "NGB.Reporting"))
+                 payload.TryGetValue("meterName", out var meter) && Equals(meter, meterName))
         {
             payload.Remove("sessionId");
             Emit(new { kind = "meter", eventName = data.EventName, at = data.TimeStamp.ToUniversalTime(), payload });

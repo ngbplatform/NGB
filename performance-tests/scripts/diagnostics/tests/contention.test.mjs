@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { contentionConfig } from '../contention-config.mjs';
 import { workloadEnvironment } from '../config.mjs';
-import { ContentionController, consumeLines, parseJobLog } from '../contention.mjs';
+import { ContentionController, consumeLines, parseJobLog, parseWorkerMetric } from '../contention.mjs';
 
 test('contention defaults are 320 VUs, 30 minutes, trigger at minute 10', () => {
   const config = contentionConfig({});
@@ -51,6 +51,47 @@ test('job logs expose only finalization evidence, not raw application output', (
   assert.equal(parseJobLog(prefix + 'JobRunSummary Outcome="SkippedOverlap"').outcome, 'SkippedOverlap');
 });
 
+test('projected worker logs retain marker times, outcome and fractional duration only', () => {
+  const start = '2026-12-26T16:32:08.7500576+00:00';
+  const end = '2026-12-26T16:32:35.5377032+00:00';
+  const summary = '2026-12-26T16:32:35.5377904+00:00';
+  const marker = ' [INF] () Diagnostic event from "NGB.BackgroundJobs.Jobs.OperationalRegistersFinalizeDirtyMonthsJob"';
+  const result = ' [INF] () Background job "opreg.finalization.run_dirty_months" finished with "Succeeded" in 26787.7827 ms';
+
+  assert.deepEqual(parseJobLog(start + marker), { kind: 'finalization-marker', at: start });
+  assert.deepEqual(parseJobLog(end + marker), { kind: 'finalization-marker', at: end });
+  assert.deepEqual(parseJobLog(summary + result), {
+    kind: 'finalization-summary', at: summary, outcome: 'Succeeded', durationMs: 26787.7827
+  });
+  assert.equal(parseJobLog(summary + result.replace('Succeeded', 'SkippedOverlap')).outcome, 'SkippedOverlap');
+  assert.equal(parseJobLog(start + marker.replace('DirtyMonthsJob', 'OtherJob')), null);
+  assert.equal(parseJobLog(summary + result.replace('run_dirty_months', 'other')), null);
+  assert.equal(parseJobLog('invalid' + marker), null);
+  assert.equal(parseJobLog(summary + result + ' private data'), null);
+});
+
+test('worker histogram keeps actual zero work and rejects malformed or unrelated measurements', () => {
+  const at = '2026-12-26T16:32:36.012Z';
+  const histogram = {
+    meterName: 'NGB.BackgroundJobs', instrumentName: 'ngb.job.values',
+    tags: 'job.metric=finalized_count', count: 1, sum: 6, quantiles: 'unused'
+  };
+  const sample = overrides => parseWorkerMetric({
+    kind: 'meter', eventName: 'HistogramValuePublished', at, payload: { ...histogram, ...overrides }
+  });
+
+  assert.deepEqual(sample({}), { kind: 'finalization-count', at, count: 1, sum: 6 });
+  assert.deepEqual(sample({ sum: 0 }), { kind: 'finalization-count', at, count: 1, sum: 0 });
+  assert.deepEqual(sample({ count: 2 }), { kind: 'finalization-count', at, count: 2, sum: 6 });
+  assert.equal(sample({ count: 0, sum: 0 }), null);
+  assert.equal(sample({ tags: 'job.metric=max_items' }), null);
+  assert.equal(sample({ instrumentName: 'ngb.job.increments' }), null);
+  assert.equal(sample({ meterName: 'NGB.Reporting' }), null);
+  assert.equal(sample({ sum: 0.5 }).kind, 'worker-error');
+  assert.equal(sample({ count: undefined }).kind, 'worker-error');
+  assert.deepEqual(parseWorkerMetric({ kind: 'error', at, detail: 'private' }), { kind: 'worker-error', at });
+});
+
 async function controllerTest(action, mode = 'overlap') {
   const directory = mkdtempSync(join(tmpdir(), 'ngb-contention-'));
   const snapshot = { at: new Date().toISOString(), last_job_id: '10',
@@ -65,6 +106,36 @@ async function controllerTest(action, mode = 'overlap') {
   try { await action(controller, snapshot, calls, directory); }
   finally { rmSync(directory, { recursive: true, force: true }); }
 }
+
+test('only overlap starts a worker metric session alongside the API collector', async () => {
+  for (const mode of ['overlap', 'control', 'reports']) {
+    await controllerTest(async (controller, snapshot, calls, directory) => {
+      snapshot.registered = true;
+      snapshot.live_workers = 1;
+      controller.execute = async () => JSON.stringify({ kind: 'worker-ready' });
+      controller.startStream = (args, onLine, input) => {
+        if (!input) return;
+        calls.push([args[2], args.at(-1)]);
+        if (args.at(-1) === 'worker-meters') {
+          onLine(JSON.stringify({ kind: 'collector-ready', at: snapshot.at }));
+        } else {
+          for (const name of ['active', 'queued']) {
+            onLine(JSON.stringify({
+              eventName: 'GaugeValuePublished', payload: { instrumentName: 'ngb.report.admission.' + name }
+            }));
+          }
+        }
+      };
+
+      await controller.prepare();
+      const expected = [['ngb.pm.api', 'meters']];
+      if (mode === 'overlap') expected.unshift(['ngb.pm.backgroundjobs', 'worker-meters']);
+      assert.deepEqual(calls, expected);
+      const events = readFileSync(join(directory, 'contention.jsonl'), 'utf8');
+      assert.equal(events.includes('worker-collector-ready'), mode === 'overlap');
+    }, mode);
+  }
+});
 
 test('controlled trigger happens exactly once and targets the deployed Hangfire worker', async () => {
   await controllerTest(async (controller, snapshot, calls, directory) => {

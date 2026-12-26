@@ -55,6 +55,93 @@ class ContentionTests(unittest.TestCase):
                 output.write(json.dumps(sample) + '\n')
         return analyze(self.root)
 
+    def use_projected_worker(self):
+        self.events[4:7] = [
+            {'kind': 'finalization-marker', 'at': at(15)},
+            {'kind': 'finalization-marker', 'at': at(25)},
+            {'kind': 'finalization-summary', 'at': at(25.001), 'outcome': 'Succeeded', 'durationMs': 10000.4},
+            {'kind': 'finalization-count', 'at': at(25.8), 'count': 1, 'sum': 6},
+        ]
+        self.history = [
+            {'state': 'Enqueued', 'at': at(14.9)},
+            {'state': 'Processing', 'at': at(14.99)},
+            {'state': 'Succeeded', 'at': at(25.01)},
+        ]
+        self.events[-1]['job']['history'] = self.history
+        self.events.insert(0, {'kind': 'worker-collector-ready', 'at': at(-1)})
+        self.events.append({'kind': 'worker-collector-stopped', 'at': at(52)})
+
+    def test_projected_worker_uses_handler_boundaries_and_one_real_count(self):
+        self.use_projected_worker()
+        result = self.run_analysis()
+        self.assertTrue(result['passed'], result['failures'])
+        self.assertEqual(result['job'], {'id': '2', 'startedAt': at(15), 'finishedAt': at(25), 'finalizedMonths': 6})
+        self.assertEqual(result['windows']['during']['successfulRentPosts'], 7)
+        self.assertEqual(result['windows']['during']['postLatencyMs']['count'], 6)
+
+        self.samples = [
+            row for row in self.samples
+            if not (row['metric'] == 'ngb_pm_posting_succeeded' and at(17) <= row['data']['time'] <= at(23))
+        ]
+        self.assertIn('No verified fresh posting in during window.', self.run_analysis()['failures'])
+
+    def test_worker_metric_cannot_override_an_explicit_legacy_count(self):
+        self.events.insert(0, {'kind': 'worker-collector-ready', 'at': at(-1)})
+        self.events.append({'kind': 'finalization-count', 'at': at(25.8), 'count': 1, 'sum': 7})
+        self.events.append({'kind': 'worker-collector-stopped', 'at': at(52)})
+        self.assertIn('Worker log and finalized_count disagree.', self.run_analysis()['failures'])
+
+    def test_projected_worker_requires_complete_unambiguous_evidence(self):
+        self.use_projected_worker()
+        original = self.events.copy()
+        for kind in ('worker-collector-ready', 'worker-collector-stopped', 'finalization-marker',
+                     'finalization-summary', 'finalization-count', 'triggered'):
+            event = next(row for row in original if row['kind'] == kind)
+            with self.subTest(missing=kind):
+                self.events = original.copy()
+                self.events.remove(event)
+                self.assertFalse(self.run_analysis()['passed'])
+            with self.subTest(duplicate=kind):
+                self.events = original + [event]
+                self.assertFalse(self.run_analysis()['passed'])
+
+        for extra in ['worker-error', 'finalization-start', 'finalization-finished']:
+            with self.subTest(extra=extra):
+                self.events = original + [{'kind': extra, 'at': at(15)}]
+                self.assertFalse(self.run_analysis()['passed'])
+
+    def test_projected_worker_rejects_wrong_values_times_and_outcomes(self):
+        self.use_projected_worker()
+        for kind, changes in [
+            ('finalization-count', {'sum': 0}),
+            ('finalization-count', {'sum': 51}),
+            ('finalization-count', {'sum': 2.5}),
+            ('finalization-count', {'count': 2}),
+            ('finalization-count', {'at': at(24)}),
+            ('finalization-count', {'at': at(28)}),
+            ('finalization-summary', {'outcome': 'SkippedOverlap'}),
+            ('finalization-summary', {'durationMs': 3000}),
+            ('finalization-summary', {'at': at(30)}),
+            ('worker-collector-ready', {'at': at(19)}),
+            ('worker-collector-stopped', {'at': at(25)}),
+        ]:
+            with self.subTest(kind=kind, changes=changes):
+                row = next(event for event in self.events if event['kind'] == kind)
+                original = row.copy()
+                row.update(changes)
+                self.assertFalse(self.run_analysis()['passed'])
+                row.update(original)
+
+    def test_projected_worker_must_match_the_triggered_job_history(self):
+        self.use_projected_worker()
+        self.history[1]['at'] = at(10)
+        self.assertFalse(self.run_analysis()['passed'])
+        self.history[1]['at'] = at(14.99)
+        self.history.insert(1, {'state': 'Processing', 'at': at(14.91)})
+        self.assertFalse(self.run_analysis()['passed'])
+        self.history.clear()
+        self.assertFalse(self.run_analysis()['passed'])
+
     def test_actual_overlap_passes_with_exact_counts_and_status_timeline(self):
         result = self.run_analysis()
         self.assertTrue(result['passed'], result['failures'])
@@ -122,6 +209,8 @@ class ContentionTests(unittest.TestCase):
             self.events = self.events[:2] + [{'kind': 'snapshot', 'at': at(50), 'last_job_id': '1', 'job': None}]
             self.assertTrue(self.run_analysis()['passed'])
             self.events.append({'kind': 'finalization-start', 'at': at(20)})
+            self.assertFalse(self.run_analysis()['passed'])
+            self.events[-1] = {'kind': 'finalization-marker', 'at': at(20)}
             self.assertFalse(self.run_analysis()['passed'])
 
 

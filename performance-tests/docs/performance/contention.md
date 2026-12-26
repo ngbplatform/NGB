@@ -34,8 +34,10 @@ Preflight checks PostgreSQL through MCP, a live Hangfire worker, the deployed jo
 type, clock alignment and live report admission gauges. The helper is copied into
 a unique temporary directory in each container, then removed. Application images,
 authentication, job registration and report limits are unchanged. No metrics HTTP
-endpoint is added. Do not run another diagnostic session against the same API at
-the same time. An API that has never executed a report may not have instantiated
+endpoint is added. Overlap also starts a worker EventPipe session. Preflight can
+verify attachment, but only an actual job publishes its finalized count. Avoid
+concurrent metric collection sessions on the same API or worker.
+An API that has never executed a report may not have instantiated
 its admission budget yet; open one existing report before preflight in that case.
 
 ## Control and report-pressure runs
@@ -72,7 +74,8 @@ Each run prints its unique `artifacts/runs/platform-contention-...` directory:
 - `resources.jsonl`: PostgreSQL counters/locks through a fixed read-only MCP tool,
   API/database/worker container resources and load-generator resource samples.
 - `contention.jsonl`: exact enqueue ID, sampled Hangfire state, register month
-  statuses and filtered worker start/completion events. Raw job arguments and
+  statuses, filtered worker log events and, in overlap mode, the worker collector
+  lifecycle and nonempty `finalized_count` measurements. Raw job arguments and
   exception messages are not exported.
 - `report-admission.jsonl`: `NGB.Reporting` counters, wait histograms and active/
   queued gauges, collected once per second using .NET EventPipe.
@@ -80,6 +83,25 @@ Each run prints its unique `artifacts/runs/platform-contention-...` directory:
   alongside admission metrics by second. Histogram quantiles are per interval;
   do not average them to obtain a whole-run percentile.
 - `contention-analysis.json`: acceptance and before/during/after latency windows.
+
+### Worker evidence
+
+The 3.6.0 worker emits two identical diagnostic messages from
+`OperationalRegistersFinalizeDirtyMonthsJob` and a summary naming
+`opreg.finalization.run_dirty_months`. The analyzer uses the two message timestamps
+as the handler boundaries. It checks the summary outcome, duration and finish time
+and matches both boundaries to a single processing attempt for the enqueued Hangfire
+ID within one second. The two-second overlap guard still applies at both boundaries.
+
+EventPipe reads `NGB.BackgroundJobs` once per second. The histogram
+`ngb.job.values` with `job.metric=finalized_count` has no job ID. Exactly one
+observation must be present in the session, published within two seconds of
+handler completion. Its sum is the number of finalized months (1–50). Empty
+collection intervals have zero observations. An observation with sum zero fails
+the test. Missing, conflicting or ambiguous evidence also fails. Older workers
+can supply explicit START, OK with FinalizedCount and JobRunSummary events.
+
+### Acceptance
 
 The runner fails on missing diagnostics, an empty or failed finalization, another
 finalization trigger, an unfinished job at the end of the hold, missing successful
@@ -104,7 +126,12 @@ runner does not cancel or delete it. An ambiguous enqueue is never retried.
 npm run typecheck
 npm run test:tooling
 dotnet build scripts/diagnostics/control/Ngb.Perf.Control.csproj -c Release
+dotnet scripts/diagnostics/control/bin/Release/net10.0/Ngb.Perf.Control.dll self-test-worker
 ```
+
+The worker self-test uses a local meter in the helper process. Expect one
+`job.metric=finalized_count` observation with count 1 and sum 6, followed by
+empty intervals and a clean collector stop. It does not enqueue any job.
 
 The tooling tests cover configuration, enqueue timing, empty work, duplicate and
 ambiguous triggers, cancellation, MCP argument validation, missing metrics,
