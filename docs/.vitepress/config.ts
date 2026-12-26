@@ -119,6 +119,7 @@ export default defineConfig({
         ], true),
         section('Cross-Cutting Capabilities', [
           page('Work Center', '/architecture/work-center'),
+          page('Observability & Diagnostics', '/architecture/observability'),
           page('Idempotency and Concurrency', '/architecture/idempotency-and-concurrency'),
           page('Feature Flags', '/architecture/feature-flags'),
           page('Attachments & Notes', '/architecture/attachments-and-notes'),
@@ -214,6 +215,7 @@ export default defineConfig({
           page('MCP Server', '/guides/mcp-server'),
           page('AI Assistant', '/guides/ai-assistant'),
           page('Document Actions and Work Center', '/guides/document-actions-and-work-center'),
+          page('Getting Started with Observability', '/guides/observability'),
           page('Output Templates and Where Used', '/guides/output-templates-and-where-used'),
           page('Add a Document with Accounting and Registers', '/guides/add-document-with-accounting-and-registers'),
           page('Add a Canonical Report', '/guides/add-canonical-report-workflow'),
@@ -244,6 +246,7 @@ export default defineConfig({
           page('Migrator CLI', '/reference/migrator-cli'),
           page('Platform API Surface', '/reference/platform-api-surface'),
           page('Document Actions and Work Center API', '/reference/document-actions-work-center-api'),
+          page('Observability Reference', '/reference/observability'),
           page('Layering Rules', '/reference/layering-rules'),
           page('Database Naming Quick Reference', '/reference/database-naming'),
           page('Database Naming and DDL Patterns', '/reference/database-naming-and-ddl-patterns')

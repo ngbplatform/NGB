@@ -18,6 +18,9 @@ docker-compose.pm.yml
 NGB.PropertyManagement.Api/appsettings.Development.json
 NGB.PropertyManagement.BackgroundJobs/appsettings.Development.json
 NGB.PropertyManagement.Watchdog/appsettings.Development.json
+NGB.OpenTelemetry/ObservabilityOptions.cs
+NGB.OpenTelemetry/ObservabilityDefaults.cs
+docker/grafana/provisioning/ngb.yaml
 ui/ngb-property-management-web/.env
 NGB.Migrator.Core/PlatformMigratorCli.cs
 NGB.Migrator.Core/README.md
@@ -45,7 +48,11 @@ For the migrator CLI, command-line flags are primary and selected environment va
 |---|---|---|
 | Build and certificates | `BUILD_CONFIGURATION`, `ASPNET_CERT_PASS`, `ASPNET_CERT_PATH` | Container build mode and HTTPS certificate mounting |
 | Host ports | `PM_API_HTTP_PORT`, `PM_API_HTTPS_PORT`, `PM_BACKGROUNDJOBS_HTTPS_PORT`, `PM_WATCHDOG_HTTPS_PORT`, `PM_WEB_HTTP_PORT` | Published local ports for PM hosts |
-| Observability | `SEQ_IMAGE_TAG`, `SEQ_HTTP_HOST_PORT`, `SEQ_URL`, `SEQ_API_KEY` | Seq image/version and ingestion target |
+| Seq | `SEQ_IMAGE_TAG`, `SEQ_HTTP_HOST_PORT`, `SEQ_URL`, `SEQ_API_KEY` | Seq container settings and Serilog ingestion URL |
+| Grafana | `GRAFANA_IMAGE_TAG`, `GRAFANA_HTTP_HOST_PORT`, `GRAFANA_DEFAULT_ADMIN_NAME`, `GRAFANA_DEFAULT_ADMIN_PASSWORD` | Local receiver image, UI port and initial administrator on a new volume |
+| OTLP | `GRAFANA_OTLP_HTTP_HOST_PORT`, `GRAFANA_OTLP_GRPC_HOST_PORT`, `OBSERVABILITY_OTLP_ENDPOINT`, `OBSERVABILITY_OTLP_PROTOCOL` | Published collector ports and the endpoint used by application containers |
+| Signals | `OBSERVABILITY_ENABLED`, `OBSERVABILITY_METRICS_ENABLED`, `OBSERVABILITY_TRACING_ENABLED`, `OBSERVABILITY_TRACING_SAMPLING_RATIO`, `OBSERVABILITY_LOGS_ENABLED`, `OBSERVABILITY_LOGS_MINIMUM_LEVEL` | Host export, sampling and the extra log copy sent to Loki |
+| HTTP diagnostics | `OBSERVABILITY_HTTP_CAPTURE_QUERY_STRING`, `OBSERVABILITY_HTTP_CAPTURE_REQUEST_BODY`, `OBSERVABILITY_HTTP_MAX_REQUEST_BODY_BYTES` | Optional trace fields and JSON capture limit |
 | PostgreSQL | `POSTGRES_HOST_PORT`, `POSTGRES_ADMIN_USER`, `PM_DB_NAME`, `PM_DB_USER`, `PM_DB_PASSWORD` | Database server, admin, and app-database credentials |
 | Demo bootstrap | `PM_DEMO_SEED_ENABLED`, `PM_DEMO_DATASET`, `PM_DEMO_SEED_FROM`, `PM_DEMO_SEED_TO` | Local demo seeding behavior for PM |
 | Keycloak | `KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_PM_API_CLIENT_ID`, `KEYCLOAK_PM_WEB_CLIENT_ID` | Realm, client ids, admin bootstrap, and public URLs |
@@ -53,6 +60,19 @@ For the migrator CLI, command-line flags are primary and selected environment va
 | MCP | `FEATURE_MCP`, `MCP_ALLOW_LOCALHOST_HTTP`, optional `PM_API_PUBLIC_URL` | MCP availability, local HTTP opt-in and the shared public API base URL |
 | MinIO | `MINIO_IMAGE_REPOSITORY`, `MINIO_IMAGE_TAG`, `MINIO_IMAGE_DIGEST`, `MINIO_BUCKET`, `MINIO_INTERNAL_ENDPOINT`, `MINIO_PUBLIC_ENDPOINT`, `MINIO_CORS_ORIGINS` | Local storage image, bucket, service/browser endpoints and permitted browser origins |
 | Supporting tools | `PGADMIN_HTTP_HOST_PORT`, `PGADMIN_DEFAULT_EMAIL` | Optional local support tools |
+
+## Observability in API, Background Jobs and Watchdog
+
+Each demo Compose file maps its own `x-observability-environment` into the
+three hosts. For PM, containers send HTTP/protobuf to `http://ngb.pm.grafana:4318`.
+A host launched from the IDE uses `Observability__Otlp__Endpoint=http://127.0.0.1:24318`
+and `Observability__Enabled=true`. A local .NET process does not automatically
+import Compose's `.env.pm`. The Grafana UI listens on port 3002.
+
+The four demos enable all three signals and detailed HTTP capture. A new
+starter leaves export and detailed capture disabled. See the
+[settings and precedence table](../architecture/observability.md#startup-settings)
+and [ports for each stack](../guides/observability.md#local-receiver).
 
 ## API host
 

@@ -79,7 +79,6 @@ The verified constructor and method set show that `DocumentService` is where mul
 - effects retrieval;
 - optional audit writing.
 
-Public action discovery and execution are separate 2.0 collaborators:
 `IDocumentActionQueryService` builds editor state and evaluated action metadata, and
 `IDocumentActionDispatcher` owns authorized/idempotent command execution. `DocumentService` does not
 compose UI capability flags into document effects.

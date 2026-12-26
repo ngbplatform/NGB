@@ -9,7 +9,10 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ### Added
 
-- Optional metrics and traces for API, Background Jobs and Watchdog through NGB.Platform.OpenTelemetry. Local demos include Grafana and six provisioned dashboards.
+- Optional OTLP metrics, traces and projected Serilog events for API, Background Jobs and Watchdog through `NGB.Platform.OpenTelemetry`. The four demos send logs to both Seq and Loki.
+- Six provisioned Grafana dashboards with local sign-in. [Documents & Catalogs](docs/guides/observability.md#find-a-document-action) shows recent actions and operations, trace links and cumulative totals for one-off calls.
+- Incoming and outgoing HTTP diagnostics, optional query and JSON capture, and Npgsql command text in Tempo. SQL includes inline literals and comments. Separately bound parameter values are excluded.
+- A standalone [observability benchmark](performance-tests/docs/performance/diagnostics.md#observability-overhead) for metrics, tracing and receiver recovery.
 - Outbox producer context, linked delivery attempts, application operation scopes and host-local Work Center snapshots.
 
 ### Changed

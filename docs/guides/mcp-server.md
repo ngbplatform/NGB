@@ -5,8 +5,8 @@ description: Enable NGB MCP, connect with an existing user access token, and use
 
 # NGB MCP Server
 
-Since 3.3.0, NGB Platform has exposed existing authorized reads through the official MCP C#
-SDK 2.2.0. It runs inside the application API host. It does not require an LLM,
+The NGB MCP server exposes authorized reads through the official MCP C# SDK.
+It runs inside the application API host. It does not require an LLM,
 another application account, a vector database, or another service container.
 
 The platform's [AI Assistant](/guides/ai-assistant) is a built-in MCP client with

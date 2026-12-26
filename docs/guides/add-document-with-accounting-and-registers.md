@@ -166,10 +166,10 @@ The verified `DocumentService` anchor shows that runtime exposes:
 - relationship graph access;
 - accounting entries and register effects queries.
 
-Document availability is deliberately not part of the effects DTO in platform 2.0. Register
-Document Actions and expose them through `IDocumentActionQueryService.GetEditorStateAsync(...)`;
-the shared editor renders the evaluated `actions` collection instead of reconstructing lifecycle or
-vertical capability flags.
+The editor state carries document action availability. Register Document Actions
+and expose them through `IDocumentActionQueryService.GetEditorStateAsync(...)`.
+The shared editor renders the evaluated `actions` collection. Keep lifecycle and
+vertical capability flags out of the effects DTO.
 
 That means a production-ready document should not stop at persistence and posting. It should also support:
 

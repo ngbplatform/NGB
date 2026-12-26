@@ -12,7 +12,7 @@ When calling the CLI from elsewhere, pass `--app /absolute/path/to/application`.
 
 | Check | Requirements |
 | --- | --- |
-| `validate`, `ai status`, `ai sync` preview | Node.js 24.x and the application files |
+| `validate`, `ai status`, `ai sync` preview | Node.js 24.19 or later in the 24.x line and the application files |
 | `doctor` | Node.js, npm and .NET 10; Docker availability is reported separately |
 | Build and unit tests | .NET 10 SDK, npm dependencies and Chromium for frontend component tests |
 | Integration tests | Build prerequisites and a running local Docker engine |

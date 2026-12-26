@@ -20,11 +20,14 @@ environments.
 
 ## Version and Compatibility
 
-Performance test suite **3.6.0** targets **NGB Platform 3.6.x**.
-The root workspace, shared framework, and all three vertical packages use a coordinated
-version aligned with the platform release line. They remain private packages with a
-separate build and test workflow. Trade and Agency Billing remain smoke scaffolds;
-their version does not imply full performance coverage.
+Match the major and minor version in the [workspace manifest](package.json)
+to the platform release line. The shared framework and the three vertical
+packages use the same version as the workspace. Each comparison may require
+specific baseline and candidate versions. Check the workload's prerequisites
+before running it.
+
+The performance packages are private and use a separate build and test workflow.
+Trade and Agency Billing provide smoke scenarios.
 
 See the [performance test changelog](./CHANGELOG.md) for workload and validation changes.
 When comparing runs, check workload configuration and dataset identity as well as versions.

@@ -159,9 +159,8 @@ From verified code, Runtime is not merely persisting JSON-like payloads. It is t
 - matching registered derivations for trusted/internal draft creation
 - choosing amount field semantics for relationship graph presentation
 
-Public action discovery does not come from `DocumentService`. In platform 2.0,
-`IDocumentActionQueryService.GetEditorStateAsync(...)` evaluates the unified Document Action registry;
-derivation entries in that action list bind to the internal derivation service at execution time.
+`IDocumentActionQueryService.GetEditorStateAsync(...)` evaluates the unified Document Action registry.
+Derivation entries in that action list bind to the internal derivation service at execution time.
 
 ## 5. Verified derivation boundary into Runtime
 

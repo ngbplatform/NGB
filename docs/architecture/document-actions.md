@@ -1,6 +1,6 @@
 # Document Actions
 
-Document Actions are the single source of truth for operations and navigation available for a document. Since platform version 2.0, lifecycle commands, derivations, vertical commands, and view/navigation actions all use the same metadata registry and response model.
+Document Actions are the single source of truth for operations and navigation available for a document. Lifecycle commands, derivations, vertical commands, and view/navigation actions all use the same metadata registry and response model.
 
 ## Runtime flow
 

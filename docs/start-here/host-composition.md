@@ -47,6 +47,12 @@ The verified `NGB.PropertyManagement.Api/Program.cs` file shows the canonical pa
 
 That is the most important composition rule in the platform: **hosts compose, libraries execute**.
 
+The API, Background Jobs and Watchdog each call
+`builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment)`
+before adding their host modules. `NGB.Platform.OpenTelemetry` owns the optional
+SDK pipeline. Business modules can emit measurements through `NGB.Tools`
+without referencing that package. See [host registration and sampling](../architecture/observability.md#ownership-and-data-flow).
+
 Web concerns are split between `NGB.Hosting.AspNetCore` (authentication, CORS, error handling,
 branding, health responses) and `NGB.PostgreSql.AspNetCore` (PostgreSQL exception mapping and
 health probes). Register `AddNgbPostgresExceptionMapping()` and

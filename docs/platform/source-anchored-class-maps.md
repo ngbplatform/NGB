@@ -62,8 +62,8 @@ The service is not just CRUD. It is the runtime-level orchestrator for:
 - document flow graph loading;
 - effective accounting/register effects loading.
 
-Document Action capability shaping moved to `DocumentActionQueryService` and its evaluator in 2.0;
-it is not a responsibility of `DocumentService` or the effects DTO.
+`DocumentActionQueryService` and its evaluator determine which Document Actions
+are available in the editor.
 
 That makes it one of the best files to read if you want to understand the practical meaning of “metadata-driven documents” in NGB.
 

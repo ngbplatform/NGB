@@ -32,6 +32,7 @@ NGB/
 │  ├─ NGB.OperationalRegisters
 │  ├─ NGB.ReferenceRegisters
 │  ├─ NGB.Hosting.AspNetCore
+│  ├─ NGB.OpenTelemetry
 │  ├─ NGB.Api
 │  ├─ NGB.BackgroundJobs
 │  ├─ NGB.BackgroundJobs.PostgreSql
@@ -148,6 +149,7 @@ These projects compose or persist the platform:
 - `NGB.PostgreSql.AspNetCore`
 - `NGB.Persistence`
 - `NGB.Hosting.AspNetCore`
+- `NGB.OpenTelemetry`
 - `NGB.Runtime.Hosting`
 - `NGB.Api`
 - `NGB.BackgroundJobs`

@@ -86,7 +86,7 @@ Each run prints its unique `artifacts/runs/platform-contention-...` directory:
 
 ### Worker evidence
 
-The 3.6.0 worker emits two identical diagnostic messages from
+The worker emits two identical diagnostic messages from
 `OperationalRegistersFinalizeDirtyMonthsJob` and a summary naming
 `opreg.finalization.run_dirty_months`. The analyzer uses the two message timestamps
 as the handler boundaries. It checks the summary outcome, duration and finish time

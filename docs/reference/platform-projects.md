@@ -37,6 +37,7 @@ This page is the project catalog for the reusable platform.
 - `NGB.PostgreSql` — PostgreSQL provider implementations and migration assets.
 - `NGB.PostgreSql.AspNetCore` — PostgreSQL-specific ASP.NET Core exception mapping and health checks.
 - `NGB.Hosting.AspNetCore` — provider-neutral ASP.NET Core authentication, branding, health, CORS, and error handling.
+- `NGB.OpenTelemetry` — optional host integration for metrics, traces and projected logs. Publishes as `NGB.Platform.OpenTelemetry`. See [Observability & Diagnostics](../architecture/observability.md).
 - `NGB.Runtime.Hosting` — explicit generic-host lifecycle adapters for Runtime, including fail-fast startup validation.
 - `NGB.Api` — reusable API controllers, endpoints, and application-facing HTTP composition.
 - `NGB.Mcp.AspNetCore` — opt-in stateless MCP HTTP endpoint, shared API authentication, discovery and request budgets. Publishes as `NGB.Platform.Mcp.AspNetCore`.

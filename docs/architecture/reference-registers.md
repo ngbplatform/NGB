@@ -114,7 +114,7 @@ For example:
 
 This is why RR fits well with pricing, policy history, and other date-effective reference semantics.
 
-## Recorder cancellation in 3.4.0
+## Recorder cancellation
 
 For periodic registers in `SubordinateToRecorder` mode, the PostgreSQL provider
 marks automatic recorder cancellations with internal column

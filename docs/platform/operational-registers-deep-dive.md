@@ -55,8 +55,8 @@ Confirmed in:
 - operational register movements;
 - reference register writes.
 
-Since platform 2.0, document action availability is returned by the separate editor-state endpoint,
-not by `DocumentEffectsDto`.
+Use the editor-state endpoint to check document action availability.
+`DocumentEffectsDto` describes the accounting and register effects.
 
 That is a very important design signal: operational movements are treated as a first-class explainability surface, not as hidden implementation detail.
 

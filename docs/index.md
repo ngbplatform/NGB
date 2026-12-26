@@ -9,24 +9,26 @@ NGB Platform helps .NET developers build business applications on PostgreSQL. If
 What does someone in your business need to do, and what makes the work complete?
 For an equipment inspection, a technician can save a draft in the field, but needs
 to select a machine and record a result before posting it. With the AI Development
-Kit introduced in NGB 3.4.0, you can give that rule to Codex or Claude Code in
-your own application. The starter includes the API, Vue UI and sign-in. The Kit
-provides the SDK examples and test commands you need to check the result.
+Kit, you can give that rule to Codex or Claude Code in your own application.
+The starter includes the API, Vue UI and sign-in. The Kit provides the SDK
+examples and test commands you need to check the result.
 
 **[Create your application and build your first workflow](/guides/ai-development-kit)**
 
 <YouTubeVideo video-id="fEMJHnQRSz8" title="From Business Requirements to a Real App" />
 
 Already have an NGB application? [Verify your application](/guides/ai-development-kit-verification)
-or [upgrade from 3.5.0 to 3.6.0](/architecture/external-app-upgrades#migrate-3-5-0-to-3-6-0).
+or [find your upgrade path](/architecture/external-app-upgrades#compatibility-and-supported-transitions).
 
 ## Explore the platform {#start-here}
 
 - [Platform overview](/start-here/overview)
 - [Repository structure](/start-here/repository-structure)
 - [Run locally](/start-here/run-locally)
+- [Observability & Diagnostics](/architecture/observability) and [finding a document action in Grafana](/guides/observability#find-a-document-action)
 - [Create and upgrade an external application](/architecture/external-app-upgrades)
 - [Extend an external application](/guides/extend-external-application)
+- [Document Actions and Work Center](/guides/document-actions-and-work-center)
 - [Print templates, Excel report layouts and Where used](/guides/output-templates-and-where-used)
 - [Manual local runbook](/start-here/manual-local-runbook)
 - [Host composition](/start-here/host-composition)
@@ -45,15 +47,10 @@ over those reads. It requires both the MCP and AI Assistant feature flags.
 - [Enable AI Assistant and configure a provider](/guides/ai-assistant)
 - [Assistant troubleshooting and package compatibility](/guides/ai-assistant#troubleshooting)
 
-## Previous 3.0 migration
+## Migration guides
 
+- [Supported application upgrades](/architecture/external-app-upgrades#compatibility-and-supported-transitions)
 - [Migration from 2.0.0 to 3.0.0](/guides/migrating-to-3.0)
-- [Platform projects and adapter ownership](/reference/platform-projects)
-- [Layering rules](/reference/layering-rules)
-
-## Previous 2.0 feature migration
-
-- [Document Actions and Work Center](/guides/document-actions-and-work-center)
 - [Migration from 1.3.1 to 2.0.0](/guides/migrating-to-2.0)
 
 ## Short-form architecture and ecosystem guides
@@ -66,6 +63,8 @@ over those reads. It requires both the MCP and AI Assistant feature flags.
 ## Core architecture and execution
 
 - [Architecture overview](/architecture/overview)
+- [Platform projects and adapter ownership](/reference/platform-projects)
+- [Layering rules](/reference/layering-rules)
 - [Layering and dependencies](/architecture/layering-and-dependencies)
 - [Runtime request flow](/architecture/runtime-request-flow)
 - [HTTP to Runtime to PostgreSQL execution map](/architecture/http-runtime-postgres-execution-map)
@@ -82,4 +81,3 @@ over those reads. It requires both the MCP and AI Assistant feature flags.
 
 - [Documentation map](/reference/documentation-map)
 - [Configuration reference](/reference/configuration-reference)
-- [Platform projects](/reference/platform-projects)

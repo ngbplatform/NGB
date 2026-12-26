@@ -21,19 +21,11 @@ PowerShell example below.
 
 ### What the PM compose environment starts
 
-The Property Management compose environment starts the following services in order:
-
-1. PostgreSQL
-2. database bootstrap
-3. Keycloak realm bootstrap
-4. Keycloak
-5. Seq
-6. Migrator
-7. API
-8. Background Jobs
-9. Watchdog
-10. Web client
-11. pgAdmin
+The Property Management stack includes PostgreSQL and database bootstrap,
+Keycloak and realm initialization, MinIO and bucket initialization, Migrator,
+API, Background Jobs, Watchdog, the web client and pgAdmin. Seq receives
+structured logs. The local Grafana stack receives metrics, traces and a copy
+of the logs. Application startup does not depend on Grafana readiness.
 
 ### Environment file
 
@@ -51,6 +43,7 @@ It includes the local ports and demo credentials used by the stack. Important de
 - Watchdog HTTPS: `https://localhost:7075`
 - Keycloak public URL: `http://pm-keycloak.localhost:7012`
 - Seq: `http://localhost:5342`
+- Grafana: `http://127.0.0.1:3002`
 - pgAdmin: `http://localhost:4882`
 
 Demo user:
@@ -97,7 +90,13 @@ docker compose -f docker-compose.pm.yml --env-file .env.pm down
 - Watchdog UI: `https://localhost:7075/health-ui`
 - Keycloak: `http://pm-keycloak.localhost:7012`
 - Seq: `http://localhost:5342`
+- Grafana: [NGB Platform Overview](http://127.0.0.1:3002/d/ngb-platform-overview)
 - pgAdmin: `http://localhost:4882`
+
+Grafana has its own local account. Use `GRAFANA_DEFAULT_ADMIN_NAME` and
+`GRAFANA_DEFAULT_ADMIN_PASSWORD` from `.env.pm` on a fresh volume. The
+[observability guide](../guides/observability.md) lists all four demo ports,
+explains existing passwords and shows how to find a document action.
 
 ### What the compose migrator does
 
@@ -112,7 +111,7 @@ That means a fresh local environment comes up already migrated and seeded.
 ## Start CRM
 
 After setting up the HTTPS certificate, build the images from the repository root.
-The backend restores `NGB.Platform.*` from NuGet.org. The web build installs
+For a released version, the backend restores `NGB.Platform.*` from NuGet.org. The web build installs
 `@ngbplatform/ui` from npm using the version and integrity in the CRM lockfile.
 
 ```bash
@@ -120,16 +119,26 @@ docker compose -f docker-compose.crm.yml --env-file .env.crm build --build-arg N
 docker compose -f docker-compose.crm.yml --env-file .env.crm up -d --no-build
 ```
 
+If the checkout is ahead of the registry, prepare matching local NuGet
+and npm artifacts as described in `packaging/PUBLISHING.md` and use
+`docker compose -f docker-compose.crm.yml --env-file .env.crm up -d --build`
+with the default build arguments. CRM consumes `NGB.Platform.OpenTelemetry`
+as a package. To inspect the result, open [CRM Grafana](http://127.0.0.1:3004)
+and follow [Find a document action](../guides/observability.md#find-a-document-action).
+
 ## Option 2: Hybrid manual development
 
 Use this mode when you want infrastructure bootstrapped quickly but want to debug the .NET or Vue apps locally.
 
 ### Step 1: Start infrastructure only
 
-Start PostgreSQL, bootstrap, Keycloak, Seq, and optional pgAdmin:
+Start PostgreSQL, bootstrap, Keycloak, Seq and pgAdmin. Include the Grafana
+service when you want to inspect telemetry from local .NET processes.
 
 ```bash
-docker compose -f docker-compose.pm.yml --env-file .env.pm up   ngb.pm.postgres   ngb.pm.postgres.bootstrap   ngb.pm.keycloak.init   ngb.pm.keycloak   ngb.pm.seq   ngb.pm.pgadmin   -d
+docker compose -f docker-compose.pm.yml --env-file .env.pm up -d \
+  ngb.pm.postgres ngb.pm.postgres.bootstrap ngb.pm.keycloak.init \
+  ngb.pm.keycloak ngb.pm.seq ngb.pm.pgadmin ngb.pm.grafana
 ```
 
 ### Step 2: Run the migrator locally
@@ -170,6 +179,11 @@ export KeycloakSettings__Issuer="http://pm-keycloak.localhost:7012/realms/ngb-de
 export KeycloakSettings__RequireHttpsMetadata="false"
 export Serilog__WriteTo__1__Args__serverUrl="http://localhost:5342"
 ```
+
+To export from an IDE or local terminal, use the PM
+[host process settings](../guides/observability.md#local-receiver).
+The published HTTP receiver port is 24318. The container hostname
+`ngb.pm.grafana` is only available inside the Compose network.
 
 To create, update, deactivate, and reactivate users from the NGB UI, also configure the Keycloak Admin client for the API:
 

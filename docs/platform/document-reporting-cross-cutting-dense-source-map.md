@@ -158,8 +158,8 @@ In `DocumentService`, effects are treated as a document-centric surface that can
 - operational register movements;
 - reference register writes.
 
-Executable operations and disabled reasons are returned separately by editor state. They are not
-part of `DocumentEffectsDto` in platform 2.0.
+Editor state lists the available operations and explains why some are disabled.
+`DocumentEffectsDto` contains the accounting and register effects.
 
 This is again not implemented as a report. It is a **document explanation / effects** surface.
 
@@ -321,7 +321,7 @@ Verified directly from the listed anchor files:
 - `IDocumentService` owns the generic metadata/CRUD/graph/effects and trusted-derivation application
   surface; trusted lifecycle operations use `IDocumentSystemLifecycleService`.
 - `IDocumentActionQueryService` and `IDocumentActionDispatcher` own interactive action discovery and
-  execution in platform 2.0.
+  execution.
 - `DocumentService` implements generic CRUD, trusted lifecycle/derivation ports, relationship graph,
   and accounting/register effects.
 - `DocumentService` uses `IDocumentRepository` plus universal head/part readers and writers.
