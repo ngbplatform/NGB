@@ -169,9 +169,14 @@ review its comparability warnings before accepting any speedup as a code effect.
 Run the standalone benchmark from the repository root on an otherwise idle
 Mac or Linux host. It is independent of FULL Certification and both coverage
 suites. Install the performance workspace dependencies with `npm ci --prefix performance-tests`.
-Use Python 3.10+, Node 22.13+, the .NET 10 SDK, k6, Git with the v3.5.0 tag,
-OpenSSL, curl, tar and local Docker with Compose. Use the repository PM
-configuration in `.env.pm`. Image builds need access to the package registries.
+Use Python 3.10+, Node 22.13+, the .NET 10 SDK, k6, Git, OpenSSL, curl, tar
+and local Docker with Compose. Use the repository PM configuration in
+`.env.pm`. Image builds need access to the package registries.
+
+The preflight check requires both versions.
+
+- **Baseline version** — the local Git tag `v3.5.0` for mode A.
+- **Target version** — `3.6.0` in the working tree's `Directory.Build.props` for modes B–F.
 
 ```sh
 ./run-observability-performance.sh --check
@@ -182,7 +187,9 @@ configuration in `.env.pm`. Image builds need access to the package registries.
 - `--check` checks tools and source identities and validates the six Compose
   configurations. It does not build images, start containers or send traffic.
 - `--quick` runs one A–F series with the PM read-capacity profile, two users,
-  a 10 s ramp, 90 s hold and 5 s ramp down. Use this to check the setup.
+  a 10 s ramp, 90 s hold and 5 s ramp down per mode. This totals 10 min 30 s
+  of load plus builds, seeding, warmup, cleanup and analysis. A single pair
+  per comparison is exploratory.
 - `--full` runs platform-read-capacity, platform-mixed-capacity, write-heavy
   (30 min), platform-reporting and document-lifecycle. Each profile runs
   A–F, F–A and A–F. Each capacity profile takes 65 min. Each of the two
@@ -220,7 +227,8 @@ including failed thresholds. Start a new series after changing the source,
 configuration or images. Avoid competing loads or edits during measurements.
 
 Both application versions use the same k6 harness, isolated infrastructure
-and .NET startup probe. The candidate includes uncommitted source files.
+and .NET startup probe. The runner builds the target version from the working
+tree, including uncommitted changes to the selected source files.
 The probe polls allocation, GC, CPU and memory counters every five seconds.
 The relay forwards HTTP/protobuf OTLP traffic to local LGTM. Mode F adds
 four seconds of latency, drops connections, then restores forwarding without
@@ -229,13 +237,18 @@ same steady load. `telemetry.jsonl` records the probes, LGTM storage and
 container readings. `exports.json` counts requests, bytes, received and forwarded
 spans and metric points by phase. It cannot measure data lost before the relay.
 
+The runner sets `OBSERVABILITY_LOGS_ENABLED=false` even when `.env.pm`
+enables it. The comparison covers metrics and tracing. Serilog and Seq
+remain independent of the OTLP log switch. Measure the extra cost of
+simultaneous Seq and Loki delivery separately if that is the deployment target.
+
 | Mode | Host | Compare to | Throughput loss and P95 growth budget |
 | --- | --- | --- | --- |
-| A | Original 3.5.0 | Control | — |
-| B | 3.6.0 disabled | A | 2% |
+| A | Baseline checkout | Control | — |
+| B | Target version with export disabled | A | 2% |
 | C | Metrics only | B | 3% |
-| D | Both signals, tracing 0.1 | B | 5% |
-| E | Both signals, tracing 1.0 | B | 10% |
+| D | Metrics and tracing, sampling ratio 0.1 | B | 5% |
+| E | Metrics and tracing, sampling ratio 1.0 | B | 10% |
 | F | E with a slow or unreachable receiver | B, E | Check errors, bounded resources and recovery |
 
 Use analyze.py for stable intervals and compare.py for individual comparisons.

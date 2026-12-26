@@ -23,7 +23,7 @@ environments.
 Match the major and minor version in the [workspace manifest](package.json)
 to the platform release line. The shared framework and the three vertical
 packages use the same version as the workspace. Each comparison may require
-specific baseline and candidate versions. Check the workload's prerequisites
+specific baseline and target versions. Check the workload's prerequisites
 before running it.
 
 The performance packages are private and use a separate build and test workflow.

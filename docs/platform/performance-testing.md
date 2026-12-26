@@ -245,9 +245,9 @@ See [Observability & Diagnostics](../architecture/observability.md) for host set
 ### Observability overhead
 
 From the repository root, install the performance workspace dependencies
-with `npm ci --prefix performance-tests`. The standalone PM benchmark requires
-the local Git tag `v3.5.0` as its baseline and a checkout with version
-`3.6.0` in `Directory.Build.props` as its candidate. See
+with `npm ci --prefix performance-tests`. The standalone PM benchmark uses
+the local Git tag `v3.5.0` as the baseline. It builds the target version
+from the working tree, where `Directory.Build.props` must specify `3.6.0`. See
 `performance-tests/docs/performance/diagnostics.md` for prerequisites,
 comparison budgets and resume instructions.
 
@@ -258,7 +258,7 @@ comparison budgets and resume instructions.
 | `./run-observability-performance.sh --full` | Five profiles, three rounds each by default, with 51 hours of scheduled load plus setup and cleanup |
 
 The runner creates isolated stacks with synthetic data. Mode A runs the
-baseline. Modes B–F run the candidate with export disabled, metrics alone,
+baseline. Modes B–F run the target version with export disabled, metrics alone,
 metrics with 10% and 100% trace sampling, and a receiver outage with recovery.
 OTLP log export stays off throughout. These results cannot quantify the extra
 cost of copying Seq events to Loki. The report is under

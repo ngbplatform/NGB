@@ -63,7 +63,8 @@ published NuGet and npm packages, so you can start without cloning NGB.
 
 ### Quick start
 
-Install the .NET 10 SDK, Node.js 24.19.x with npm, and Docker with Compose v2.
+Install the .NET 10 SDK, Node.js 24.19 or later in the 24.x line with npm,
+and Docker with Compose v2.
 Start Docker, then run these commands in the directory where you keep your projects.
 
 ```sh
@@ -176,6 +177,10 @@ The API host selects the model provider and holds its credentials. Available
 adapters include Ollama, OpenAI-compatible Chat Completions, Anthropic, and
 Amazon Bedrock.
 
+### Observability and diagnostics
+
+Correlate metrics, traces, and logs to follow a request from the API to its SQL queries.
+
 ## Architecture
 
 The Trade API host combines the shared platform with Trade's business rules
@@ -233,6 +238,7 @@ and explains their responsibilities.
 | Web client | Vue 3, TypeScript, Vite, Tailwind CSS |
 | Identity and file storage | Keycloak, MinIO |
 | Background jobs, logs, and health | Hangfire, Serilog, Seq, Watchdog |
+| Observability and diagnostics | OpenTelemetry, Grafana, Prometheus, Tempo, Loki |
 | AI integration | MCP C# SDK, Microsoft.Extensions.AI |
 | Local environments | Docker Compose |
 
@@ -247,23 +253,13 @@ for service addresses and startup checks.
 
 ### Upgrade an existing application
 
-For the **3.4.0 → 3.5.0** transition, run the target CLI from the application
-root once the target packages are published. Preview the plan first.
+Check the application's `NgbPlatformVersion` in `Directory.Build.props`. Find
+that release in the [supported upgrade paths](docs/architecture/external-app-upgrades.md#compatibility-and-supported-transitions)
+and follow each step in order. Use the commands and deployment instructions
+for the transition you are applying.
 
-```sh
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0
-```
-
-Review the changes and resolve any local Kit conflicts before applying the plan.
-
-```sh
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0 --apply
-```
-
-Test the updated application, then follow the [upgrade and deployment guide](docs/architecture/external-app-upgrades.md#migrate-340-to-350)
-for backup and migration. For earlier releases, follow the
-[supported transitions](docs/architecture/external-app-upgrades.md#compatibility-and-supported-transitions)
-in order.
+Preview the upgrade from the application root and resolve any local Kit
+conflicts before applying the plan. Test the updated application before deployment.
 
 ### Develop the platform locally
 
@@ -348,7 +344,7 @@ concurrency. The defaults are 2 and 1 respectively.
 - [Performance testing](performance-tests/README.md) covers k6 workloads for
   Property Management and smoke scenarios for Trade and Agency Billing.
 - [FULL Certification](quality/external-consumer/README.md#run-a-new-candidate)
-  checks a packaged candidate against independent applications and upgrades.
+  checks the release packages against independent applications and upgrades.
 - [AI Kit Certification](quality/external-consumer/README.md#ai-kit-certification)
   runs the development scenarios with Claude Code and Codex.
 
@@ -359,6 +355,7 @@ concurrency. The defaults are 2 and 1 respectively.
 - [Documentation home](https://docs.ngbplatform.com) and [platform introduction video](https://youtu.be/jeZZZaD8OoM)
 - [Developer workflows](docs/guides/developer-workflows.md) and [platform extension points](docs/guides/platform-extension-points.md)
 - [Public API reference](docs/reference/platform-api-surface.md) and [platform projects](docs/reference/platform-projects.md)
+- [Observability & Diagnostics](docs/guides/observability.md)
 - [Changelog](CHANGELOG.md) and [release instructions](packaging/PUBLISHING.md)
 
 ## Contributing
