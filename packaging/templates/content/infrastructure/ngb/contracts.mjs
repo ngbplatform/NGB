@@ -107,8 +107,15 @@ export function planUpgrade(files, target) {
   for (const [path, text] of Object.entries(files)) {
     if (!/\.(csproj|props|targets)$/.test(path)) continue
     const input = changes[path] ?? text
+    // A direct reference to the previous provider's Dapper version would trigger NU1605.
+    const upgradeDapper = source === '3.5.0' && target === '3.6.0' && path.endsWith('.csproj') && !path.startsWith('ai/')
+      && /<PackageReference\b[^>]*\sInclude=["']NGB\.Platform\.PostgreSql["']/.test(input.replace(/<!--[\s\S]*?-->/g, ''))
     const updated = input.replace(/<!--[\s\S]*?-->|<Package(?:Reference|Version)\b[^>]*>/g, tag => {
-      if (tag.startsWith('<!--') || !/\b(?:Include|Update)=["']NGB\.Platform\.[^"']+["']/.test(tag)) return tag
+      if (tag.startsWith('<!--')) return tag
+      if (upgradeDapper && /^<PackageReference\b[^>]*\sInclude=["']Dapper["']/.test(tag)) {
+        return tag.replace(/(?<=\sVersion=["'])2\.1\.89(?=["'])/, '2.1.100')
+      }
+      if (!/\b(?:Include|Update)=["']NGB\.Platform\.[^"']+["']/.test(tag)) return tag
       references += 1
       const version = tag.match(/\bVersion=(["'])([^"']+)\1/)
       if (!version) {

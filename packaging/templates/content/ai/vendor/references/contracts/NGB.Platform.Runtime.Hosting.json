@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Runtime.Hosting",
   "version": "3.6.0",
-  "packageSha256": "2c0060d1b489378786b9c89a6dbfaa1a4654d2db5595906949f7e5d07a2ceb0a",
+  "packageSha256": "67f07ff1577a720f4bf53e1db9683d6714b4d69a0a4d273ad1b4426849f33633",
   "assembly": {
     "name": "NGB.Runtime.Hosting",
     "version": "3.0.0.0",
-    "sha256": "b0cb4b6e99f91f479d857d38ca572a32d4f9804ab59e3671afaa24889338e115"
+    "sha256": "ba5ed088fc2ef05f7dd4f535803c7d564a5508f4dd2580f1b02849bc0f59a90c"
   },
   "contractSha256": "31155b49d013a3e8663f4cde1ddefb66894f89d551b0e80556a492c77a9aa050",
   "types": [

@@ -88,7 +88,7 @@ test('shared props update the platform property and direct references together',
   assert.ok(!updated.includes('3.1.0'))
 })
 
-for (const [source, target] of [['3.3.0', '3.4.0'], ['3.4.0', '3.5.0']]) {
+for (const [source, target] of [['3.3.0', '3.4.0'], ['3.4.0', '3.5.0'], ['3.5.0', '3.6.0']]) {
   test(`${source} to ${target} registers dependency changes for coordinated Kit installation`, () => {
     const files = Object.fromEntries(Object.entries(application()).map(([path, text]) => [path, text.replaceAll('3.1.0', source)]))
     const before = structuredClone(files)
@@ -96,11 +96,40 @@ for (const [source, target] of [['3.3.0', '3.4.0'], ['3.4.0', '3.5.0']]) {
     assert.equal(plan.source, source)
     assert.equal(plan.target, target)
     assert.deepEqual(files, before)
-    assert.equal(plan.changes['App.Api/Program.cs'], undefined)
-    assert.equal(JSON.parse(plan.changes['web/package.json']).dependencies['@ngbplatform/ui'], target)
+    assert.deepEqual(Object.keys(plan.changes).sort(), ['Directory.Build.props', 'web/package.json'])
+    assert.equal(plan.changes['Directory.Build.props'], files['Directory.Build.props'].replace(source, target))
+    const dependencies = JSON.parse(plan.changes['web/package.json']).dependencies
+    assert.equal(dependencies['@ngbplatform/ui'], target)
+    assert.equal(dependencies.vue, '^3.5.0')
     assert.throws(() => planUpgrade(files, source), /No automated migration/)
   })
 }
+
+test('3.6.0 aligns only the previous direct Dapper dependency in PostgreSQL provider projects', () => {
+  const files = Object.fromEntries(Object.entries(application()).map(([path, text]) => [path, text.replaceAll('3.1.0', '3.5.0')]))
+  const path = 'App.PostgreSql/App.PostgreSql.csproj'
+  const provider = '<PackageReference Include="NGB.Platform.PostgreSql" Version="$(NgbPlatformVersion)" />'
+  const dapper = '<PackageReference Include="Dapper" Version="2.1.89" />'
+  const updated = '<PackageReference Include="Dapper" Version="2.1.100" />'
+  files[path] = `<Project>\n  ${dapper}\n  ${provider}\n  <!-- ${dapper} -->\n</Project>`
+  files['ai/vendor/examples/Provider.csproj'] = files[path]
+  const before = structuredClone(files)
+  const plan = planUpgrade(files, '3.6.0')
+  assert.deepEqual(files, before)
+  assert.equal(plan.changes[path], files[path].replace(dapper, updated))
+  assert.equal(plan.changes['ai/vendor/examples/Provider.csproj'], undefined)
+
+  for (const project of [
+    `<!-- ${provider} -->${dapper}`,
+    `${provider}${updated}`,
+    `${provider}${dapper.replace('2.1.89', '2.1.101')}`,
+    `${provider}${dapper.replace('2.1.89', '$(DapperVersion)')}`,
+    `${provider}${dapper.replace('2.1.89', '[2.1.89]')}`,
+  ]) {
+    files[path] = project
+    assert.equal(planUpgrade(files, '3.6.0').changes[path], undefined)
+  }
+})
 
 test('unsupported, ambiguous or mixed source versions fail before any mutation', () => {
   for (const change of [

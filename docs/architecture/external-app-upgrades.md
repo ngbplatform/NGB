@@ -166,6 +166,12 @@ are recorded in `packaging/nuget/baselines.json`.
 After publication, use the exact target CLI from the existing application root.
 Preview the plan, preserve local changes and resolve conflicts before applying it.
 
+In projects that reference `NGB.Platform.PostgreSql` directly, the CLI updates
+the direct Dapper reference from `2.1.89` to `2.1.100`, the minimum required by
+the new provider. If you manage Dapper centrally, through a property or with a
+different version constraint, check that it permits `2.1.100` or later before
+applying the upgrade. An older direct version can cause NuGet error `NU1605`.
+
 ```sh
 npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0
 npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0 --apply

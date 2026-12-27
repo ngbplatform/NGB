@@ -5,15 +5,16 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { strToU8, zipSync } from 'fflate'
 import {
-  artifactIdentity, assertArtifactIdentity, assertArtifactInventory, assertTemplatePackage, canonicalNugetPayload,
-  digest, includesAiKit, templateContentExcludes, validateMatrix,
+  artifactIdentity, assertArtifactIdentity, assertArtifactInventory, assertPlatformTemplatePackage, assertTemplatePackage,
+  canonicalNugetPayload, digest, includesAiKit, templateContentExcludes, validateMatrix,
 } from './release-contracts.mjs'
 
 const zip = entries => zipSync(Object.fromEntries(Object.entries(entries).map(([name, text]) => [name, strToU8(text)])))
 
 async function templateFixture(t) {
-  const root = await mkdtemp(join(tmpdir(), 'ngb-template-payload-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  const repository = await mkdtemp(join(tmpdir(), 'ngb-template-payload-'))
+  t.after(() => rm(repository, { recursive: true, force: true }))
+  const root = join(repository, 'packaging/templates/content')
   const files = {
     'README.md': 'Current instructions\n',
     '.gitignore': '.env\n',
@@ -29,7 +30,7 @@ async function templateFixture(t) {
   const entries = Object.fromEntries(Object.entries(files).map(([path, text]) => [`content/${path}`, text]))
   entries['NGB.Platform.Templates.nuspec'] = '<package />'
   entries['content/'] = ''
-  return { root, entries }
+  return { repository, root, entries }
 }
 
 test('template package comparison uses the pack exclusions and includes hidden files and lockfiles', async t => {
@@ -44,6 +45,25 @@ test('template package comparison uses the pack exclusions and includes hidden f
   }
   await assertTemplatePackage(zip(entries), root)
   await assertTemplatePackage(zip({ ...entries, '.signature.p7s': 'signature', '[Content_Types].xml': '<Types />' }), root)
+})
+
+test('platform templates include linked Grafana files and reject missing or stale dashboards', async t => {
+  const { repository, entries } = await templateFixture(t)
+  const grafana = join(repository, 'docker/grafana')
+  const dashboard = 'dashboards/platform-overview.json'
+  const content = '{"title":"NGB Platform Overview"}'
+  await mkdir(join(grafana, 'dashboards'), { recursive: true })
+  await writeFile(join(grafana, dashboard), content)
+  await writeFile(join(grafana, 'prometheus.yaml'), 'global: {}\n')
+  entries['content/infrastructure/grafana/prometheus.yaml'] = 'global: {}\n'
+
+  const path = `infrastructure/grafana/${dashboard}`
+  const packed = { ...entries, [`content/${path}`]: content }
+  await assertPlatformTemplatePackage(zip(packed), repository)
+  await assert.rejects(assertPlatformTemplatePackage(zip(entries), repository), error => error.message.includes(path))
+
+  await writeFile(join(grafana, dashboard), '{"title":"Updated overview"}')
+  await assert.rejects(assertPlatformTemplatePackage(zip(packed), repository), error => error.message.includes(path))
 })
 
 test('template packages reject stale README, source, lockfiles and missing or extra content', async t => {

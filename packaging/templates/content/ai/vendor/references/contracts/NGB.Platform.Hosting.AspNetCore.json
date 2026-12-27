@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Hosting.AspNetCore",
   "version": "3.6.0",
-  "packageSha256": "2256658ef9665636c2f4c1e0c46210ce1c66de1a7e55668d50636703bb854b85",
+  "packageSha256": "ec1b6ae04d6bb7c9047c105e3a98741031b76a178c1c9b583621f12582c0a4cc",
   "assembly": {
     "name": "NGB.Hosting.AspNetCore",
     "version": "3.0.0.0",
-    "sha256": "78a17e44801a993d1d4a47f4948181126abb47b916e2c5d0a5ab86c9f52c6155"
+    "sha256": "a05b43b3a3ac44b5d4b04a04421049cf711fc00c22e684a085c59f6f6c8017ae"
   },
   "contractSha256": "a4241343c3a0da486d98bca3a89f2cc880e9142ea494381ed76f3b5f31da9af0",
   "types": [

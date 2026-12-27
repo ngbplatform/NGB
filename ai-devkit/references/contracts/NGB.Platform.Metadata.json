@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Metadata",
   "version": "3.6.0",
-  "packageSha256": "ff1199f827dc53e2295c19f3579ef1a12b22c3fbf35c35a46ee07198d27cd8c2",
+  "packageSha256": "7834f00d2bf4ddd0d9ff3b2fc0de8afeddc0326713f94b199de1b95e81543aa0",
   "assembly": {
     "name": "NGB.Metadata",
     "version": "3.0.0.0",
-    "sha256": "993b4f30d0cad224aa70d1846ed51ba59a8f2cfb8f9b699ea8dda0cdfdf84186"
+    "sha256": "229eb53691b00d3eb23b632d64e3c4582287a551000ffd8c5745165e1485aa72"
   },
   "contractSha256": "f197f09fa91656226643909ec74e97daa6a5b2bf62ec5c17f366f932c947b170",
   "types": [
