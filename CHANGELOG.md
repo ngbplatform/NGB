@@ -7,6 +7,8 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-27
+
 ### Added
 
 - Optional OTLP metrics, traces and projected Serilog events for API, Background Jobs and Watchdog through `NGB.Platform.OpenTelemetry`. The four demos send logs to both Seq and Loki.
@@ -359,7 +361,8 @@ See the [template and reference guide](docs/guides/output-templates-and-where-us
 ### Notes
 - This release establishes the first public baseline of the NGB Platform repository.
 
-[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.6.0...HEAD
+[3.6.0]: https://github.com/ngbplatform/ngb/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/ngbplatform/ngb/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/ngbplatform/ngb/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/ngbplatform/ngb/compare/v3.2.0...v3.3.0
