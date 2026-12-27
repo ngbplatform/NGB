@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NGB.Contracts.Common;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.AiAssistant;
 
@@ -17,6 +19,9 @@ public sealed class AiAssistantRunner(
     TimeProvider? clock = null,
     ILogger<AiAssistantRunner>? logger = null)
 {
+    private static readonly Meter Meter = new(DiagnosticSources.AiAssistantModel, NgbTrace.Version);
+    private static readonly Counter<long> Tokens = Meter.CreateCounter<long>(DiagnosticInstruments.AiAssistantTokens, "{token}");
+
     private const int MaximumResponseUpdates = 32_768;
 
     private const string Instructions = """
@@ -411,29 +416,46 @@ public sealed class AiAssistantRunner(
             var responseBytes = 0;
             var responseCharacters = 0;
 
-            await foreach (var update in client.GetStreamingResponseAsync(roundMessages, roundOptions, ct))
+            using (var round = NgbTrace.Measure(DiagnosticOperations.AiModelRound))
             {
-                responseBytes += update.Contents.Sum(content => content switch
+                try
                 {
-                    TextContent text => Encoding.UTF8.GetByteCount(text.Text),
-                    TextReasoningContent reasoning => Encoding.UTF8.GetByteCount(reasoning.Text ?? ""),
-                    _ => JsonSerializer.SerializeToUtf8Bytes(content, Json).Length
-                });
+                    await foreach (var update in client.GetStreamingResponseAsync(roundMessages, roundOptions, ct))
+                    {
+                        responseBytes += update.Contents.Sum(content => content switch
+                        {
+                            TextContent text => Encoding.UTF8.GetByteCount(text.Text),
+                            TextReasoningContent reasoning => Encoding.UTF8.GetByteCount(reasoning.Text ?? ""),
+                            _ => JsonSerializer.SerializeToUtf8Bytes(content, Json).Length
+                        });
 
-                if (responseBytes > limits.MaxContextBytes || updates.Count >= MaximumResponseUpdates)
-                    throw new AiAssistantException("response_limit", "The model response exceeded the configured limit.");
+                        if (responseBytes > limits.MaxContextBytes || updates.Count >= MaximumResponseUpdates)
+                            throw new AiAssistantException("response_limit", "The model response exceeded the configured limit.");
 
-                updates.Add(update);
-                foreach (var text in update.Contents.OfType<TextContent>())
+                        updates.Add(update);
+                        foreach (var text in update.Contents.OfType<TextContent>())
+                        {
+                            responseCharacters += text.Text.Length;
+
+                            if (responseCharacters > limits.MaxOutputCharacters)
+                                throw new AiAssistantException("response_limit", "The answer exceeded the configured limit. Narrow the question.");
+                        }
+                    }
+                }
+                catch (Exception error)
                 {
-                    responseCharacters += text.Text.Length;
-
-                    if (responseCharacters > limits.MaxOutputCharacters)
-                        throw new AiAssistantException("response_limit", "The answer exceeded the configured limit. Narrow the question.");
+                    NgbTrace.RecordFailure(round.Span, error, ct);
+                    throw;
                 }
             }
 
             var response = updates.ToChatResponse();
+            if (response.Usage?.InputTokenCount is { } inputTokens)
+                Tokens.TryAdd(inputTokens, new KeyValuePair<string, object?>(DiagnosticMetricTags.TokenDirection, "input"));
+
+            if (response.Usage?.OutputTokenCount is { } outputTokens)
+                Tokens.TryAdd(outputTokens, new KeyValuePair<string, object?>(DiagnosticMetricTags.TokenDirection, "output"));
+
             logger?.LogInformation(
                 "Assistant round {Round} completed in {ElapsedMs} ms: {InputTokens} input tokens, {OutputTokens} output tokens, finish {FinishReason}.",
                 rounds,
@@ -627,7 +649,17 @@ public sealed class AiAssistantRunner(
                 {
                     calls++;
                     var started = Stopwatch.GetTimestamp();
-                    result = await tool.InvokeAsync(arguments, ct);
+                    using var measurement = NgbTrace.Measure(DiagnosticOperations.AiToolCall);
+                    try
+                    {
+                        result = await tool.InvokeAsync(arguments, ct);
+                    }
+                    catch (Exception error)
+                    {
+                        NgbTrace.RecordFailure(measurement.Span, error, ct);
+                        throw;
+                    }
+
                     var bytes = JsonSerializer.SerializeToUtf8Bytes(result, Json);
 
                     logger?.LogInformation(
@@ -640,6 +672,9 @@ public sealed class AiAssistantRunner(
                     prepared = null;
                     if (result is AiAssistantToolResult { IsError: true } failed)
                     {
+                        if (measurement.Span is { } span)
+                            RecordToolFailure(span, failed.ErrorCode);
+
                         prepared = JsonSerializer.SerializeToNode(new
                         {
                             data = failed.Data,
@@ -720,6 +755,30 @@ public sealed class AiAssistantRunner(
             messages.Add(new(ChatRole.Tool, results));
             finalizing |= calls >= limits.MaxToolCalls;
         }
+    }
+
+    private static void RecordToolFailure(Activity span, string? code)
+    {
+        // A tool can return an error without throwing. Only the bounded outcome crosses the trace boundary.
+        var outcome = code switch
+        {
+            "timeout" => DiagnosticOutcomes.Timeout,
+            "access_denied" => DiagnosticOutcomes.Forbidden,
+            "capacity_exhausted" or "result_too_large" => DiagnosticOutcomes.LimitExceeded,
+            "unsupported_tool"
+                or "invalid_input"
+                or "invalid_cursor"
+                or "unavailable"
+                or "unfiltered_scan"
+                or "filter_required"
+                or "metadata_required"
+                => DiagnosticOutcomes.Rejected,
+            _ => DiagnosticOutcomes.Error
+        };
+
+        span.SetTag(DiagnosticAttributes.Outcome, outcome);
+        if (outcome is DiagnosticOutcomes.Error or DiagnosticOutcomes.Timeout)
+            span.SetStatus(ActivityStatusCode.Error);
     }
 
     private static AiAssistantException InvalidInput()

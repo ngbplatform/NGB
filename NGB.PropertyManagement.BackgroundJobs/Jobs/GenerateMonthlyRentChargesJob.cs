@@ -3,13 +3,15 @@ using Hangfire;
 using NGB.BackgroundJobs.Contracts;
 using NGB.PropertyManagement.BackgroundJobs.Catalog;
 using NGB.PropertyManagement.BackgroundJobs.Services;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.PropertyManagement.BackgroundJobs.Jobs;
 
 internal sealed class GenerateMonthlyRentChargesJob(
     GenerateMonthlyRentChargesService service,
     TimeProvider timeProvider,
-    IBackgroundJobClient? backgroundJobs = null)
+    IBackgroundJobClient? backgroundJobs = null,
+    [FromKeyedServices("pm.rent")] NgbDiagnostics? diagnostics = null)
     : IPlatformBackgroundJob
 {
     public string JobId => PropertyManagementBackgroundJobCatalog.GenerateMonthlyRentCharges;
@@ -47,14 +49,29 @@ internal sealed class GenerateMonthlyRentChargesJob(
         if (result.Continuation is not { } next || backgroundJobs is null)
             return;
 
-        backgroundJobs.Enqueue<GenerateMonthlyRentChargesJob>(job => job.ContinueAsync(
-            FormatDate(asOfUtc),
-            FormatDate(next.AfterStartOnUtc),
-            next.AfterLeaseId,
-            FormatDate(next.AfterCandidateDueOnUtc),
-            next.AfterCandidateLeaseId,
-            FormatDate(next.AfterCandidatePeriodFromUtc),
-            CancellationToken.None));
+        using var operation = diagnostics?.StartOperation("pm.rent.continue");
+        try
+        {
+            backgroundJobs.Enqueue<GenerateMonthlyRentChargesJob>(job => job.ContinueAsync(
+                FormatDate(asOfUtc),
+                FormatDate(next.AfterStartOnUtc),
+                next.AfterLeaseId,
+                FormatDate(next.AfterCandidateDueOnUtc),
+                next.AfterCandidateLeaseId,
+                FormatDate(next.AfterCandidatePeriodFromUtc),
+                CancellationToken.None));
+            operation?.Complete();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            operation?.Cancel();
+            throw;
+        }
+        catch (Exception error)
+        {
+            operation?.RecordException(error);
+            throw;
+        }
     }
 
     private static string FormatDate(DateOnly value)

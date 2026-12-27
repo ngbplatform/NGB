@@ -125,3 +125,7 @@ Monitor:
 - the Work Center outbox health result.
 
 Investigate a failed delivery using its event ID, consumer state, attempt history, correlation ID, and causation ID. Fix the deterministic policy/data error before retrying. Do not edit the immutable event payload.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

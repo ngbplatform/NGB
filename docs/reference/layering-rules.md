@@ -15,6 +15,7 @@ description: Practical layering rules for keeping NGB modular, provider-aware, a
 6. `NGB.Definitions` and `NGB.Metadata` describe, but do not host HTTP or provider logic.
 7. vertical modules extend the platform without leaking vertical rules into reusable platform projects.
 8. hosts compose modules; libraries should not behave like hidden application entry points.
+9. executable hosts own the optional `NGB.Platform.OpenTelemetry` dependency. Reusable business libraries use `System.Diagnostics` and [NGB.Tools diagnostics](observability.md#application-code).
 
 ## Practical do-not-cross boundaries
 

@@ -13,6 +13,7 @@ using NGB.Persistence.WorkCenter;
 using NGB.Runtime.Security;
 using NGB.Runtime.Observability;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 using NotificationChannel = NGB.Core.WorkCenter.NotificationChannel;
@@ -228,7 +229,22 @@ internal sealed class WorkCenterTaskService(
             return await CreateTaskAsync(request, roleId, recipients, innerCt);
         }, ct);
 
-    private async Task<WorkCenterMutationResult> CreateTaskAsync(
+    private Task<WorkCenterMutationResult> CreateTaskAsync(
+        CreateWorkCenterTaskRequest request,
+        Guid? roleId,
+        IReadOnlyList<Guid> recipients,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.WorkCenterCreateTask,
+            (Service: this, request, roleId, recipients),
+            static (state, token) => state.Service.CreateTaskCoreAsync(
+                state.request,
+                state.roleId,
+                state.recipients,
+                token),
+            ct);
+
+    private async Task<WorkCenterMutationResult> CreateTaskCoreAsync(
         CreateWorkCenterTaskRequest request,
         Guid? roleId,
         IReadOnlyList<Guid> recipients,
@@ -390,10 +406,10 @@ internal sealed class NotificationService(
                 enabledRecipients,
                 innerCt);
 
-            NgbFeatureTelemetry.WorkCenterNotificationsCreated.Add(
+            NgbFeatureTelemetry.WorkCenterNotificationsCreated.TryAdd(
                 1,
-                new KeyValuePair<string, object?>("notification.code", definition.Code),
-                new KeyValuePair<string, object?>("notification.severity", request.Severity ?? definition.DefaultSeverity));
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.NotificationCode, definition.Code),
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.NotificationSeverity, request.Severity ?? definition.DefaultSeverity));
 
             return new WorkCenterMutationResult(createResult.NotificationId, createResult.CreatedRecipientUserIds);
         }, ct);
@@ -416,7 +432,8 @@ internal sealed class WorkCenterQueryService(
 
     public async Task<WorkCenterSummaryDto> GetSummaryAsync(string? vertical, CancellationToken ct)
     {
-        using var activity = NgbFeatureTelemetry.Activities.StartActivity("work_center.summary.query");
+        using var activityScope = NgbTrace.Begin(NgbFeatureTelemetry.Activities, DiagnosticOperations.WorkCenterSummaryQuery);
+        var activity = activityScope.Span;
         var started = Stopwatch.GetTimestamp();
 
         try
@@ -451,15 +468,16 @@ internal sealed class WorkCenterQueryService(
         }
         finally
         {
-            NgbFeatureTelemetry.WorkCenterQueryDuration.Record(
+            NgbFeatureTelemetry.WorkCenterQueryDuration.TryRecord(
                 Stopwatch.GetElapsedTime(started).TotalMilliseconds,
-                new KeyValuePair<string, object?>("query.kind", "summary"));
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.QueryKind, "summary"));
         }
     }
 
     public async Task<WorkCenterPageDto> GetItemsAsync(WorkCenterQueryDto query, CancellationToken ct)
     {
-        using var activity = NgbFeatureTelemetry.Activities.StartActivity("work_center.feed.query");
+        using var activityScope = NgbTrace.Begin(NgbFeatureTelemetry.Activities, DiagnosticOperations.WorkCenterFeedQuery);
+        var activity = activityScope.Span;
         var started = Stopwatch.GetTimestamp();
 
         try
@@ -525,9 +543,9 @@ internal sealed class WorkCenterQueryService(
         }
         finally
         {
-            NgbFeatureTelemetry.WorkCenterQueryDuration.Record(
+            NgbFeatureTelemetry.WorkCenterQueryDuration.TryRecord(
                 Stopwatch.GetElapsedTime(started).TotalMilliseconds,
-                new KeyValuePair<string, object?>("query.kind", "feed"));
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.QueryKind, "feed"));
         }
     }
 
@@ -720,7 +738,16 @@ internal sealed class WorkCenterQueryService(
         await NotifyChangedAsync([userId], ct);
     }
 
-    private async Task MutateAsync(
+    private Task MutateAsync(
+        Func<WorkCenterAccess, DateTime, CancellationToken, Task> mutation,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.WorkCenterMutate,
+            (Service: this, mutation),
+            static (state, token) => state.Service.MutateCoreAsync(state.mutation, token),
+            ct);
+
+    private async Task MutateCoreAsync(
         Func<WorkCenterAccess, DateTime, CancellationToken, Task> mutation,
         CancellationToken ct)
     {

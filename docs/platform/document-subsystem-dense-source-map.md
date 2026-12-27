@@ -54,7 +54,7 @@ The important architectural point is that the document subsystem is not modeled 
 
 ## 1. Public application boundaries
 
-The 2.0 generic document surface is deliberately split across focused application contracts.
+Several application contracts share responsibility for document operations.
 `IDocumentService` owns metadata, CRUD, graph/effects reads, and a trusted/internal derivation port.
 Interactive action discovery belongs to `IDocumentActionQueryService`; authorized and idempotent
 execution belongs to `IDocumentActionDispatcher`.

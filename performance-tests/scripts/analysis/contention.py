@@ -14,13 +14,75 @@ def lines(path):
             yield json.loads(line)
 
 
+def worker_boundaries(by_kind, require):
+    """Keep explicit legacy events or verify the two projected handler markers."""
+    starts = by_kind['finalization-start']
+    ends = by_kind['finalization-finished']
+    markers = by_kind['finalization-marker']
+    summaries = by_kind['finalization-summary']
+    counts = by_kind['finalization-count']
+    ready = by_kind['worker-collector-ready']
+    stopped = by_kind['worker-collector-stopped']
+    projected = bool(markers) or any('durationMs' in row for row in summaries)
+
+    require(not by_kind['worker-error'], 'Worker metric collector reported an error.')
+    if projected or ready or stopped or counts:
+        require(len(ready) == len(stopped) == 1, 'Missing or ambiguous worker metric collector session.')
+
+    if not projected and not counts:
+        return starts, ends
+
+    # Histogram count is the number of observations. Only a single observation
+    # makes the sum an unambiguous finalized-month count for this experiment.
+    if not require(len(counts) == 1 and counts[0].get('count') == 1,
+                   'Expected exactly one finalized_count observation.'):
+        return [], []
+    sample = counts[0]
+    finalized = sample.get('sum')
+    if not require(type(finalized) is int and 0 <= finalized <= 50,
+                   'Invalid finalized_count for the bounded finalization job.'):
+        return [], []
+
+    if projected:
+        if not require(not starts and not ends and len(markers) == 2 and len(summaries) == 1,
+                       'Missing, mixed or ambiguous projected worker events.'):
+            return [], []
+        starts = [markers[0]]
+        ends = [dict(markers[1], finalized=finalized)]
+
+    if len(starts) != 1 or len(ends) != 1:
+        return starts, ends
+
+    begin = timestamp(starts[0]['at'])
+    end = timestamp(ends[0]['at'])
+    published = timestamp(sample['at'])
+    if projected:
+        summary = summaries[0]
+        duration = summary.get('durationMs')
+        require(isinstance(duration, (int, float)) and abs(duration / 1000 - (end - begin)) <= 1
+                and end <= timestamp(summary['at']) <= end + 1,
+                'Projected job summary does not match the worker markers.')
+    else:
+        require(ends[0]['finalized'] == finalized, 'Worker log and finalized_count disagree.')
+
+    # The worker publishes once on completion. EventPipe flushes once per second.
+    require(end <= published <= end + 2, 'finalized_count is outside the completion interval.')
+    if len(ready) == len(stopped) == 1:
+        require(timestamp(ready[0]['at']) <= begin and published <= timestamp(stopped[0]['at']),
+                'Worker metric session did not cover the job.')
+    return starts, ends
+
+
 def analyze(directory):
     config = json.loads((directory / 'contention-config.json').read_text())
     events = list(lines(directory / 'contention.jsonl'))
     failures = []
+
     def require(condition, message):
         if not condition:
             failures.append(message)
+        return condition
+
     by_kind = defaultdict(list)
     for event in events:
         by_kind[event['kind']].append(event)
@@ -33,7 +95,7 @@ def analyze(directory):
     windows = {'hold': (hold_start, hold_end)}
     job = None
     if config['mode'] == 'overlap':
-        starts, ends = by_kind['finalization-start'], by_kind['finalization-finished']
+        starts, ends = worker_boundaries(by_kind, require)
         require(len(by_kind['triggered']) == 1, 'Expected exactly one confirmed Hangfire enqueue.')
         require(len(starts) == len(ends) == 1, 'Expected exactly one finalization start and finish.')
         summaries = by_kind['finalization-summary']
@@ -43,6 +105,12 @@ def analyze(directory):
             job_id = by_kind['triggered'][0]['id']
             snapshots = [event['job'] for event in by_kind['snapshot'] if (event.get('job') or {}).get('id') == job_id]
             require(bool(snapshots) and snapshots[-1]['state'] == 'Succeeded', 'Triggered job did not reach Succeeded in MCP evidence.')
+            if by_kind['finalization-marker']:
+                history = snapshots[-1].get('history', []) if snapshots else []
+                require([row['state'] for row in history] == ['Enqueued', 'Processing', 'Succeeded']
+                        and abs(timestamp(history[1]['at']) - begin) <= 1
+                        and abs(timestamp(history[2]['at']) - end) <= 1,
+                        'Worker markers do not match a single execution of the triggered Hangfire job.')
             require(ends[0]['finalized'] > 0, 'Finalization completed without actual work.')
             require(hold_start < begin < end < hold_end - 5, 'Finalization must complete inside the hold, leaving a recovery window.')
             require(end - begin > 4, 'Finalization was too brief to demonstrate overlap with the clock guard.')
@@ -51,7 +119,8 @@ def analyze(directory):
             windows.update(before=(hold_start, begin - 2), during=(begin + 2, end - 2), after=(end + 2, hold_end))
             job = {'id': job_id, 'startedAt': starts[0]['at'], 'finishedAt': ends[0]['at'], 'finalizedMonths': ends[0]['finalized']}
     else:
-        require(not by_kind['triggered'] and not by_kind['finalization-start'], 'Control/report run was contaminated by finalization.')
+        require(not by_kind['triggered'] and not any(event['kind'].startswith('finalization-') for event in events),
+                'Control/report run was contaminated by finalization.')
 
     # An unrelated scheduler/manual trigger invalidates attribution even when it succeeds.
     expected = by_kind['snapshot'][0].get('last_job_id') if by_kind['snapshot'] else None

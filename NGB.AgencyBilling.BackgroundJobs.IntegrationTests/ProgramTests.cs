@@ -3,9 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NGB.BackgroundJobs.Hosting;
-using NGB.Testing.Containers;
-using Npgsql;
-using Testcontainers.PostgreSql;
+using NGB.Testing.PostgreSql;
 using Xunit;
 
 namespace NGB.AgencyBilling.BackgroundJobs.IntegrationTests;
@@ -16,39 +14,9 @@ public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>
     public const string Name = "Agency Billing background jobs PostgreSQL";
 }
 
-public sealed class PostgreSqlFixture : IAsyncLifetime
+public sealed class PostgreSqlFixture() : PostgreSqlContainerFixture(maxPoolSize: 16, useMaintenanceDatabase: true)
 {
-    private PostgreSqlContainer? _container;
-
-    public string ConnectionString { get; private set; } = string.Empty;
-
-    public async Task InitializeAsync()
-    {
-        _container = new PostgreSqlBuilder("postgres:16")
-            .WithDatabase("ngb_agency_billing_background_jobs_program_tests")
-            .WithUsername("postgres")
-            .WithPassword("postgres")
-            .Build();
-
-        await using (var startupLease = await TestcontainerStartupGate.AcquireAsync())
-            await _container.StartAsync();
-
-        ConnectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
-        {
-            Options = "-c TimeZone=UTC",
-            Pooling = true,
-            MaxPoolSize = 16
-        }.ToString();
-    }
-
-    public async Task DisposeAsync()
-    {
-        if (_container is null)
-            return;
-
-        NpgsqlConnection.ClearAllPools();
-        await _container.DisposeAsync();
-    }
+    protected override string DatabaseName => "ngb_agency_billing_background_jobs_program_tests";
 }
 
 [Collection(PostgreSqlCollection.Name)]

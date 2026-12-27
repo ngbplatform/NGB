@@ -1,5 +1,6 @@
 using NGB.Contracts.Reporting;
 using NGB.Runtime.Reporting.Planning;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Normalization;
 
@@ -8,6 +9,21 @@ namespace NGB.Runtime.Reporting;
 public sealed class ReportExecutionPlanner
 {
     public ReportQueryPlan BuildPlan(ReportExecutionContext context)
+    {
+        using var activityScope = NgbTrace.Begin(DiagnosticOperations.ReportPlan);
+
+        try
+        {
+            return BuildPlanCore(context);
+        }
+        catch (Exception error)
+        {
+            NgbTrace.RecordFailure(activityScope.Span, error, CancellationToken.None);
+            throw;
+        }
+    }
+
+    private static ReportQueryPlan BuildPlanCore(ReportExecutionContext context)
     {
         if (context is null)
             throw new NgbArgumentRequiredException(nameof(context));

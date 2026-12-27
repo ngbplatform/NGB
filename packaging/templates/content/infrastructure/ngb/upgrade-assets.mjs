@@ -31,7 +31,7 @@ export async function initialUpgradeAssets(root, original, dependencies, candida
   const incoming = JSON.parse(tooling['infrastructure/ngb/kit-payload.json'])
   let previousTooling = null
   let previousPaths = []
-  if (dependencies.source === '3.4.0') {
+  if (dependencies.source === '3.4.0' || dependencies.source === '3.5.0') {
     const published = await acquireCli(dependencies.source, { applicationRoot: root, signal })
     previousTooling = await readVerifiedTooling(published, dependencies.source)
     const previous = JSON.parse(previousTooling['infrastructure/ngb/kit-payload.json'])
@@ -56,8 +56,9 @@ export async function initialUpgradeAssets(root, original, dependencies, candida
   const current = Object.fromEntries([...paths].sort().map(path => [path, textAt(path)]))
   const artifactIdentity = candidate?.manifestSha256 ?? digest(acquired.integrity)
   const input = { incoming, tooling, current, customSources, artifactIdentity }
+  const solution = Object.keys(original).find(path => /^[^/]+\.slnx$/.test(path))
   const plan = previousTooling
-    ? planInstalledKitUpgrade({ ...input, previousTooling })
+    ? planInstalledKitUpgrade({ ...input, previousTooling, solution })
     : planInitialKitUpgrade({ ...input, baseline: JSON.parse(tooling['infrastructure/ngb/baseline-3-3-0.json']) })
   const sourceFiles = Object.entries(original)
     .filter(([path]) => /\.(?:csproj|props|targets|slnx?)$/.test(path) || path.endsWith('/packages.lock.json')

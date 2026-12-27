@@ -25,6 +25,7 @@
         "**/*.user"
       ],
       "copyOnly": [
+        "infrastructure/grafana/**",
         "ai/vendor/**",
         "ai/kit.json",
         ".agents/skills/ngb-*/**",

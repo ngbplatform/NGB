@@ -25,7 +25,7 @@ export function parseOptions(args) {
 }
 
 export function workloadEnvironment(profile, env) {
-  const writes = ['write-heavy', 'platform-mixed-capacity', 'platform-contention'].includes(profile);
+  const writes = ['write-heavy', 'platform-mixed-capacity', 'platform-contention', 'document-lifecycle'].includes(profile);
   const result = { ...env,
     NGB_PERF_ENABLE_WRITES: String(writes),
     NGB_PERF_ENABLE_POSTING: String(writes),

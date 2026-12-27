@@ -12,12 +12,11 @@
     <ItemGroup>
         <FrameworkReference Include="Microsoft.AspNetCore.App"/>
         <ProjectReference Include="../../../NGB.PropertyManagement.Api.IntegrationTests/NGB.PropertyManagement.Api.IntegrationTests.csproj"/>
-        <PackageReference Include="Testcontainers.Minio" Version="4.15.0"/>
+        <PackageReference Include="Testcontainers" Version="4.17.0"/>
     </ItemGroup>
 
     <ItemGroup>
         <Compile Include="../MinioIntegrationFixture.cs" Link="Infrastructure/MinioIntegrationFixture.cs"/>
-        <Compile Include="../TestcontainerStartupGate.cs" Link="Infrastructure/TestcontainerStartupGate.cs"/>
         <None Include="../../../docker/minio/init.sh" Link="Infrastructure/minio-init.sh" CopyToOutputDirectory="PreserveNewest"/>
         <None Include="../../../NGB.PropertyManagement.Api.IntegrationTests/Infrastructure/Keycloak/ngb-pm-tests-realm.json"
               Link="Infrastructure/Keycloak/ngb-pm-tests-realm.json" CopyToOutputDirectory="PreserveNewest"/>

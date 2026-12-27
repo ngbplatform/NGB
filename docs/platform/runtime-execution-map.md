@@ -63,8 +63,8 @@ orchestrator for:
 - reference payload enrichment;
 - audit write coordination.
 
-The interactive 2.0 action façade is split out: `IDocumentActionQueryService` returns editor state,
-and `IDocumentActionDispatcher` executes lifecycle, derivation, and vertical commands with
+`IDocumentActionQueryService` returns editor state.
+`IDocumentActionDispatcher` executes lifecycle, derivation, and vertical commands with
 authorization, availability, optimistic concurrency, idempotency, audit, and outbox guarantees.
 
 ## Document execution map

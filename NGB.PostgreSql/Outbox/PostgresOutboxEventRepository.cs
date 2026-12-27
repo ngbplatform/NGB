@@ -28,12 +28,12 @@ public sealed class PostgresOutboxEventRepository(IUnitOfWork uow) : IOutboxEven
             INSERT INTO platform_outbox_events (
                 event_id, event_type, schema_version, occurred_at_utc,
                 source, subject, actor_user_id, correlation_id, causation_id,
-                payload_json, created_at_utc
+                payload_json, created_at_utc, trace_parent
             )
             VALUES (
                 @EventId, @EventType, @SchemaVersion, @OccurredAtUtc,
                 @Source, @Subject, @ActorUserId, @CorrelationId, @CausationId,
-                CAST(@PayloadJson AS jsonb), @CreatedAtUtc
+                CAST(@PayloadJson AS jsonb), @CreatedAtUtc, @TraceParent
             );
             """;
 
@@ -122,6 +122,7 @@ public sealed class PostgresOutboxEventRepository(IUnitOfWork uow) : IOutboxEven
                    e.causation_id AS "CausationId",
                    e.payload_json::text AS "PayloadJson",
                    e.created_at_utc AS "CreatedAtUtc",
+                   e.trace_parent AS "TraceParent",
                    c.consumer_code AS "ConsumerCode",
                    c.attempt_count AS "AttemptCount"
             FROM claimed c
@@ -159,7 +160,10 @@ public sealed class PostgresOutboxEventRepository(IUnitOfWork uow) : IOutboxEven
                     row.CorrelationId,
                     row.CausationId,
                     row.PayloadJson,
-                    row.CreatedAtUtc),
+                    row.CreatedAtUtc)
+                {
+                    TraceParent = row.TraceParent
+                },
                 row.ConsumerCode,
                 row.AttemptCount))
             .ToArray();
@@ -333,6 +337,7 @@ public sealed class PostgresOutboxEventRepository(IUnitOfWork uow) : IOutboxEven
         public Guid? CausationId { get; init; }
         public string PayloadJson { get; init; } = null!;
         public DateTime CreatedAtUtc { get; init; }
+        public string? TraceParent { get; init; }
         public string ConsumerCode { get; init; } = null!;
         public int AttemptCount { get; init; }
     }

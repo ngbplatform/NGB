@@ -15,6 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="NGB.Platform.OpenTelemetry" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.Api" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.Application.Abstractions" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.Attachments.MinIO" Version="$(NgbPlatformPackageVersion)" />
@@ -31,8 +32,8 @@
         <PackageReference Include="NGB.Platform.Runtime.Hosting" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.Tools" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
-        <PackageReference Include="Serilog.Sinks.Seq" Version="9.1.0" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
+        <PackageReference Include="Serilog.Sinks.Seq" Version="9.2.0" />
     </ItemGroup>
 
     <ItemGroup>

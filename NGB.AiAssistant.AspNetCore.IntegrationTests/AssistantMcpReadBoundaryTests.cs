@@ -77,6 +77,7 @@ public sealed partial class AssistantMcpTransportTests
         var denied = Assert.IsType<AiAssistantToolResult>(await list.InvokeAsync(arguments));
 
         Assert.True(denied.IsError);
+        Assert.Equal("metadata_required", denied.ErrorCode);
         Assert.Contains("metadata_required", JsonSerializer.Serialize(denied.Data));
         Assert.Empty(fixture.Handler.Calls);
         fixture.Handler.ToolResult = Envelope(new { });
@@ -108,6 +109,7 @@ public sealed partial class AssistantMcpTransportTests
             .InvokeAsync(arguments));
 
         Assert.Equal(!allowed, result.IsError);
+        Assert.Equal(allowed ? null : "filter_required", result.ErrorCode);
         Assert.Equal(allowed ? 2 : 1, fixture.Handler.Calls.Count);
         if (!allowed)
             Assert.Contains("filter_required", JsonSerializer.Serialize(result.Data));
@@ -151,6 +153,7 @@ public sealed partial class AssistantMcpTransportTests
         var result = Assert.IsType<AiAssistantToolResult>(await session.Tools.Single(tool => tool.Name == "custom_read").InvokeAsync(new()));
 
         Assert.True(result.IsError);
+        Assert.Equal("empty_result", result.ErrorCode);
         Assert.Contains("empty_result", JsonSerializer.Serialize(result.Data));
         Assert.Empty(result.Sources);
     }

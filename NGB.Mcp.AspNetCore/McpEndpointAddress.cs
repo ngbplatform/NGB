@@ -1,4 +1,5 @@
 using NGB.Hosting.AspNetCore;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Http;
 
 namespace NGB.Mcp.AspNetCore;
@@ -27,6 +28,8 @@ internal sealed class McpEndpointAddress
         if (!string.IsNullOrEmpty(_resourceOverride) && new Uri(_resourceOverride).AbsolutePath == "/")
             throw new InvalidOperationException("Mcp:Resource must include the MCP endpoint path.");
     }
+
+    internal DiagnosticMcpPath DiagnosticPath { get; } = new();
 
     internal Uri Resource
         => _resource ?? throw new InvalidOperationException("MapNgbMcp must be called before starting the MCP host.");
@@ -63,5 +66,7 @@ internal sealed class McpEndpointAddress
 
             _resource = resource;
         }
+
+        DiagnosticPath.Path = pattern.TrimEnd('/');
     }
 }

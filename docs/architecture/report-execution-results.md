@@ -77,7 +77,7 @@ The native-download adapter currently removes its iframe after 310 seconds, matc
 
 ## Deployment
 
-Deploy matching 3.0 API and UI packages and run the committed platform/vertical migration packs.
+Deploy API and UI packages from the same release and run the committed platform/vertical migration packs.
 The current repository does not contain a stored-report-results cleanup migration or report-run
 tables/endpoints. Upgrading from the `v2.0.0` release uses the migration history already in the packs;
 do not reset that history. Clients that used nonzero offsets or disabled paging must switch to

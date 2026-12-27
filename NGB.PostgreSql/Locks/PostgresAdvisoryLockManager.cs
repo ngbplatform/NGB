@@ -6,6 +6,7 @@ using NGB.Persistence.Locks;
 using NGB.Persistence.UnitOfWork;
 using NGB.PostgreSql.DependencyInjection;
 using NGB.PostgreSql.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -76,7 +77,15 @@ public sealed class PostgresAdvisoryLockManager(
     internal static (int First, int Second) OrderGuidLockKeys(int key2A, int key2B)
         => key2A <= key2B ? (key2A, key2B) : (key2B, key2A);
 
-    private async Task LockTwoIntAsync(int key1, int key2, CancellationToken ct)
+    private Task LockTwoIntAsync(int key1, int key2, CancellationToken ct)
+        => AdvisoryLockTelemetry.MeasureAsync(
+            DiagnosticOperations.LockLockTwoInt,
+            key1,
+            (Manager: this, key1, key2),
+            static (state, token) => state.Manager.LockTwoIntCoreAsync(state.key1, state.key2, token),
+            ct);
+
+    private async Task LockTwoIntCoreAsync(int key1, int key2, CancellationToken ct)
     {
         // NOTE:
         // We intentionally do a bounded wait via pg_try_advisory_xact_lock to avoid
@@ -101,6 +110,9 @@ public sealed class PostgresAdvisoryLockManager(
         {
             ct.ThrowIfCancellationRequested();
 
+            if (attempt > 0)
+                AdvisoryLockTelemetry.Retry(DiagnosticOperations.LockLockTwoInt, key1);
+            
             var cmd = new CommandDefinition(
                 sql,
                 new { Key1 = key1, Key2 = key2 },
@@ -328,6 +340,16 @@ public sealed class PostgresAdvisoryLockManager(
         if (keys.Length == 0)
             return;
 
+        await AdvisoryLockTelemetry.MeasureAsync(
+            DiagnosticOperations.LockKeySet,
+            key1,
+            (Manager: this, key1, keys, shared),
+            static (state, token) => state.Manager.LockKeySetCoreAsync(state.key1, state.keys, state.shared, token),
+            ct);
+    }
+
+    private async Task LockKeySetCoreAsync(int key1, int[] keys, bool shared, CancellationToken ct)
+    {
         var timeoutSeconds = options.Value.AdvisoryLockWaitTimeoutSeconds;
         if (timeoutSeconds <= 0)
         {
@@ -372,6 +394,10 @@ FROM attempts;
         while (true)
         {
             ct.ThrowIfCancellationRequested();
+
+            if (attempt > 0)
+                AdvisoryLockTelemetry.Retry(DiagnosticOperations.LockKeySet, key1);
+
             await uow.EnsureConnectionOpenAsync(ct);
             var acquired = await uow.Connection.ExecuteScalarAsync<bool>(new CommandDefinition(
                 sql,
@@ -431,7 +457,15 @@ FROM attempts;
         logger.LogDebug("Catalog advisory locks acquired {Namespace}: {Key2A} and {Key2B}.", ns, first, second);
     }
 
-    public async Task LockOperationalRegisterFinalizationAsync(Guid registerId, CancellationToken ct = default)
+    public Task LockOperationalRegisterFinalizationAsync(Guid registerId, CancellationToken ct = default)
+        => AdvisoryLockTelemetry.MeasureAsync(
+            DiagnosticOperations.LockFinalization,
+            AdvisoryLockNamespaces.OperationalRegisterFinalization,
+            (Manager: this, registerId),
+            static (state, token) => state.Manager.LockFinalizationCoreAsync(state.registerId, token),
+            ct);
+
+    private async Task LockFinalizationCoreAsync(Guid registerId, CancellationToken ct)
     {
         uow.EnsureActiveTransaction();
 
@@ -467,7 +501,20 @@ SELECT pg_advisory_xact_lock(@Namespace, @Second);
         CancellationToken ct)
         => LockOperationalRegisterPublicationCoreAsync(registerId, periodMonth, shared: true, ct);
 
-    private async Task LockOperationalRegisterPublicationCoreAsync(
+    private Task LockOperationalRegisterPublicationCoreAsync(
+        Guid registerId,
+        DateOnly periodMonth,
+        bool shared,
+        CancellationToken ct)
+        => AdvisoryLockTelemetry.MeasureAsync(
+            DiagnosticOperations.LockPublication,
+            AdvisoryLockNamespaces.OperationalRegister,
+            (Manager: this, registerId, periodMonth, shared),
+            static (state, token) => state.Manager.AcquirePublicationAsync(
+                state.registerId, state.periodMonth, state.shared, token),
+            ct);
+
+    private async Task AcquirePublicationAsync(
         Guid registerId,
         DateOnly periodMonth,
         bool shared,

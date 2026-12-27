@@ -21,6 +21,7 @@ using NGB.Runtime.Documents.GeneralJournalEntry.Exceptions;
 using NGB.Runtime.UnitOfWork;
 using NGB.Runtime.Posting;
 using NGB.Runtime.Dimensions;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Extensions;
 using NGB.Tools.Exceptions;
 
@@ -45,7 +46,14 @@ public sealed class GeneralJournalEntryDocumentService(
     IAuditLogService audit)
     : IGeneralJournalEntryDocumentService
 {
-    public async Task<GeneralJournalEntryDraftSnapshot> GetDraftAsync(Guid documentId, CancellationToken ct = default)
+    public Task<GeneralJournalEntryDraftSnapshot> GetDraftAsync(Guid documentId, CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalGetDraft,
+            (Service: this, documentId),
+            static (state, token) => state.Service.GetDraftCoreAsync(state.documentId, token),
+            ct);
+
+    private async Task<GeneralJournalEntryDraftSnapshot> GetDraftCoreAsync(Guid documentId, CancellationToken ct)
     {
         const string op = "GeneralJournalEntry.GetDraft";
 
@@ -88,12 +96,29 @@ public sealed class GeneralJournalEntryDocumentService(
         return new GeneralJournalEntryDraftSnapshot(doc, header, projected);
     }
 
-    public async Task<Guid> CreateDraftAsync(
+    public Task<Guid> CreateDraftAsync(
         DateTime dateUtc,
         string initiatedBy,
         CancellationToken ct = default,
         Guid? createdFromDocumentId = null,
         IReadOnlyList<Guid>? basedOnDocumentIds = null)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalCreateDraft,
+            (Service: this, dateUtc, initiatedBy, createdFromDocumentId, basedOnDocumentIds),
+            static (state, token) => state.Service.CreateDraftCoreAsync(
+                state.dateUtc,
+                state.initiatedBy,
+                token,
+                state.createdFromDocumentId,
+                state.basedOnDocumentIds),
+            ct);
+
+    private async Task<Guid> CreateDraftCoreAsync(
+        DateTime dateUtc,
+        string initiatedBy,
+        CancellationToken ct,
+        Guid? createdFromDocumentId,
+        IReadOnlyList<Guid>? basedOnDocumentIds)
     {
         dateUtc.EnsureUtc(nameof(dateUtc));
         if (string.IsNullOrWhiteSpace(initiatedBy))
@@ -130,7 +155,7 @@ public sealed class GeneralJournalEntryDocumentService(
         }, ct);
     }
 
-    public async Task<Guid> CreateAndPostApprovedAsync(
+    public Task<Guid> CreateAndPostApprovedAsync(
         DateTime dateUtc,
         GeneralJournalEntryDraftHeaderUpdate? header,
         IReadOnlyList<GeneralJournalEntryDraftLineInput>? lines,
@@ -141,6 +166,43 @@ public sealed class GeneralJournalEntryDocumentService(
         CancellationToken ct = default,
         Guid? createdFromDocumentId = null,
         IReadOnlyList<Guid>? basedOnDocumentIds = null)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalCreateAndPostApproved,
+            (
+                Service: this,
+                dateUtc,
+                header,
+                lines,
+                initiatedBy,
+                submittedBy,
+                approvedBy,
+                postedBy,
+                createdFromDocumentId,
+                basedOnDocumentIds),
+            static (state, token) => state.Service.CreateAndPostApprovedCoreAsync(
+                state.dateUtc,
+                state.header,
+                state.lines,
+                state.initiatedBy,
+                state.submittedBy,
+                state.approvedBy,
+                state.postedBy,
+                token,
+                state.createdFromDocumentId,
+                state.basedOnDocumentIds),
+            ct);
+
+    private async Task<Guid> CreateAndPostApprovedCoreAsync(
+        DateTime dateUtc,
+        GeneralJournalEntryDraftHeaderUpdate? header,
+        IReadOnlyList<GeneralJournalEntryDraftLineInput>? lines,
+        string initiatedBy,
+        string submittedBy,
+        string approvedBy,
+        string postedBy,
+        CancellationToken ct,
+        Guid? createdFromDocumentId,
+        IReadOnlyList<Guid>? basedOnDocumentIds)
     {
         dateUtc.EnsureUtc(nameof(dateUtc));
         
@@ -327,11 +389,26 @@ public sealed class GeneralJournalEntryDocumentService(
         return createdId;
     }
 
-    public async Task UpdateDraftHeaderAsync(
+    public Task UpdateDraftHeaderAsync(
         Guid documentId,
         GeneralJournalEntryDraftHeaderUpdate update,
         string updatedBy,
         CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalUpdateDraftHeader,
+            (Service: this, documentId, update, updatedBy),
+            static (state, token) => state.Service.UpdateDraftHeaderCoreAsync(
+                state.documentId,
+                state.update,
+                state.updatedBy,
+                token),
+            ct);
+
+    private async Task UpdateDraftHeaderCoreAsync(
+        Guid documentId,
+        GeneralJournalEntryDraftHeaderUpdate update,
+        string updatedBy,
+        CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(updatedBy))
             throw new NgbArgumentRequiredException(nameof(updatedBy));
@@ -389,11 +466,26 @@ public sealed class GeneralJournalEntryDocumentService(
             ct: ct);
     }
 
-    public async Task ReplaceDraftLinesAsync(
+    public Task ReplaceDraftLinesAsync(
         Guid documentId,
         IReadOnlyList<GeneralJournalEntryDraftLineInput> lines,
         string updatedBy,
         CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalReplaceDraftLines,
+            (Service: this, documentId, lines, updatedBy),
+            static (state, token) => state.Service.ReplaceDraftLinesCoreAsync(
+                state.documentId,
+                state.lines,
+                state.updatedBy,
+                token),
+            ct);
+
+    private async Task ReplaceDraftLinesCoreAsync(
+        Guid documentId,
+        IReadOnlyList<GeneralJournalEntryDraftLineInput> lines,
+        string updatedBy,
+        CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(updatedBy))
             throw new NgbArgumentRequiredException(nameof(updatedBy));
@@ -448,7 +540,14 @@ public sealed class GeneralJournalEntryDocumentService(
             ct: ct);
     }
 
-    public async Task SubmitAsync(Guid documentId, string submittedBy, CancellationToken ct = default)
+    public Task SubmitAsync(Guid documentId, string submittedBy, CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalSubmit,
+            (Service: this, documentId, submittedBy),
+            static (state, token) => state.Service.SubmitCoreAsync(state.documentId, state.submittedBy, token),
+            ct);
+
+    private async Task SubmitCoreAsync(Guid documentId, string submittedBy, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(submittedBy))
             throw new NgbArgumentRequiredException(nameof(submittedBy));
@@ -511,7 +610,14 @@ public sealed class GeneralJournalEntryDocumentService(
             ct: ct);
     }
 
-    public async Task ApproveAsync(Guid documentId, string approvedBy, CancellationToken ct = default)
+    public Task ApproveAsync(Guid documentId, string approvedBy, CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalApprove,
+            (Service: this, documentId, approvedBy),
+            static (state, token) => state.Service.ApproveCoreAsync(state.documentId, state.approvedBy, token),
+            ct);
+
+    private async Task ApproveCoreAsync(Guid documentId, string approvedBy, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(approvedBy))
             throw new NgbArgumentRequiredException(nameof(approvedBy));
@@ -570,11 +676,26 @@ public sealed class GeneralJournalEntryDocumentService(
             ct: ct);
     }
 
-    public async Task RejectAsync(
+    public Task RejectAsync(
         Guid documentId,
         string rejectedBy,
         string rejectReason,
         CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalReject,
+            (Service: this, documentId, rejectedBy, rejectReason),
+            static (state, token) => state.Service.RejectCoreAsync(
+                state.documentId,
+                state.rejectedBy,
+                state.rejectReason,
+                token),
+            ct);
+
+    private async Task RejectCoreAsync(
+        Guid documentId,
+        string rejectedBy,
+        string rejectReason,
+        CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(rejectedBy))
             throw new NgbArgumentRequiredException(nameof(rejectedBy));
@@ -627,7 +748,14 @@ public sealed class GeneralJournalEntryDocumentService(
             ct: ct);
     }
 
-    public async Task PostApprovedAsync(Guid documentId, string postedBy, CancellationToken ct = default)
+    public Task PostApprovedAsync(Guid documentId, string postedBy, CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalPostApproved,
+            (Service: this, documentId, postedBy),
+            static (state, token) => state.Service.PostApprovedCoreAsync(state.documentId, state.postedBy, token),
+            ct);
+
+    private async Task PostApprovedCoreAsync(Guid documentId, string postedBy, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(postedBy))
             throw new NgbArgumentRequiredException(nameof(postedBy));
@@ -782,12 +910,29 @@ public sealed class GeneralJournalEntryDocumentService(
             ct: ct);
     }
 
-    public async Task<Guid> ReversePostedAsync(
+    public Task<Guid> ReversePostedAsync(
         Guid originalDocumentId,
         DateTime reversalDateUtc,
         string initiatedBy,
         bool postImmediately = true,
         CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalReversePosted,
+            (Service: this, originalDocumentId, reversalDateUtc, initiatedBy, postImmediately),
+            static (state, token) => state.Service.ReversePostedCoreAsync(
+                state.originalDocumentId,
+                state.reversalDateUtc,
+                state.initiatedBy,
+                state.postImmediately,
+                token),
+            ct);
+
+    private async Task<Guid> ReversePostedCoreAsync(
+        Guid originalDocumentId,
+        DateTime reversalDateUtc,
+        string initiatedBy,
+        bool postImmediately,
+        CancellationToken ct)
     {
         reversalDateUtc.EnsureUtc(nameof(reversalDateUtc));
         if (string.IsNullOrWhiteSpace(initiatedBy))
@@ -1057,7 +1202,17 @@ public sealed class GeneralJournalEntryDocumentService(
     internal static bool HasReplacementLines(IReadOnlyList<GeneralJournalEntryDraftLineInput>? lines)
         => lines is { Count: > 0 };
 
-    internal static async Task<IReadOnlyDictionary<Guid, DimensionBag>> LoadDimensionBagsAsync(
+    internal static Task<IReadOnlyDictionary<Guid, DimensionBag>> LoadDimensionBagsAsync(
+        IDimensionSetReader reader,
+        IReadOnlyCollection<Guid> dimensionSetIds,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.JournalLoadDimensionBags,
+            (reader, dimensionSetIds),
+            static (state, token) => LoadDimensionBagsCoreAsync(state.reader, state.dimensionSetIds, token),
+            ct);
+
+    private static async Task<IReadOnlyDictionary<Guid, DimensionBag>> LoadDimensionBagsCoreAsync(
         IDimensionSetReader reader,
         IReadOnlyCollection<Guid> dimensionSetIds,
         CancellationToken ct)

@@ -190,6 +190,11 @@ Vertical suites can opt into per-report diagnostics by passing stable report cod
 
 ## Grafana Integration
 
+The following options publish k6 load-generator results. To inspect the
+application itself, open the [local Grafana stack](../guides/observability.md#local-receiver).
+The demos publish ports for Grafana and OTLP ingestion. Prometheus remote write
+requires a separate reachable endpoint.
+
 Local terminal output is the default. To export a summary:
 
 ```bash
@@ -221,7 +226,9 @@ K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write \
 
 ## CI Strategy
 
-CI type-checks the TypeScript performance workspace. Live k6 runs are manual and should be skipped unless target URLs and secrets are configured. Normal pull requests should not run live load tests.
+Type checking and live k6 runs are local maintainer checks. The repository
+has no GitHub Actions performance workflow. Run live tests only against an
+authorized test environment with the required credentials.
 
 ## Adding Scenarios
 
@@ -230,3 +237,30 @@ Add a scenario when it represents a real business workflow, not just a raw endpo
 ## Security
 
 Never commit real `.env` files, passwords, client secrets, tokens, tenant IDs, production URLs, or document IDs. Tester users should have only the permissions required for the scenario. Production stress testing is out of scope for the repository workflow.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.
+
+### Observability overhead
+
+From the repository root, install the performance workspace dependencies
+with `npm ci --prefix performance-tests`. The standalone PM benchmark uses
+the local Git tag `v3.5.0` as the baseline. It builds the target version
+from the working tree, where `Directory.Build.props` must specify `3.6.0`. See
+`performance-tests/docs/performance/diagnostics.md` for prerequisites,
+comparison budgets and resume instructions.
+
+| Command | Scope |
+| --- | --- |
+| `./run-observability-performance.sh --check` | Validate tools, source identities and Compose configurations without starting containers or generating load |
+| `./run-observability-performance.sh --quick` | One exploratory A–F series, with 10 min 30 s of scheduled load plus setup and cleanup |
+| `./run-observability-performance.sh --full` | Five profiles, three rounds each by default, with 51 hours of scheduled load plus setup and cleanup |
+
+The runner creates isolated stacks with synthetic data. Mode A runs the
+baseline. Modes B–F run the target version with export disabled, metrics alone,
+metrics with 10% and 100% trace sampling, and a receiver outage with recovery.
+OTLP log export stays off throughout. These results cannot quantify the extra
+cost of copying Seq events to Loki. The report is under
+`performance-tests/artifacts/observability/<run-id>/report.html`.
+The benchmark runs independently of FULL Certification and coverage suites.

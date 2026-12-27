@@ -38,9 +38,8 @@ The verified source shows that `DocumentService` is much more than a CRUD handle
 - document effects loading;
 - trusted/internal draft derivation creation.
 
-The public 2.0 action surface is intentionally separate: `IDocumentActionQueryService` returns
-editor state and evaluated action metadata, and `IDocumentActionDispatcher` executes lifecycle,
-derivation, and vertical commands.
+`IDocumentActionQueryService` returns editor state and evaluated action metadata.
+`IDocumentActionDispatcher` executes lifecycle, derivation, and vertical commands.
 
 ## What this tells us architecturally
 

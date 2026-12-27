@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Product / release version -->
-    <Version>3.5.0</Version>
+    <Version>3.6.0</Version>
     <NgbPlatformAssemblyVersion>3.0.0.0</NgbPlatformAssemblyVersion>
     <AssemblyVersion>$(NgbPlatformAssemblyVersion)</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
@@ -25,7 +25,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>NGB;NGB Platform;.NET;PostgreSQL;business applications</PackageTags>
-    <PackageReleaseNotes>Output templates for document printing and report exports, and permission-aware reference exploration. Guide: https://docs.ngbplatform.com/guides/output-templates-and-where-used</PackageReleaseNotes>
+    <PackageReleaseNotes>Observability and diagnostics for NGB applications. Guide: https://docs.ngbplatform.com/guides/observability</PackageReleaseNotes>
     <Copyright>Copyright (c) NGB Platform 2026</Copyright>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -39,7 +39,7 @@
   </PropertyGroup>
 
   <ItemGroup Condition="$([System.String]::Copy('$(MSBuildProjectName)').EndsWith('Tests'))">
-    <PackageReference Include="coverlet.collector" Version="10.0.1">
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

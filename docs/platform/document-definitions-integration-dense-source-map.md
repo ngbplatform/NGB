@@ -156,7 +156,7 @@ That gives a direct bridge from declarative definition to runtime behavior.
 - effects;
 - trusted/internal derivation.
 
-Interactive action discovery and execution are deliberately separate in 2.0:
+Two services handle interactive action discovery and execution.
 `IDocumentActionQueryService` returns editor state and the unified action list, while
 `IDocumentActionDispatcher` executes lifecycle, derivation, and vertical commands. Trusted system
 lifecycle operations use `IDocumentSystemLifecycleService`.

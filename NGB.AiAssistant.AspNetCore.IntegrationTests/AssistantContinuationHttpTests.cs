@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -128,11 +130,51 @@ public sealed partial class AssistantHttpTests
     }
 
     [Theory]
+    [InlineData("invalid_input")]
+    [InlineData("metadata_required")]
+    public async Task InvalidReadArgumentsAreRejectedBeforeAnMcpCall(string code)
+    {
+        using var trace = new ToolTrace();
+        var model = new WorkflowModel((round, input) =>
+        {
+            if (round == 0)
+            {
+                if (code == "invalid_input")
+                    return ToolCall("invalid", McpToolNames.ExecuteReport, new()
+                    {
+                        ["reportCode"] = "sample.selection",
+                        ["resultView"] = "invalid-view",
+                        ["request"] = new { }
+                    });
+
+                return ToolCall("invalid", McpToolNames.ListRecords, new()
+                {
+                    ["kind"] = "document",
+                    ["typeCode"] = "sample.agreement"
+                });
+            }
+
+            Assert.Contains(code, LatestToolData(input).GetRawText());
+            return Answer("The requested read could not be performed.");
+        });
+        await using var host = await Host.StartAsync(configure: services => services.AddSingleton<IChatClient>(model));
+        using var http = host.Client("alex");
+
+        using var response = await http.PostAsJsonAsync("/api/ai-assistant/chat", Question);
+        var events = ReadEvents(await response.Content.ReadAsStringAsync());
+
+        Assert.Contains(events, item => item.Type == "done");
+        trace.AssertRejection(code);
+        Assert.DoesNotContain(trace.Spans, span => span.OperationName == "mcp.tool.call");
+    }
+
+    [Theory]
     [InlineData("different")]
     [InlineData("unknown-cursor")]
     [InlineData("different-view")]
     public async Task ReportContinuationCannotChangeScopeOrInventACursor(string alteration)
     {
+        using var trace = new ToolTrace();
         const string code = "sample.selection";
         var reports = new Mock<IAuthorizedReportReadService>(MockBehavior.Strict);
         reports.Setup(value => value.GetDefinitionAsync(code, It.IsAny<CancellationToken>()))
@@ -178,6 +220,7 @@ public sealed partial class AssistantHttpTests
         var events = ReadEvents(await response.Content.ReadAsStringAsync());
 
         Assert.Contains(events, item => item.Type == "done");
+        trace.AssertRejection("invalid_cursor");
         reports.Verify(value => value.ExecuteAsync(code, It.IsAny<ReportExecutionRequestDto>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -245,6 +288,7 @@ public sealed partial class AssistantHttpTests
     [InlineData(false, true)]
     public async Task RecordContinuationDistinguishesMissingFiltersFromAnUnfilteredScan(bool filtered, bool changeSearch)
     {
+        using var trace = new ToolTrace();
         const string type = "sample.agreement";
         const string cursor = "next-record-page";
         var documents = new Mock<IAuthorizedDocumentReadService>(MockBehavior.Strict);
@@ -309,8 +353,40 @@ public sealed partial class AssistantHttpTests
 
         Assert.DoesNotContain(events, item => item.Type == "error");
         Assert.Contains(events, item => item.Type == "done");
+        trace.AssertRejection(filtered ? "filter_required" : "unfiltered_scan");
         documents.Verify(value => value.GetPageAsync(type, It.IsAny<PageRequestDto>(), It.IsAny<CancellationToken>()),
             Times.Exactly(filtered ? 2 : 1));
+    }
+
+    private sealed class ToolTrace : IDisposable
+    {
+        private readonly ActivityListener _listener;
+        public ConcurrentQueue<Activity> Spans { get; } = new();
+
+        public ToolTrace()
+        {
+            _listener = new ActivityListener
+            {
+                ShouldListenTo = source => source.Name == "NGB.Operations",
+                Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+                ActivityStopped = Spans.Enqueue
+            };
+            ActivitySource.AddActivityListener(_listener);
+        }
+
+        public void AssertRejection(string code)
+        {
+            var request = Assert.Single(Spans, span => span.OperationName == "ai.request");
+            var rejected = Assert.Single(Spans, span => span.OperationName == "ai.tool.call"
+                && Equals(span.GetTagItem("outcome"), "rejected"));
+            Assert.Equal(request.TraceId, rejected.TraceId);
+            Assert.Equal(ActivityStatusCode.Unset, rejected.Status);
+            Assert.Null(rejected.StatusDescription);
+            Assert.DoesNotContain(rejected.TagObjects, tag => Equals(tag.Value, code));
+            Assert.DoesNotContain(Spans, span => span.OperationName == "ai.tool.call" && span.Status == ActivityStatusCode.Error);
+        }
+
+        public void Dispose() => _listener.Dispose();
     }
 
     private static JsonElement LatestToolData(ChatMessage[] input)

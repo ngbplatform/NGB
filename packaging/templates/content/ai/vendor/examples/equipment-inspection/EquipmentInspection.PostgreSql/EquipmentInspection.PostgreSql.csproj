@@ -6,8 +6,8 @@
     <ItemGroup>
         <PackageReference Include="NGB.Platform.Persistence" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.PostgreSql" Version="[$(NgbPlatformVersion)]" />
-        <PackageReference Include="Dapper" Version="2.1.89" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
+        <PackageReference Include="Dapper" Version="2.1.100" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     </ItemGroup>
 
     <ItemGroup>

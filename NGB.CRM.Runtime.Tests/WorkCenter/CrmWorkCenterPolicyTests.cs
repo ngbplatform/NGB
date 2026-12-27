@@ -1,13 +1,19 @@
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NGB.Contracts.IntegrationEvents;
 using NGB.Application.Abstractions.Services;
 using NGB.Core.Documents;
 using NGB.Core.WorkCenter;
 using NGB.CRM.Documents;
+using NGB.CRM.Runtime.DependencyInjection;
 using NGB.CRM.Runtime.WorkCenter;
 using NGB.CRM.WorkCenter;
 using NGB.Persistence.Documents;
+using NGB.Tools.Diagnostics;
+using NGB.Tools.Exceptions;
 using ContractDocumentStatus = NGB.Contracts.Metadata.DocumentStatus;
 
 namespace NGB.CRM.Runtime.Tests.WorkCenter;
@@ -16,6 +22,59 @@ public sealed class CrmWorkCenterPolicyTests
 {
     private static readonly DateTimeOffset Now =
         new(2026, 7, 26, 18, 30, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData("error", true)]
+    [InlineData("timeout", true)]
+    [InlineData("cancelled", true)]
+    [InlineData("error", false)]
+    [InlineData("cancelled", false)]
+    public async Task Qualification_preserves_failures_and_reports_the_outcome_when_enabled(
+        string expected,
+        bool enabled)
+    {
+        await using var provider = new ServiceCollection().AddCrmRuntimeModule().BuildServiceProvider();
+        var sut = CreatePolicy(enabled ? provider.GetRequiredKeyedService<NgbDiagnostics>("crm.lead") : null);
+        var id = Guid.NewGuid();
+        using var caller = new CancellationTokenSource();
+        if (expected == "cancelled")
+            caller.Cancel();
+
+        Exception failure = expected switch
+        {
+            "timeout" => new NgbTimeoutException("read", new TimeoutException()),
+            "cancelled" => new OperationCanceledException(caller.Token),
+            _ => new InvalidOperationException("private")
+        };
+        sut.TypedDocuments.Setup(reader => reader.ReadLeadIntakeHeadAsync(id, caller.Token)).ThrowsAsync(failure);
+        using var parent = new Activity("test").Start();
+        var stopped = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = span =>
+            {
+                if (span.TraceId == parent.TraceId && span.OperationName == "application.operation")
+                    stopped.Add(span);
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+        Func<Task> execute = () => sut.Policy.HandleAsync(Context(id, CrmCodes.LeadIntake, "post"), caller.Token);
+
+        (await execute.Should().ThrowAsync<Exception>()).Which.Should().BeSameAs(failure);
+        sut.Tasks.VerifyNoOtherCalls();
+        if (!enabled)
+        {
+            stopped.Should().BeEmpty();
+            return;
+        }
+
+        var operation = stopped.Should().ContainSingle().Which;
+        operation.GetTagItem("outcome").Should().Be(expected);
+        operation.Status.Should().Be(expected == "cancelled" ? ActivityStatusCode.Unset : ActivityStatusCode.Error);
+        operation.StatusDescription.Should().BeNull();
+    }
 
     [Fact]
     public void Implements_the_typed_document_action_projection_contract()
@@ -79,6 +138,71 @@ public sealed class CrmWorkCenterPolicyTests
         captured.DeduplicationKey.Should().Be($"crm:lead:{leadId:D}:qualify");
         captured.CorrelationId.Should().NotBeNull();
         captured.CausationId.Should().NotBeNull();
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task Qualification_reports_the_actual_task_mutation_and_preserves_the_policy_parent(
+        bool enabled, bool changed)
+    {
+        var leadId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var counts = new Dictionary<string, long>();
+        using var meter = new MeterListener();
+        meter.InstrumentPublished = (instrument, listener) =>
+        {
+            if (instrument.Name.StartsWith("crm.qualification.", StringComparison.Ordinal))
+                listener.EnableMeasurementEvents(instrument);
+        };
+        meter.SetMeasurementEventCallback<long>((instrument, value, _, _) => counts.Add(instrument.Name, value));
+        meter.Start();
+
+        var operations = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "NGB.Operations",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = operations.Add
+        };
+        ActivitySource.AddActivityListener(listener);
+        using var scope = new Activity("work_center.policy.execute").Start();
+        await using var provider = new ServiceCollection().AddCrmRuntimeModule().BuildServiceProvider();
+        var diagnostics = enabled ? provider.GetRequiredKeyedService<NgbDiagnostics>("crm.lead") : null;
+        var sut = CreatePolicy(diagnostics);
+        IReadOnlyList<Guid> users = changed ? [userId] : [];
+        sut.TypedDocuments.Setup(reader => reader.ReadLeadIntakeHeadAsync(leadId, CancellationToken.None))
+            .ReturnsAsync(Lead(leadId, "Sample lead", null));
+        sut.Tasks.Setup(service => service.CreateAsync(It.IsAny<CreateWorkCenterTaskRequest>(), CancellationToken.None))
+            .ReturnsAsync(new WorkCenterMutationResult(Guid.NewGuid(), users));
+        sut.Tasks.Setup(service => service.CancelByDeduplicationKeyAsync(
+                CrmWorkCenterCodes.QualifyLeadTask, $"crm:lead:{leadId:D}:qualify", CancellationToken.None))
+            .ReturnsAsync(users);
+
+        var posted = await sut.Policy.HandleAsync(Context(leadId, CrmCodes.LeadIntake, "post"), CancellationToken.None);
+        var cancelled = await sut.Policy.HandleAsync(Context(leadId, CrmCodes.LeadIntake, "unpost"), CancellationToken.None);
+
+        posted.Should().Equal(users);
+        cancelled.Should().Equal(users);
+        sut.Tasks.VerifyAll();
+        sut.TypedDocuments.VerifyAll();
+        if (!enabled)
+        {
+            counts.Should().BeEmpty();
+            operations.Should().BeEmpty();
+            return;
+        }
+
+        var actions = operations.Where(span => span.OperationName == "application.operation").ToArray();
+        actions.Select(operation => operation.GetTagItem("operation.code"))
+            .Should().Equal("crm.qualification.request", "crm.qualification.cancel");
+        actions.Should().OnlyContain(operation => operation.ParentSpanId == scope.SpanId);
+        var stages = operations.Where(span => span.OperationName == "application.stage").ToArray();
+        stages.Select(stage => stage.GetTagItem("stage.code")).Should().Equal("read", "schedule");
+        stages.Should().OnlyContain(stage => stage.ParentSpanId == actions[0].SpanId);
+        counts[changed ? "crm.qualification.activated" : "crm.qualification.duplicate"].Should().Be(1);
+        counts.ContainsKey("crm.qualification.cancelled").Should().Be(changed);
     }
 
     [Fact]
@@ -434,19 +558,18 @@ public sealed class CrmWorkCenterPolicyTests
         Mock<IDocumentRepository> Documents,
         Mock<ICrmDocumentReaders> TypedDocuments,
         Mock<IWorkCenterTaskService> Tasks,
-        Mock<INotificationService> Notifications) CreatePolicy()
+        Mock<INotificationService> Notifications) CreatePolicy(NgbDiagnostics? diagnostics = null)
     {
         var documents = new Mock<IDocumentRepository>(MockBehavior.Strict);
         var typedDocuments = new Mock<ICrmDocumentReaders>(MockBehavior.Strict);
         var tasks = new Mock<IWorkCenterTaskService>(MockBehavior.Strict);
         var notifications = new Mock<INotificationService>(MockBehavior.Strict);
+        var clock = new FixedTimeProvider(Now);
+        var policy = diagnostics is null
+            ? new CrmWorkCenterPolicy(documents.Object, typedDocuments.Object, tasks.Object, notifications.Object, clock)
+            : new CrmWorkCenterPolicy(documents.Object, typedDocuments.Object, tasks.Object, notifications.Object, clock, diagnostics);
         return (
-            new CrmWorkCenterPolicy(
-                documents.Object,
-                typedDocuments.Object,
-                tasks.Object,
-                notifications.Object,
-                new FixedTimeProvider(Now)),
+            policy,
             documents,
             typedDocuments,
             tasks,

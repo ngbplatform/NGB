@@ -19,6 +19,7 @@ using NGB.Runtime.Accounting;
 using NGB.Runtime.Dimensions;
 using NGB.Runtime.Locks;
 using NGB.Runtime.Periods;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -79,11 +80,26 @@ public sealed class PostingEngine(
         CancellationToken ct = default)
         => PostAsync(operation, postingAction, manageTransaction: true, ct);
 
-    public async Task<PostingResult> PostAsync(
+    public Task<PostingResult> PostAsync(
         PostingOperation operation,
         Func<IAccountingPostingContext, CancellationToken, Task> postingAction,
         bool manageTransaction,
         CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.AccountingPost,
+            (Service: this, operation, postingAction, manageTransaction),
+            static (state, token) => state.Service.PostCoreAsync(
+                state.operation,
+                state.postingAction,
+                state.manageTransaction,
+                token),
+            ct);
+
+    private async Task<PostingResult> PostCoreAsync(
+        PostingOperation operation,
+        Func<IAccountingPostingContext, CancellationToken, Task> postingAction,
+        bool manageTransaction,
+        CancellationToken ct)
     {
         if (postingAction is null)
             throw new NgbArgumentRequiredException(nameof(postingAction));
@@ -91,7 +107,11 @@ public sealed class PostingEngine(
         // 1. Generate accounting entries (in-memory)
         var context = await contextFactory.CreateAsync(ct);
 
-        await postingAction(context, ct);
+        await NgbTrace.StageAsync(
+            DiagnosticOperations.AccountingHandler,
+            (postingAction, context),
+            static (state, token) => state.postingAction(state.context, token),
+            ct);
 
         // PostingEngine is an accounting pipeline and expects at least one accounting entry.
         // If you need idempotency without register writes ("log-only" operations), use IPostingStateRepository directly.
@@ -177,7 +197,11 @@ public sealed class PostingEngine(
             await AccountingHistoryGuard.LockForPostingAsync(advisoryLocks, periods.Min(), ct);
 
             // 4.5 Concurrency guard: lock all affected accounting periods (prevents ClosePeriod vs Posting races)
-            await LockPeriodsAsync(periods, ct);
+            await NgbTrace.StageAsync(
+                DiagnosticOperations.AccountingPeriodLocks,
+                (Service: this, periods),
+                static (state, token) => state.Service.LockPeriodsAsync(state.periods, token),
+                ct);
             logger.LogDebug("Posting {Operation}: period locks acquired.", operation);
 
             // 5. Guard: closed periods are forbidden
@@ -187,17 +211,31 @@ public sealed class PostingEngine(
             await ResolveDimensionSetIdsAsync(context.Entries, ct);
 
             // 5.6 Guard: NegativeBalancePolicy (operational enforcement)
-            await EnsureNegativeBalancePolicyAsync(entriesByPeriod, ct);
+            await NgbTrace.StageAsync(
+                DiagnosticOperations.AccountingBalancesValidate,
+                (Service: this, entriesByPeriod),
+                static (state, token) => state.Service.EnsureNegativeBalancePolicyAsync(state.entriesByPeriod, token),
+                ct);
 
             // 6. Persist register
-            await entryWriter.WriteAsync(context.Entries, ct);
+            await NgbTrace.StageAsync(
+                DiagnosticOperations.AccountingEntriesPersist,
+                (entryWriter, context),
+                static (state, token) => state.entryWriter.WriteAsync(state.context.Entries, token),
+                ct);
 
             // 7. Calculate & persist turnovers (monthly)
             var turnovers = _turnoverCalculator.Calculate(context.Entries).ToList();
-            await turnoverWriter.WriteAsync(turnovers, ct);
+            await NgbTrace.StageAsync(
+                DiagnosticOperations.AccountingTurnoversPersist,
+                (turnoverWriter, turnovers),
+                static (state, token) => state.turnoverWriter.WriteAsync(state.turnovers, token),
+                ct);
 
             // 8. Mark state completed (still inside the transaction)
             await postingLog.MarkCompletedAsync(documentId, operation, _timeProvider.GetUtcNowDateTime(), ct);
+            if (TransactionEffects.Enabled)
+                TransactionEffects.Accounting(uow.Transaction, context.Entries.Count, turnovers.Count);
 
             if (manageTransaction)
                 await uow.CommitAsync(CancellationToken.None);

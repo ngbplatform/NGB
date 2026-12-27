@@ -108,6 +108,8 @@ public sealed class McpReadToolRegistry : IMcpReadToolRegistryBuilder
     internal IEnumerable<RegisteredTool> Tools
         => _tools.Values.OrderBy(tool => tool.Description.Name, StringComparer.Ordinal);
 
+    internal string? RegisteredName(string name) => _tools.TryGetValue(name, out var tool) ? tool.Description.Name : null;
+
     internal RegisteredTool Get(string name)
         => _tools.TryGetValue(name, out var tool)
             ? tool

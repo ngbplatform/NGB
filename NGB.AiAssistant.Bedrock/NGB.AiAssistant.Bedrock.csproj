@@ -15,9 +15,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="AWS.Bedrock.MEAI" Version="1.1.3" />
-        <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.14" />
-        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.14" />
+        <PackageReference Include="AWS.Bedrock.MEAI" Version="1.2.0" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
     </ItemGroup>
 
 </Project>

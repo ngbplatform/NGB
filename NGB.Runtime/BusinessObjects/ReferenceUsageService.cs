@@ -4,6 +4,7 @@ using NGB.Contracts.Common;
 using NGB.Core.Security;
 using NGB.Persistence.BusinessObjects;
 using NGB.Runtime.Security;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Paging;
 
@@ -16,7 +17,24 @@ internal sealed class ReferenceUsageService(
     IReferenceUsageReader reader)
     : IReferenceUsageService
 {
-    public async Task<ReferenceUsagePage> GetAsync(
+    public Task<ReferenceUsagePage> GetAsync(
+        BusinessObjectRef target,
+        string? search,
+        int limit,
+        string? cursor,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.WhereUsedGet,
+            (Service: this, target, search, limit, cursor),
+            static (state, token) => state.Service.GetCoreAsync(
+                state.target,
+                state.search,
+                state.limit,
+                state.cursor,
+                token),
+            ct);
+
+    private async Task<ReferenceUsagePage> GetCoreAsync(
         BusinessObjectRef target,
         string? search,
         int limit,

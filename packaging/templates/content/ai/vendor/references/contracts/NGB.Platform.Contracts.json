@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Contracts",
-  "version": "3.5.0",
-  "packageSha256": "cbbd510fdab0d83f731113cb34225064e7684091728cf9b6faba181f86fbb73f",
+  "version": "3.6.0",
+  "packageSha256": "265e5e6b94776a268d9837f0e8ee21c236c4e2d247c21db8ced14680ea42e0c3",
   "assembly": {
     "name": "NGB.Contracts",
     "version": "3.0.0.0",
-    "sha256": "83e08d74047d45fc30d35adcf16e5ae8cb94b7c04de371c57b5dd854c84f56d4"
+    "sha256": "8320e2c192f865530d6dccf1f8578da780cda7a59c5d1203ed4963189f03e9ad"
   },
   "contractSha256": "ff7014baefb0c5015f5cc072113aac97d8986bfc422df1950411b10c67d99d41",
   "types": [

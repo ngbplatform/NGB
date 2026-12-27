@@ -8,13 +8,14 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\NGB.OpenTelemetry\NGB.OpenTelemetry.csproj" />
         <ProjectReference Include="..\NGB.Watchdog\NGB.Watchdog.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="Serilog.AspNetCore" Version="10.0.0"/>
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1"/>
-        <PackageReference Include="Serilog.Sinks.Seq" Version="9.1.0"/>
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2"/>
+        <PackageReference Include="Serilog.Sinks.Seq" Version="9.2.0"/>
     </ItemGroup>
 
     <ItemGroup>

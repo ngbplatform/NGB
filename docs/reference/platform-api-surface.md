@@ -79,6 +79,7 @@ The verified PM API program wires in:
 - PostgreSQL health checks;
 - Keycloak health checks;
 - structured logging through Serilog;
+- [OpenTelemetry export](../architecture/observability.md) for metrics, traces and projected log events;
 - external links for Watchdog and Background Jobs;
 - `IMainMenuContributor` and command-palette search integration;
 - `IReportVariantAccessContext` replacement for HTTP-aware reporting access.

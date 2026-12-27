@@ -154,6 +154,7 @@ public sealed partial class AssistantMcpTransportTests
         var result = Assert.IsType<AiAssistantToolResult>(await session.Tools.Single(tool => tool.Name == McpToolNames.ExecuteReport).InvokeAsync(arguments));
 
         Assert.True(result.IsError);
+        Assert.Equal("invalid_input", result.ErrorCode);
         Assert.Contains("invalid_input", JsonSerializer.Serialize(result.Data));
         Assert.Empty(fixture.Handler.Calls);
     }

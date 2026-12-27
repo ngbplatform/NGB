@@ -24,6 +24,7 @@ using NGB.Runtime.AuditLog;
 using NGB.Runtime.Diagnostics;
 using NGB.Runtime.Posting;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Extensions;
 using NGB.Tools.Exceptions;
 
@@ -59,7 +60,14 @@ public sealed class PeriodClosingService(
 {
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
-    public async Task CloseMonthAsync(DateOnly period, string closedBy, CancellationToken ct = default)
+    public Task CloseMonthAsync(DateOnly period, string closedBy, CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.PeriodCloseMonth,
+            (Service: this, period, closedBy),
+            static (state, token) => state.Service.CloseMonthCoreAsync(state.period, state.closedBy, token),
+            ct);
+
+    private async Task CloseMonthCoreAsync(DateOnly period, string closedBy, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(closedBy))
             throw new NgbArgumentRequiredException(nameof(closedBy));
@@ -157,7 +165,18 @@ public sealed class PeriodClosingService(
         RuntimeLog.PeriodClosingCompleted(logger);
     }
 
-    public async Task ReopenMonthAsync(DateOnly period, string reopenedBy, string reason, CancellationToken ct = default)
+    public Task ReopenMonthAsync(DateOnly period, string reopenedBy, string reason, CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.PeriodReopenMonth,
+            (Service: this, period, reopenedBy, reason),
+            static (state, token) => state.Service.ReopenMonthCoreAsync(
+                state.period,
+                state.reopenedBy,
+                state.reason,
+                token),
+            ct);
+
+    private async Task ReopenMonthCoreAsync(DateOnly period, string reopenedBy, string reason, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(reopenedBy))
             throw new NgbArgumentRequiredException(nameof(reopenedBy));
@@ -232,11 +251,26 @@ public sealed class PeriodClosingService(
         }, ct);
     }
 
-    public async Task ReopenFiscalYearAsync(
+    public Task ReopenFiscalYearAsync(
         DateOnly fiscalYearEndPeriod,
         string reopenedBy,
         string reason,
         CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.PeriodReopenFiscalYear,
+            (Service: this, fiscalYearEndPeriod, reopenedBy, reason),
+            static (state, token) => state.Service.ReopenFiscalYearCoreAsync(
+                state.fiscalYearEndPeriod,
+                state.reopenedBy,
+                state.reason,
+                token),
+            ct);
+
+    private async Task ReopenFiscalYearCoreAsync(
+        DateOnly fiscalYearEndPeriod,
+        string reopenedBy,
+        string reason,
+        CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(reopenedBy))
             throw new NgbArgumentRequiredException(nameof(reopenedBy));
@@ -365,11 +399,26 @@ public sealed class PeriodClosingService(
         }, ct);
     }
 
-    public async Task CloseFiscalYearAsync(
+    public Task CloseFiscalYearAsync(
         DateOnly fiscalYearEndPeriod,
         Guid retainedEarningsAccountId,
         string closedBy,
         CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.PeriodCloseFiscalYear,
+            (Service: this, fiscalYearEndPeriod, retainedEarningsAccountId, closedBy),
+            static (state, token) => state.Service.CloseFiscalYearCoreAsync(
+                state.fiscalYearEndPeriod,
+                state.retainedEarningsAccountId,
+                state.closedBy,
+                token),
+            ct);
+
+    private async Task CloseFiscalYearCoreAsync(
+        DateOnly fiscalYearEndPeriod,
+        Guid retainedEarningsAccountId,
+        string closedBy,
+        CancellationToken ct)
     {
         if (retainedEarningsAccountId == Guid.Empty)
             throw new NgbArgumentOutOfRangeException(nameof(retainedEarningsAccountId), retainedEarningsAccountId, "Argument is out of range.");

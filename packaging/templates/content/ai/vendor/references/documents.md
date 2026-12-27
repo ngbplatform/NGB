@@ -55,7 +55,7 @@ Successful generic Draft head/part saves and actual common-header changes advanc
 the action version in the save transaction. Reload editor state after saving;
 posting with a version read before that save must fail. This is action concurrency
 protection, not optimistic concurrency for the save itself: generic document and
-catalog updates have no expected-version argument in 3.5.0. Two stale editors can
+catalog updates have no expected-version argument in 3.6.0. Two stale editors can
 still overwrite one another. Do not advertise lost-update protection or invent a
 request field that the installed API does not validate.
 
@@ -271,7 +271,7 @@ checklist editor.
 
 ### Draft text limits
 
-In SDK 3.5.0, document metadata `MaxLength` describes the field and checks schema
+In SDK 3.6.0, document metadata `MaxLength` describes the field and checks schema
 compatibility; the generic Draft writer does not enforce that length on input.
 Map `ColumnType.String` to PostgreSQL `text`, even when metadata has `MaxLength`.
 `varchar(n)` fails the SDK's physical schema validation. Enforce a database length
@@ -414,7 +414,7 @@ advertise a filter; declare it in the application's original document metadata.
 ## Withdrawal and dependent documents
 
 A Reference Register handler builds register records. It is not a universal
-lifecycle validator. In 3.5.0, Unpost returns from the RR branch before resolving
+lifecycle validator. In 3.6.0, Unpost returns from the RR branch before resolving
 the handler when no register write state exists for the document. An empty
 handler can enable Post but cannot be relied on to reject withdrawal. Repost
 also has different semantics; do not treat it as an Unpost callback. Never create

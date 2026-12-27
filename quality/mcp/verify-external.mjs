@@ -30,8 +30,11 @@ await writeFile(join(work, 'NuGet.Config'), `<?xml version="1.0" encoding="utf-8
   <fallbackPackageFolders><clear /></fallbackPackageFolders>
 </configuration>\n`)
 
-const archives = (await readdir(feed)).filter(name => /^NGB\.Platform\..*\.3\.5\.0\.nupkg$/.test(name)).sort()
-if (!archives.includes('NGB.Platform.Mcp.3.5.0.nupkg') || !archives.includes('NGB.Platform.Mcp.AspNetCore.3.5.0.nupkg')) {
+const { target } = JSON.parse(await readFile(join(repository, 'packaging/nuget/baselines.json'), 'utf8'))
+const archives = (await readdir(feed))
+  .filter(name => name.startsWith('NGB.Platform.') && name.endsWith(`.${target}.nupkg`))
+  .sort()
+if (!archives.includes(`NGB.Platform.Mcp.${target}.nupkg`) || !archives.includes(`NGB.Platform.Mcp.AspNetCore.${target}.nupkg`)) {
   throw new Error('Both MCP candidate packages must exist before external verification.')
 }
 const packages = await Promise.all(archives.map(async name => ({
@@ -50,6 +53,11 @@ try {
   const assets = JSON.parse(await readFile(join(work, 'obj/project.assets.json'), 'utf8'))
   if (Object.values(assets.libraries).some(library => library.type === 'project')) {
     throw new Error('External verification must not resolve NGB source projects.')
+  }
+  for (const library of Object.keys(assets.libraries)) {
+    if (library.startsWith('NGB.Platform.') && !library.endsWith(`/${target}`)) {
+      throw new Error(`Expected NGB Platform ${target} but resolved ${library}.`)
+    }
   }
   const samples = (await readFile(join(performance, 'ExternalMcp.Tests.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))
   const scenarios = Object.fromEntries([...new Set(samples.map(sample => sample.scenario))].map(scenario => {

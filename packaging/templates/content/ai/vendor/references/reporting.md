@@ -1,6 +1,6 @@
 # Reporting, datasets, paging and exports
 
-Target: NGB 3.5.0. Public contracts live in
+Target: NGB 3.6.0. Public contracts live in
 [application services](contracts/NGB.Platform.Application.Abstractions.json),
 [Contracts](contracts/NGB.Platform.Contracts.json),
 [Runtime](contracts/NGB.Platform.Runtime.json) and

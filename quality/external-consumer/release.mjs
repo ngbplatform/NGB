@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertGateResults } from './contracts.mjs'
 import {
-  artifactIdentity, assertArtifactIdentity, assertArtifactInventory, assertTemplatePackage,
+  artifactIdentity, assertArtifactIdentity, assertArtifactInventory, assertPlatformTemplatePackage,
   candidateKitProfiles, digest, includesAiKit, validateMatrix,
 } from './release-contracts.mjs'
 import { atomicJson, checkpointRunner, lockRun } from './checkpoints.mjs'
@@ -107,7 +107,7 @@ async function seal() {
   const sourceTreeSha256 = await sourceIdentity()
   const templatePath = `nuget-release/NGB.Platform.Templates.${matrix.target}.nupkg`
   const templateBytes = await readFile(join(repository, 'artifacts', templatePath))
-  await assertTemplatePackage(templateBytes, join(repository, 'packaging/templates/content'))
+  await assertPlatformTemplatePackage(templateBytes, repository)
   await mkdir(root)
   await mkdir(join(root, 'nuget-release'))
   await mkdir(join(root, 'npm'))

@@ -45,7 +45,7 @@ export async function runDiagnostic(options, dependencies = {}) {
   if (options.profile === 'platform-contention') containers.push(env.NGB_DIAGNOSTICS_WORKER_CONTAINER || 'ngb.pm.backgroundjobs');
   const monitor = dependencies.monitor || new Monitor(dbEnv, containers);
   const stamp = new Date().toISOString().replaceAll(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-  const directory = join(root, 'artifacts', 'runs', `${options.profile}-${stamp}-${randomUUID().slice(0, 8)}`);
+  const directory = dependencies.directory ?? join(root, 'artifacts', 'runs', `${options.profile}-${stamp}-${randomUUID().slice(0, 8)}`);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const writeJson = (name, value) => writeFileSync(join(directory, name), `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
   const state = { schemaVersion: 1, profile: options.profile, status: 'preflight', createdAtUtc: new Date().toISOString(),

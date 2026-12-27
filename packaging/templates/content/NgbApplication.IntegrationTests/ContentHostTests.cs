@@ -67,7 +67,9 @@ public sealed class ContentHostTests
             .WithEnvironment("MINIO_APP_ACCESS_KEY", accessKey)
             .WithEnvironment("MINIO_APP_SECRET_KEY", secret)
             .WithEnvironment("MINIO_API_CORS_ALLOW_ORIGIN", "http://localhost:5182")
-            .WithResourceMapping(Path.Combine(AppContext.BaseDirectory, "attachments.sh"), "/bootstrap/")
+            .WithResourceMapping(
+                FilePath.Of(Path.Combine(AppContext.BaseDirectory, "attachments.sh")),
+                DirectoryPath.Of("/bootstrap/"))
             .WithCommand("server", "/data")
             .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
                 .ForPort(9000).ForPath("/minio/health/live")))

@@ -29,6 +29,7 @@ using NGB.Runtime.AuditLog;
 using NGB.Runtime.UnitOfWork;
 using NGB.Runtime.Common;
 using NGB.Tools;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 using DocumentStatus = NGB.Contracts.Metadata.DocumentStatus;
@@ -79,7 +80,17 @@ public sealed class DocumentService(
     public Task<DocumentTypeMetadataDto> GetTypeMetadataAsync(string documentType, CancellationToken ct)
         => Task.FromResult(ToDto(GetValidatedMetadata(documentType).Meta));
 
-    public async Task<PageResponseDto<DocumentDto>> GetPageAsync(
+    public Task<PageResponseDto<DocumentDto>> GetPageAsync(
+        string documentType,
+        PageRequestDto request,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentGetPage,
+            (Service: this, documentType, request),
+            static (state, token) => state.Service.GetPageCoreAsync(state.documentType, state.request, token),
+            ct);
+
+    private async Task<PageResponseDto<DocumentDto>> GetPageCoreAsync(
         string documentType,
         PageRequestDto request,
         CancellationToken ct)
@@ -147,7 +158,14 @@ public sealed class DocumentService(
             nextCursor);
     }
 
-    public async Task<DocumentDto> GetByIdAsync(string documentType, Guid id, CancellationToken ct)
+    public Task<DocumentDto> GetByIdAsync(string documentType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentGetById,
+            (Service: this, documentType, id),
+            static (state, token) => state.Service.GetByIdCoreAsync(state.documentType, state.id, token),
+            ct);
+
+    private async Task<DocumentDto> GetByIdCoreAsync(string documentType, Guid id, CancellationToken ct)
     {
         var model = GetModel(documentType);
         id.EnsureRequired(nameof(id));
@@ -162,7 +180,24 @@ public sealed class DocumentService(
         return enriched[0];
     }
 
-    public async Task<IReadOnlyList<DocumentLookupDto>> LookupAcrossTypesAsync(
+    public Task<IReadOnlyList<DocumentLookupDto>> LookupAcrossTypesAsync(
+        IReadOnlyList<string> docTypes,
+        string? query,
+        int perTypeLimit,
+        bool activeOnly,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentLookupAcrossTypes,
+            (Service: this, docTypes, query, perTypeLimit, activeOnly),
+            static (state, token) => state.Service.LookupAcrossTypesCoreAsync(
+                state.docTypes,
+                state.query,
+                state.perTypeLimit,
+                state.activeOnly,
+                token),
+            ct);
+
+    private async Task<IReadOnlyList<DocumentLookupDto>> LookupAcrossTypesCoreAsync(
         IReadOnlyList<string> docTypes,
         string? query,
         int perTypeLimit,
@@ -189,7 +224,17 @@ public sealed class DocumentService(
         return MapDocumentLookups(rows);
     }
 
-    public async Task<IReadOnlyList<DocumentLookupDto>> GetByIdsAcrossTypesAsync(
+    public Task<IReadOnlyList<DocumentLookupDto>> GetByIdsAcrossTypesAsync(
+        IReadOnlyList<string> docTypes,
+        IReadOnlyList<Guid> ids,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentGetByIdsAcrossTypes,
+            (Service: this, docTypes, ids),
+            static (state, token) => state.Service.GetByIdsAcrossTypesCoreAsync(state.docTypes, state.ids, token),
+            ct);
+
+    private async Task<IReadOnlyList<DocumentLookupDto>> GetByIdsAcrossTypesCoreAsync(
         IReadOnlyList<string> docTypes,
         IReadOnlyList<Guid> ids,
         CancellationToken ct)
@@ -275,7 +320,14 @@ public sealed class DocumentService(
                 Number: row.Number))
             .ToList();
 
-    public async Task<DocumentDto> CreateDraftAsync(string documentType, RecordPayload payload, CancellationToken ct)
+    public Task<DocumentDto> CreateDraftAsync(string documentType, RecordPayload payload, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentCreateDraft,
+            (Service: this, documentType, payload),
+            static (state, token) => state.Service.CreateDraftCoreAsync(state.documentType, state.payload, token),
+            ct);
+
+    private async Task<DocumentDto> CreateDraftCoreAsync(string documentType, RecordPayload payload, CancellationToken ct)
     {
         var model = GetModel(documentType);
         var (partTablesToWrite, partRowsByTable, partRowsByPartCode) = ParseAndValidateParts(model, payload);
@@ -319,7 +371,22 @@ public sealed class DocumentService(
         return await GetByIdAsync(documentType, id, ct);
     }
 
-    public async Task<DocumentDto> UpdateDraftAsync(
+    public Task<DocumentDto> UpdateDraftAsync(
+        string documentType,
+        Guid id,
+        RecordPayload payload,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentUpdateDraft,
+            (Service: this, documentType, id, payload),
+            static (state, token) => state.Service.UpdateDraftCoreAsync(
+                state.documentType,
+                state.id,
+                state.payload,
+                token),
+            ct);
+
+    private async Task<DocumentDto> UpdateDraftCoreAsync(
         string documentType,
         Guid id,
         RecordPayload payload,
@@ -436,7 +503,14 @@ public sealed class DocumentService(
         return await GetByIdAsync(documentType, id, ct);
     }
 
-    public async Task DeleteDraftAsync(string documentType, Guid id, CancellationToken ct)
+    public Task DeleteDraftAsync(string documentType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentDeleteDraft,
+            (Service: this, documentType, id),
+            static (state, token) => state.Service.DeleteDraftCoreAsync(state.documentType, state.id, token),
+            ct);
+
+    private async Task DeleteDraftCoreAsync(string documentType, Guid id, CancellationToken ct)
     {
         var model = GetModel(documentType);
         id.EnsureRequired(nameof(id));
@@ -489,14 +563,28 @@ public sealed class DocumentService(
         return await GetByIdAsync(documentType, id, ct);
     }
 
-    public async Task<DocumentDto> MarkForDeletionAsync(string documentType, Guid id, CancellationToken ct)
+    public Task<DocumentDto> MarkForDeletionAsync(string documentType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentMarkForDeletion,
+            (Service: this, documentType, id),
+            static (state, token) => state.Service.MarkForDeletionCoreAsync(state.documentType, state.id, token),
+            ct);
+
+    private async Task<DocumentDto> MarkForDeletionCoreAsync(string documentType, Guid id, CancellationToken ct)
     {
         await EnsureLifecycleTargetAsync(documentType, id, ct);
         await posting.MarkForDeletionAsync(id, ct);
         return await GetByIdAsync(documentType, id, ct);
     }
 
-    public async Task<DocumentDto> UnmarkForDeletionAsync(string documentType, Guid id, CancellationToken ct)
+    public Task<DocumentDto> UnmarkForDeletionAsync(string documentType, Guid id, CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentUnmarkForDeletion,
+            (Service: this, documentType, id),
+            static (state, token) => state.Service.UnmarkForDeletionCoreAsync(state.documentType, state.id, token),
+            ct);
+
+    private async Task<DocumentDto> UnmarkForDeletionCoreAsync(string documentType, Guid id, CancellationToken ct)
     {
         await EnsureLifecycleTargetAsync(documentType, id, ct);
         await posting.UnmarkForDeletionAsync(id, ct);
@@ -553,7 +641,24 @@ public sealed class DocumentService(
             ? Task.FromResult(new DocumentEffectsQueryResult([], [], []))
             : effectsQuery.GetAsync(document, limit, ct);
 
-    public async Task<RelationshipGraphDto> GetRelationshipGraphAsync(
+    public Task<RelationshipGraphDto> GetRelationshipGraphAsync(
+        string documentType,
+        Guid id,
+        int depth,
+        int maxNodes,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.DocumentGetRelationshipGraph,
+            (Service: this, documentType, id, depth, maxNodes),
+            static (state, token) => state.Service.GetRelationshipGraphCoreAsync(
+                state.documentType,
+                state.id,
+                state.depth,
+                state.maxNodes,
+                token),
+            ct);
+
+    private async Task<RelationshipGraphDto> GetRelationshipGraphCoreAsync(
         string documentType,
         Guid id,
         int depth,

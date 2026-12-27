@@ -735,6 +735,10 @@ export async function mockWorkCenterApis(page: Page): Promise<MockWorkCenterApis
 }
 
 export async function mockCommandPaletteApis(page: Page): Promise<void> {
+  await page.route('**/api/search/command-palette', async (route) => {
+    await fulfillJson(route, { groups: [] })
+  })
+
   await page.route('**/api/report-definitions', async (route) => {
     const { pathname } = new URL(route.request().url())
 

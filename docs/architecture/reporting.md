@@ -142,3 +142,7 @@ Choose **canonical** when correctness and report meaning are the priority.
 Choose **composable** when flexibility and reuse are the priority.
 
 A good platform does not force everything into one model. NGB intentionally supports both.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

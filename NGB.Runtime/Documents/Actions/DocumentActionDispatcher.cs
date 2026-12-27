@@ -24,6 +24,7 @@ using NGB.Runtime.Documents.Derivations;
 using NGB.Runtime.Observability;
 using NGB.Runtime.Security;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 using DocumentActionExecutionKind = NGB.Core.Documents.Actions.DocumentActionExecutionKind;
@@ -50,9 +51,6 @@ internal sealed class DocumentActionDispatcher(
     : IDocumentActionDispatcher
 {
     private const string WorkCenterConsumer = "work-center";
-    private const string DocumentTypeKey = "document.type";
-    private const string ActionCodeKey = "action.code";
-    private const string FailureKindKey = "failure.kind";
     private const string NgbSource = "ngb";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -69,9 +67,10 @@ internal sealed class DocumentActionDispatcher(
         ExecuteDocumentActionRequestDto request,
         CancellationToken ct)
     {
-        using var activity = NgbFeatureTelemetry.Activities.StartActivity("document.action.execute");
-        activity?.SetTag("ngb.document.type", documentType);
-        activity?.SetTag("ngb.document.action", actionCode.Value);
+        using var activityScope = NgbTrace.Begin(NgbFeatureTelemetry.Activities, DiagnosticOperations.DocumentActionExecute);
+        var activity = activityScope.Span;
+        var tags = new ActionTags(activity);
+        var outcome = DiagnosticOutcomes.Error;
         var started = Stopwatch.GetTimestamp();
 
         try
@@ -82,52 +81,96 @@ internal sealed class DocumentActionDispatcher(
                 actionCode,
                 idempotencyKey,
                 request,
+                tags,
                 ct);
 
-            NgbFeatureTelemetry.DocumentActionExecutions.Add(
+            outcome = result.Replay ? DiagnosticOutcomes.Replay : DiagnosticOutcomes.Committed;
+            activity?.SetTag(DiagnosticAttributes.ExecutionId, result.Value.ExecutionId.ToString("D"));
+
+            NgbFeatureTelemetry.DocumentActionExecutions.TryAdd(
                 1,
-                new KeyValuePair<string, object?>(DocumentTypeKey, documentType),
-                new KeyValuePair<string, object?>(ActionCodeKey, actionCode.Value));
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.DocumentType, tags.Type),
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.ActionCode, tags.Code));
 
             activity?.SetStatus(ActivityStatusCode.Ok);
 
-            return result;
+            return result.Value;
         }
         catch (DocumentVersionConflictException)
         {
-            NgbFeatureTelemetry.DocumentActionConcurrencyConflicts.Add(
+            outcome = DiagnosticOutcomes.VersionConflict;
+            NgbFeatureTelemetry.DocumentActionConcurrencyConflicts.TryAdd(
                 1,
-                new KeyValuePair<string, object?>(DocumentTypeKey, documentType),
-                new KeyValuePair<string, object?>(ActionCodeKey, actionCode.Value));
-            NgbFeatureTelemetry.DocumentActionFailures.Add(
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.DocumentType, tags.Type),
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.ActionCode, tags.Code));
+            NgbFeatureTelemetry.DocumentActionFailures.TryAdd(
                 1,
-                new KeyValuePair<string, object?>(FailureKindKey, "concurrency"));
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.FailureKind, "concurrency"));
             activity?.SetStatus(ActivityStatusCode.Error, "document version conflict");
             throw;
         }
         catch (Exception ex)
         {
-            NgbFeatureTelemetry.DocumentActionFailures.Add(
-                1,
-                new KeyValuePair<string, object?>(FailureKindKey, ex.GetType().Name));
-            activity?.SetStatus(ActivityStatusCode.Error, ex.GetType().Name);
+            outcome = ex switch
+            {
+                DocumentActionIdempotencyConflictException => DiagnosticOutcomes.FingerprintConflict,
+                DocumentActionInProgressException => DiagnosticOutcomes.Busy,
+                DocumentActionForbiddenException => DiagnosticOutcomes.Forbidden,
+                DocumentActionUnavailableException => DiagnosticOutcomes.Rejected,
+                OperationCanceledException when ct.IsCancellationRequested => DiagnosticOutcomes.Cancelled,
+                OperationCanceledException or TimeoutException or NgbTimeoutException => DiagnosticOutcomes.Timeout,
+                _ => DiagnosticOutcomes.Error
+            };
+
+            if (outcome != DiagnosticOutcomes.Cancelled)
+            {
+                NgbFeatureTelemetry.DocumentActionFailures.TryAdd(
+                    1,
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.FailureKind, ex.GetType().Name));
+                activity?.SetStatus(ActivityStatusCode.Error, ex.GetType().Name);
+            }
+
             throw;
         }
         finally
         {
-            NgbFeatureTelemetry.DocumentActionDuration.Record(
+            activity?.SetTag(DiagnosticAttributes.Outcome, outcome);
+            NgbFeatureTelemetry.DocumentActionResults.TryAdd(
+                1,
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.DocumentType, tags.Type),
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.ActionCode, tags.Code),
+                new KeyValuePair<string, object?>(DiagnosticAttributes.Outcome, outcome));
+
+            NgbFeatureTelemetry.DocumentActionDuration.TryRecord(
                 Stopwatch.GetElapsedTime(started).TotalMilliseconds,
-                new KeyValuePair<string, object?>(DocumentTypeKey, documentType),
-                new KeyValuePair<string, object?>(ActionCodeKey, actionCode.Value));
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.DocumentType, tags.Type),
+                new KeyValuePair<string, object?>(DiagnosticMetricTags.ActionCode, tags.Code));
         }
     }
 
-    private async Task<ExecuteDocumentActionResultDto> ExecuteCoreAsync(
+    private sealed class ActionTags(Activity? activity)
+    {
+        public string Type { get; private set; } = DiagnosticValues.UnknownCode;
+        public string Code { get; private set; } = DiagnosticValues.UnknownCode;
+
+        public void Resolve(DocumentActionDefinition definition)
+        {
+            Type = definition.DocumentTypeCode;
+            Code = definition.Metadata.Code.Value;
+            activity?.SetTag(DiagnosticAttributes.DocumentType, Type);
+            activity?.SetTag(DiagnosticAttributes.DocumentAction, Code);
+        }
+    }
+
+    private readonly record struct ActionResult(ExecuteDocumentActionResultDto Value, bool Replay);
+
+    private async Task<ActionResult> ExecuteCoreAsync(
         string documentType,
         Guid documentId,
         DocumentActionCode actionCode,
         string idempotencyKey,
         ExecuteDocumentActionRequestDto request,
+        ActionTags tags,
         CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(documentType))
@@ -147,6 +190,7 @@ internal sealed class DocumentActionDispatcher(
         var normalizedType = documentType.Trim();
         var normalizedKey = idempotencyKey.Trim();
         var definition = registry.Get(normalizedType, actionCode);
+        tags.Resolve(definition);
 
         if (definition.Metadata.ExecutionKind is DocumentActionExecutionKind.Navigation or DocumentActionExecutionKind.View)
         {
@@ -162,7 +206,11 @@ internal sealed class DocumentActionDispatcher(
         {
             // Acquire the advisory lock before any row locks, including the foreign-key
             // lock taken by the execution INSERT. Completed results still reauthorize.
-            await locks.LockDocumentAsync(documentId, innerCt);
+            await NgbTrace.StageAsync(
+                DiagnosticOperations.LockDocumentAcquire,
+                (locks, documentId),
+                static (state, token) => state.locks.LockDocumentAsync(state.documentId, token),
+                innerCt);
 
             var begin = await executions.TryBeginAsync(
                 normalizedKey,
@@ -178,9 +226,17 @@ internal sealed class DocumentActionDispatcher(
                 var completed = JsonSerializer.Deserialize<ExecuteDocumentActionResultDto>(begin.ResultJson!, Json)
                     ?? throw new NgbInvariantViolationException("Stored document action result could not be deserialized.");
 
-                await AuthorizeReplayAsync(definition, documentId, completed, innerCt);
+                await NgbTrace.StageAsync(
+                    DiagnosticOperations.DocumentActionReplayAuthorize,
+                    (Service: this, definition, documentId, completed),
+                    static (state, token) => state.Service.AuthorizeReplayAsync(
+                        state.definition,
+                        state.documentId,
+                        state.completed,
+                        token),
+                    innerCt);
 
-                return completed;
+                return new ActionResult(completed, Replay: true);
             }
 
             if (begin.Status == DocumentActionExecutionBeginStatus.Conflict)
@@ -251,22 +307,33 @@ internal sealed class DocumentActionDispatcher(
 
             var refreshedDto = await documentService.GetByIdAsync(normalizedType, documentId, innerCt);
 
-            await audit.WriteAsync(
-                AuditEntityKind.Document,
-                documentId,
-                $"document.action.{actionCode.Value}",
-                metadata: new
+            using (var auditStage = NgbTrace.Begin(DiagnosticOperations.AuditWrite))
+            {
+                try
                 {
-                    executionId = begin.ExecutionId,
-                    documentType = normalizedType,
-                    actionCode = actionCode.Value,
-                    reason = request.Reason,
-                    previousStatus = locked.Status,
-                    currentStatus = refreshedDocument.Status,
-                    documentVersion
-                },
-                correlationId: begin.ExecutionId,
-                ct: innerCt);
+                    await audit.WriteAsync(
+                        AuditEntityKind.Document,
+                        documentId,
+                        $"document.action.{actionCode.Value}",
+                        metadata: new
+                        {
+                            executionId = begin.ExecutionId,
+                            documentType = normalizedType,
+                            actionCode = actionCode.Value,
+                            reason = request.Reason,
+                            previousStatus = locked.Status,
+                            currentStatus = refreshedDocument.Status,
+                            documentVersion
+                        },
+                        correlationId: begin.ExecutionId,
+                        ct: innerCt);
+                }
+                catch (Exception error)
+                {
+                    NgbTrace.RecordFailure(auditStage.Span, error, innerCt);
+                    throw;
+                }
+            }
 
             await AppendActionCompletedEventAsync(
                 begin.ExecutionId,
@@ -311,9 +378,17 @@ internal sealed class DocumentActionDispatcher(
 
             var resultJson = JsonSerializer.Serialize(result, Json);
 
-            await executions.MarkCompletedAsync(begin.ExecutionId, resultJson, now, innerCt);
+            await NgbTrace.StageAsync(
+                DiagnosticOperations.IdempotencyComplete,
+                (executions, begin.ExecutionId, resultJson, now),
+                static (state, token) => state.executions.MarkCompletedAsync(
+                    state.ExecutionId,
+                    state.resultJson,
+                    state.now,
+                    token),
+                innerCt);
 
-            return result;
+            return new ActionResult(result, Replay: false);
         }, ct);
     }
 
@@ -450,21 +525,37 @@ internal sealed class DocumentActionDispatcher(
                 documentVersion));
         var payload = JsonSerializer.Serialize(completed, Json);
 
-        await outbox.AppendAsync(
-            new OutboxEventEnvelope(
-                eventId,
-                DocumentActionCompletedV1.EventType,
-                DocumentActionCompletedV1.SchemaVersion,
-                occurredAtUtc,
-                NgbSource,
-                subject,
-                actorUserId,
-                executionId,
-                CausationId: null,
-                payload,
-                occurredAtUtc),
-            [WorkCenterConsumer],
-            ct);
+        using var producerScope = NgbTrace.Begin(DiagnosticOperations.OutboxPublish, ActivityKind.Producer);
+        var producer = producerScope.Span;
+        producer?.SetTag(DiagnosticAttributes.EventId, eventId.ToString("D"));
+        producer?.SetTag(DiagnosticAttributes.ExecutionId, executionId.ToString("D"));
+
+        try
+        {
+            await outbox.AppendAsync(
+                new OutboxEventEnvelope(
+                    eventId,
+                    DocumentActionCompletedV1.EventType,
+                    DocumentActionCompletedV1.SchemaVersion,
+                    occurredAtUtc,
+                    NgbSource,
+                    subject,
+                    actorUserId,
+                    executionId,
+                    CausationId: null,
+                    payload,
+                    occurredAtUtc)
+                {
+                    TraceParent = NgbTrace.Capture(producer, NgbTrace.HasListeners)
+                },
+                [WorkCenterConsumer],
+                ct);
+        }
+        catch (Exception error)
+        {
+            NgbTrace.RecordFailure(producer, error, ct);
+            throw;
+        }
     }
 
     private static ContractDocumentStatus ToContractStatus(DocumentStatus status)

@@ -6,6 +6,7 @@ using NGB.Contracts.Common;
 using NGB.Contracts.Metadata;
 using NGB.Contracts.Reporting;
 using NGB.IntegrationTests.Content;
+using NGB.Testing.Observability;
 using NGB.Trade.Api.IntegrationTests.Infrastructure;
 using NGB.Trade.Api.IntegrationTests.Support;
 using NGB.Trade.Reporting;
@@ -107,6 +108,7 @@ public sealed class TradePricing_EndToEnd_P0Tests(TradePostgresFixture fixture) 
 
         await ContentIntegrationAssertions.VerifyAsync(scope.ServiceProvider, BusinessObjectKind.CatalogItem, TradeCodes.Item, item.Id);
         await ContentIntegrationAssertions.VerifyAsync(scope.ServiceProvider, BusinessObjectKind.Document, TradeCodes.ItemPriceUpdate, draft.Id);
+        using var probe = new TransactionEffectsProbe();
         var posted = await documents.PostAsync(TradeCodes.ItemPriceUpdate, draft.Id, CancellationToken.None);
         posted.Status.Should().Be(DocumentStatus.Posted);
         await ContentIntegrationAssertions.VerifyAsync(scope.ServiceProvider, BusinessObjectKind.Document, TradeCodes.ItemPriceUpdate, draft.Id);
@@ -154,6 +156,7 @@ public sealed class TradePricing_EndToEnd_P0Tests(TradePostgresFixture fixture) 
                         Currency: "eur",
                         UnitPrice: 15m))),
             CancellationToken.None);
+        probe.Committed("reference_register.write").Should().Be(1);
         var secondPosted = await documents.PostAsync(TradeCodes.ItemPriceUpdate, secondDraft.Id, CancellationToken.None);
 
         if (Testing.Reporting.ReportPerformanceProbe.Enabled)
@@ -215,6 +218,12 @@ public sealed class TradePricing_EndToEnd_P0Tests(TradePostgresFixture fixture) 
             TradeCodes.CurrentItemPricesReport,
             new ReportExecutionRequestDto(DisablePaging: true),
             CancellationToken.None);
+
+        probe.Committed("reference_register.write").Should().Be(4);
+        probe.Stages("reference_register.handler").Should().Be(4);
+        probe.Stages("reference_register.write").Should().Be(4);
+        probe.Stages("operational_register.write").Should().Be(0);
+        probe.Stages("accounting.post").Should().Be(0);
 
         afterUnpostResponse.Total.Should().Be(0);
         afterUnpostResponse.Sheet.Rows.Should().BeEmpty();

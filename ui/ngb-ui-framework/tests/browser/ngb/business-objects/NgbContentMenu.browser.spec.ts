@@ -45,6 +45,22 @@ const editorProps = {
   auditEntityId: 'object-id',
 }
 
+function journalUsage(id: string) {
+  const group = { kind: 'GeneralJournalEntry', typeCode: 'general_journal_entry', typeLabel: 'Journal entry', count: 1 }
+  return {
+    groups: [group],
+    total: 1,
+    nextCursor: null,
+    items: [{
+      source: { kind: group.kind, typeCode: group.typeCode, id },
+      typeLabel: group.typeLabel,
+      display: 'JE-001',
+      status: 'Posted',
+      locations: [{ label: 'Reversal', occurrences: 1 }],
+    }],
+  }
+}
+
 beforeEach(async () => {
   vi.clearAllMocks()
   setActivePinia(createPinia())
@@ -226,6 +242,21 @@ test.each(['catalog', 'document'] as const)('%s keeps feature-discovery errors u
   await expect.element(page.getByRole('menuitem', { name: 'Notes (3)' })).toBeEnabled()
 })
 
+test('keeps Where used open when a journal reference has no entry id', async () => {
+  references.get.mockResolvedValueOnce(journalUsage(''))
+  const navigate = vi.fn()
+  const screen = render(NgbEntityEditor, {
+    props: { ...editorProps, kind: 'document', mode: 'page', onNavigate: navigate },
+  })
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('menuitem', { name: 'Where used' }).click()
+  await page.getByRole('button', { name: 'JE-001' }).click()
+
+  expect(navigate).not.toHaveBeenCalled()
+  await expect.element(page.getByRole('heading', { name: 'Where used' })).toBeVisible()
+})
+
 test('opens Where used from Related views and follows a source with the target as Back', async () => {
   const access = useAccessStore()
   access.current!.isBootstrapAdmin = false
@@ -233,14 +264,7 @@ test('opens Where used from Related views and follows a source with the target a
     resourceKind: 'document', resourceCode: 'invoice', actionCode,
   }))
   access.permissionKeys = toPermissionKeySet(access.current!.permissions)
-  const group = { kind: 'GeneralJournalEntry', typeCode: 'general_journal_entry', typeLabel: 'Journal entry', count: 1 }
-  references.get.mockResolvedValue({
-    groups: [group], total: 1, nextCursor: null,
-    items: [{
-      source: { kind: group.kind, typeCode: group.typeCode, id: 'journal-1' },
-      typeLabel: group.typeLabel, display: 'JE-001', status: 'Posted', locations: [{ label: 'Reversal', occurrences: 1 }],
-    }],
-  })
+  references.get.mockResolvedValue(journalUsage('journal-1'))
   const navigate = vi.fn()
   const screen = render(NgbEntityEditor, { props: {
     ...editorProps, title: '', kind: 'document', mode: 'page', onNavigate: navigate,

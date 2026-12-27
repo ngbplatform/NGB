@@ -17,7 +17,6 @@
               :model-value="priority"
               :options="priorityOptions"
               variant="compact"
-              aria-label="Priority"
               title="Priority"
               @update:model-value="setPriority"
             />
@@ -27,7 +26,6 @@
               :model-value="severity"
               :options="severityOptions"
               variant="compact"
-              aria-label="Severity"
               title="Severity"
               @update:model-value="setSeverity"
             />

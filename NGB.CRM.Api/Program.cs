@@ -18,6 +18,7 @@ using NGB.CRM.DependencyInjection;
 using NGB.CRM.PostgreSql.DependencyInjection;
 using NGB.CRM.Runtime.DependencyInjection;
 using NGB.CRM.Security;
+using NGB.OpenTelemetry;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
@@ -30,6 +31,7 @@ using NGB.Tools.Exceptions;
 const string projectName = "NGB: CRM - API";
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment);
 
 builder.Host.AddSerilog();
 

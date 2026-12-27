@@ -18,15 +18,15 @@ const manifest = {
   dependencies: {
     '@ngbplatform/ui': `file:${archive}`,
     '@ngbplatform/ui-baseline': `npm:@ngbplatform/ui@${matrix.source}`,
-    vue: '3.5.30',
-    'vue-router': '4.6.4',
+    vue: '3.5.48',
+    'vue-router': '4.6.5',
     pinia: '3.0.4',
-    'keycloak-js': '26.2.3',
+    'keycloak-js': '26.2.5',
     tailwindcss: '3.4.19',
     typescript: '5.9.3',
-    'vue-tsc': '3.3.9',
-    vite: '7.3.7',
-    '@types/node': '24.12.0',
+    'vue-tsc': '3.4.3',
+    vite: '7.3.8',
+    '@types/node': '24.19.5',
   },
 }
 await writeFile(join(root, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`)

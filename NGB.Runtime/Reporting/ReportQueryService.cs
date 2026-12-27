@@ -1,8 +1,11 @@
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Reporting;
 using NGB.Persistence.Reporting;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.Runtime.Reporting;
@@ -16,7 +19,21 @@ public sealed class ReportQueryService(
     ReportCursorProtector cursors)
     : IReportEngine
 {
-    public async Task<ReportExecutionResponseDto> ExecuteAsync(
+    private static readonly Meter Meter = new(DiagnosticSources.Reporting, NgbTrace.Version);
+    private static readonly Histogram<double> ExecutionDuration =
+        Meter.CreateHistogram<double>(DiagnosticInstruments.ReportExecutionDuration, DiagnosticInstruments.Seconds);
+
+    public Task<ReportExecutionResponseDto> ExecuteAsync(
+        string reportCode,
+        ReportExecutionRequestDto request,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReportExecute,
+            (Service: this, reportCode, request),
+            static (state, token) => state.Service.ExecuteCoreAsync(state.reportCode, state.request, token),
+            ct);
+
+    private async Task<ReportExecutionResponseDto> ExecuteCoreAsync(
         string reportCode,
         ReportExecutionRequestDto request,
         CancellationToken ct)
@@ -34,8 +51,10 @@ public sealed class ReportQueryService(
 
         try
         {
-            var result = await engine.ExecuteAsync(
+            var result = await ExecutePageAsync(
                 reportCode,
+                definition.ReportCode,
+                "main",
                 resolved with
                 {
                     VariantCode = null,
@@ -55,8 +74,11 @@ public sealed class ReportQueryService(
                 && result.Diagnostics!.GetValueOrDefault("totals") != "current"
                 && result.Sheet.Rows.Any(IsGrandTotal))
             {
-                var totals = await engine.ExecuteAsync(
+                using var totalsActivityScope = NgbTrace.Begin(DiagnosticOperations.ReportTotals);
+                var totals = await ExecutePageAsync(
                     reportCode,
+                    definition.ReportCode,
+                    "totals",
                     resolved with
                     {
                         VariantCode = null,
@@ -64,7 +86,8 @@ public sealed class ReportQueryService(
                         Offset = 0,
                         Limit = 1
                     },
-                    ct);
+                    ct,
+                    totalsActivityScope.Span);
 
                 if (totals.Sheet.Rows.Any(IsGrandTotal))
                 {
@@ -105,6 +128,42 @@ public sealed class ReportQueryService(
         finally
         {
             await session.EndAsync(CancellationToken.None);
+        }
+    }
+
+    private async Task<ReportExecutionResponseDto> ExecutePageAsync(
+        string reportCode,
+        string registeredCode,
+        string purpose,
+        ReportExecutionRequestDto request,
+        CancellationToken ct,
+        Activity? stage = null)
+    {
+        var started = ExecutionDuration.Enabled ? Stopwatch.GetTimestamp() : 0;
+        var outcome = DiagnosticOutcomes.Error;
+
+        try
+        {
+            var result = await engine.ExecuteAsync(reportCode, request, ct);
+            outcome = DiagnosticOutcomes.Success;
+            return result;
+        }
+        catch (Exception error)
+        {
+            outcome = DiagnosticOutcomes.Failure(error, ct);
+            NgbTrace.RecordFailure(stage, error, ct);
+            throw;
+        }
+        finally
+        {
+            if (started != 0)
+            {
+                ExecutionDuration.TryRecord(
+                    Stopwatch.GetElapsedTime(started).TotalSeconds,
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.ReportCode, registeredCode),
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.Purpose, purpose),
+                    new KeyValuePair<string, object?>(DiagnosticAttributes.Outcome, outcome));
+            }
         }
     }
 

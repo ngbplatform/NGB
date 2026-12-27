@@ -3,12 +3,32 @@ using NGB.Contracts.BusinessObjects;
 using NGB.Persistence.BusinessObjects;
 using NGB.Persistence.UnitOfWork;
 using NGB.PostgreSql.Internal;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.PostgreSql.Readers;
 
 internal sealed class PostgresReferenceUsageReader(IUnitOfWork uow) : IReferenceUsageReader
 {
-    public async Task<ReferenceUsagePage> ReadAsync(
+    public Task<ReferenceUsagePage> ReadAsync(
+        Guid targetId,
+        IReadOnlyList<ReferenceUsageSource> sources,
+        BusinessObjectRef? after,
+        string? search,
+        int limit,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.WhereUsedDatabaseRead,
+            (Service: this, targetId, sources, after, search, limit),
+            static (state, token) => state.Service.ReadCoreAsync(
+                state.targetId,
+                state.sources,
+                state.after,
+                state.search,
+                state.limit,
+                token),
+            ct);
+
+    private async Task<ReferenceUsagePage> ReadCoreAsync(
         Guid targetId,
         IReadOnlyList<ReferenceUsageSource> sources,
         BusinessObjectRef? after,

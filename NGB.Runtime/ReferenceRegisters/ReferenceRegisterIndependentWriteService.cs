@@ -11,6 +11,7 @@ using NGB.ReferenceRegisters.Exceptions;
 using NGB.Runtime.AuditLog;
 using NGB.Runtime.Dimensions;
 using NGB.Runtime.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 using NGB.Tools.Extensions;
 
@@ -130,7 +131,26 @@ public sealed class ReferenceRegisterIndependentWriteService(
             ct);
     }
 
-    private async Task<ReferenceRegisterWriteResult> UpsertByDimensionSetIdCoreAsync(
+    private Task<ReferenceRegisterWriteResult> UpsertByDimensionSetIdCoreAsync(
+        Guid registerId,
+        Guid dimensionSetId,
+        DateTime? periodUtc,
+        IReadOnlyDictionary<string, object?> values,
+        Guid commandId,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReferenceRegisterUpsertByDimensionSetId,
+            (Service: this, registerId, dimensionSetId, periodUtc, values, commandId),
+            static (state, token) => state.Service.UpsertByDimensionSetIdImplAsync(
+                state.registerId,
+                state.dimensionSetId,
+                state.periodUtc,
+                state.values,
+                state.commandId,
+                token),
+            ct);
+
+    private async Task<ReferenceRegisterWriteResult> UpsertByDimensionSetIdImplAsync(
         Guid registerId,
         Guid dimensionSetId,
         DateTime? periodUtc,
@@ -252,6 +272,9 @@ public sealed class ReferenceRegisterIndependentWriteService(
             timeProvider.GetUtcNowDateTime(),
             ct);
 
+        if (TransactionEffects.Enabled)
+            TransactionEffects.RegisterWrite(uow.Transaction, operational: false);
+
         logger.LogInformation(
             "Reference register independent upsert completed. registerId={RegisterId}, commandId={CommandId}",
             registerId,
@@ -260,7 +283,24 @@ public sealed class ReferenceRegisterIndependentWriteService(
         return ReferenceRegisterWriteResult.Executed;
     }
 
-    private async Task<ReferenceRegisterWriteResult> TombstoneByDimensionSetIdCoreAsync(
+    private Task<ReferenceRegisterWriteResult> TombstoneByDimensionSetIdCoreAsync(
+        Guid registerId,
+        Guid dimensionSetId,
+        DateTime asOfUtc,
+        Guid commandId,
+        CancellationToken ct)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.ReferenceRegisterTombstoneByDimensionSetId,
+            (Service: this, registerId, dimensionSetId, asOfUtc, commandId),
+            static (state, token) => state.Service.TombstoneByDimensionSetIdImplAsync(
+                state.registerId,
+                state.dimensionSetId,
+                state.asOfUtc,
+                state.commandId,
+                token),
+            ct);
+
+    private async Task<ReferenceRegisterWriteResult> TombstoneByDimensionSetIdImplAsync(
         Guid registerId,
         Guid dimensionSetId,
         DateTime asOfUtc,
@@ -370,6 +410,9 @@ public sealed class ReferenceRegisterIndependentWriteService(
             ReferenceRegisterIndependentWriteOperation.Tombstone,
             timeProvider.GetUtcNowDateTime(),
             ct);
+
+        if (TransactionEffects.Enabled)
+            TransactionEffects.RegisterWrite(uow.Transaction, operational: false);
 
         logger.LogInformation(
             "Reference register independent tombstone completed. registerId={RegisterId}, commandId={CommandId}",

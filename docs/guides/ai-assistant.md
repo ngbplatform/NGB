@@ -411,3 +411,7 @@ when changing provider, model, endpoint or context limits.
 - [Feature Flags](/architecture/feature-flags)
 - [Configuration Reference](/reference/configuration-reference#ai-assistant)
 - [External Applications and Upgrades](/architecture/external-app-upgrades)
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

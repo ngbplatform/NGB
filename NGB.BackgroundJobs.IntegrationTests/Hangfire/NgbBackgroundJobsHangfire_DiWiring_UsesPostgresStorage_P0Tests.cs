@@ -1,6 +1,10 @@
+using System.Collections.Concurrent;
+using System.Diagnostics.Metrics;
 using FluentAssertions;
 using Hangfire;
+using Hangfire.Common;
 using Hangfire.PostgreSql;
+using Hangfire.States;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,6 +25,44 @@ namespace NGB.BackgroundJobs.IntegrationTests.Hangfire;
 [Collection(HangfirePostgresCollection.Name)]
 public sealed class NgbBackgroundJobsHangfire_DiWiring_UsesPostgresStorage_P0Tests(HangfirePostgresFixture fixture)
 {
+    [Fact]
+    public async Task QueueAge_ReportsOneSample_WhenTheWorkerTakesAnEnqueuedJob()
+    {
+        const string queue = "observability";
+        using var sp = BuildServiceProvider(fixture.ConnectionString, new SpyNotifier(), new Counter());
+        var client = sp.GetRequiredService<IBackgroundJobClient>();
+        var storage = sp.GetRequiredService<JobStorage>();
+        var samples = new ConcurrentQueue<double>();
+        var observed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var meter = new MeterListener
+        {
+            InstrumentPublished = (instrument, listener) =>
+            {
+                if (instrument.Name == "ngb.job.queue.age")
+                    listener.EnableMeasurementEvents(instrument);
+            }
+        };
+        meter.SetMeasurementEventCallback<double>((_, value, _, _) =>
+        {
+            samples.Enqueue(value);
+            observed.TrySetResult();
+        });
+        meter.Start();
+
+        var job = Job.FromExpression(() => Console.WriteLine());
+        var id = client.Create(job, new ScheduledState(TimeSpan.FromHours(1)));
+        client.ChangeState(id, new EnqueuedState(queue), ScheduledState.StateName).Should().BeTrue();
+        samples.Should().BeEmpty();
+
+        var options = new BackgroundJobServerOptions { WorkerCount = 1, Queues = [queue] };
+        using (new BackgroundJobServer(options, storage))
+        {
+            await observed.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+
+        samples.Should().ContainSingle().Which.Should().BeInRange(0, 60);
+    }
+
     [Fact]
     public async Task RunAsync_UsesJobStorageFromDI_AndRespectsDistributedLock()
     {

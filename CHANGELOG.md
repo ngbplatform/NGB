@@ -7,6 +7,21 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-27
+
+### Added
+
+- Optional OTLP metrics, traces and projected Serilog events for API, Background Jobs and Watchdog through `NGB.Platform.OpenTelemetry`. The four demos send logs to both Seq and Loki.
+- Six provisioned Grafana dashboards with local sign-in. [Documents & Catalogs](docs/guides/observability.md#find-a-document-action) shows recent actions and operations, trace links and cumulative totals for one-off calls.
+- Incoming and outgoing HTTP diagnostics, optional query and JSON capture, and Npgsql command text in Tempo. SQL includes inline literals and comments. Separately bound parameter values are excluded.
+- A standalone [observability benchmark](performance-tests/docs/performance/diagnostics.md#observability-overhead) for metrics, tracing and receiver recovery.
+- Outbox producer context, linked delivery attempts, application operation scopes and host-local Work Center snapshots.
+
+### Changed
+
+- The coordinated upgrade from 3.5.0 to 3.6.0 keeps existing applications opted out of NGB export. Run Migrator before restarting writers to add the nullable Outbox column.
+- Structured host diagnostics restrict raw error details before rendering to Console or Seq.
+
 ## [3.5.0] - 2026-12-18
 
 ### Added
@@ -346,7 +361,8 @@ See the [template and reference guide](docs/guides/output-templates-and-where-us
 ### Notes
 - This release establishes the first public baseline of the NGB Platform repository.
 
-[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.6.0...HEAD
+[3.6.0]: https://github.com/ngbplatform/ngb/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/ngbplatform/ngb/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/ngbplatform/ngb/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/ngbplatform/ngb/compare/v3.2.0...v3.3.0

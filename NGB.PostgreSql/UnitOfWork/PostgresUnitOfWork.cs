@@ -2,6 +2,7 @@ using System.Data.Common;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using NGB.Persistence.UnitOfWork;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
 
 namespace NGB.PostgreSql.UnitOfWork;
@@ -75,7 +76,14 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
         _sessionInitialized = true;
     }
 
-    public async Task BeginTransactionAsync(CancellationToken ct = default)
+    public Task BeginTransactionAsync(CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.TransactionBeginTransaction,
+            this,
+            static (service, token) => service.BeginTransactionCoreAsync(token),
+            ct);
+
+    private async Task BeginTransactionCoreAsync(CancellationToken ct)
     {
         _logger.LogDebug("DB transaction BEGIN.");
 
@@ -88,7 +96,14 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
         _committedOrRolledBack = false;
     }
 
-    public async Task CommitAsync(CancellationToken ct = default)
+    public Task CommitAsync(CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.TransactionCommit,
+            this,
+            static (service, token) => service.CommitCoreAsync(token),
+            ct);
+
+    private async Task CommitCoreAsync(CancellationToken ct)
     {
         // Transaction finalization MUST NOT depend on the caller's CancellationToken.
         // If ct is already canceled, Commit/Rollback still must complete to avoid poisoning the process
@@ -108,11 +123,25 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
         {
             Transaction = null;
             TransactionIdentity = null;
-            await transaction.DisposeAsync();
+            try
+            {
+                TransactionEffects.Finish(transaction, committed: _committedOrRolledBack);
+            }
+            finally
+            {
+                await transaction.DisposeAsync();
+            }
         }
     }
 
-    public async Task RollbackAsync(CancellationToken ct = default)
+    public Task RollbackAsync(CancellationToken ct = default)
+        => NgbTrace.MeasureAsync(
+            DiagnosticOperations.TransactionRollback,
+            this,
+            static (service, token) => service.RollbackCoreAsync(token),
+            ct);
+
+    private async Task RollbackCoreAsync(CancellationToken ct)
     {
         // Transaction finalization MUST NOT depend on the caller's CancellationToken.
         _logger.LogDebug("DB transaction ROLLBACK.");
@@ -128,6 +157,7 @@ public sealed class PostgresUnitOfWork : IUnitOfWork
         }
         finally
         {
+            TransactionEffects.Finish(transaction, committed: false);
             Transaction = null;
             TransactionIdentity = null;
             await transaction.DisposeAsync();

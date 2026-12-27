@@ -11,7 +11,7 @@ import { createPlatformUiPackageManifest } from '../../ui/scripts/platform-ui-pa
 import { assertUiConsumerLock } from './example-evidence.mjs'
 import { digest } from '../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
 import { validateInstalled } from '../../packaging/templates/content/infrastructure/ngb/kit-plan.mjs'
-import { assertArtifactIdentity, assertArtifactInventory, assertTemplatePackage } from '../external-consumer/release-contracts.mjs'
+import { assertArtifactIdentity, assertArtifactInventory, assertPlatformTemplatePackage } from '../external-consumer/release-contracts.mjs'
 
 assert.equal(process.argv.length, 4, 'Usage: node verify-artifacts.mjs <sealed-candidate> <new-report.json>')
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -46,7 +46,7 @@ for (const path of uiPaths) {
 }
 await prepareTemplate()
 const templateBytes = artifacts.get(`nuget-release/NGB.Platform.Templates.${manifest.version}.nupkg`)
-await assertTemplatePackage(templateBytes, join(repository, 'packaging/templates/content'))
+await assertPlatformTemplatePackage(templateBytes, repository)
 const template = unzipSync(templateBytes)
 const cli = verifyCliArchive(artifacts.get(`npm/ngbplatform-cli-${manifest.version}.tgz`), manifest.version)
 const shared = []

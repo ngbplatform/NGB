@@ -30,7 +30,7 @@ The core design decisions are:
 - jobs should be bounded and safe to rerun;
 - important jobs should use business-key locking when needed.
 
-In 3.0, `NGB.BackgroundJobs` is provider-neutral. The host selects PostgreSQL storage through
+`NGB.BackgroundJobs` is provider-neutral. The host selects PostgreSQL storage through
 `NGB.BackgroundJobs.PostgreSql` and passes `PostgresHangfireJobStorageFactory.Create` to
 `AddNgbBackgroundJobs`. Infrastructure provisioning uses `PostgresDatabaseProvisioner` from
 `NGB.PostgreSql`; HTTP error/health integration uses `NGB.PostgreSql.AspNetCore`.
@@ -182,3 +182,7 @@ Before adding a new job, answer:
 5. how will operators inspect the job in Hangfire?
 
 If those answers are not clear, the job is not ready.
+
+## Diagnostics
+
+See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.

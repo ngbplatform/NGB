@@ -20,6 +20,21 @@ export function consumeLines(consume, maxLength = 65536) {
 }
 
 export function parseJobLog(line) {
+  // The projected handler messages are identical. Resolve their roles offline
+  // against the summary, Hangfire history and the worker's final measurement.
+  const projected = line.match(/^(\S+) (?:\[[A-Z]{3}\] \([^)]*\) )?(.+)$/);
+  if (projected && Number.isFinite(Date.parse(projected[1]))) {
+    const [, at, message] = projected;
+    if (message === 'Diagnostic event from "NGB.BackgroundJobs.Jobs.OperationalRegistersFinalizeDirtyMonthsJob"') {
+      return { kind: 'finalization-marker', at };
+    }
+    const result = message.match(/^Background job "opreg\.finalization\.run_dirty_months" finished with "(\w+)" in (\d+(?:\.\d+)?) ms$/);
+    if (result) {
+      return { kind: 'finalization-summary', at, outcome: result[1], durationMs: Number(result[2]) };
+    }
+  }
+
+  // Older workers log explicit boundaries and the finalized count.
   if (!line.includes('opreg.finalization.run_dirty_months')) return null;
   const start = line.match(/START at (\S+)/);
   if (start && Number.isFinite(Date.parse(start[1]))) return { kind: 'finalization-start', at: start[1] };
@@ -33,6 +48,26 @@ export function parseJobLog(line) {
   return null;
 }
 
+export function parseWorkerMetric(event) {
+  const { kind, at, eventName, payload } = event;
+  if (kind === 'collector-ready' || kind === 'collector-stopped' || kind === 'error') {
+    return { kind: 'worker-' + kind, at };
+  }
+  if (kind !== 'meter' || eventName !== 'HistogramValuePublished' ||
+      payload?.meterName !== 'NGB.BackgroundJobs' || payload.instrumentName !== 'ngb.job.values' ||
+      payload.tags !== 'job.metric=finalized_count') {
+    return null;
+  }
+
+  // Empty intervals continue after the first publication. A recorded zero
+  // (count 1, sum 0) is real evidence of an empty job and must be retained.
+  if (payload.count === 0 && payload.sum === 0) return null;
+  if (!Number.isSafeInteger(payload.count) || !Number.isSafeInteger(payload.sum)) {
+    return { kind: 'worker-error', at };
+  }
+  return { kind: 'finalization-count', at, count: payload.count, sum: payload.sum };
+}
+
 export class ContentionController {
   constructor({ root, directory, env, monitor, execute = command, launch = spawn }) {
     Object.assign(this, { root, directory, env, monitor, execute, launch });
@@ -43,6 +78,7 @@ export class ContentionController {
     this.children = [];
     this.copied = [];
     this.instruments = new Set();
+    this.workerReady = false;
     this.error = null;
     this.origin = null;
     this.triggered = null;
@@ -112,6 +148,15 @@ export class ContentionController {
       const event = parseJobLog(line);
       if (event) this.event(event);
     });
+    if (this.config.mode === 'overlap') {
+      this.startStream(['exec', '-i', this.worker, 'dotnet', `${this.remote}/Ngb.Perf.Control.dll`, 'worker-meters'], line => {
+        const event = parseWorkerMetric(JSON.parse(line));
+        if (!event) return;
+        this.event(event);
+        if (event.kind === 'worker-collector-ready') this.workerReady = true;
+        if (event.kind === 'worker-error') this.error ||= 'Finalization metric collection failed.';
+      }, true);
+    }
     this.startStream(['exec', '-i', this.api, 'dotnet', `${this.remote}/Ngb.Perf.Control.dll`, 'meters'], line => {
       const event = JSON.parse(line);
       if (event.kind === 'error') this.error ||= 'Report admission metric collection failed.';
@@ -121,8 +166,12 @@ export class ContentionController {
     }, true);
     for (let attempt = 0; attempt < 100; attempt++) {
       this.assertHealthy();
-      if (['active', 'queued'].every(name => this.instruments.has(`ngb.report.admission.${name}`))) return;
+      const reportingReady = ['active', 'queued'].every(name => this.instruments.has(`ngb.report.admission.${name}`));
+      if (reportingReady && (this.config.mode !== 'overlap' || this.workerReady)) return;
       await delay(200);
+    }
+    if (this.config.mode === 'overlap' && !this.workerReady) {
+      throw new Error('Finalization metric collector did not start. Verify worker .NET diagnostics availability.');
     }
     throw new Error('Report admission gauges were not received. Verify API image and .NET diagnostics availability.');
   }

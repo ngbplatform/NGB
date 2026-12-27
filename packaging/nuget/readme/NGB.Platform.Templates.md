@@ -17,9 +17,13 @@ PostgreSQL and Keycloak provide local infrastructure. The backend uses the
 The starter includes versioned Codex and Claude Code guidance, public contract
 references, a shared CLI and backend, integration, frontend and browser tests.
 
-To upgrade an existing 3.4.0 application, follow the
-[3.4.0 → 3.5.0 migration guide](https://docs.ngbplatform.com/architecture/external-app-upgrades#migrate-3-4-0-to-3-5-0).
+To upgrade an existing 3.5.0 application, follow the
+[3.5.0 → 3.6.0 migration guide](https://docs.ngbplatform.com/architecture/external-app-upgrades#migrate-3-5-0-to-3-6-0).
 From the application root, preview the update with
-`npm exec --ignore-scripts --package=@ngbplatform/cli@3.5.0 -- ngb upgrade --app . --to 3.5.0`.
+`npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0`.
 Review the plan, then run the same command with `--apply`.
 Reinstalling this template does not upgrade an existing application.
+
+## Observability
+
+The starter includes Grafana on loopback port 5190. Application export is disabled by default. Set OBSERVABILITY_ENABLED=true in the private Compose environment and recreate the application containers to enable it. See [Getting Started with Observability](https://docs.ngbplatform.com/guides/observability).

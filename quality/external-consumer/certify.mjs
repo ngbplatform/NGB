@@ -58,6 +58,7 @@ let browser
 let page
 let infrastructureStarted = false
 let mcpEnabled = false
+let apiHealthTraceId
 let upgradePlan
 
 function run(command, args, cwd = application, env = {}) {
@@ -83,16 +84,25 @@ async function stop(processState) {
   clearTimeout(timer)
   processes.delete(processState)
 }
-async function ready(url) {
+async function ready(url, headers) {
   for (let attempt = 0; attempt < 90; attempt += 1) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(2000) })
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(2000) })
       if (response.ok) return
     } catch { /* A starting dependency may not accept connections yet. */ }
     await new Promise(resolveWait => setTimeout(resolveWait, 1000))
   }
   throw new Error(`Readiness deadline exceeded: ${url}`)
 }
+
+async function readyApi() {
+  // Each API restart replaces Api.log. Match the latest probe without relying on a raw request path.
+  apiHealthTraceId = randomBytes(16).toString('hex')
+  await ready('http://localhost:5181/health', {
+    traceparent: `00-${apiHealthTraceId}-${randomBytes(8).toString('hex')}-01`,
+  })
+}
+
 const composeArguments = [
   'compose', '--project-name', composeProject,
   '--env-file', join(infrastructure, '.env'), '--file', join(infrastructure, 'compose.yaml'),
@@ -120,6 +130,10 @@ function hostEnvironment(host) {
     Attachments__MinIO__SecretKey: secrets.minioApp,
     Attachments__MinIO__AllowInsecureHttp: 'true',
     ASPNETCORE_URLS: host === 'BackgroundJobs' ? 'http://127.0.0.1:5184' : 'http://127.0.0.1:5181',
+    // The frozen upgrade host has no request logging middleware. Capture ASP.NET Core request completion here.
+    ...(host === 'Api' ? {
+      'Serilog__MinimumLevel__Override__Microsoft.AspNetCore.Hosting.Diagnostics': 'Information',
+    } : {}),
     ...(mcpEnabled ? {
       FeatureManagement__Mcp: 'true',
       Mcp__Resource: 'http://localhost:5181/mcp',
@@ -200,6 +214,14 @@ async function build(version) {
     }
   }
 }
+
+function targetProviderProject(original) {
+  if (sourceVersion !== '3.5.0' || targetVersion !== '3.6.0') return original
+  const previous = '<PackageReference Include="Dapper" Version="2.1.89" />'
+  assert.ok(original.includes(previous), 'Unexpected Dapper reference in the frozen provider.')
+  return original.replace(previous, '<PackageReference Include="Dapper" Version="2.1.100" />')
+}
+
 async function addExtension() {
   for (const module of ['Definitions', 'Runtime', 'PostgreSql', 'Probe']) {
     const destination = join(application, `${project}.${module}`)
@@ -211,7 +233,7 @@ async function addExtension() {
         else if (entry.name.endsWith('.cs') || entry.name.endsWith('.csproj')) {
           const text = (await readFile(filename, 'utf8')).replaceAll('CertificationApp', project)
           const target = filename.replaceAll('CertificationApp', project)
-          await writeFile(target, text)
+          await writeFile(target, entry.name === 'CertificationApp.PostgreSql.csproj' ? targetProviderProject(text) : text)
           if (target !== filename) await import('node:fs/promises').then(fs => fs.unlink(filename))
         }
       }
@@ -251,9 +273,15 @@ async function verifySourceCopy(upgraded = false) {
   const managed = new Set(upgradePlan?.plan.entries.map(entry => entry.path) ?? [])
   for (const [path, expected] of Object.entries(sourceManifest.files)) {
     const actual = createHash('sha256').update(await readFile(join(application, path))).digest('hex')
+    const provider = path === 'CertificationApp.PostgreSql/CertificationApp.PostgreSql.csproj'
+    if (upgraded && provider) {
+      const original = await readFile(join(source, path), 'utf8')
+      assert.equal(actual, createHash('sha256').update(targetProviderProject(original)).digest('hex'),
+        'The upgraded provider must match the frozen project with only its registered dependency change.')
+    }
     if (actual === expected) continue
     const allowed = path === 'Directory.Build.props' || path === 'NuGet.Config' || path === '.gitignore' || path.endsWith('packages.lock.json')
-      || path === 'web/package.json' || path === 'web/package-lock.json' || managed.has(path)
+      || path === 'web/package.json' || path === 'web/package-lock.json' || managed.has(path) || provider
     assert.ok(upgraded && allowed, `Unexpected source fixture change: ${path}`)
     if (path === '.gitignore') {
       assert.equal(await readFile(join(application, path), 'utf8'), withManagedIgnores(await readFile(join(source, path), 'utf8')))
@@ -432,7 +460,7 @@ async function verifyMcpUpgrade(state, content) {
     '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false'])
   mcpEnabled = true
   const host = dotnetHost('Api', [], true)
-  await ready('http://localhost:5181/health')
+  await readyApi()
 
   const verifier = randomBytes(32).toString('base64url')
   const oauthState = randomBytes(24).toString('base64url')
@@ -604,7 +632,7 @@ volumes:
   runtimeProbe('EnqueueRegisteredPlatformJob', platformJob)
   let apiProcess = dotnetHost('Api', [], true)
   let jobsProcess = dotnetHost('BackgroundJobs', [], true)
-  await ready('http://localhost:5181/health')
+  await readyApi()
   await ready('http://localhost:5184/health')
   runtimeProbe('RegisteredPlatformJobSucceedsThroughWorker', platformJob)
   evidence.assertions.registeredPlatformJob = 'passed'
@@ -667,7 +695,7 @@ volumes:
       apiProcess = dotnetHost('Api', [], true)
       jobsProcess = dotnetHost('BackgroundJobs', [], true)
     })
-    await ready('http://localhost:5181/health')
+    await readyApi()
     const targetApi = authenticatedApi('http://localhost:5181', await token())
     assert.deepEqual(persistentInfrastructure(), evidence.infrastructure, 'Upgrade must retain the original infrastructure containers and volumes.')
     await verifyCorePreservation(targetApi, state)
@@ -731,8 +759,13 @@ volumes:
     for (const event of events) {
       assert.ok(event.Timestamp && event.Level && event.MessageTemplate, `Malformed ${host} log event.`)
     }
-    if (host === 'Api') assert.ok(events.some(event => event.Properties?.RequestPath === '/health'))
-    else assert.ok(events.some(event => event.Properties?.JobId === 'platform.schema.validate'))
+    if (host === 'Api') {
+      const logged = events.some(event =>
+        event.TraceId === apiHealthTraceId && event.Properties?.StatusCode === 200)
+      assert.ok(apiHealthTraceId && logged, 'Missing structured log for the successful API health probe.')
+    } else {
+      assert.ok(events.some(event => event.Properties?.JobId === 'platform.schema.validate'))
+    }
   }
   evidence.assertions.healthAndLogs = 'passed'
   for (const assertion of matrix.profiles[profile].assertions) {

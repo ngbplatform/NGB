@@ -15,4 +15,8 @@ public sealed record OutboxEventEnvelope(
     Guid CorrelationId,
     Guid? CausationId,
     string PayloadJson,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? TraceParent { get; init; }
+}

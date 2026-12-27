@@ -11,6 +11,7 @@ using NGB.Persistence.Outbox;
 using NGB.Persistence.UnitOfWork;
 using NGB.Runtime.UnitOfWork;
 using NGB.Runtime.Observability;
+using NGB.Tools.Diagnostics;
 using NGB.Tools.Extensions;
 
 namespace NGB.Runtime.WorkCenter;
@@ -32,15 +33,19 @@ internal sealed class OutboxProcessor(
 
     public async Task<int> ProcessBatchAsync(int batchSize, CancellationToken ct)
     {
-        var items = await uow.ExecuteInUowTransactionAsync(
-            innerCt => outbox.ClaimBatchAsync(
-                ConsumerCode,
-                // Keep leases bounded: each subject remains sequential, so a very large
-                // claimed partition could otherwise age while waiting in memory.
-                Math.Clamp(batchSize, 1, 25),
-                timeProvider.GetUtcNowDateTime(),
-                innerCt),
-            ct);
+        IReadOnlyList<OutboxConsumerWorkItem> items;
+        using (NgbTrace.BeginPoll())
+        {
+            items = await uow.ExecuteInUowTransactionAsync(
+                innerCt => outbox.ClaimBatchAsync(
+                    ConsumerCode,
+                    // Keep leases bounded: each subject remains sequential, so a very large
+                    // claimed partition could otherwise age while waiting in memory.
+                    Math.Clamp(batchSize, 1, 25),
+                    timeProvider.GetUtcNowDateTime(),
+                    innerCt),
+                ct);
+        }
 
         IReadOnlyCollection<Guid> changedUsers;
         var parallelism = options?.Value.ProjectionParallelism ?? 1;
@@ -173,10 +178,29 @@ internal static class WorkCenterOutboxProjectionRunner
         foreach (var item in items)
         {
             var eventChangedUsers = new HashSet<Guid>();
-            using var activity = NgbFeatureTelemetry.Activities.StartActivity("work_center.outbox.project", ActivityKind.Consumer);
-            activity?.SetTag("messaging.system", "postgresql");
-            activity?.SetTag("messaging.destination.name", ConsumerCode);
-            activity?.SetTag("messaging.message.type", item.Event.EventType);
+            using var delivery = new NgbTrace.ConsumerScope(
+                NgbFeatureTelemetry.Activities,
+                DiagnosticOperations.WorkCenterOutboxProject,
+                item.Event.TraceParent);
+
+            var started = Stopwatch.GetTimestamp();
+            var outcome = DiagnosticOutcomes.Error;
+            var activity = delivery.Span;
+            activity?.SetTag(DiagnosticAttributes.EventId, item.Event.EventId.ToString("D"));
+            activity?.SetTag(DiagnosticAttributes.CorrelationId, item.Event.CorrelationId.ToString("D"));
+            activity?.SetTag(DiagnosticAttributes.Attempt, item.AttemptCount);
+            if (NgbFeatureTelemetry.DeliveryAge.Enabled)
+            {
+                var age = timeProvider.GetUtcNowDateTime() - item.Event.CreatedAtUtc;
+                NgbFeatureTelemetry.DeliveryAge.TryRecord(Math.Max(0, age.TotalSeconds));
+            }
+
+            activity?.SetTag(DiagnosticAttributes.MessagingSystem, DiagnosticValues.PostgreSql);
+            activity?.SetTag(DiagnosticAttributes.MessagingDestinationName, ConsumerCode);
+            var eventType = string.Equals(item.Event.EventType, DocumentActionCompletedV1.EventType, StringComparison.OrdinalIgnoreCase)
+                ? DocumentActionCompletedV1.EventType
+                : DiagnosticValues.UnknownCode;
+            activity?.SetTag(DiagnosticAttributes.MessagingMessageType, eventType);
 
             try
             {
@@ -190,13 +214,27 @@ internal static class WorkCenterOutboxProjectionRunner
                         var completed = DeserializeDocumentActionCompleted(item.Event);
                         foreach (var policy in policies)
                         {
+                            using var policyActivityScope = NgbTrace.Begin(DiagnosticOperations.WorkCenterPolicyExecute);
+                            var policyActivity = policyActivityScope.Span;
+                            policyActivity?.SetTag(DiagnosticAttributes.PolicyType, policy.GetType().Name);
                             var policyStarted = Stopwatch.GetTimestamp();
-                            var policyChangedUsers = await policy.HandleAsync(completed, innerCt);
-                            eventChangedUsers.UnionWith(policyChangedUsers);
-                            NgbFeatureTelemetry.WorkCenterPolicyDuration.Record(
-                                Stopwatch.GetElapsedTime(policyStarted).TotalMilliseconds,
-                                new KeyValuePair<string, object?>("event.type", item.Event.EventType),
-                                new KeyValuePair<string, object?>("policy.type", policy.GetType().Name));
+                            try
+                            {
+                                var policyChangedUsers = await policy.HandleAsync(completed, innerCt);
+                                eventChangedUsers.UnionWith(policyChangedUsers);
+                            }
+                            catch (Exception error)
+                            {
+                                NgbTrace.RecordFailure(policyActivity, error, innerCt);
+                                throw;
+                            }
+                            finally
+                            {
+                                NgbFeatureTelemetry.WorkCenterPolicyDuration.TryRecord(
+                                    Stopwatch.GetElapsedTime(policyStarted).TotalMilliseconds,
+                                    new KeyValuePair<string, object?>(DiagnosticMetricTags.EventType, eventType),
+                                    new KeyValuePair<string, object?>(DiagnosticAttributes.PolicyType, policy.GetType().Name));
+                            }
                         }
                     }
 
@@ -208,28 +246,30 @@ internal static class WorkCenterOutboxProjectionRunner
                         innerCt);
                 }, ct);
 
-                NgbFeatureTelemetry.OutboxProcessed.Add(
+                outcome = DiagnosticOutcomes.Completed;
+                NgbFeatureTelemetry.OutboxProcessed.TryAdd(
                     1,
-                    new KeyValuePair<string, object?>("consumer", ConsumerCode),
-                    new KeyValuePair<string, object?>("event.type", item.Event.EventType));
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.Consumer, ConsumerCode),
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.EventType, eventType));
                 activity?.SetStatus(ActivityStatusCode.Ok);
                 changedUsers.UnionWith(eventChangedUsers);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
+                outcome = DiagnosticOutcomes.Cancelled;
                 throw;
             }
             catch (Exception ex)
             {
-                NgbFeatureTelemetry.OutboxFailures.Add(
+                NgbFeatureTelemetry.OutboxFailures.TryAdd(
                     1,
-                    new KeyValuePair<string, object?>("consumer", ConsumerCode),
-                    new KeyValuePair<string, object?>("event.type", item.Event.EventType));
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.Consumer, ConsumerCode),
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.EventType, eventType));
 
                 activity?.SetStatus(ActivityStatusCode.Error, ex.GetType().Name);
                 logger.LogError(
-                    ex,
-                    "Work Center outbox policy failed for event {EventId} on attempt {Attempt}.",
+                    DiagnosticEvents.OutboxFailure,
+                    ex.GetType().Name,
                     item.Event.EventId,
                     item.AttemptCount);
 
@@ -245,14 +285,43 @@ internal static class WorkCenterOutboxProjectionRunner
                         item.AttemptCount,
                         timeProvider.GetUtcNowDateTime(),
                         nextAttempt,
-                        $"{ex.GetType().Name}: {ex.Message}",
+                        FailureDescription(ex),
                         deadLetter,
                         innerCt),
                     ct);
+
+                outcome = deadLetter ? DiagnosticOutcomes.DeadLetter : DiagnosticOutcomes.Retry;
+            }
+            finally
+            {
+                activity?.SetTag(DiagnosticAttributes.Outcome, outcome);
+                NgbFeatureTelemetry.DeliveryDuration.TryRecord(
+                    Stopwatch.GetElapsedTime(started).TotalSeconds,
+                    new KeyValuePair<string, object?>(DiagnosticMetricTags.Consumer, ConsumerCode),
+                    new KeyValuePair<string, object?>(DiagnosticAttributes.Outcome, outcome));
             }
         }
 
         return changedUsers;
+    }
+
+    private static string FailureDescription(Exception error)
+    {
+        if (error is JsonException)
+        {
+            if (error.Message.StartsWith($"Unsupported '{DocumentActionCompletedV1.EventType}' schema version", StringComparison.Ordinal))
+                return $"Unsupported '{DocumentActionCompletedV1.EventType}' schema version.";
+
+            if (error.Message is "Document action completed payload is empty."
+                or "Document action completed payload does not match its outbox envelope.")
+            {
+                return error.Message;
+            }
+
+            return "JsonException: invalid event payload.";
+        }
+
+        return $"{error.GetType().Name}: outbox processing failed.";
     }
 
     private static TimeSpan Backoff(Guid eventId, int attempt)

@@ -1,6 +1,8 @@
 # Backend integration-test execution
 
-Integration tests use one isolated PostgreSQL container per xUnit collection. Production migrations run once when a collection fixture starts; ordinary test isolation is data-only through Respawn.
+PostgreSQL integration tests use one isolated container per xUnit collection. API and Runtime fixtures run production migrations once at startup and use Respawn for ordinary data resets.
+
+The shared PostgreSQL fixture checks the forwarded Docker port with an unpooled Npgsql connection. Background Jobs startup tests for all four verticals check both the `postgres` maintenance database and the application database before starting the host. Transient connection failures are retried for up to 30 seconds per database. If that deadline expires or Ryuk fails to initialize, the fixture can start a fresh container, up to three attempts in total. This retry loop ends before migrations and application startup.
 
 Tests that execute DDL or intentionally damage schema objects must use the project's `*Schema*Collection`. Those collections rebuild and migrate `public` between test cases. A missing relation during an ordinary Respawn reset fails fast with a message directing the test to the schema-changing collection.
 
@@ -16,7 +18,7 @@ The full backend coverage runner enables volume tests automatically.
 
 ## Object storage and browser integration
 
-`MinioIntegrationFixture.cs` uses `Testcontainers.Minio` with isolated credentials and the same bucket bootstrap as local Compose. Its default is the available third-party build `ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z`, pinned to multi-platform digest `sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9`. Rider and `dotnet test` need no image override. Set `NGB_TEST_MINIO_IMAGE` only when explicitly testing another available image; the fixture never builds MinIO from source or silently substitutes a release.
+`MinioIntegrationFixture.cs` uses the generic Testcontainers builder with isolated credentials and the same bucket bootstrap as local Compose. Its default is the available third-party build `ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z`, pinned to multi-platform digest `sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9`. Rider and `dotnet test` need no image override. Set `NGB_TEST_MINIO_IMAGE` only when explicitly testing another available image; the fixture never builds MinIO from source or silently substitutes a release.
 
 Real Attachments & Notes browser scenarios run in the frontend gate. Playwright owns `NGB.PropertyManagement.TestHost`, which reuses the PM PostgreSQL/Keycloak fixtures and the shared MinIO fixture. The backend gate does not start Node or browsers. See the [Attachments & Notes guide](../../docs/architecture/attachments-and-notes.md#validation) for prerequisites and production-version validation requirements.
 

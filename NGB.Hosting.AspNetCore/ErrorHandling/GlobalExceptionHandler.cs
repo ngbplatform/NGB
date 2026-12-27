@@ -21,9 +21,9 @@ public class GlobalExceptionHandler(
         problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
 
         if (problemDetails.Status == 500)
-            logger.LogError(exception, "Status Code: {StatusCode}. {Message}", problemDetails.Status, exception.Message);
+            logger.LogError("Request failed with status {StatusCode} ({ExceptionType}).", problemDetails.Status, exception.GetType().Name);
         else
-            logger.LogWarning(exception, "Status Code: {StatusCode}. {Message}. {@Exception}", problemDetails.Status, exception.Message, exception);
+            logger.LogWarning("Request failed with status {StatusCode} ({ExceptionType}).", problemDetails.Status, exception.GetType().Name);
 
         httpContext.Response.StatusCode = problemDetails.Status!.Value;
 

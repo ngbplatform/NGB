@@ -11,7 +11,8 @@ const integrity = `sha512-${'a'.repeat(86)}==`
 test('target delegation preserves historical transitions and never resolves an implicit latest version', () => {
   assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.3.0'])), false)
   assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.4.0'])), true)
-  assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.5.0'])), false)
+  assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.5.0'])), true)
+  assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '3.6.0'])), false)
   assert.equal(needsDelegation(argumentsFor(['upgrade', '--to', '4.0.0'])), true)
   assert.equal(needsDelegation(argumentsFor(['ai', 'sync'])), false)
   for (const version of ['latest', '03.4.0', '3.04.0', '3.4.00', '1234567890.0.0']) {
@@ -24,15 +25,15 @@ test('delegation identity rejects shadowed, stale, recursive and malformed invoc
   t.after(() => rm(root, { recursive: true, force: true }))
   const entry = join(root, 'ngb.mjs')
   await writeFile(entry, '')
-  const value = { schemaVersion: 1, version: '3.5.0', entry, integrity }
-  const options = argumentsFor(['upgrade', '--to', '3.5.0'])
+  const value = { schemaVersion: 1, version: '3.6.0', entry, integrity }
+  const options = argumentsFor(['upgrade', '--to', '3.6.0'])
   const environment = marker => ({ NGB_CLI_DELEGATION: JSON.stringify(marker) })
   await validateDelegation(options, {}, entry)
   await validateDelegation(options, environment(value), entry)
   for (const change of [
-    { schemaVersion: 2 }, { version: '3.6.0' }, { entry: join(root, 'other.mjs') }, { integrity: 'unverified' },
+    { schemaVersion: 2 }, { version: '3.7.0' }, { entry: join(root, 'other.mjs') }, { integrity: 'unverified' },
   ]) await assert.rejects(validateDelegation(options, environment({ ...value, ...change }), entry))
-  await assert.rejects(validateDelegation({ ...options, to: '3.6.0' }, environment(value), entry), /Recursive/)
+  await assert.rejects(validateDelegation({ ...options, to: '3.7.0' }, environment(value), entry), /Recursive/)
   await assert.rejects(validateDelegation({ command: 'start' }, environment(value), entry), /coordinated upgrade/)
   await assert.rejects(validateDelegation(options, { NGB_CLI_DELEGATION: 'x'.repeat(16385) }, entry), /marker/)
   await assert.rejects(validateDelegation(options, { NGB_CLI_DELEGATION: '{' }, entry))
@@ -50,7 +51,7 @@ console.log(JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(),
   secret: process.env.DEPLOYMENT_SECRET, nodeOptions: process.env.NODE_OPTIONS }))
 process.exitCode = 4
 `)
-  const args = ['upgrade', '--app', root, '--to', '3.5.0', '--apply', '--resolutions', 'review;$(literal) file.json']
+  const args = ['upgrade', '--app', root, '--to', '3.6.0', '--apply', '--resolutions', 'review;$(literal) file.json']
   const options = argumentsFor(args)
   let request
   const result = await delegateUpgrade(args, options, {}, {
@@ -70,7 +71,7 @@ process.exitCode = 4
   assert.equal(output.secret, undefined)
   assert.equal(output.nodeOptions, undefined)
   assert.equal(request.settings.applicationRoot, root)
-  assert.equal(request.version, '3.5.0')
+  assert.equal(request.version, '3.6.0')
   await assert.rejects(readFile(join(output.home, 'process-receipt.json')), { code: 'ENOENT' })
   assert.deepEqual(await readdir(root), ['target cli.mjs'])
   await assert.rejects(delegateUpgrade(args, options, {}, {
@@ -83,7 +84,7 @@ test('delegated subprocess cancellation terminates the process and removes its t
   t.after(() => rm(root, { recursive: true, force: true }))
   const entry = join(root, 'waiting.mjs')
   await writeFile(entry, 'setInterval(() => {}, 1000)')
-  const args = ['upgrade', '--app', root, '--to', '3.5.0']
+  const args = ['upgrade', '--app', root, '--to', '3.6.0']
   const cancellation = new AbortController()
   const pending = delegateUpgrade(args, argumentsFor(args), {}, {
     signal: cancellation.signal,

@@ -1,6 +1,6 @@
 {
   "name": "ngb-release-certification",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,7 @@
     "test:contracts": "node --test --experimental-test-coverage --test-coverage-include='external-consumer/contracts.mjs' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 external-consumer/contracts.test.mjs"
   },
   "dependencies": {
-    "@playwright/test": "1.59.1",
-    "fflate": "0.8.3"
+    "@playwright/test": "1.66.1",
+    "fflate": "0.8.4"
   }
 }

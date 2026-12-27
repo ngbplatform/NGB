@@ -103,7 +103,7 @@ Migration acceptance also starts from the four frozen application migrations in
 `MigrationFixtures/Baseline`, creates real equipment and an inspection through
 public services, and upgrades to the checklist schema. It verifies preserved
 records/audit, repeat execution, checksum rejection and recovery with the original
-scripts. The frozen application schema comes from SDK 3.4.0 and is exercised on SDK 3.5.0. The separate Migrator
+scripts. The frozen application schema comes from SDK 3.4.0 and is exercised on SDK 3.6.0. The separate Migrator
 process runs from its own build output, where all of its runtime dependencies are
 present; its copied DLL in a test project's output is not a standalone deployment.
 
@@ -120,7 +120,7 @@ subject, reopens the posted document and compares the downloaded attachment byte
 
 Copy this directory to a temporary directory outside your application before
 building. The installed `ai/vendor/` tree is immutable guidance. Use the exact
-3.5.0 packages from NuGet and npm and a fresh package cache.
+3.6.0 packages from NuGet and npm and a fresh package cache.
 
 ```sh
 dotnet restore EquipmentInspection.slnx --configfile NuGet.Config --packages .packages
@@ -827,3 +827,5 @@ It retries a failed price lookup, saves the calculated amount through the docume
 API, and reopens the draft in the standard metadata editor. The release baseline
 declaration in `ai/application-upgrade.json` records the scope of the reference's
 migration fixture.
+
+See the [optional scheduling diagnostics](../../references/observability.md) for this example.

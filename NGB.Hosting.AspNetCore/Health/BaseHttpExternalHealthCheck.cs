@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using NGB.Tools.Diagnostics;
 
 namespace NGB.Hosting.AspNetCore.Health;
 
@@ -20,6 +21,7 @@ public abstract class BaseHttpExternalHealthCheck(
                 : httpClientFactory.CreateClient(httpClientName);
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Options.Set(DiagnosticHealthProbe.RequestKey, true);
             using var response = await httpClient.SendAsync(
                 request,
                 HttpCompletionOption.ResponseHeadersRead,

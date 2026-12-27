@@ -118,3 +118,34 @@ test('3.4.0 to 3.5.0 updates the installed Kit and compares custom files against
   assert.throws(() => materializeInitialKitUpgrade(conflict, custom), /unresolved conflicts/)
   assert.throws(() => planInstalledKitUpgrade({ ...options, current: { ...current, 'ai/kit.json': null } }), /manifest/)
 })
+
+test('3.6.0 upgrades application-specific coverage filters without accepting other local edits', () => {
+  const previous = input()
+  const first = planInitialKitUpgrade(previous)
+  const payload = 'infrastructure/ngb/kit-payload.json'
+  const path = 'infrastructure/validation/coverage.runsettings'
+  const source = structuredClone(previous.incoming)
+  source.version = source.source.version = '3.5.0'
+  const settings = '<Include>[NgbApplication.*]*</Include><ExcludeByFile>**/NgbApplication.Tests/**</ExcludeByFile>'
+  const previousTooling = { ...previous.tooling, [payload]: JSON.stringify(previous.incoming) }
+  const tooling = { ...previousTooling, [payload]: JSON.stringify(source), [path]: settings }
+  const current = { ...previous.current, ...materializeInitialKitUpgrade(first, previous.current),
+    [payload]: previousTooling[payload], [path]: null }
+  const upgrade = planInstalledKitUpgrade({ ...previous, previousTooling, incoming: source, current, tooling })
+  const installed = { ...current, ...materializeInitialKitUpgrade(upgrade, current) }
+  const incoming = structuredClone(source)
+  incoming.version = incoming.source.version = '3.6.0'
+  const target = { ...tooling, [payload]: JSON.stringify(incoming), [path]: settings + '\n' }
+  const options = { ...previous, previousTooling: tooling, tooling: target, current: installed, incoming }
+  assert.equal(materializeInitialKitUpgrade(planInstalledKitUpgrade(options), installed)[path], target[path])
+
+  const named = { ...options, solution: 'My.App.slnx' }
+  assert.equal(materializeInitialKitUpgrade(planInstalledKitUpgrade(named), installed)[path], target[path])
+  installed[path] = settings.replaceAll('NgbApplication', 'My.App')
+  const changes = materializeInitialKitUpgrade(planInstalledKitUpgrade(named), installed)
+  assert.equal(changes[path], installed[path] + '\n')
+  installed[path] += '<SkipAutoProps>true</SkipAutoProps>'
+  const conflict = planInstalledKitUpgrade(named)
+  assert.equal(conflict.entries.find(entry => entry.path === path).state, 'conflict')
+  assert.throws(() => materializeInitialKitUpgrade(conflict, installed), /required target tool contract/)
+})

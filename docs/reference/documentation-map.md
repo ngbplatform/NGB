@@ -9,7 +9,7 @@ const readingChart = String.raw`flowchart TB
     Home --> Architecture["Architecture"]
     Home --> Ecosystem["Ecosystem"]
     Home --> Platform["Platform"]
-    Home --> DocumentWorkflows["Document Workflows 2.0"]
+    Home --> DocumentWorkflows["Document Workflows"]
     Home --> Mcp["MCP Server and AI Assistant"]
     Home --> Guides["Guides"]
     Home --> Reference["Reference"]
@@ -44,6 +44,7 @@ This page is the complete navigation hub for the NGB Platform documentation site
 | I am a .NET developer with a business application in mind | [Build your first vertical with the AI Development Kit](/guides/ai-development-kit) |
 | I want a reading path through the platform and its architecture | [Reading Path](/start-here/reading-path) |
 | I need local startup instructions | [Run Locally](/start-here/run-locally) |
+| I need to trace a document action in Grafana | [Find a Document Action](/guides/observability#find-a-document-action) |
 | I need to create or upgrade an independent application | [External Applications and Upgrades](/architecture/external-app-upgrades) |
 | I need to validate, test or certify my generated application | [AI Kit Application Verification](/guides/ai-development-kit-verification) |
 | I need to add application definitions, runtime behavior or PostgreSQL storage | [Extend an External Application](/guides/extend-external-application) |
@@ -59,8 +60,8 @@ This page is the complete navigation hub for the NGB Platform documentation site
 | I need to enable attachments and notes or configure their storage | [Attachments & Notes](/architecture/attachments-and-notes) |
 | I need to connect an MCP client as the current application user | [MCP Server](/guides/mcp-server) |
 | I need to enable AI Assistant, configure its provider or diagnose a chat failure | [AI Assistant](/guides/ai-assistant) |
-| I am upgrading an existing 2.x solution to 3.0.0 | [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0) |
-| I am upgrading an existing solution to 2.0.0 | [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0) |
+| I am upgrading from 2.0.0 to 3.0.0 | [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0) |
+| I am upgrading from 1.3.1 to 2.0.0 | [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0) |
 | I need the Document Actions or Work Center HTTP contract | [Document Actions and Work Center API](/reference/document-actions-work-center-api) |
 | I need implementation guidance | [Developer Workflows](/guides/developer-workflows) |
 | I need configuration keys and environment variables | [Configuration Reference](/reference/configuration-reference) |
@@ -122,6 +123,7 @@ Use Start Here before deep-diving into individual modules.
 - [Idempotency and Concurrency](/architecture/idempotency-and-concurrency)
 - [Feature Flags](/architecture/feature-flags)
 - [Attachments & Notes](/architecture/attachments-and-notes)
+- [Observability & Diagnostics](/architecture/observability)
 - [MCP Server architecture](/guides/mcp-server#architecture)
 - [AI Assistant request flow and permissions](/guides/ai-assistant#request-flow-and-permissions)
 
@@ -238,6 +240,7 @@ Use Platform when you need responsibility boundaries, verified anchors, executio
 ### Core workflows
 
 - [Developer Workflows](/guides/developer-workflows)
+- [Getting Started with Observability](/guides/observability)
 - [Extend an External Application](/guides/extend-external-application)
 - [AI Development Kit](/guides/ai-development-kit)
 - [AI Kit Application Verification](/guides/ai-development-kit-verification)
@@ -273,6 +276,7 @@ Use Guides when you are changing code, extending a vertical, or using the docs a
 
 - [Platform Projects](/reference/platform-projects)
 - [Configuration Reference](/reference/configuration-reference)
+- [Observability Reference](/reference/observability)
 - [Background Job Catalog](/reference/background-job-catalog)
 - [Migrator CLI](/reference/migrator-cli)
 - [Platform API Surface](/reference/platform-api-surface)

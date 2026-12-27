@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -67,6 +68,65 @@ public sealed partial class AiAssistantRunnerTests
         Assert.Equal("done", events[^1].Type);
         Assert.True(sessions.Disposed);
         Assert.Single(model.Options[0].Tools!);
+    }
+
+    [Fact]
+    public async Task FailedToolCallsPreserveTheExceptionWithoutExportingItsMessage()
+    {
+        var call = new ChatResponseUpdate(ChatRole.Assistant, [new FunctionCallContent("call", "read", null)]);
+        var model = new ScriptedClient([call]);
+        var failure = new InvalidOperationException("private tool details");
+        var tool = AIFunctionFactory.Create((Func<int>)(() => throw failure), "read");
+        var sessions = new Sessions(tool);
+        using var trace = new ToolTrace();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => Runner(model, sessions).RunAsync(Question, Ignore, default));
+
+        Assert.Same(failure, error);
+        Assert.True(sessions.Disposed);
+        trace.AssertOutcome("error", ActivityStatusCode.Error);
+    }
+
+    [Theory]
+    [InlineData("access_denied", "forbidden", ActivityStatusCode.Unset)]
+    [InlineData("timeout", "timeout", ActivityStatusCode.Error)]
+    [InlineData("capacity_exhausted", "limit_exceeded", ActivityStatusCode.Unset)]
+    [InlineData("result_too_large", "limit_exceeded", ActivityStatusCode.Unset)]
+    [InlineData("invalid_input", "rejected", ActivityStatusCode.Unset)]
+    [InlineData("invalid_cursor", "rejected", ActivityStatusCode.Unset)]
+    [InlineData("unsupported_tool", "rejected", ActivityStatusCode.Unset)]
+    [InlineData("unavailable", "rejected", ActivityStatusCode.Unset)]
+    [InlineData("unfiltered_scan", "rejected", ActivityStatusCode.Unset)]
+    [InlineData("filter_required", "rejected", ActivityStatusCode.Unset)]
+    [InlineData("metadata_required", "rejected", ActivityStatusCode.Unset)]
+    [InlineData("internal_error", "error", ActivityStatusCode.Error)]
+    [InlineData("private-response-code", "error", ActivityStatusCode.Error)]
+    [InlineData(null, "error", ActivityStatusCode.Error)]
+    public async Task ReturnedToolErrorsReportOnlyTheBoundedOutcome(
+        string? code,
+        string outcome,
+        ActivityStatusCode status)
+    {
+        using var trace = new ToolTrace();
+        var call = new ChatResponseUpdate(ChatRole.Assistant, [new FunctionCallContent("call", "read", null)]);
+        var model = new ScriptedClient([call], [new(ChatRole.Assistant, "The read failed.")]);
+        var result = new AiAssistantToolResult(new { message = "private details" }, [], IsError: true)
+        {
+            ErrorCode = code
+        };
+        var sessions = new Sessions(new SourceTool(result));
+
+        await Runner(model, sessions).RunAsync(Question, Ignore, default);
+
+        Assert.True(sessions.Disposed);
+        Assert.Equal(2, model.Requests.Count);
+        if (code == "unfiltered_scan")
+            Assert.Empty(model.Options[1].Tools!);
+        else
+            Assert.Contains(model.Requests[1], message => message.Role == ChatRole.Tool);
+
+        trace.AssertOutcome(outcome, status);
     }
 
     [Fact]
@@ -1297,6 +1357,45 @@ public sealed partial class AiAssistantRunnerTests
         }
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    private sealed class ToolTrace : IDisposable
+    {
+        private readonly Activity _parent = new Activity("test").Start();
+        private readonly ActivityListener _listener;
+        private readonly List<Activity> _stages = [];
+
+        public ToolTrace()
+        {
+            _listener = new ActivityListener
+            {
+                ShouldListenTo = source => source.Name == "NGB.Operations",
+                Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+                ActivityStopped = span =>
+                {
+                    if (span.TraceId == _parent.TraceId && span.OperationName == "ai.tool.call")
+                        _stages.Add(span);
+                }
+            };
+            ActivitySource.AddActivityListener(_listener);
+        }
+
+        public void AssertOutcome(string expected, ActivityStatusCode status)
+        {
+            var stage = Assert.Single(_stages);
+            Assert.Equal(status, stage.Status);
+            Assert.Null(stage.StatusDescription);
+            Assert.Empty(stage.Events);
+            var tag = Assert.Single(stage.TagObjects);
+            Assert.Equal("outcome", tag.Key);
+            Assert.Equal(expected, tag.Value);
+        }
+
+        public void Dispose()
+        {
+            _listener.Dispose();
+            _parent.Dispose();
+        }
     }
 
     private sealed class SourceTool(AiAssistantToolResult result) : AIFunction

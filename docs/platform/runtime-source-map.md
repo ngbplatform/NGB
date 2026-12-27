@@ -57,7 +57,7 @@ It is not a thin CRUD file. It coordinates the actual runtime responsibilities b
 - document relationship graph loading;
 - accounting / register effects projection.
 
-The constructor is especially important because it shows the real collaboration surface of Runtime. The service depends on repositories, readers, writers, posting services, derivation services, validators, relationship graph readers, enrichment, audit, and effects-query services. Document Action query/evaluation/dispatch are separate runtime collaborators in 2.0. Together these files provide the reliable map of what Runtime owns.
+The constructor shows how the service uses repositories, readers, writers, posting services, derivation services, validators, relationship graph readers, enrichment, audit, and effects-query services. Separate runtime services handle Document Action queries, evaluation, and dispatch.
 
 ## What DocumentService proves about Runtime design
 
