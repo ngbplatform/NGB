@@ -3,6 +3,7 @@ namespace NGB.Tools.Diagnostics;
 /// <summary>Stable keys for NGB span attributes and metric tags.</summary>
 internal static class DiagnosticAttributes
 {
+    public const string CommunicationChannel = "communications.channel";
     public const string OperationCode = "operation.code";
     public const string StageCode = "stage.code";
     public const string Outcome = "outcome";
@@ -41,6 +42,12 @@ internal static class DiagnosticAttributes
 /// <summary>Metric-only dimensions. These keys do not grant permission to export span attributes.</summary>
 internal static class DiagnosticMetricTags
 {
+    public const string Channel = "channel";
+    public const string State = "state";
+    public const string Status = "status";
+    public const string SourceKind = "source_kind";
+    public const string Operation = "operation";
+    public const string Stage = "stage";
     public const string JobMetric = "job.metric";
     public const string DocumentType = "document.type";
     public const string ActionCode = "action.code";

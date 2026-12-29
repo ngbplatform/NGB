@@ -10,7 +10,16 @@ namespace NGB.PostgreSql.Communications;
 
 internal sealed class PostgresDeliveryRepository(IUnitOfWork uow, IOutboxEventRepository outbox) : IDeliveryRepository
 {
-    private static readonly TimeSpan Lease = TimeSpan.FromMinutes(30);
+    internal static readonly TimeSpan Lease = TimeSpan.FromMinutes(30);
+
+    private static readonly string FilesSql = $"""
+        SELECT communication_id AS "MessageId", storage_key AS "StorageKey", snapshot_id IS NOT NULL AS "Generated",
+               file_name AS "FileName", content_type AS "ContentType", size_bytes AS "SizeBytes",
+               version_tag AS "VersionTag"
+        FROM platform_communication_attachments
+        WHERE communication_id = ANY(@Ids) AND state = {(short)CommunicationFileState.Bound}
+        ORDER BY id;
+        """;
 
     public async Task<IReadOnlyList<DeliveryClaim>> ClaimAsync(
         CommunicationProvider provider,
@@ -109,17 +118,8 @@ internal sealed class PostgresDeliveryRepository(IUnitOfWork uow, IOutboxEventRe
         if (claims.Count == 0 || !provider.AllowsAttachments)
             return claims;
 
-        const string filesSql = """
-            SELECT communication_id AS "MessageId", storage_key AS "StorageKey", snapshot_id IS NOT NULL AS "Generated",
-                   file_name AS "FileName", content_type AS "ContentType", size_bytes AS "SizeBytes",
-                   version_tag AS "VersionTag"
-            FROM platform_communication_attachments
-            WHERE communication_id = ANY(@Ids) AND state = 3
-            ORDER BY id;
-            """;
-
         var files = await uow.Connection.QueryAsync<FileRow>(new CommandDefinition(
-            filesSql,
+            FilesSql,
             new
             {
                 Ids = claims.Select(x => x.CommunicationId).Distinct().ToArray()
@@ -207,7 +207,7 @@ internal sealed class PostgresDeliveryRepository(IUnitOfWork uow, IOutboxEventRe
                 UPDATE platform_communication_deliveries
                 SET status = @Status, transmission_started = false, reason_code = @ReasonCode, provider_id = @ProviderId,
                     attempt_count = attempt_count + @Attempts, preparation_failures = preparation_failures + @Failures,
-                    completed_at_utc = CASE WHEN @Status >= 4 THEN greatest(@Now, created_at_utc) END
+                    completed_at_utc = CASE WHEN @Terminal THEN greatest(@Now, created_at_utc) END
                 WHERE id = @Id AND event_id = @EventId AND status = 2 AND claim_number = @ClaimNumber;
                 """;
 
@@ -217,6 +217,7 @@ internal sealed class PostgresDeliveryRepository(IUnitOfWork uow, IOutboxEventRe
                 claim.EventId,
                 claim.ClaimNumber,
                 Status = (short)result.Status,
+                Terminal = result.Status.IsTerminal(),
                 Attempts = result.CountAttempt ? 1 : 0,
                 Failures = result.PreparationFailure ? 1 : 0,
                 result.ReasonCode,

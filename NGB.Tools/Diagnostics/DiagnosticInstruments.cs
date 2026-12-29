@@ -6,6 +6,7 @@ internal static class DiagnosticInstruments
     public const string PlatformPrefix = "ngb.";
     public const string Seconds = "s";
     public const string Milliseconds = "ms";
+    public const string Bytes = "By";
 
     public const string AiAssistantDuration = PlatformPrefix + "ai_assistant.duration";
     public const string AiAssistantRejections = PlatformPrefix + "ai_assistant.rejections";
@@ -13,6 +14,18 @@ internal static class DiagnosticInstruments
     public const string AiAssistantTokens = PlatformPrefix + "ai_assistant.tokens";
 
     public const string ApplicationOperationDuration = PlatformPrefix + "application.operation.duration";
+
+    public const string CommunicationsActive = PlatformPrefix + "communications.active";
+    public const string CommunicationsCleanup = PlatformPrefix + "communications.cleanup";
+    public const string CommunicationsDuration = PlatformPrefix + "communications.duration";
+    public const string CommunicationsEnqueued = PlatformPrefix + "communications.enqueued";
+    public const string CommunicationsOldest = PlatformPrefix + "communications.oldest";
+    public const string CommunicationsOutcomes = PlatformPrefix + "communications.outcomes";
+    public const string CommunicationsProvider = PlatformPrefix + "communications.provider";
+    public const string CommunicationsQueue = PlatformPrefix + "communications.queue";
+    public const string CommunicationsSkipped = PlatformPrefix + "communications.skipped";
+    public const string CommunicationsStageDuration = PlatformPrefix + "communications.stage.duration";
+    public const string CommunicationsWorkbookSize = PlatformPrefix + "communications.workbook.size";
 
     public const string DocumentActionConcurrencyConflicts = PlatformPrefix + "document_action.concurrency_conflicts";
     public const string DocumentActionDuration = PlatformPrefix + "document_action.duration";

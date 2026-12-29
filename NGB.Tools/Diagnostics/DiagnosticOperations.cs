@@ -19,6 +19,9 @@ internal static class DiagnosticOperations
 
     public const string AuditWrite = "audit.write";
 
+    public const string CommunicationDispatch = "communications.dispatch";
+    public const string CommunicationFinalize = "communications.finalize";
+
     public const string CatalogCreate = "catalog.create";
     public const string CatalogGetById = "catalog.get_by_id";
     public const string CatalogGetByIds = "catalog.get_by_ids";

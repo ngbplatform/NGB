@@ -17,6 +17,24 @@ namespace NGB.BackgroundJobs.Tests.Communications;
 public sealed class SmtpTests
 {
     [Theory]
+    [InlineData(421, AttemptOutcome.ProviderUnavailable, "smtp_unavailable")]
+    [InlineData(450, AttemptOutcome.TemporaryFailure, "smtp_temporary")]
+    [InlineData(499, AttemptOutcome.TemporaryFailure, "smtp_temporary")]
+    [InlineData(500, AttemptOutcome.PermanentFailure, "smtp_rejected")]
+    [InlineData(530, AttemptOutcome.AuthenticationRequired, "smtp_authentication")]
+    [InlineData(534, AttemptOutcome.AuthenticationRequired, "smtp_authentication")]
+    [InlineData(535, AttemptOutcome.AuthenticationRequired, "smtp_authentication")]
+    [InlineData(538, AttemptOutcome.AuthenticationRequired, "smtp_authentication")]
+    [InlineData(599, AttemptOutcome.PermanentFailure, "smtp_rejected")]
+    [InlineData(600, AttemptOutcome.Unknown, "smtp_unconfirmed")]
+    public void Rejections_preserve_the_transport_outcome_and_safe_code(int reply, AttemptOutcome outcome, string code)
+    {
+        var result = SmtpEmailSender.ClassifyRejection((SmtpStatusCode)reply);
+
+        result.Should().Be(new CommunicationAttempt(outcome, code));
+    }
+
+    [Theory]
     [InlineData(SmtpSecurity.StartTls)]
     [InlineData(SmtpSecurity.SslOnConnect)]
     public async Task Accepted_messages_use_one_secure_session_and_survive_failed_quit(SmtpSecurity security)

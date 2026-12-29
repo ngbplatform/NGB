@@ -20,18 +20,27 @@ internal sealed class CommunicationWorkerSettings : IDisposable
             x => x.Channel,
             x => new ProviderGate(channels[x.Channel], clock));
         _metrics.CreateObservableGauge(
-            "ngb.communications.provider",
+            DiagnosticInstruments.CommunicationsProvider,
             () => Gates
-                .Select(x => 
+                .Select(x =>
                     new Measurement<int>(
                         1,
-                        new KeyValuePair<string, object?>("channel", x.Key.ToString()),
-                        new KeyValuePair<string, object?>("state", x.Value.State))));
+                        new KeyValuePair<string, object?>(DiagnosticMetricTags.Channel, x.Key.ToString()),
+                        new KeyValuePair<string, object?>(DiagnosticMetricTags.State, MetricState(x.Value.State)))));
     }
 
     public IReadOnlyDictionary<NotificationDeliveryChannel, DeliveryOptions> Channels { get; }
 
     public IReadOnlyDictionary<NotificationDeliveryChannel, ProviderGate> Gates { get; }
+
+    internal static string MetricState(ProviderGateState state) => state switch
+    {
+        ProviderGateState.Closed => "closed",
+        ProviderGateState.Open => "open",
+        ProviderGateState.HalfOpen => "half_open",
+        ProviderGateState.AuthenticationRequired => "authentication_required",
+        _ => throw new ArgumentOutOfRangeException(nameof(state))
+    };
 
     public void Dispose() => _metrics.Dispose();
 }

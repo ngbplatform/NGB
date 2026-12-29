@@ -11,7 +11,10 @@ public sealed record DeliveryHealth(
     long Stale,
     long Failed,
     long Unknown,
-    DateTime? OldestReady);
+    DateTime? OldestReady)
+{
+    public const int RecentFailureWindowMinutes = 15;
+}
 
 public interface ICommunicationHealthReader
 {

@@ -1,5 +1,6 @@
 using FluentAssertions;
 using NGB.Communications.Delivery;
+using NGB.Communications.Destinations;
 using NGB.Communications.Providers;
 using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Communications;
@@ -37,6 +38,31 @@ public sealed class RecipientTests
         different.Should().Throw<NgbArgumentInvalidException>();
         var shared = () => CommunicationPreparation.Recipients(Request(Related, Manual with { Address = "TENANT@example.test" }), context);
         shared.Should().Throw<NgbArgumentInvalidException>();
+    }
+
+    [Fact]
+    public void Mailbox_and_display_name_have_independent_bounds()
+    {
+        var label = new string('a', 63);
+        var mailbox = $"{label}@{label}.{label}.{new string('b', 62)}";
+        mailbox.Length.Should().Be(254);
+
+        CommunicationAddress.IsMailbox(mailbox).Should().BeTrue();
+        CommunicationAddress.IsMailbox(mailbox + "b").Should().BeFalse();
+        CommunicationAddress.IsDisplayName(new string('A', 256)).Should().BeTrue();
+        CommunicationAddress.IsDisplayName(new string('A', 257)).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("+123456", false)]
+    [InlineData("+1234567", true)]
+    [InlineData("+123456789012345", true)]
+    [InlineData("+1234567890123456", false)]
+    [InlineData("+123456٧", false)]
+    [InlineData("12345678", false)]
+    public void Sms_number_requires_a_prefix_and_ascii_digits(string address, bool valid)
+    {
+        CommunicationAddress.IsSmsNumber(address).Should().Be(valid);
     }
 
     [Fact]

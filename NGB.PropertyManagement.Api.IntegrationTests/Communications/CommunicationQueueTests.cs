@@ -195,6 +195,29 @@ public sealed partial class CommunicationQueueTests(
     }
 
     [Fact]
+    public async Task History_matches_the_entire_sender_key_of_a_custom_provider()
+    {
+        await using var factory = new PmApiFactory(fixture);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var provider = new CommunicationProvider(NotificationDeliveryChannel.Sms, "example", new string('s', 512));
+        var queue = ActivatorUtilities.CreateInstance<CommunicationQueue>(services,
+            new CommunicationProviders([provider]), TimeProvider.System);
+        var request = Request(1);
+        var target = request.Targets.Single() with { Address = "+12025550123" };
+        var receipt = await queue.EnqueueAsync(request with { Channel = provider.Channel, Targets = [target] }, default);
+
+        var history = services.GetRequiredService<ICommunicationHistoryRepository>();
+        var query = new DeliveryHistoryQuery(new HistoryScope("system", null, true, false, false, [], []),
+            Channel: provider.Channel, Sender: provider.SenderKey);
+
+        var record = (await history.ReadAsync(query, default)).Should().ContainSingle().Which;
+        record.Id.Should().Be(receipt.DeliveryIds.Single());
+        record.Sender.Should().Be(provider.SenderKey);
+        (await history.ReadAsync(query with { Sender = provider.SenderKey[..256] }, default)).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Failure_after_append_rolls_back_operation_and_queue()
     {
         await using var factory = new PmApiFactory(fixture);

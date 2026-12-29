@@ -85,12 +85,12 @@ builder.Services.AddNgbAiAssistant(builder.Configuration, services =>
 
 builder.Services.AddNgbSmtp(builder.Configuration, worker: false);
 builder.Services.AddNgbCommunicationsApi(builder.Configuration);
-if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+if (builder.Configuration.IsNgbCommunicationsEnabled())
 {
     builder.Services.AddLeaseCommunications(builder.Configuration["PropertyManagement:Currency"] ?? "USD");
     builder.Services.AddNgbMinioCommunications(
         builder.Configuration.GetSection("Attachments:MinIO").Bind,
-        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+        builder.Configuration[MinioCommunicationExtensions.BucketKey] ?? MinioCommunicationExtensions.DefaultBucket);
 }
 
 var app = builder.Build();

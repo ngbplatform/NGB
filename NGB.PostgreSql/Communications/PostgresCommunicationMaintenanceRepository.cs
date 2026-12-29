@@ -7,6 +7,31 @@ namespace NGB.PostgreSql.Communications;
 
 internal sealed class PostgresCommunicationMaintenanceRepository(IUnitOfWork uow) : ICommunicationMaintenanceRepository
 {
+    private static readonly TimeSpan DeletionRetryDelay = TimeSpan.FromMinutes(10);
+
+    // Keep state predicates literal so PostgreSQL can match partial indexes with generic plans.
+    private static readonly string ClaimFilesSql = $"""
+        WITH candidates AS (
+            SELECT id FROM platform_communication_attachments
+            WHERE state <> {(short)CommunicationFileState.Bound}
+              AND ((state IN ({(short)CommunicationFileState.Uploading}, {(short)CommunicationFileState.Ready})
+                    AND updated_at_utc < @Cutoff)
+                   OR (state = {(short)CommunicationFileState.PendingDeletion} AND updated_at_utc <= @RetryBefore))
+            ORDER BY updated_at_utc, id
+            LIMIT @Count
+            FOR UPDATE SKIP LOCKED
+        )
+        UPDATE platform_communication_attachments a
+        SET state = {(short)CommunicationFileState.PendingDeletion}, updated_at_utc = @Now
+        FROM candidates c
+        WHERE a.id = c.id
+        RETURNING a.id, a.storage_key AS "StorageKey", NOT EXISTS (
+            SELECT 1 FROM platform_communication_attachments live
+            WHERE live.snapshot_id = a.snapshot_id AND live.id <> a.id
+              AND live.state = {(short)CommunicationFileState.Bound}
+        ) AS "DeleteObject";
+        """;
+
     public async Task<int> PruneAsync(DateTime cutoff, DateTime now, int count, CancellationToken ct)
     {
         await uow.EnsureOpenForTransactionAsync(ct);
@@ -37,7 +62,7 @@ internal sealed class PostgresCommunicationMaintenanceRepository(IUnitOfWork uow
             WHERE communication_id = ANY(@Messages) AND attachment_id IS NOT NULL;
 
             UPDATE platform_communication_attachments
-            SET communication_id = NULL, state = 4, updated_at_utc = @Now
+            SET communication_id = NULL, state = @PendingDeletion, updated_at_utc = @Now
             WHERE communication_id = ANY(@Messages) AND snapshot_id IS NOT NULL;
 
             DELETE FROM platform_communications WHERE id = ANY(@Messages);
@@ -49,6 +74,7 @@ internal sealed class PostgresCommunicationMaintenanceRepository(IUnitOfWork uow
 
         var args = new
         {
+            PendingDeletion = (short)CommunicationFileState.PendingDeletion,
             Messages = batch.Select(x => x.Id).ToArray(),
             Operations = batch.Select(x => x.OperationId).Distinct().ToArray(),
             Now = now
@@ -67,34 +93,16 @@ internal sealed class PostgresCommunicationMaintenanceRepository(IUnitOfWork uow
     {
         await uow.EnsureOpenForTransactionAsync(ct);
 
-        const string sql = """
-            WITH candidates AS (
-                SELECT id FROM platform_communication_attachments
-                WHERE state <> 3 AND ((state IN (1, 2) AND updated_at_utc < @Cutoff)
-                    OR (state = 4 AND updated_at_utc <= @RetryBefore))
-                ORDER BY updated_at_utc, id
-                LIMIT @Count
-                FOR UPDATE SKIP LOCKED
-            )
-            UPDATE platform_communication_attachments a SET state = 4, updated_at_utc = @Now
-            FROM candidates c
-            WHERE a.id = c.id
-            RETURNING a.id, a.storage_key AS "StorageKey", NOT EXISTS (
-                SELECT 1 FROM platform_communication_attachments live
-                WHERE live.snapshot_id = a.snapshot_id AND live.id <> a.id AND live.state = 3
-            ) AS "DeleteObject";
-            """;
-
         var args = new
         {
             Cutoff = cutoff,
             Now = now,
-            RetryBefore = now.AddMinutes(-10),
+            RetryBefore = now - DeletionRetryDelay,
             Count = count
         };
 
         return (await uow.Connection.QueryAsync<SnapshotDeletion>(new CommandDefinition(
-                sql,
+                ClaimFilesSql,
                 args,
                 uow.Transaction,
                 cancellationToken: ct)))
@@ -105,11 +113,15 @@ internal sealed class PostgresCommunicationMaintenanceRepository(IUnitOfWork uow
     {
         await uow.EnsureOpenForTransactionAsync(ct);
 
-        const string sql = "DELETE FROM platform_communication_attachments WHERE id = ANY(@Ids) AND state = 4;";
+        const string sql = "DELETE FROM platform_communication_attachments WHERE id = ANY(@Ids) AND state = @PendingDeletion;";
 
         await uow.Connection.ExecuteAsync(new CommandDefinition(
             sql,
-            new { Ids = ids.ToArray() },
+            new
+            {
+                Ids = ids.ToArray(),
+                PendingDeletion = (short)CommunicationFileState.PendingDeletion
+            },
             uow.Transaction,
             cancellationToken: ct));
     }

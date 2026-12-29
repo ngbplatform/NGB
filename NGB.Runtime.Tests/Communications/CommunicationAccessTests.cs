@@ -3,19 +3,26 @@ using Moq;
 using NGB.Application.Abstractions.BusinessObjects;
 using NGB.Application.Abstractions.Features;
 using NGB.Application.Abstractions.Services;
+using NGB.Communications.Configuration;
 using NGB.Communications.Delivery;
+using NGB.Communications.Providers;
 using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Common;
+using NGB.Contracts.Communications;
 using NGB.Contracts.Services;
 using NGB.Core.Catalogs;
 using NGB.Core.Documents;
 using NGB.Core.Features;
 using NGB.Core.Security;
 using NGB.Definitions.Communications;
+using NGB.Persistence.Attachments;
 using NGB.Persistence.Catalogs;
+using NGB.Persistence.Communications;
 using NGB.Persistence.Documents;
+using NGB.Persistence.UnitOfWork;
 using NGB.Runtime.Communications;
 using NGB.Runtime.Security;
+using NGB.Tools.Exceptions;
 using Xunit;
 
 namespace NGB.Runtime.Tests.Communications;
@@ -184,6 +191,75 @@ public sealed class CommunicationAccessTests
 
         version.Should().Be(state == "posted" ? 12L : null);
         _objects.Verify(x => x.ResolveAsync(Order, default), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    [InlineData(4, true)]
+    [InlineData(99, true)]
+    public async Task File_without_a_delivery_requires_ready_state_and_the_original_owner(short state, bool owner)
+    {
+        var actor = User(NgbSystemPermissions.AttachmentsRead);
+        _features.Setup(x => x.RequireAsync(NgbFeatures.Communications, default)).Returns(Task.CompletedTask);
+        _access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(actor);
+        var access = Create();
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        var id = Guid.NewGuid();
+        var file = new CommunicationBinding(id, null, id, "snapshot", "file.xlsx", "application/octet-stream",
+            1, "unavailable", null);
+        var ownerKey = owner ? CommunicationAccess.Actor(actor) : "other";
+        repository.Setup(x => x.FileAsync(id, false, default)).ReturnsAsync(
+            new StoredCommunicationFile(file, Order, ownerKey, state, null));
+        var providers = new CommunicationProviders([]);
+        var templates = new CommunicationTemplates([]);
+        var history = new CommunicationHistory(access, repository.Object, providers, templates);
+        var preparation = new CommunicationPreparation(access, templates, providers, []);
+        var files = new CommunicationFiles(access, preparation, history, templates, repository.Object,
+            Mock.Of<IAttachmentRepository>(), Mock.Of<IUnitOfWork>(), [], new DeliveryOptions(), TimeProvider.System);
+
+        var download = () => files.ResolveDownloadAsync(id, default);
+
+        await download.Should().ThrowAsync<CommunicationNotFoundException>();
+        repository.Verify(x => x.FileAsync(id, false, default), Times.Once);
+        repository.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task History_accepts_the_full_sender_key_without_expanding_other_filters()
+    {
+        var sender = new string('s', 512);
+        var provider = new CommunicationProvider(NotificationDeliveryChannel.Sms, "example", sender);
+        var providers = new CommunicationProviders([provider]);
+        var actor = User(NgbSystemPermissions.CommunicationsView);
+        _features.Setup(x => x.RequireAsync(NgbFeatures.Communications, default)).Returns(Task.CompletedTask);
+        _access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(actor);
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        repository.Setup(x => x.ReadAsync(It.Is<DeliveryHistoryQuery>(q => q.Sender == sender), default))
+            .ReturnsAsync(Array.Empty<HistoryRecord>());
+        var history = new CommunicationHistory(Create(), repository.Object, providers, new CommunicationTemplates([]));
+
+        await history.SearchAsync(new HistorySearchDto(Sender: sender), default);
+
+        var tooLong = () => history.SearchAsync(new HistorySearchDto(Sender: sender + "s"), default);
+        var search = () => history.SearchAsync(new HistorySearchDto(Search: new string('s', 257)), default);
+        await tooLong.Should().ThrowAsync<NgbArgumentInvalidException>();
+        await search.Should().ThrowAsync<NgbArgumentInvalidException>();
+        repository.Verify(x => x.ReadAsync(It.IsAny<DeliveryHistoryQuery>(), default), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(DeliveryStatus.Accepted, true)]
+    [InlineData(DeliveryStatus.Failed, true)]
+    [InlineData(DeliveryStatus.Unknown, true)]
+    [InlineData(DeliveryStatus.Queued, false)]
+    [InlineData(DeliveryStatus.Processing, false)]
+    [InlineData(DeliveryStatus.RetryScheduled, false)]
+    [InlineData((DeliveryStatus)7, false)]
+    public void Only_known_terminal_deliveries_can_be_considered_for_resend(DeliveryStatus status, bool terminal)
+    {
+        status.IsTerminal().Should().Be(terminal);
     }
 
     private CommunicationAccess Create()

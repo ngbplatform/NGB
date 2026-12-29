@@ -14,9 +14,9 @@ public static class CommunicationApiExtensions
     {
         services.AddNgbCommunications(configuration);
 
-        if (configuration.GetValue<bool>("FeatureManagement:Communications"))
+        if (configuration.IsNgbCommunicationsEnabled())
         {
-            var limits = configuration.GetSection("Communications:Email").Get<DeliveryOptions>()
+            var limits = configuration.GetSection(CommunicationConfiguration.EmailSection).Get<DeliveryOptions>()
                 ?? new DeliveryOptions();
 
             services.AddNgbBusinessCommunications(limits, isolateStorageOperations: true);

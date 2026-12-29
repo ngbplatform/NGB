@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Dapper;
 using NGB.Contracts.BusinessObjects;
+using NGB.Contracts.Communications;
 using NGB.Persistence.Communications;
 using NGB.Persistence.UnitOfWork;
 using NGB.PostgreSql.UnitOfWork;
@@ -81,7 +82,7 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
               AND (@HasFiles::boolean IS NULL OR @HasFiles = EXISTS (
                   SELECT 1 FROM platform_communication_attachments a WHERE a.communication_id = m.id))
             ORDER BY d.created_at_utc {direction}, d.id {direction}
-            LIMIT 51;
+            LIMIT {CommunicationRequestLimits.HistoryPageSize + 1};
             """;
 
         var args = new
@@ -142,14 +143,19 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
               (SELECT d.id FROM platform_communication_deliveries d WHERE d.communication_id = a.communication_id
                ORDER BY d.id LIMIT 1) AS "DeliveryId"
             FROM platform_communication_attachments a
-            WHERE a.id = @Id AND a.state IN (2, 3)
+            WHERE a.id = @Id AND a.state IN (@Ready, @Bound)
             """ + (lockRow ? " FOR UPDATE OF a" : "");
 
         var rows = await uow.Connection
             .QueryAsync<CommunicationBinding, FileOwner, StoredCommunicationFile>(
                 new CommandDefinition(
                     sql,
-                    new { Id = id },
+                    new
+                    {
+                        Id = id,
+                        Ready = (short)CommunicationFileState.Ready,
+                        Bound = (short)CommunicationFileState.Bound
+                    },
                     uow.Transaction,
                     cancellationToken: ct),
             (file, owner)
@@ -180,7 +186,7 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
                 file_name, content_type, size_bytes, binding, version_tag, state, created_at_utc, updated_at_utc
             )
             VALUES (@Id, @Owner, @Kind, @TypeCode, @ObjectId, @Id, @StorageKey, @FileName,
-                    @ContentType, @SizeBytes, to_jsonb(@Binding::text), @VersionTag, 1, @Now, @Now);
+                    @ContentType, @SizeBytes, to_jsonb(@Binding::text), @VersionTag, @Uploading, @Now, @Now);
             """;
 
         var args = new
@@ -196,6 +202,7 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
             file.SizeBytes,
             file.Binding,
             file.VersionTag,
+            Uploading = (short)CommunicationFileState.Uploading,
             Now = now
         };
 
@@ -207,11 +214,19 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
         await uow.EnsureOpenForTransactionAsync(ct);
 
         const string sql = """
-            UPDATE platform_communication_attachments SET state = 2, updated_at_utc = @Now
-            WHERE id = @Id AND state = 1;
+            UPDATE platform_communication_attachments SET state = @Ready, updated_at_utc = @Now
+            WHERE id = @Id AND state = @Uploading;
             """;
 
-        if (await uow.Connection.ExecuteAsync(new CommandDefinition(sql, new { Id = id, Now = now }, uow.Transaction, cancellationToken: ct)) != 1)
+        var args = new
+        {
+            Id = id,
+            Now = now,
+            Uploading = (short)CommunicationFileState.Uploading,
+            Ready = (short)CommunicationFileState.Ready
+        };
+
+        if (await uow.Connection.ExecuteAsync(new CommandDefinition(sql, args, uow.Transaction, cancellationToken: ct)) != 1)
             throw new NgbInvariantViolationException("Generated file reservation expired.");
     }
 
@@ -232,14 +247,16 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
                 storage_key, file_name, content_type, size_bytes, binding, version_tag, state, created_at_utc, updated_at_utc
             )
             SELECT gen_random_uuid(), message_id, @ActorKey, @Kind, @TypeCode, @ObjectId, f."AttachmentId", f."SnapshotId",
-                   f."StorageKey", f."FileName", f."ContentType", f."SizeBytes", to_jsonb(f."Binding"), f."VersionTag", 3, @CreatedAtUtc, @CreatedAtUtc
+                   f."StorageKey", f."FileName", f."ContentType", f."SizeBytes", to_jsonb(f."Binding"),
+                   f."VersionTag", @Bound, @CreatedAtUtc, @CreatedAtUtc
             FROM unnest(@Messages::uuid[]) AS m(message_id)
             CROSS JOIN jsonb_to_recordset(@Files::jsonb) AS f(
                 "AttachmentId" uuid, "SnapshotId" uuid, "StorageKey" text, "FileName" text,
                 "ContentType" text, "SizeBytes" bigint, "Binding" text, "VersionTag" text
             );
 
-            DELETE FROM platform_communication_attachments WHERE id = ANY(@TemporaryIds) AND state = 2 AND owner_key = @ActorKey;
+            DELETE FROM platform_communication_attachments
+            WHERE id = ANY(@TemporaryIds) AND state = @Ready AND owner_key = @ActorKey;
             """;
 
         var target = operation.Object!.Value;
@@ -250,6 +267,8 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
             target.TypeCode,
             ObjectId = target.Id,
             operation.CreatedAtUtc,
+            Ready = (short)CommunicationFileState.Ready,
+            Bound = (short)CommunicationFileState.Bound,
             Messages = messages.ToArray(),
             Files = JsonSerializer.Serialize(files),
             TemporaryIds = files.Where(x => x.SnapshotId.HasValue).Select(x => x.Id).ToArray()

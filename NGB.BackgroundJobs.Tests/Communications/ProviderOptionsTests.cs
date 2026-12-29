@@ -59,15 +59,17 @@ public sealed class ProviderOptionsTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Api_can_observe_credential_presence_but_jobs_requires_the_credentials(bool worker)
+    [InlineData(false, "true")]
+    [InlineData(false, "True")]
+    [InlineData(true, "true")]
+    [InlineData(true, "True")]
+    public void Api_can_observe_credential_presence_but_jobs_requires_the_credentials(bool worker, string configured)
     {
         var config = Settings();
         config["Communications:Smtp:Username"] = null;
         config["Communications:Smtp:Password"] = null;
-        config["Communications:Smtp:UsernameConfigured"] = "true";
-        config["Communications:Smtp:PasswordConfigured"] = "true";
+        config["Communications:Smtp:UsernameConfigured"] = configured;
+        config["Communications:Smtp:PasswordConfigured"] = configured;
 
         var services = new ServiceCollection().AddNgbSmtp(config, worker);
 

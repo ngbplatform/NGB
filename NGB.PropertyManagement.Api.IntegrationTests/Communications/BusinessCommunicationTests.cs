@@ -254,6 +254,8 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
             day with { Provider = "different" })).Items.Should().BeEmpty();
         (await PostAsync<CommunicationHistoryDto>(test, "history/search",
             day with { Template = "different" })).Items.Should().BeEmpty();
+        (await PostAsync<CommunicationHistoryDto>(test, "history/search",
+            filter with { Sender = new string('x', 512) })).Items.Should().BeEmpty();
 
         foreach (var invalid in new[]
         {
@@ -266,7 +268,8 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
             filter with { UntilUtc = date, FromUtc = date },
             filter with { Cursor = "bnVsbA==" },
             filter with { Cursor = "YWJj" },
-            filter with { Sender = new string('x', 257) }
+            filter with { Sender = new string('x', 513) },
+            filter with { Search = new string('x', 257) }
         })
         {
             using var denied = await test.PostAsJsonAsync($"{Root}/history/search", invalid, Json);

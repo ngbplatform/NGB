@@ -14,6 +14,8 @@ internal sealed class CommunicationJobNotifier(
     JobNotificationSettings settings)
     : IPlatformJobNotifier
 {
+    private static readonly TimeSpan EnqueueTimeout = TimeSpan.FromSeconds(5);
+
     public async Task NotifyAsync(PlatformJobRunResult result, CancellationToken cancellationToken)
     {
         if (!result.HasProblems
@@ -26,7 +28,7 @@ internal sealed class CommunicationJobNotifier(
         }
 
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        deadline.CancelAfter(TimeSpan.FromSeconds(5));
+        deadline.CancelAfter(EnqueueTimeout);
         await using var scope = scopes.CreateAsyncScope();
         var queue = scope.ServiceProvider.GetRequiredService<ICommunicationQueue>();
         var subject = $"Job {result.JobId} requires attention";

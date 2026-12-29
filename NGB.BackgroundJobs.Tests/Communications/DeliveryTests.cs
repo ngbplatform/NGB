@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using NGB.BackgroundJobs.Communications;
 using NGB.BackgroundJobs.DependencyInjection;
 using NGB.Communications.Configuration;
@@ -11,6 +13,7 @@ using NGB.Communications.Messages;
 using NGB.Communications.Providers;
 using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Persistence.Communications;
+using NGB.Persistence.UnitOfWork;
 using NGB.Runtime.Communications;
 using NGB.Tools.Exceptions;
 
@@ -61,19 +64,19 @@ public sealed class DeliveryTests
             gate.Complete(Unavailable);
 
         gate.Complete(Success);
-        gate.State.Should().Be("open");
+        gate.State.Should().Be(ProviderGateState.Open);
         gate.Capacity(4).Should().Be(0);
         time.Advance(60);
         gate.Capacity(4).Should().Be(1);
         gate.Start();
-        gate.State.Should().Be("half_open");
+        gate.State.Should().Be(ProviderGateState.HalfOpen);
         gate.Capacity(4).Should().Be(0);
         gate.Complete(Unavailable);
         gate.Capacity(4).Should().Be(0);
         time.Advance(60);
         gate.Start();
         gate.Complete(Success);
-        gate.State.Should().Be("closed");
+        gate.State.Should().Be(ProviderGateState.Closed);
         gate.Capacity(4).Should().Be(4);
     }
 
@@ -93,18 +96,18 @@ public sealed class DeliveryTests
             gate.Complete(uncertain);
         }
 
-        gate.State.Should().Be("open");
+        gate.State.Should().Be(ProviderGateState.Open);
         clock.Advance(60);
         gate.Capacity(3).Should().Be(1);
         gate.Start();
         gate.Complete(uncertain);
-        gate.State.Should().Be("open");
+        gate.State.Should().Be(ProviderGateState.Open);
         gate.Capacity(3).Should().Be(0);
 
         clock.Advance(60);
         gate.Start();
         gate.Complete(Success with { ReasonCode = "provider_unavailable" });
-        gate.State.Should().Be("closed");
+        gate.State.Should().Be(ProviderGateState.Closed);
     }
 
     [Fact]
@@ -120,7 +123,7 @@ public sealed class DeliveryTests
         gate.Start();
         gate.Complete(result);
         time.Advance(86400);
-        gate.State.Should().Be("authentication_required");
+        gate.State.Should().Be(ProviderGateState.AuthenticationRequired);
         gate.Capacity(1).Should().Be(0);
     }
 
@@ -147,6 +150,25 @@ public sealed class DeliveryTests
     }
 
     [Theory]
+    [InlineData(0, 0, 12, 18)]
+    [InlineData(1, 0, 24, 36)]
+    [InlineData(0, 45, 45, 45)]
+    [InlineData(8, 0, 2880, 3600)]
+    [InlineData(18, 7200, 3600, 3600)]
+    public void Retry_delay_respects_jitter_provider_hint_and_ceiling(int attempts, int hint, int min, int max)
+    {
+        var clock = new Clock();
+        var policy = new DeliveryPolicy(clock, new Random(7));
+        var attempt = new CommunicationAttempt(AttemptOutcome.TemporaryFailure, "retry",
+            RetryAfter: TimeSpan.FromSeconds(hint));
+
+        var result = policy.Resolve(Claim(attempts), attempt, new DeliveryOptions { MaxAttempts = 20 });
+
+        result.RetryAtUtc.Should().BeOnOrAfter(clock.GetUtcNow().UtcDateTime.AddSeconds(min))
+            .And.BeOnOrBefore(clock.GetUtcNow().UtcDateTime.AddSeconds(max));
+    }
+
+    [Theory]
     [InlineData("sms_queued", "sms_queued")]
     [InlineData("unlisted", "accepted")]
     [InlineData("a@example.org", "accepted")]
@@ -161,6 +183,62 @@ public sealed class DeliveryTests
         result.ReasonCode.Should().Be(expected);
         result.Status.Should().Be(DeliveryStatus.Accepted);
         result.ProviderOutcome.Should().Be(AttemptOutcome.Accepted);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Worker_uses_the_ownership_check_even_if_a_provider_returns_the_same_diagnostic(bool ownsClaim)
+    {
+        var clock = TimeProvider.System;
+        var channel = NotificationDeliveryChannel.Sms;
+        var provider = new CommunicationProvider(channel, "example", "sender");
+        var providers = new CommunicationProviders([provider]);
+        var options = new DeliveryOptions { BatchSize = 1 };
+        using var settings = new CommunicationWorkerSettings(new() { [channel] = options }, providers, clock);
+        var claim = Claim(0);
+        var nextBatch = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var repository = new Mock<IDeliveryRepository>(MockBehavior.Strict);
+        repository.SetupSequence(x => x.ClaimAsync(provider, "communications.sms", 1, It.IsAny<DateTime>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([claim])
+            .ReturnsAsync(() =>
+            {
+                nextBatch.TrySetResult();
+                return Array.Empty<DeliveryClaim>();
+            });
+        repository.Setup(x => x.BeginTransmissionAsync(claim, "communications.sms", It.IsAny<DateTime>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ownsClaim);
+        repository.Setup(x => x.FinishAsync(claim, "communications.sms", It.IsAny<DeliveryResult>(),
+                It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        await using var services = new ServiceCollection()
+            .AddSingleton(repository.Object)
+            .AddSingleton(Mock.Of<IUnitOfWork>())
+            .AddSingleton<ISmsSender>(new DiagnosticSender("ownership_lost"))
+            .AddSingleton(clock)
+            .AddSingleton(new DeliveryPolicy(clock, new Random(1)))
+            .AddScoped<CommunicationDispatch>()
+            .BuildServiceProvider();
+        using var worker = new CommunicationWorker(services.GetRequiredService<IServiceScopeFactory>(),
+            providers, settings, [], clock, NullLogger<CommunicationWorker>.Instance);
+
+        await worker.StartAsync(default);
+        try
+        {
+            await nextBatch.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        finally
+        {
+            await worker.StopAsync(default);
+        }
+
+        repository.Verify(x => x.BeginTransmissionAsync(claim, "communications.sms", It.IsAny<DateTime>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+        repository.Verify(x => x.FinishAsync(claim, "communications.sms", It.IsAny<DeliveryResult>(),
+            It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), ownsClaim ? Times.Once() : Times.Never());
     }
 
     [Fact]

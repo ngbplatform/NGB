@@ -55,8 +55,8 @@ internal sealed class PostgresCommunicationHealthReader(IUnitOfWork uow) : IComm
             Senders = providers.Select(p => p.SenderKey).ToArray(),
             Attachments = providers.Select(p => p.AllowsAttachments).ToArray(),
             Now = now,
-            Recent = now.AddMinutes(-15),
-            Stale = now.AddMinutes(-30)
+            Recent = now.AddMinutes(-DeliveryHealth.RecentFailureWindowMinutes),
+            Stale = now - PostgresDeliveryRepository.Lease
         };
 
         return (await uow.Connection.QueryAsync<DeliveryHealth>(new CommandDefinition(

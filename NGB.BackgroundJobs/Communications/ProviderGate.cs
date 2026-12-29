@@ -6,8 +6,14 @@ namespace NGB.BackgroundJobs.Communications;
 
 internal sealed class ProviderGate(DeliveryOptions options, TimeProvider clock)
 {
+    private const int FailureThreshold = 3;
+
+    private static readonly TimeSpan ProbeDelay = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan RateWindow = TimeSpan.FromMinutes(1);
+
     private readonly Queue<long> _starts = new();
     private readonly Lock _lock = new();
+
     private int _failures;
     private long? _opened;
     private bool _authenticationRequired;
@@ -18,19 +24,19 @@ internal sealed class ProviderGate(DeliveryOptions options, TimeProvider clock)
 
     public void Heartbeat() => Volatile.Write(ref _lastSeen, clock.GetTimestamp());
 
-    public string State
+    public ProviderGateState State
     {
         get
         {
             lock (_lock)
             {
                 if (_authenticationRequired)
-                    return "authentication_required";
+                    return ProviderGateState.AuthenticationRequired;
 
                 if (_probing)
-                    return "half_open";
+                    return ProviderGateState.HalfOpen;
 
-                return _opened.HasValue ? "open" : "closed";
+                return _opened.HasValue ? ProviderGateState.Open : ProviderGateState.Closed;
             }
         }
     }
@@ -44,7 +50,7 @@ internal sealed class ProviderGate(DeliveryOptions options, TimeProvider clock)
 
             if (_opened.HasValue)
             {
-                if (clock.GetElapsedTime(_opened.Value) < TimeSpan.FromSeconds(60))
+                if (clock.GetElapsedTime(_opened.Value) < ProbeDelay)
                     return 0;
 
                 requested = 1;
@@ -53,8 +59,10 @@ internal sealed class ProviderGate(DeliveryOptions options, TimeProvider clock)
             if (options.RateLimitPerMinute == 0)
                 return requested;
 
-            while (_starts.TryPeek(out var start) && clock.GetElapsedTime(start) >= TimeSpan.FromMinutes(1))
+            while (_starts.TryPeek(out var start) && clock.GetElapsedTime(start) >= RateWindow)
+            {
                 _starts.Dequeue();
+            }
 
             return Math.Min(requested, options.RateLimitPerMinute - _starts.Count);
         }
@@ -83,7 +91,7 @@ internal sealed class ProviderGate(DeliveryOptions options, TimeProvider clock)
             }
             else if (result?.ProviderOutcome is AttemptOutcome.ProviderUnavailable or AttemptOutcome.Unknown)
             {
-                if (++_failures >= 3)
+                if (++_failures >= FailureThreshold)
                     _opened = clock.GetTimestamp();
             }
             else if (result?.ProviderOutcome is AttemptOutcome.Accepted

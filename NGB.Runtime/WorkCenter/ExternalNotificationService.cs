@@ -85,8 +85,14 @@ internal sealed class ExternalNotificationService(
                 .Select(x => new CommunicationRecipient(x.Key, x.Address, x.UserId))
                 .ToArray();
             var missing = users.Count - targets.Select(x => x.UserId).Distinct().Count();
+
             if (missing > 0)
-                CommunicationDiagnostics.Skipped.Add(missing, new("channel", channel.ToString()), new("reason", "missing_contact"));
+            {
+                CommunicationDiagnostics.Skipped.Add(
+                    missing,
+                    new(DiagnosticMetricTags.Channel, channel.ToString()),
+                    new(DiagnosticMetricTags.RejectionReason, "missing_contact"));
+            }
 
             if (targets.Length == 0)
                 continue;

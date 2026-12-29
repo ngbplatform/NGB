@@ -48,11 +48,11 @@ builder.Services
 
 builder.Services.AddNgbSmtp(builder.Configuration, worker: true);
 builder.Services.AddNgbCommunicationWorker(builder.Configuration);
-if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+if (builder.Configuration.IsNgbCommunicationsEnabled())
 {
     builder.Services.AddNgbMinioCommunications(
         builder.Configuration.GetSection("Attachments:MinIO").Bind,
-        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+        builder.Configuration[MinioCommunicationExtensions.BucketKey] ?? MinioCommunicationExtensions.DefaultBucket);
 }
 
 var app = builder.Build();

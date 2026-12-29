@@ -20,6 +20,15 @@ public sealed class CommunicationHealthTests
     private static readonly CommunicationProvider Sender = new(Email, "test", "private@example.test");
     private static readonly DeliveryHealth Empty = new((int)Email, 0, 0, 0, 0, 0, 0, 0, null);
 
+    [Fact]
+    public void Provider_states_keep_the_existing_dashboard_labels()
+    {
+        CommunicationWorkerSettings.MetricState(ProviderGateState.Closed).Should().Be("closed");
+        CommunicationWorkerSettings.MetricState(ProviderGateState.Open).Should().Be("open");
+        CommunicationWorkerSettings.MetricState(ProviderGateState.HalfOpen).Should().Be("half_open");
+        CommunicationWorkerSettings.MetricState(ProviderGateState.AuthenticationRequired).Should().Be("authentication_required");
+    }
+
     [Theory]
     [InlineData("running", HealthStatus.Healthy, "Delivery running")]
     [InlineData("absent", HealthStatus.Healthy, "No optional provider")]

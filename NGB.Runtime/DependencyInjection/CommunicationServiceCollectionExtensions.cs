@@ -13,12 +13,15 @@ namespace NGB.Runtime.DependencyInjection;
 
 public static class CommunicationServiceCollectionExtensions
 {
+    public static bool IsNgbCommunicationsEnabled(this IConfiguration configuration)
+        => bool.TryParse(configuration[CommunicationConfiguration.FeatureKey], out var enabled) && enabled;
+
     public static IServiceCollection AddNgbCommunications(this IServiceCollection services,
         IConfiguration configuration)
     {
         services.AddNgbFeatureManagement(configuration);
 
-        if (!bool.TryParse(configuration["FeatureManagement:Communications"], out var enabled) || !enabled)
+        if (!configuration.IsNgbCommunicationsEnabled())
             return services;
 
         var providers = services
