@@ -1,6 +1,14 @@
+using NGB.Communications.Delivery;
 using NGB.Core.WorkCenter;
 
 namespace NGB.Definitions.WorkCenter;
+
+public enum NotificationChannelMode
+{
+    DisabledByDefault = 1,
+    EnabledByDefault = 2,
+    Mandatory = 3
+}
 
 /// <summary>
 /// Declarative metadata describing one user-configurable Work Center task or notification.
@@ -20,6 +28,11 @@ public sealed record WorkCenterPreferenceDefinition(
     IReadOnlySet<string>? ApplicableRoleCodes = null)
 {
     public string? Description { get; init; }
+
+    public string? CreationNotificationCode { get; init; }
+
+    public IReadOnlyDictionary<NotificationDeliveryChannel, NotificationChannelMode> ExternalChannels { get; init; }
+        = new Dictionary<NotificationDeliveryChannel, NotificationChannelMode>();
 }
 
 /// <summary>

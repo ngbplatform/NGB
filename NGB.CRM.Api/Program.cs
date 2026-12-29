@@ -5,6 +5,7 @@ using NGB.AiAssistant.AspNetCore;
 using NGB.AiAssistant.Ollama;
 using NGB.Api;
 using NGB.Api.Attachments;
+using NGB.Api.Communications;
 using NGB.Api.Reporting;
 using NGB.Api.WorkCenter;
 using NGB.Application.Abstractions.Services;
@@ -16,11 +17,13 @@ using NGB.Mcp.AspNetCore;
 using NGB.CRM.Api.Services;
 using NGB.CRM.DependencyInjection;
 using NGB.CRM.PostgreSql.DependencyInjection;
+using NGB.CRM.Runtime.Communications;
 using NGB.CRM.Runtime.DependencyInjection;
 using NGB.CRM.Security;
 using NGB.OpenTelemetry;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.DependencyInjection;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Hosting;
 using NGB.Runtime.Reporting.Datasets;
@@ -90,6 +93,16 @@ builder.Services.AddScoped<IReportVariantAccessContext, HttpReportVariantAccessC
 builder.Services.AddNgbMcp(builder.Configuration);
 builder.Services.AddNgbAiAssistant(builder.Configuration, services =>
     services.AddNgbOllamaChatClient(builder.Configuration.GetSection(OllamaAssistantOptions.SectionName).Bind));
+
+builder.Services.AddNgbSmtp(builder.Configuration, worker: false);
+builder.Services.AddNgbCommunicationsApi(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+{
+    builder.Services.AddQuoteCommunications();
+    builder.Services.AddNgbMinioCommunications(
+        builder.Configuration.GetSection("Attachments:MinIO").Bind,
+        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+}
 
 var app = builder.Build();
 

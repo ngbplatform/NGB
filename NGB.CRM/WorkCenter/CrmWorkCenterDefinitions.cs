@@ -1,3 +1,4 @@
+using NGB.Communications.Delivery;
 using NGB.Core.WorkCenter;
 using NGB.Definitions.WorkCenter;
 
@@ -86,6 +87,10 @@ public sealed class CrmWorkCenterPreferenceDefinitionSource : IWorkCenterPrefere
             Retention: TimeSpan.FromDays(90),
             ApplicableRoleCodes: SalesRepresentativeRoles)
         {
-            Description = description
+            Description = description,
+            ExternalChannels = new Dictionary<NotificationDeliveryChannel, NotificationChannelMode>
+            {
+                [NotificationDeliveryChannel.Email] = NotificationChannelMode.DisabledByDefault
+            }
         };
 }

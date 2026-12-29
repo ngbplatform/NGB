@@ -1,3 +1,5 @@
+using NGB.BackgroundJobs.DependencyInjection;
+using NGB.Attachments.MinIO;
 using NGB.BackgroundJobs.Hosting;
 using NGB.BackgroundJobs.PostgreSql;
 using NGB.BackgroundJobs.PostgreSql.DependencyInjection;
@@ -10,6 +12,7 @@ using NGB.PropertyManagement.DependencyInjection;
 using NGB.PropertyManagement.PostgreSql.DependencyInjection;
 using NGB.PropertyManagement.Runtime.DependencyInjection;
 using NGB.PropertyManagement.Security;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Hosting;
 
@@ -42,6 +45,15 @@ builder.Services
     .AddPropertyManagementRuntimeModule()
     .AddPropertyManagementPostgresModule()
     .AddPropertyManagementBackgroundJobsModule();
+
+builder.Services.AddNgbSmtp(builder.Configuration, worker: true);
+builder.Services.AddNgbCommunicationWorker(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+{
+    builder.Services.AddNgbMinioCommunications(
+        builder.Configuration.GetSection("Attachments:MinIO").Bind,
+        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+}
 
 var app = builder.Build();
 

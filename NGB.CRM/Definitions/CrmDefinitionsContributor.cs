@@ -55,6 +55,11 @@ public sealed class CrmDefinitionsContributor : IDefinitionsContributor
 
     public void Contribute(DefinitionsBuilder builder)
     {
+        builder.AddOutputTemplate<CrmDefinitionsContributor>(
+            OutputTemplateKind.DocumentPrint,
+            CrmCodes.Quote,
+            "NGB.CRM.Documents.OutputTemplates.Quote.xlsx");
+
         builder.AddDocumentRelationshipType("qualifies", r => r
             .Name("Qualifies")
             .ManyToOne()

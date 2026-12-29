@@ -14,6 +14,11 @@ public sealed class PlatformPermissionDefinitionSource : INgbPermissionDefinitio
 
         IReadOnlyList<PermissionDefinitionDto> definitions =
         [
+            Def(NgbSystemPermissions.CommunicationsView, "View communications", "Communications"),
+            Def(NgbSystemPermissions.CommunicationsViewAll, "View other users' communications", "Communications"),
+            Def(NgbSystemPermissions.CommunicationsViewSystem, "View system communications", "Communications"),
+            Def(NgbSystemPermissions.CommunicationsResend, "Resend business communications", "Communications"),
+
             Def(NgbSystemPermissions.AttachmentsRead, "Read attachments", attachmentsNotesGroup),
             Def(NgbSystemPermissions.AttachmentsCreate, "Create attachments", attachmentsNotesGroup),
             Def(NgbSystemPermissions.AttachmentsDelete, "Delete attachments", attachmentsNotesGroup),

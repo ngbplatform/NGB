@@ -107,10 +107,11 @@ public static class DependencyInjection
 
     /// <summary>Subscribe from an application-owned provider without changing its export policy.</summary>
     public static TracerProviderBuilder AddNgbSources(this TracerProviderBuilder tracing)
-        => tracing.AddSource(NgbTrace.SourceName, DiagnosticSources.DocumentActionsWorkCenter);
+        => tracing.AddSource(DiagnosticSources.Communications, NgbTrace.SourceName, DiagnosticSources.DocumentActionsWorkCenter);
 
     public static MeterProviderBuilder AddNgbMeters(this MeterProviderBuilder metrics)
         => metrics.AddMeter(
+            DiagnosticSources.Communications,
             DiagnosticSources.Platform,
             DiagnosticSources.Reporting,
             DiagnosticSources.Mcp,

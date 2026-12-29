@@ -9,6 +9,25 @@ public interface IAttachmentRepository
     Task<long> CountReservedAsync(BusinessObjectRef target, CancellationToken ct);
     Task<AttachmentRecord?> GetAsync(Guid id, bool forUpdate, CancellationToken ct);
 
+    /// <summary>Reads the requested rows of one object. Locking reads require an active transaction.</summary>
+    async Task<IReadOnlyDictionary<Guid, AttachmentRecord>> GetByIdsAsync(
+        BusinessObjectRef target,
+        IReadOnlyCollection<Guid> ids,
+        bool forUpdate,
+        CancellationToken ct)
+    {
+        // Compatibility for adapters that only implement single-row reads.
+        var result = new Dictionary<Guid, AttachmentRecord>();
+        foreach (var id in ids.Distinct().Order())
+        {
+            var row = await GetAsync(id, forUpdate, ct);
+            if (row is not null && row.Target == target)
+                result.Add(row.Id, row);
+        }
+
+        return result;
+    }
+
     Task<IReadOnlyList<AttachmentRecord>> ListAsync(
         BusinessObjectRef target,
         int take,

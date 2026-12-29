@@ -32,6 +32,7 @@ internal static class HttpPayload
         "token", "password", "reset-password", "signin-oidc", "signout-callback-oidc", "mcp",
         "ai-assistant", "chat", "messages", "completions", "responses", "generate", "converse",
         "signin", "signup", "register", "credentials", "keycloak", "embeddings", "converse-stream",
+        "communications", "delivery-preferences", "attachments", "snapshots", "ngb-communications", "ngb-attachments",
         "hubs", "logout-callback", "signout-oidc", "local-logout"
     ];
 

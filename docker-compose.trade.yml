@@ -207,6 +207,8 @@ services:
       <<: *minio-environment
       MINIO_ENDPOINT: http://ngb.trade.minio:9000
       MINIO_BUCKET: ${MINIO_BUCKET}
+      FEATURE_COMMUNICATIONS: ${FEATURE_COMMUNICATIONS:-false}
+      MINIO_COMMUNICATIONS_BUCKET: ${MINIO_COMMUNICATIONS_BUCKET:-ngb-communications}
       MINIO_APP_ACCESS_KEY: ${MINIO_APP_ACCESS_KEY}
       MINIO_APP_SECRET_KEY: ${MINIO_APP_SECRET_KEY}
 
@@ -330,6 +332,23 @@ services:
       AiAssistant__TrustDevelopmentServerCertificate: "true"
       Mcp__AllowLocalhostHttp: ${MCP_ALLOW_LOCALHOST_HTTP:-false}
       FeatureManagement__Attachments: ${FEATURE_ATTACHMENTS:-false}
+      FeatureManagement__Communications: ${FEATURE_COMMUNICATIONS:-false}
+      Communications__Email__Provider: ${COMMUNICATIONS_EMAIL_PROVIDER:-Smtp}
+      Communications__Smtp__Host: ${COMMUNICATIONS_SMTP_HOST:-}
+      Communications__Smtp__Port: ${COMMUNICATIONS_SMTP_PORT:-587}
+      Communications__Smtp__Security: ${COMMUNICATIONS_SMTP_SECURITY:-StartTls}
+      Communications__Smtp__UsernameConfigured: ${COMMUNICATIONS_SMTP_USERNAME:+true}
+      Communications__Smtp__PasswordConfigured: ${COMMUNICATIONS_SMTP_PASSWORD:+true}
+      Communications__Email__FromAddress: ${COMMUNICATIONS_EMAIL_FROM_ADDRESS:-}
+      Communications__Email__FromName: ${COMMUNICATIONS_EMAIL_FROM_NAME:-}
+      Communications__Email__MaxAttachments: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS:-10}
+      Communications__Email__MaxAttachmentsSizeBytes: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS_SIZE_BYTES:-15728640}
+      Communications__Bucket: ${MINIO_COMMUNICATIONS_BUCKET:-ngb-communications}
+      Communications__Smtp__Anonymous: ${COMMUNICATIONS_SMTP_ANONYMOUS:-false}
+      Communications__Smtp__ConnectTimeoutSeconds: ${COMMUNICATIONS_SMTP_CONNECT_TIMEOUT_SECONDS:-15}
+      Communications__Smtp__StreamTimeoutSeconds: ${COMMUNICATIONS_SMTP_STREAM_TIMEOUT_SECONDS:-60}
+      Communications__Smtp__FinalResponseTimeoutSeconds: ${COMMUNICATIONS_SMTP_FINAL_RESPONSE_TIMEOUT_SECONDS:-60}
+      Communications__Email__ReplyTo: ${COMMUNICATIONS_EMAIL_REPLY_TO:-}
       FeatureManagement__Notes: ${FEATURE_NOTES:-false}
       Attachments__UploadExpirationEnabled: ${ATTACHMENTS_UPLOAD_EXPIRATION_ENABLED:-false}
       Attachments__MinIO__InternalEndpoint: ${MINIO_INTERNAL_ENDPOINT}
@@ -357,6 +376,43 @@ services:
       - "127.0.0.1:${TRADE_BACKGROUNDJOBS_HTTPS_PORT}:443"
     depends_on: *aspnet-dependencies
     environment:
+      FeatureManagement__Communications: ${FEATURE_COMMUNICATIONS:-false}
+      Communications__Email__Provider: ${COMMUNICATIONS_EMAIL_PROVIDER:-Smtp}
+      Communications__Smtp__Host: ${COMMUNICATIONS_SMTP_HOST:-}
+      Communications__Smtp__Port: ${COMMUNICATIONS_SMTP_PORT:-587}
+      Communications__Smtp__Security: ${COMMUNICATIONS_SMTP_SECURITY:-StartTls}
+      Communications__Smtp__Username: ${COMMUNICATIONS_SMTP_USERNAME:-}
+      Communications__Smtp__Password: ${COMMUNICATIONS_SMTP_PASSWORD:-}
+      Communications__Email__FromAddress: ${COMMUNICATIONS_EMAIL_FROM_ADDRESS:-}
+      Communications__Email__FromName: ${COMMUNICATIONS_EMAIL_FROM_NAME:-}
+      Communications__Email__BatchSize: ${COMMUNICATIONS_EMAIL_BATCH_SIZE:-20}
+      Communications__Email__Parallelism: ${COMMUNICATIONS_EMAIL_PARALLELISM:-4}
+      Communications__Email__PollIntervalSeconds: ${COMMUNICATIONS_EMAIL_POLL_INTERVAL_SECONDS:-2}
+      Communications__Email__TimeoutSeconds: ${COMMUNICATIONS_EMAIL_TIMEOUT_SECONDS:-60}
+      Communications__Email__MaxAttempts: ${COMMUNICATIONS_EMAIL_MAX_ATTEMPTS:-5}
+      Communications__Email__RateLimitPerMinute: ${COMMUNICATIONS_EMAIL_RATE_LIMIT_PER_MINUTE:-0}
+      Communications__Email__MaxAttachments: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS:-10}
+      Communications__Email__MaxAttachmentsSizeBytes: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS_SIZE_BYTES:-15728640}
+      Communications__JobNotifications__Enabled: ${COMMUNICATIONS_JOB_NOTIFICATIONS_ENABLED:-false}
+      Communications__JobNotifications__Recipients: ${COMMUNICATIONS_JOB_NOTIFICATION_RECIPIENTS:-}
+      Communications__RetentionDays: ${COMMUNICATIONS_RETENTION_DAYS:-365}
+      Communications__Bucket: ${MINIO_COMMUNICATIONS_BUCKET:-ngb-communications}
+      Communications__Smtp__Anonymous: ${COMMUNICATIONS_SMTP_ANONYMOUS:-false}
+      Communications__Smtp__ConnectTimeoutSeconds: ${COMMUNICATIONS_SMTP_CONNECT_TIMEOUT_SECONDS:-15}
+      Communications__Smtp__StreamTimeoutSeconds: ${COMMUNICATIONS_SMTP_STREAM_TIMEOUT_SECONDS:-60}
+      Communications__Smtp__FinalResponseTimeoutSeconds: ${COMMUNICATIONS_SMTP_FINAL_RESPONSE_TIMEOUT_SECONDS:-60}
+      Communications__Email__ReplyTo: ${COMMUNICATIONS_EMAIL_REPLY_TO:-}
+      Communications__JobNotifications__IncludeCancelled: ${COMMUNICATIONS_JOB_NOTIFICATIONS_INCLUDE_CANCELLED:-false}
+      Communications__JobNotifications__IncludeSkippedOverlap: ${COMMUNICATIONS_JOB_NOTIFICATIONS_INCLUDE_SKIPPED_OVERLAP:-false}
+      Communications__Maintenance__BatchSize: ${COMMUNICATIONS_MAINTENANCE_BATCH_SIZE:-100}
+      Communications__Maintenance__BatchesPerRun: ${COMMUNICATIONS_MAINTENANCE_BATCHES_PER_RUN:-10}
+      Communications__Maintenance__IntervalMinutes: ${COMMUNICATIONS_MAINTENANCE_INTERVAL_MINUTES:-60}
+      Communications__Maintenance__TemporaryAgeHours: ${COMMUNICATIONS_MAINTENANCE_TEMPORARY_AGE_HOURS:-24}
+      Attachments__MinIO__InternalEndpoint: ${MINIO_INTERNAL_ENDPOINT}
+      Attachments__MinIO__Bucket: ${MINIO_BUCKET}
+      Attachments__MinIO__AccessKey: ${MINIO_APP_ACCESS_KEY}
+      Attachments__MinIO__SecretKey: ${MINIO_APP_SECRET_KEY}
+      Attachments__MinIO__AllowInsecureHttp: ${MINIO_ALLOW_INSECURE_HTTP}
       <<: [*aspnet-environment, *app-db-environment]
 
   ngb.trade.watchdog:

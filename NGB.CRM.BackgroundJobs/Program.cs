@@ -1,3 +1,5 @@
+using NGB.BackgroundJobs.DependencyInjection;
+using NGB.Attachments.MinIO;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NGB.BackgroundJobs.Catalog;
 using NGB.BackgroundJobs.Hosting;
@@ -12,6 +14,7 @@ using NGB.OpenTelemetry;
 using NGB.PostgreSql.Bootstrap;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.DependencyInjection;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Hosting;
 
@@ -47,6 +50,15 @@ builder.Services
     .AddCrmModule()
     .AddCrmRuntimeModule()
     .AddCrmPostgresModule();
+
+builder.Services.AddNgbSmtp(builder.Configuration, worker: true);
+builder.Services.AddNgbCommunicationWorker(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+{
+    builder.Services.AddNgbMinioCommunications(
+        builder.Configuration.GetSection("Attachments:MinIO").Bind,
+        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+}
 
 var app = builder.Build();
 

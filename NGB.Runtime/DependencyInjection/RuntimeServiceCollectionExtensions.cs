@@ -351,10 +351,12 @@ public static class RuntimeServiceCollectionExtensions
         services.TryAddScoped<IReportVariantService, ReportVariantService>();
         services.TryAddSingleton<OutputTemplateRegistry>();
         services.TryAddScoped<IDocumentPrintService, DocumentPrintService>();
+        services.TryAddScoped<IDocumentWorkbookService, DocumentPrintService>();
         services.TryAddSingleton<ReportXlsxExportService>();
         services.TryAddSingleton<IReportExportService, ReportXlsxExportService>();
         services.TryAddSingleton<IStreamingReportExportService, ReportXlsxExportService>();
         services.TryAddScoped<IReportDownloadService, ReportDownloadService>();
+        services.TryAddScoped<IExternalReportDownloadService, ReportDownloadService>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Reporting.Streaming.IStreamingReportExecutor, Reporting.Streaming.TrialBalanceStreamingExecutor>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Reporting.Streaming.IStreamingReportExecutor, Reporting.Streaming.PlannedReportStreamingExecutor>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Reporting.Streaming.IStreamingReportExecutor, Reporting.Streaming.AccountCardStreamingExecutor>());

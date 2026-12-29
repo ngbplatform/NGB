@@ -267,8 +267,7 @@ public sealed class PlatformHangfireJobRunner(
                         counters);
                 }
 
-                // The platform does not send emails/Slack/etc. This hook allows a vertical application to do so.
-                // We do NOT fail the job if the notifier fails; we only log the error.
+                // A notification failure must leave the original job outcome intact.
                 var result = new PlatformJobRunResult(
                     jobId,
                     runId,

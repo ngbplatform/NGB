@@ -133,6 +133,8 @@ public sealed class PermissionAwareAdminService(
             NgbResourceKinds.Catalog => Has(snapshot, NgbResourceKinds.Catalog, item.Code, NgbPermissionActions.View),
             NgbResourceKinds.Report => CanViewReport(snapshot, item.Code),
             NgbResourceKinds.Admin => IsAdminAuthorized(item, snapshot),
+            NgbResourceKinds.Page when item.Code == NgbPermissionResources.Communications
+                => snapshot.Has(NgbSystemPermissions.CommunicationsView),
             NgbResourceKinds.Page when item.Route.StartsWith("/admin/security/users", StringComparison.OrdinalIgnoreCase)
                 => Has(snapshot, NgbResourceKinds.System, NgbPermissionResources.Users, NgbPermissionActions.View),
             NgbResourceKinds.Page when item.Route.StartsWith("/admin/security/roles", StringComparison.OrdinalIgnoreCase)

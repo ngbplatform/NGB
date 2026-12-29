@@ -1,3 +1,5 @@
+using NGB.BackgroundJobs.DependencyInjection;
+using NGB.Attachments.MinIO;
 using NGB.AgencyBilling.DependencyInjection;
 using NGB.AgencyBilling.PostgreSql.DependencyInjection;
 using NGB.AgencyBilling.Runtime.DependencyInjection;
@@ -8,6 +10,7 @@ using NGB.OpenTelemetry;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.Bootstrap;
 using NGB.PostgreSql.DependencyInjection;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Hosting;
 
@@ -33,6 +36,15 @@ builder.Services
     .AddAgencyBillingModule()
     .AddAgencyBillingRuntimeModule()
     .AddAgencyBillingPostgresModule();
+
+builder.Services.AddNgbSmtp(builder.Configuration, worker: true);
+builder.Services.AddNgbCommunicationWorker(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+{
+    builder.Services.AddNgbMinioCommunications(
+        builder.Configuration.GetSection("Attachments:MinIO").Bind,
+        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+}
 
 var app = builder.Build();
 

@@ -14,3 +14,13 @@ public interface IReportDownload : IAsyncDisposable
     string? Title { get; }
     Task WriteAsync(Stream destination, CancellationToken ct);
 }
+
+/// <summary>Applies an allowlisted projection to each row before serialization by the normal report writer.</summary>
+public interface IExternalReportDownloadService
+{
+    Task<IReportDownload> PrepareExternalAsync(
+        string reportCode,
+        ReportExportRequestDto request,
+        Func<ReportSheetDto, ReportSheetRowDto, ReportSheetRowDto> project,
+        CancellationToken ct);
+}

@@ -24,6 +24,7 @@ using NGB.Persistence.Locks;
 using NGB.Persistence.Migrations;
 using NGB.Persistence.Notes;
 using NGB.Persistence.OperationalRegisters;
+using NGB.Persistence.Communications;
 using NGB.Persistence.Outbox;
 using NGB.Persistence.Periods;
 using NGB.Persistence.PostingState;
@@ -55,6 +56,7 @@ using NGB.PostgreSql.Documents.GeneralJournalEntry;
 using NGB.PostgreSql.Documents.Numbering;
 using NGB.PostgreSql.Locks;
 using NGB.PostgreSql.OperationalRegisters;
+using NGB.PostgreSql.Communications;
 using NGB.PostgreSql.Outbox;
 using NGB.PostgreSql.Migrations;
 using NGB.PostgreSql.Notes;
@@ -219,6 +221,13 @@ public static class PostgresServiceCollectionExtensions
         services.TryAddScoped<IDocumentTypeStorage, PostgresGeneralJournalEntryTypeStorage>();
 
         // Document actions, durable outbox, and Work Center.
+        services.TryAddScoped<ICommunicationHealthReader, PostgresCommunicationHealthReader>();
+        services.TryAddScoped<ICommunicationMaintenanceRepository, PostgresCommunicationMaintenanceRepository>();
+        services.TryAddScoped<ICommunicationHistoryRepository, PostgresCommunicationHistoryRepository>();
+        services.TryAddScoped<IDeliveryPreferenceRepository, PostgresDeliveryPreferenceRepository>();
+        services.TryAddScoped<ICommunicationOutbox, PostgresCommunicationRepository>();
+        services.TryAddScoped<ICommunicationRepository, PostgresCommunicationRepository>();
+        services.TryAddScoped<IDeliveryRepository, PostgresDeliveryRepository>();
         services.TryAddScoped<IOutboxEventRepository, PostgresOutboxEventRepository>();
         services.TryAddScoped<PostgresWorkCenterRepository>();
         services.TryAddScoped<IWorkCenterTaskRepository>(sp => sp.GetRequiredService<PostgresWorkCenterRepository>());

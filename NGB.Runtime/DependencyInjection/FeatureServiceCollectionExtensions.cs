@@ -22,6 +22,7 @@ public static class FeatureServiceCollectionExtensions
         [
             new(NgbFeatures.Attachments, "Attachments", "Attachments & Notes"),
             new(NgbFeatures.Notes, "Notes", "Attachments & Notes"),
+            new(NgbFeatures.Communications, "Communications", "Integrations"),
             new(NgbFeatures.Mcp, "MCP Server", "Integrations"),
             new(NgbFeatures.AiAssistant, "AI Assistant", "Integrations"),
             .. additionalFeatures ?? []

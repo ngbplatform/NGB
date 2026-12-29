@@ -4,6 +4,7 @@ using NGB.AiAssistant.AspNetCore;
 using NGB.AiAssistant.Ollama;
 using NGB.Api;
 using NGB.Api.Attachments;
+using NGB.Api.Communications;
 using NGB.Api.Reporting;
 using NGB.Api.WorkCenter;
 using NGB.Application.Abstractions.Services;
@@ -18,8 +19,10 @@ using NGB.PostgreSql.DependencyInjection;
 using NGB.PropertyManagement.Api.Services;
 using NGB.PropertyManagement.DependencyInjection;
 using NGB.PropertyManagement.PostgreSql.DependencyInjection;
+using NGB.PropertyManagement.Runtime.Communications;
 using NGB.PropertyManagement.Runtime.DependencyInjection;
 using NGB.PropertyManagement.Security;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Hosting;
 using NGB.Tools.Exceptions;
@@ -79,6 +82,16 @@ builder.Services.AddScoped<IReportVariantAccessContext, HttpReportVariantAccessC
 builder.Services.AddNgbMcp(builder.Configuration);
 builder.Services.AddNgbAiAssistant(builder.Configuration, services =>
     services.AddNgbOllamaChatClient(builder.Configuration.GetSection(OllamaAssistantOptions.SectionName).Bind));
+
+builder.Services.AddNgbSmtp(builder.Configuration, worker: false);
+builder.Services.AddNgbCommunicationsApi(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+{
+    builder.Services.AddLeaseCommunications(builder.Configuration["PropertyManagement:Currency"] ?? "USD");
+    builder.Services.AddNgbMinioCommunications(
+        builder.Configuration.GetSection("Attachments:MinIO").Bind,
+        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+}
 
 var app = builder.Build();
 

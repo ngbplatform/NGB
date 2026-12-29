@@ -702,7 +702,7 @@ public sealed class PostgresWorkCenterRepository(IUnitOfWork uow)
                    updated_at_utc AS "UpdatedAtUtc",
                    version AS "Version"
             FROM platform_user_notification_preferences
-            WHERE user_id = ANY(@UserIds);
+            WHERE user_id = ANY(@UserIds) AND channel = 1;
             """;
 
         var rows = await uow.Connection.QueryAsync<PreferenceRow>(

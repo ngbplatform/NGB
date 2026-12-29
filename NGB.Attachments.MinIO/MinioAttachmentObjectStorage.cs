@@ -27,7 +27,7 @@ internal sealed class MinioAttachmentObjectStorage : IAttachmentObjectStorage, I
         _signer = signer;
     }
 
-    private static IMinioClient CreateClient(string endpoint, MinioAttachmentOptions options)
+    internal static IMinioClient CreateClient(string endpoint, MinioAttachmentOptions options)
     {
         var uri = new Uri(endpoint);
 
