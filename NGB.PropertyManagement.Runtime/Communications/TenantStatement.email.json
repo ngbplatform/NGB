@@ -1,0 +1,6 @@
+{
+  "code": "pm.tenant_statement",
+  "subject": "Tenant statement for {{Object.Display}}",
+  "message": "Hello {{Recipient.Name}},\n\nYour statement for {{Period.From}} through {{Period.To}} is attached.",
+  "htmlResource": "Message.email.html"
+}

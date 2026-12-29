@@ -109,6 +109,8 @@ services:
     entrypoint: ["sh", "/bootstrap/attachments.sh"]
     environment:
       MINIO_ENDPOINT: http://minio:9000
+      FEATURE_COMMUNICATIONS: ${FEATURE_COMMUNICATIONS:-false}
+      MINIO_COMMUNICATIONS_BUCKET: ${MINIO_COMMUNICATIONS_BUCKET:-ngb-communications}
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Initialize private configuration}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Initialize private configuration}
       MINIO_BUCKET: ngb-attachments
@@ -186,6 +188,23 @@ services:
       Attachments__MinIO__AllowInsecureHttp: "true"
       ExternalLinksSettings__HealthUiUrl: http://localhost:5185/health-ui
       ExternalLinksSettings__BackgroundJobsUiUrl: http://localhost:5184/hangfire
+      FeatureManagement__Communications: ${FEATURE_COMMUNICATIONS:-false}
+      Communications__Email__Provider: ${COMMUNICATIONS_EMAIL_PROVIDER:-Smtp}
+      Communications__Smtp__Host: ${COMMUNICATIONS_SMTP_HOST:-}
+      Communications__Smtp__Port: ${COMMUNICATIONS_SMTP_PORT:-587}
+      Communications__Smtp__Security: ${COMMUNICATIONS_SMTP_SECURITY:-StartTls}
+      Communications__Smtp__UsernameConfigured: ${COMMUNICATIONS_SMTP_USERNAME:+true}
+      Communications__Smtp__PasswordConfigured: ${COMMUNICATIONS_SMTP_PASSWORD:+true}
+      Communications__Email__FromAddress: ${COMMUNICATIONS_EMAIL_FROM_ADDRESS:-}
+      Communications__Email__FromName: ${COMMUNICATIONS_EMAIL_FROM_NAME:-}
+      Communications__Email__MaxAttachments: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS:-10}
+      Communications__Email__MaxAttachmentsSizeBytes: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS_SIZE_BYTES:-15728640}
+      Communications__Bucket: ${MINIO_COMMUNICATIONS_BUCKET:-ngb-communications}
+      Communications__Smtp__Anonymous: ${COMMUNICATIONS_SMTP_ANONYMOUS:-false}
+      Communications__Smtp__ConnectTimeoutSeconds: ${COMMUNICATIONS_SMTP_CONNECT_TIMEOUT_SECONDS:-15}
+      Communications__Smtp__StreamTimeoutSeconds: ${COMMUNICATIONS_SMTP_STREAM_TIMEOUT_SECONDS:-60}
+      Communications__Smtp__FinalResponseTimeoutSeconds: ${COMMUNICATIONS_SMTP_FINAL_RESPONSE_TIMEOUT_SECONDS:-60}
+      Communications__Email__ReplyTo: ${COMMUNICATIONS_EMAIL_REPLY_TO:-}
       FeatureManagement__Mcp: ${FEATURE_MCP:-false}
       FeatureManagement__AiAssistant: ${FEATURE_AI_ASSISTANT:-false}
       AiAssistant__Ollama__Endpoint: ${AI_OLLAMA_ENDPOINT:-http://host.docker.internal:11434}
@@ -223,10 +242,49 @@ services:
       KeycloakSettings__ClientIds__0: ngb-jobs
       FeatureManagement__Attachments: ${FEATURE_ATTACHMENTS:-true}
       FeatureManagement__Notes: ${FEATURE_NOTES:-true}
+      FeatureManagement__Communications: ${FEATURE_COMMUNICATIONS:-false}
+      Communications__Email__Provider: ${COMMUNICATIONS_EMAIL_PROVIDER:-Smtp}
+      Communications__Smtp__Host: ${COMMUNICATIONS_SMTP_HOST:-}
+      Communications__Smtp__Port: ${COMMUNICATIONS_SMTP_PORT:-587}
+      Communications__Smtp__Security: ${COMMUNICATIONS_SMTP_SECURITY:-StartTls}
+      Communications__Smtp__Username: ${COMMUNICATIONS_SMTP_USERNAME:-}
+      Communications__Smtp__Password: ${COMMUNICATIONS_SMTP_PASSWORD:-}
+      Communications__Email__FromAddress: ${COMMUNICATIONS_EMAIL_FROM_ADDRESS:-}
+      Communications__Email__FromName: ${COMMUNICATIONS_EMAIL_FROM_NAME:-}
+      Communications__Email__BatchSize: ${COMMUNICATIONS_EMAIL_BATCH_SIZE:-20}
+      Communications__Email__Parallelism: ${COMMUNICATIONS_EMAIL_PARALLELISM:-4}
+      Communications__Email__PollIntervalSeconds: ${COMMUNICATIONS_EMAIL_POLL_INTERVAL_SECONDS:-2}
+      Communications__Email__TimeoutSeconds: ${COMMUNICATIONS_EMAIL_TIMEOUT_SECONDS:-60}
+      Communications__Email__MaxAttempts: ${COMMUNICATIONS_EMAIL_MAX_ATTEMPTS:-5}
+      Communications__Email__RateLimitPerMinute: ${COMMUNICATIONS_EMAIL_RATE_LIMIT_PER_MINUTE:-0}
+      Communications__Email__MaxAttachments: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS:-10}
+      Communications__Email__MaxAttachmentsSizeBytes: ${COMMUNICATIONS_EMAIL_MAX_ATTACHMENTS_SIZE_BYTES:-15728640}
+      Communications__JobNotifications__Enabled: ${COMMUNICATIONS_JOB_NOTIFICATIONS_ENABLED:-false}
+      Communications__JobNotifications__Recipients: ${COMMUNICATIONS_JOB_NOTIFICATION_RECIPIENTS:-}
+      Communications__RetentionDays: ${COMMUNICATIONS_RETENTION_DAYS:-365}
+      Communications__Bucket: ${MINIO_COMMUNICATIONS_BUCKET:-ngb-communications}
+      Communications__Smtp__Anonymous: ${COMMUNICATIONS_SMTP_ANONYMOUS:-false}
+      Communications__Smtp__ConnectTimeoutSeconds: ${COMMUNICATIONS_SMTP_CONNECT_TIMEOUT_SECONDS:-15}
+      Communications__Smtp__StreamTimeoutSeconds: ${COMMUNICATIONS_SMTP_STREAM_TIMEOUT_SECONDS:-60}
+      Communications__Smtp__FinalResponseTimeoutSeconds: ${COMMUNICATIONS_SMTP_FINAL_RESPONSE_TIMEOUT_SECONDS:-60}
+      Communications__Email__ReplyTo: ${COMMUNICATIONS_EMAIL_REPLY_TO:-}
+      Communications__JobNotifications__IncludeCancelled: ${COMMUNICATIONS_JOB_NOTIFICATIONS_INCLUDE_CANCELLED:-false}
+      Communications__JobNotifications__IncludeSkippedOverlap: ${COMMUNICATIONS_JOB_NOTIFICATIONS_INCLUDE_SKIPPED_OVERLAP:-false}
+      Communications__Maintenance__BatchSize: ${COMMUNICATIONS_MAINTENANCE_BATCH_SIZE:-100}
+      Communications__Maintenance__BatchesPerRun: ${COMMUNICATIONS_MAINTENANCE_BATCHES_PER_RUN:-10}
+      Communications__Maintenance__IntervalMinutes: ${COMMUNICATIONS_MAINTENANCE_INTERVAL_MINUTES:-60}
+      Communications__Maintenance__TemporaryAgeHours: ${COMMUNICATIONS_MAINTENANCE_TEMPORARY_AGE_HOURS:-24}
+      Attachments__MinIO__InternalEndpoint: http://minio:9000
+      Attachments__MinIO__Bucket: ngb-attachments
+      Attachments__MinIO__AccessKey: ${MINIO_APP_ACCESS_KEY:?Initialize private configuration}
+      Attachments__MinIO__SecretKey: ${MINIO_APP_SECRET_KEY:?Initialize private configuration}
+      Attachments__MinIO__AllowInsecureHttp: "true"
       Operations__PublicOrigin: http://localhost:5184
     ports:
       - "127.0.0.1:5184:8080"
     depends_on:
+      minio-init:
+        condition: service_completed_successfully
       seq:
         condition: service_started
       migrator:

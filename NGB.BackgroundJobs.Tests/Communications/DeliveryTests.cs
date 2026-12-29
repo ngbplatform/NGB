@@ -1,0 +1,411 @@
+using FluentAssertions;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Hosting;
+using NGB.BackgroundJobs.Communications;
+using NGB.BackgroundJobs.DependencyInjection;
+using NGB.Communications.Configuration;
+using NGB.Communications.Delivery;
+using NGB.Communications.Messages;
+using NGB.Communications.Providers;
+using NGB.Communications.Smtp.DependencyInjection;
+using NGB.Persistence.Communications;
+using NGB.Runtime.Communications;
+using NGB.Tools.Exceptions;
+
+namespace NGB.BackgroundJobs.Tests.Communications;
+
+public sealed class DeliveryTests
+{
+    private static readonly DeliveryResult Success = new(DeliveryStatus.Accepted, "accepted", null, true, false)
+    {
+        ProviderOutcome = AttemptOutcome.Accepted
+    };
+
+    private static readonly DeliveryResult Unavailable = new(DeliveryStatus.RetryScheduled, "provider_unavailable", null, true, false)
+    {
+        ProviderOutcome = AttemptOutcome.ProviderUnavailable
+    };
+
+    [Fact]
+    public void Sliding_window_spans_batches_and_does_not_queue_permits()
+    {
+        var time = new Clock();
+        var gate = new ProviderGate(new DeliveryOptions { RateLimitPerMinute = 2 }, time);
+        gate.Capacity(4).Should().Be(2);
+        gate.Start();
+        gate.Complete(Success);
+        time.Advance(2);
+        gate.Capacity(4).Should().Be(1);
+        gate.Start();
+        gate.Complete(Success);
+        time.Advance(57);
+        gate.Capacity(4).Should().Be(0);
+        time.Advance(1);
+        gate.Capacity(4).Should().Be(1);
+        time.Advance(2);
+        gate.Capacity(4).Should().Be(2);
+    }
+
+    [Fact]
+    public void Open_circuit_ignores_late_success_and_allows_one_recovery_probe()
+    {
+        var time = new Clock();
+        var gate = new ProviderGate(new DeliveryOptions(), time);
+        gate.Capacity(4).Should().Be(4);
+        for (var i = 0; i < 4; i++)
+            gate.Start();
+
+        for (var i = 0; i < 3; i++)
+            gate.Complete(Unavailable);
+
+        gate.Complete(Success);
+        gate.State.Should().Be("open");
+        gate.Capacity(4).Should().Be(0);
+        time.Advance(60);
+        gate.Capacity(4).Should().Be(1);
+        gate.Start();
+        gate.State.Should().Be("half_open");
+        gate.Capacity(4).Should().Be(0);
+        gate.Complete(Unavailable);
+        gate.Capacity(4).Should().Be(0);
+        time.Advance(60);
+        gate.Start();
+        gate.Complete(Success);
+        gate.State.Should().Be("closed");
+        gate.Capacity(4).Should().Be(4);
+    }
+
+    [Theory]
+    [InlineData("sms_unconfirmed")]
+    [InlineData("handoff_unknown")]
+    [InlineData("accepted")]
+    public void Uncertain_provider_response_cannot_close_a_half_open_circuit(string diagnostic)
+    {
+        var clock = new Clock();
+        var gate = new ProviderGate(new DeliveryOptions(), clock);
+        var policy = new DeliveryPolicy(clock, new Random(1));
+        var uncertain = policy.Resolve(Claim(0), new(AttemptOutcome.Unknown, diagnostic), new());
+        for (var i = 0; i < 3; i++)
+        {
+            gate.Start();
+            gate.Complete(uncertain);
+        }
+
+        gate.State.Should().Be("open");
+        clock.Advance(60);
+        gate.Capacity(3).Should().Be(1);
+        gate.Start();
+        gate.Complete(uncertain);
+        gate.State.Should().Be("open");
+        gate.Capacity(3).Should().Be(0);
+
+        clock.Advance(60);
+        gate.Start();
+        gate.Complete(Success with { ReasonCode = "provider_unavailable" });
+        gate.State.Should().Be("closed");
+    }
+
+    [Fact]
+    public void Authentication_pauses_without_consuming_the_last_attempt()
+    {
+        var time = new Clock();
+        var policy = new DeliveryPolicy(time, new Random(1));
+        var gate = new ProviderGate(new DeliveryOptions(), time);
+        var result = policy.Resolve(Claim(4), new(AttemptOutcome.AuthenticationRequired, "secret"), new());
+        result.Status.Should().Be(DeliveryStatus.RetryScheduled);
+        result.CountAttempt.Should().BeFalse();
+        result.ReasonCode.Should().Be("authentication_required");
+        gate.Start();
+        gate.Complete(result);
+        time.Advance(86400);
+        gate.State.Should().Be("authentication_required");
+        gate.Capacity(1).Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(AttemptOutcome.Accepted, 0, DeliveryStatus.Accepted)]
+    [InlineData(AttemptOutcome.Unknown, 0, DeliveryStatus.Unknown)]
+    [InlineData(AttemptOutcome.PermanentFailure, 0, DeliveryStatus.Failed)]
+    [InlineData(AttemptOutcome.TemporaryFailure, 3, DeliveryStatus.RetryScheduled)]
+    [InlineData(AttemptOutcome.TemporaryFailure, 4, DeliveryStatus.Failed)]
+    [InlineData(AttemptOutcome.ProviderUnavailable, 4, DeliveryStatus.Failed)]
+    public void Attempt_budget_jitter_and_safe_diagnostics(AttemptOutcome outcome, int attempts, DeliveryStatus status)
+    {
+        var time = new Clock();
+        var policy = new DeliveryPolicy(time, new Random(3));
+        var result = policy.Resolve(Claim(attempts), new(outcome, "sensitive", "address@example.test"), new());
+        result.Status.Should().Be(status);
+        result.ReasonCode.Should().NotContain("sensitive");
+        result.ProviderId.Should().BeNull();
+        if (status == DeliveryStatus.RetryScheduled)
+            result.RetryAtUtc.Should().BeOnOrAfter(time.GetUtcNow().UtcDateTime.AddSeconds(96))
+                .And.BeOnOrBefore(time.GetUtcNow().UtcDateTime.AddSeconds(144));
+        else
+            result.RetryAtUtc.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("sms_queued", "sms_queued")]
+    [InlineData("unlisted", "accepted")]
+    [InlineData("a@example.org", "accepted")]
+    [InlineData("throw", "accepted")]
+    public async Task Diagnostics_are_optional_and_cannot_change_an_accepted_handoff(string code, string expected)
+    {
+        await using var services = new ServiceCollection().AddSingleton<ISmsSender>(new DiagnosticSender(code)).BuildServiceProvider();
+        var time = new Clock();
+        var dispatch = new CommunicationDispatch(services, new DeliveryPolicy(time, new Random(1)), time);
+        var result = await dispatch.SendAsync(Claim(0), NotificationDeliveryChannel.Sms, new(), _ => Task.FromResult(true), default);
+
+        result.ReasonCode.Should().Be(expected);
+        result.Status.Should().Be(DeliveryStatus.Accepted);
+        result.ProviderOutcome.Should().Be(AttemptOutcome.Accepted);
+    }
+
+    [Fact]
+    public async Task Lost_ownership_and_uncertain_recovery_never_invoke_a_sender()
+    {
+        await using var services = new ServiceCollection().AddSingleton<ISmsSender, UnexpectedSender>().BuildServiceProvider();
+        var time = new Clock();
+        var dispatch = new CommunicationDispatch(services, new DeliveryPolicy(time, new Random(1)), time);
+        var lost = await dispatch.SendAsync(Claim(0), NotificationDeliveryChannel.Sms, new(), _ => Task.FromResult(false), default);
+        lost.ReasonCode.Should().Be("ownership_lost");
+        var recovered = await dispatch.SendAsync(Claim(0, true), NotificationDeliveryChannel.Sms, new(),
+            _ => throw new InvalidOperationException(), default);
+        recovered.Status.Should().Be(DeliveryStatus.Unknown);
+        recovered.ReasonCode.Should().Be("handoff_unknown");
+        recovered.ProviderOutcome.Should().BeNull();
+        recovered.RetryAtUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Disabled_module_ignores_invalid_configuration_and_registers_no_worker()
+    {
+        var config = new ConfigurationManager { ["Communications:Smtp:Port"] = "-1" };
+        var services = new ServiceCollection().AddNgbSmtp(config, true).AddNgbCommunicationWorker(config);
+        await using var provider = services.BuildServiceProvider();
+        provider.GetServices<IHostedService>().Should().BeEmpty();
+        provider.GetServices<IEmailSender>().Should().BeEmpty();
+        provider.GetService<CommunicationMaintenanceOptions>()!.Enabled.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Empty_provider_is_optional_and_health_reports_blocked_work()
+    {
+        var config = new ConfigurationManager { ["FeatureManagement:Communications"] = "true" };
+        var services = new ServiceCollection().AddLogging().AddNgbSmtp(config, true).AddNgbCommunicationWorker(config);
+        var reader = new Reader();
+        services.AddSingleton<ICommunicationHealthReader>(reader);
+        await using var provider = services.BuildServiceProvider();
+        provider.GetServices<IEmailSender>().Should().BeEmpty();
+        provider.GetServices<CommunicationConfigurationIssue>().Should().ContainSingle();
+
+        var monitor = provider.GetRequiredService<CommunicationHealth>();
+        await monitor.StartAsync(default);
+        try
+        {
+            await reader.Sampled.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            while (monitor.Evaluate().Status == HealthStatus.Healthy)
+                await Task.Delay(10, deadline.Token);
+            monitor.Evaluate().Status.Should().Be(HealthStatus.Degraded);
+        }
+        finally
+        {
+            await monitor.StopAsync(default);
+        }
+    }
+
+    [Fact]
+    public async Task Duplicate_registration_is_idempotent_but_two_senders_are_rejected()
+    {
+        var config = new ConfigurationManager
+        {
+            ["FeatureManagement:Communications"] = "true",
+            ["Communications:Email:FromAddress"] = "owner@example.test",
+            ["Communications:Smtp:Host"] = "localhost",
+            ["Communications:Smtp:Anonymous"] = "true"
+        };
+
+        var services = new ServiceCollection().AddLogging().AddNgbSmtp(config, true).AddNgbSmtp(config, true)
+            .AddNgbCommunicationWorker(config).AddNgbCommunicationWorker(config);
+        await using var provider = services.BuildServiceProvider();
+        provider.GetServices<CommunicationProvider>().Should().ContainSingle();
+        provider.GetServices<IHostedService>().OfType<CommunicationWorker>().Should().ContainSingle();
+
+        var invalid = new ServiceCollection().AddNgbSmtp(config, true);
+        invalid.AddScoped<IEmailSender>(_ => throw new InvalidOperationException());
+        var action = () => invalid.AddNgbCommunicationWorker(config);
+        action.Should().Throw<NgbConfigurationViolationException>();
+
+        config["Communications:Smtp:Username"] = "synthetic";
+        var anonymous = () => new ServiceCollection().AddNgbSmtp(config, true);
+        anonymous.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task Typed_senders_receive_independent_payloads_and_do_not_replay_an_uncertain_device()
+    {
+        var sender = new RecordingSender();
+        await using var services = new ServiceCollection()
+            .AddSingleton<ISmsSender>(sender)
+            .AddSingleton<IPushNotificationSender>(sender)
+            .AddSingleton<IMessengerSender>(sender)
+            .BuildServiceProvider();
+        var time = new Clock();
+        var dispatch = new CommunicationDispatch(services, new DeliveryPolicy(time, new Random(1)), time);
+        var handoffs = 0;
+        var first = await SendAsync(NotificationDeliveryChannel.Push, "opaque-1");
+        first.Status.Should().Be(DeliveryStatus.Unknown);
+        first.ReasonCode.Should().Be("handoff_unknown");
+        first.RetryAtUtc.Should().BeNull();
+
+        (await SendAsync(NotificationDeliveryChannel.Push, "opaque-2")).Status.Should().Be(DeliveryStatus.Accepted);
+        (await SendAsync(NotificationDeliveryChannel.Messenger, "destination")).Status.Should().Be(DeliveryStatus.Accepted);
+        (await SendAsync(NotificationDeliveryChannel.Sms, "+12025550123")).Status.Should().Be(DeliveryStatus.Accepted);
+        handoffs.Should().Be(4);
+        sender.Push.Select(x => x.Device).Should().Equal("opaque-1", "opaque-2");
+        sender.Push.Should().OnlyContain(x => x.Title == "Title" && x.Text == "Text" && x.Data["type"] == "test");
+        sender.Messenger.Should().ContainSingle().Which.Should().Be(new MessengerMessage("destination", "Text"));
+        sender.Sms.Should().ContainSingle().Which.Should().Be(new SmsMessage("+12025550123", "Text"));
+
+        Task<DeliveryResult> SendAsync(NotificationDeliveryChannel channel, string address)
+        {
+            var claim = new DeliveryClaim
+            {
+                ValidEvent = true,
+                SenderKey = "sender",
+                Address = address,
+                Subject = "Title",
+                BodyText = "Text",
+                Metadata = """{"type":"test"}"""
+            };
+
+            return dispatch.SendAsync(claim, channel, new(), _ =>
+            {
+                handoffs++;
+                return Task.FromResult(true);
+            }, default);
+        }
+    }
+
+    [Theory]
+    [InlineData(NotificationDeliveryChannel.Sms)]
+    [InlineData(NotificationDeliveryChannel.Push)]
+    [InlineData(NotificationDeliveryChannel.Messenger)]
+    public async Task Unsupported_files_fail_before_resolving_storage_or_marking_a_handoff(NotificationDeliveryChannel channel)
+    {
+        await using var services = new ServiceCollection().BuildServiceProvider();
+        var time = new Clock();
+        var dispatch = new CommunicationDispatch(services, new DeliveryPolicy(time, new Random(1)), time);
+        var claim = Claim(0);
+        claim.Files = [new DeliveryFile("key", true, "test.xlsx", "application/octet-stream", 1, null)];
+
+        var result = await dispatch.SendAsync(claim, channel, new(), _ => throw new InvalidOperationException(), default);
+
+        result.Status.Should().Be(DeliveryStatus.Failed);
+        result.ReasonCode.Should().Be("attachments_unsupported");
+        result.ProviderOutcome.Should().BeNull();
+        result.CountAttempt.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(11, 1)]
+    [InlineData(1, 15728641)]
+    public async Task Dispatch_enforces_the_current_file_limits_before_opening_storage(int count, long size)
+    {
+        await using var services = new ServiceCollection().BuildServiceProvider();
+        var time = new Clock();
+        var dispatch = new CommunicationDispatch(services, new DeliveryPolicy(time, new Random(1)), time);
+        var claim = Claim(0);
+        claim.Files = Enumerable.Range(0, count).Select(index =>
+            new DeliveryFile($"snapshots/{index}", true, "test.xlsx", "application/octet-stream", size, null)).ToArray();
+        var result = await dispatch.SendAsync(claim, NotificationDeliveryChannel.Email, new(),
+            _ => throw new InvalidOperationException(), default);
+        result.Status.Should().Be(DeliveryStatus.Failed);
+        result.ReasonCode.Should().Be("attachment_limit");
+        result.CountAttempt.Should().BeFalse();
+    }
+
+    private sealed class RecordingSender : ISmsSender, IPushNotificationSender, IMessengerSender
+    {
+        private static readonly CommunicationAttempt Accepted = new(AttemptOutcome.Accepted, "accepted");
+        public List<SmsMessage> Sms { get; } = [];
+        public List<PushMessage> Push { get; } = [];
+        public List<MessengerMessage> Messenger { get; } = [];
+
+        public Task<CommunicationAttempt> SendAsync(SmsMessage message, CancellationToken ct)
+        {
+            Sms.Add(message);
+            return Task.FromResult(Accepted);
+        }
+
+        public Task<CommunicationAttempt> SendAsync(PushMessage message, CancellationToken ct)
+        {
+            Push.Add(message);
+            if (message.Device == "opaque-1")
+                throw new IOException("Provider disconnected.");
+
+            return Task.FromResult(Accepted);
+        }
+
+        public Task<CommunicationAttempt> SendAsync(MessengerMessage message, CancellationToken ct)
+        {
+            Messenger.Add(message);
+            return Task.FromResult(Accepted);
+        }
+    }
+
+    private static DeliveryClaim Claim(int count, bool started = false)
+        => new()
+        {
+            AttemptCount = count,
+            TransmissionStarted = started,
+            ValidEvent = true,
+            SenderKey = "sender",
+            Address = "+12025550123",
+            Subject = "Subject",
+            BodyText = "Text"
+        };
+
+    private sealed class DiagnosticSender(string diagnostic) : ISmsSender, ICommunicationDiagnosticCodes
+    {
+        public Task<CommunicationAttempt> SendAsync(SmsMessage message, CancellationToken ct)
+            => Task.FromResult(new CommunicationAttempt(AttemptOutcome.Accepted, diagnostic));
+
+        public bool IsSafeCode(string code)
+            => code == "throw" ? throw new InvalidOperationException() : code != "unlisted";
+    }
+
+    private sealed class UnexpectedSender : ISmsSender
+    {
+        public Task<CommunicationAttempt> SendAsync(SmsMessage message, CancellationToken ct)
+            => throw new InvalidOperationException();
+    }
+
+    private sealed class Reader : ICommunicationHealthReader
+    {
+        public TaskCompletionSource Sampled { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<IReadOnlyList<DeliveryHealth>> ReadAsync(
+            IReadOnlyCollection<CommunicationProvider> providers,
+            DateTime now,
+            CancellationToken ct)
+        {
+            Sampled.TrySetResult();
+            return Task.FromResult<IReadOnlyList<DeliveryHealth>>([new(2, 0, 0, 0, 1, 0, 0, 0, null)]);
+        }
+    }
+
+    private sealed class Clock : TimeProvider
+    {
+        private long _seconds;
+
+        public override long TimestampFrequency => 1;
+        public override long GetTimestamp() => _seconds;
+        public override DateTimeOffset GetUtcNow() => DateTimeOffset.UnixEpoch.AddSeconds(_seconds);
+
+        public void Advance(int seconds) => _seconds += seconds;
+    }
+}

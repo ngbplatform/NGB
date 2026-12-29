@@ -4,6 +4,7 @@ import { loadNgbTrendChart } from '../../../../src/lazy'
 import {
   loadNgbAccountingPeriodClosingPage,
   loadNgbChartOfAccountsPage,
+  loadNgbCommunicationsPage,
   loadNgbDocumentEffectsPage,
   loadNgbDocumentFlowPage,
   loadNgbDocumentPrintPage,
@@ -28,6 +29,7 @@ describe('lazy page entrypoints', () => {
       loadNgbTrendChart,
       loadNgbAccountingPeriodClosingPage,
       loadNgbChartOfAccountsPage,
+      loadNgbCommunicationsPage,
       loadNgbDocumentEffectsPage,
       loadNgbDocumentFlowPage,
       loadNgbDocumentPrintPage,

@@ -38,7 +38,7 @@ business completeness before posting. Preserve reversal history, concurrency
 and idempotency.
 For document input limits, follow the document skill's payload validation path:
 metadata `MaxLength` and SQL constraints alone do not provide HTTP 400 validation
-on Draft create/update in SDK 3.6.0.
+on Draft create/update in SDK 3.7.0.
 
 Enforce permissions in backend services and keep UI behavior consistent. Active
 administrators receive all registered capabilities. Use registered application
@@ -109,5 +109,10 @@ measures, withdrawal dependencies, required workload budgets and recurring work
 to [server acceptance](references/server-acceptance.md) before generating tests.
 For each document, verify its declared graph total, exposed commands and actual
 posted registers against the [browser outcomes](references/browser-acceptance.md#document-outcomes-in-schema-version-2).
+
+Use [Communications](skills/ngb-communications/SKILL.md) for outbound email,
+Work Center delivery channels, business attachments and delivery history.
+Require 100% backend and frontend coverage for generated or modified application
+code. Retain the test plan, negative cases, reports and any missing evidence.
 
 Read [observability and diagnostics](references/observability.md) before instrumenting an application.

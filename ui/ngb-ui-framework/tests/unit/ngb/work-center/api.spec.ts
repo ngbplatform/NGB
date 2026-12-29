@@ -22,6 +22,7 @@ import {
   markWorkCenterTaskRead,
   snoozeWorkCenterTask,
   updateNotificationPreferences,
+  workCenterHttpGateway,
 } from '../../../../src/ngb/work-center/api'
 
 describe('work center api', () => {
@@ -29,6 +30,14 @@ describe('work center api', () => {
     http.get.mockReset()
     http.post.mockReset()
     http.put.mockReset()
+  })
+
+  it('keeps the opt-in endpoint separate from legacy preferences', async () => {
+    await workCenterHttpGateway.getDeliveryPreferences!()
+    await workCenterHttpGateway.updateDeliveryPreferences!([])
+
+    expect(http.get).toHaveBeenCalledWith('/api/me/delivery-preferences')
+    expect(http.put).toHaveBeenCalledWith('/api/me/delivery-preferences', { preferences: [] })
   })
 
   it('uses cursor paging and explicit task filters', async () => {

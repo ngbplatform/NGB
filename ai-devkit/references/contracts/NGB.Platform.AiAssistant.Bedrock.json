@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant.Bedrock",
-  "version": "3.6.0",
-  "packageSha256": "2247487221418ecbfd8a6245b87e779c28b790956bff557313ac48bcab362290",
+  "version": "3.7.0",
+  "packageSha256": "df617442d3b1c9fc67d40093bb0a15def0046745acd69854a6420b7937ab228b",
   "assembly": {
     "name": "NGB.AiAssistant.Bedrock",
     "version": "3.0.0.0",
-    "sha256": "ba17297acba7b09d215c75960b5547384025da144915f338014203e8e0322c91"
+    "sha256": "cb023dd489b2add444f49edc3ba9f9cd548c1e96afb2052d80e5868b0d4e46a8"
   },
   "contractSha256": "56d944d9068cbe84ff8c9a40cb06a96d42561ef297f124627d3ca1bbae14a92c",
   "types": [

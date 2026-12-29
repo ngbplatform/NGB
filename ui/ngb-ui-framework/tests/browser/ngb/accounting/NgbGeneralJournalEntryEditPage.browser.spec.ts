@@ -1268,3 +1268,22 @@ test('follows an incoming journal reference and preserves the current journal as
   await expect.poll(() => router.currentRoute.value.path).toBe('/accounting/general-journal-entries/reversal')
   expect(router.currentRoute.value.fullPath).toContain('back=')
 })
+
+test('disables communication actions for unsaved journal edits without refetching on each edit', async () => {
+  const id = 'journal-with-actions'
+  gjeEditMocks.getEntry.mockResolvedValueOnce(makeDetails({ id }))
+  const { pinia, view } = await renderPage('/accounting/general-journal-entries/' + id)
+  vi.mocked(httpGet).mockClear().mockResolvedValueOnce({
+    scenarios: [{ channel: 'Email', code: 'statement' }],
+    canViewHistory: true,
+  })
+  useFeatureStore(pinia).current = [{ code: 'Communications', displayName: 'Communications', group: 'Platform', enabled: true }]
+  await vi.waitFor(() => expect(httpGet).toHaveBeenCalledWith('/api/communications/capabilities', {
+    kind: 'GeneralJournalEntry', typeCode: 'general_journal_entry', objectId: id,
+  }, { signal: expect.any(AbortSignal) }))
+
+  await view.getByPlaceholder('Explain the journal entry').fill('Edited memo')
+  await view.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(page.getByRole('menuitem', { name: 'Send Email (save changes first)' })).toBeDisabled()
+  expect(httpGet).toHaveBeenCalledOnce()
+})

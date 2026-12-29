@@ -1,6 +1,6 @@
 # Reporting, datasets, paging and exports
 
-Target: NGB 3.6.0. Public contracts live in
+Target: NGB 3.7.0. Public contracts live in
 [application services](contracts/NGB.Platform.Application.Abstractions.json),
 [Contracts](contracts/NGB.Platform.Contracts.json),
 [Runtime](contracts/NGB.Platform.Runtime.json) and
@@ -363,3 +363,8 @@ permission-aware HTTP endpoint with valid required parameters. Use nonempty know
 data, empty selections and boundary periods; verify rows, totals, paging and
 supported export. Keep required per-report inputs explicit. Direct SQL sums and
 dashboard tests are complementary reconciliation, not report execution tests.
+
+## Communications
+
+Use an explicit external projection for each workbook and verify exported fields against the recipient policy.
+See [outbound communications](communications.md).

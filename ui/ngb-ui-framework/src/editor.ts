@@ -27,4 +27,4 @@ export type {
   EntityEditorHandle,
 } from './ngb/editor/types'
 
-export { default as NgbObjectContent } from './ngb/business-objects/NgbObjectContent.vue'
+export { default as NgbObjectContent } from './ngb/object-actions/NgbObjectContent.vue'

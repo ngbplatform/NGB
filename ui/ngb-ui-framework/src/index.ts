@@ -51,6 +51,9 @@ export type { NgbSourceIdentity, NgbSourceKind } from './ngb/api/sourceKinds';
 export type {
   NotificationChannel,
   NotificationPreference,
+  NotificationDeliveryChannel,
+  NotificationDeliveryPreference,
+  DeliveryPreferenceUpdate,
   NotificationSeverity,
   WorkCenterAssignment,
   WorkCenterItem,
@@ -1092,4 +1095,4 @@ export {
   normalizeRouteParam,
 } from './ngb/router/routeParams';
 
-export { default as NgbObjectContent } from './ngb/business-objects/NgbObjectContent.vue'
+export { default as NgbObjectContent } from './ngb/object-actions/NgbObjectContent.vue'

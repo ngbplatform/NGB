@@ -11,6 +11,7 @@ WORKDIR /src
 COPY ["NGB.PropertyManagement.Migrator/NGB.PropertyManagement.Migrator.csproj", "NGB.PropertyManagement.Migrator/"]
 COPY ["NGB.Migrator.Core/NGB.Migrator.Core.csproj", "NGB.Migrator.Core/"]
 COPY ["NGB.PostgreSql/NGB.PostgreSql.csproj", "NGB.PostgreSql/"]
+COPY ["NGB.Communications/NGB.Communications.csproj", "NGB.Communications/"]
 COPY ["NGB.Runtime/NGB.Runtime.csproj", "NGB.Runtime/"]
 COPY ["NGB.PropertyManagement/NGB.PropertyManagement.csproj", "NGB.PropertyManagement/"]
 COPY ["NGB.PropertyManagement.PostgreSql/NGB.PropertyManagement.PostgreSql.csproj", "NGB.PropertyManagement.PostgreSql/"]

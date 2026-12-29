@@ -1,3 +1,4 @@
+using NGB.Communications.Delivery;
 using NGB.Core.WorkCenter;
 using NGB.Definitions.WorkCenter;
 
@@ -15,5 +16,11 @@ public sealed class InspectionWorkCenterDefinitions : IWorkCenterPreferenceDefin
             IsMandatory: true),
         new(NotificationCode, WorkCenterPreferenceKind.Notification, "Inspection withdrawals", "Equipment", true, true,
             NotificationSeverity.Information, new HashSet<NotificationChannel> { NotificationChannel.InApp }, TimeSpan.FromDays(30))
+        {
+            ExternalChannels = new Dictionary<NotificationDeliveryChannel, NotificationChannelMode>
+            {
+                [NotificationDeliveryChannel.Email] = NotificationChannelMode.DisabledByDefault
+            }
+        }
     ];
 }

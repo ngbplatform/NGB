@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPublishable>false</IsPublishable>
+        <PackageId>NGB.Platform.Communications</PackageId>
+        <Description>Typed outbound communication providers, messages and destinations for NGB Platform.</Description>
+        <NgbPlatformFirstStableInMajorVersion>3.7.0</NgbPlatformFirstStableInMajorVersion>
+    </PropertyGroup>
+</Project>

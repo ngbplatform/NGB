@@ -59,7 +59,7 @@ export async function checkGrafana(args, { get = fetch, pause = delay, log = con
   const directory = new URL('../../docker/grafana/dashboards/', import.meta.url)
   const dashboards = await Promise.all((await readdir(directory)).filter(name => name.endsWith('.json'))
     .map(async name => JSON.parse(await readFile(new URL(name, directory), 'utf8'))))
-  assert.equal(dashboards.length, 6)
+  assert.equal(dashboards.length, 7)
 
   const search = '/api/search?type=dash-db'
   for (let attempt = 1; ; attempt++) {

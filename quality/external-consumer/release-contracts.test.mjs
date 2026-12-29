@@ -145,6 +145,26 @@ test('artifact inventory classifies templates separately and rejects missing or 
   assert.throws(() => assertArtifactInventory({ ...manifest, version: '3.3.0' }, inventory))
 })
 
+test('NuGet baselines follow the registered upgrade for runtime and template packages', async () => {
+  const matrix = JSON.parse(await readFile(new URL('./matrix.json', import.meta.url), 'utf8'))
+  const inventory = JSON.parse(await readFile(new URL(`../../${matrix.baselines}`, import.meta.url), 'utf8'))
+  assert.equal(inventory.target, matrix.target)
+  for (const item of inventory.packages) {
+    const introduced = item.firstStableInMajor === matrix.target
+    assert.equal(item.previous, introduced ? null : matrix.source, item.id)
+  }
+})
+
+test('both template READMEs preview the registered upgrade with the matching CLI', async () => {
+  const matrix = JSON.parse(await readFile(new URL('./matrix.json', import.meta.url), 'utf8'))
+  const preview = `--package=@ngbplatform/cli@${matrix.target} -- ngb upgrade --app . --to ${matrix.target}`
+  for (const path of ['packaging/nuget/readme/NGB.Platform.Templates.md', 'packaging/templates/content/README.md']) {
+    const readme = await readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
+    assert.ok(readme.includes(`${matrix.source} → ${matrix.target}`), path)
+    assert.ok(readme.includes(preview), path)
+  }
+})
+
 test('matrix binds all mandatory gates, stages, exact versions and profiles', async () => {
   const matrix = JSON.parse(await readFile(new URL('./matrix.json', import.meta.url), 'utf8'))
   validateMatrix(matrix)

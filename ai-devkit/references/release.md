@@ -21,3 +21,8 @@ For SDK/Kit changes, use the [coordinated upgrade workflow](upgrades.md). Preser
 application-owned code, configuration and custom guidance. A file rollback does
 not reverse a database migration. Test the supported persisted upgrade and recovery
 procedure before applying it to a deployment.
+
+## Communications
+
+Apply the additive migration and preserve the disabled default when upgrading an application.
+See [outbound communications](communications.md).

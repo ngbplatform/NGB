@@ -103,7 +103,7 @@ search is not an exhaustive list or a pagination API. The generic profile limits
 catalog/document matches to at most six per type, even with a larger overall limit.
 Catalog lookups exclude deletion-marked records.
 
-The registered 3.6.0 search service reads General Journal Entry through
+The registered 3.7.0 search service reads General Journal Entry through
 `IAuthorizedGeneralJournalEntryReadService`, after selecting currently authorized
 metadata. Ordinary documents use the generic lookup reader. `Document` excludes
 the journal kind; `GeneralJournalEntry` selects it. Journal searches include
@@ -296,3 +296,8 @@ Definition, feature, permission and Work Center preference registries are startu
 snapshots. They validate identities and configuration, not current actor access.
 Feature flags remain independent of Administrator permissions; an observed
 telemetry counter or health gauge is not an authorization or performance result.
+
+## Communications
+
+Keep delivery orchestration in the existing API and worker hosts.
+See [outbound communications](communications.md).

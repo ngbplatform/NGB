@@ -15,6 +15,9 @@ export type {
 export type { WorkCenterGateway } from './ngb/work-center/gateway'
 export type {
   NotificationPreference,
+  NotificationDeliveryChannel,
+  NotificationDeliveryPreference,
+  DeliveryPreferenceUpdate,
   NotificationSeverity,
   WorkCenterItem,
   WorkCenterItemKind,

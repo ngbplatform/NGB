@@ -18,6 +18,11 @@
       <path d="M4 12h16" />
     </template>
 
+    <template v-else-if="name === 'mail'">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+      <path d="m3 6 9 7 9-7" />
+    </template>
+
     <!-- Paperclip -->
     <template v-else-if="name === 'paperclip'">
       <path d="m21 11-9 9a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.9-2.9l8.5-8.5" />

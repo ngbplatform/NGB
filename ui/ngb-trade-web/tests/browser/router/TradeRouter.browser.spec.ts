@@ -64,6 +64,7 @@ vi.mock('@ngbplatform/ui/lazy', async () => {
   return {
     loadNgbAccountingPeriodClosingPage: load('period-closing-page'),
     loadNgbChartOfAccountsPage: load('chart-of-accounts-page'),
+    loadNgbCommunicationsPage: load('communications-page'),
     loadNgbDocumentEffectsPage: load('document-effects-page'),
     loadNgbDocumentFlowPage: load('document-flow-page'),
     loadNgbDocumentPrintPage: load('document-print-page'),
@@ -128,6 +129,12 @@ describe('trade router browser integration', () => {
       },
     })
   }
+
+  it('opens the communication history directly', async () => {
+    const screen = await renderAt('/communications')
+
+    await expect.element(screen.getByTestId('communications-page')).toBeInTheDocument()
+  })
 
   it('redirects the root route to the dashboard', async () => {
     const screen = await renderAt('/')

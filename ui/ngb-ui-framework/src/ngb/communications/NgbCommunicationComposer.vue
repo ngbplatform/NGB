@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import NgbDrawer from '../components/NgbDrawer.vue'
+import NgbButton from '../primitives/NgbButton.vue'
+import { historyPath } from './navigation'
+import NgbMessagePreview from './NgbMessagePreview.vue'
+import { useCommunicationComposer, type ComposerOptions } from './useCommunicationComposer'
+
+const props = defineProps<ComposerOptions>()
+const emit = defineEmits<{ close: []; navigate: [path: string]; attachmentsChanged: [] }>()
+const fileInput = ref<HTMLInputElement>()
+const {
+  scenarios, code, scenario, from, to, prepared, drafts, attachments, fileCursor, selectedFiles,
+  generated, preview, receipt, selected, busy, error, current, canPrepare, canPreview, uncertain,
+  canAttach, count, size, overLimit, fileError, filesLoading, loadFiles, manual, upload, completionId,
+  prepare, generate, review, send, download,
+} = useCommunicationComposer(props, () => emit('attachmentsChanged'))
+
+function selectFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (file) void upload(file)
+}
+</script>
+
+<template>
+  <NgbDrawer :open="true" :title="'Send ' + channel" panel-class="max-w-[660px]" @update:open="emit('close')">
+    <div class="space-y-4 p-5 text-sm text-ngb-text">
+      <p v-if="error" role="alert" class="text-ngb-danger">{{ error }}</p>
+      <p v-if="uncertain && !busy" class="text-ngb-danger">The previous request was not confirmed. Retry with the same request ID or check history.</p>
+      <div v-if="receipt" role="status" class="space-y-4">
+        <p class="text-lg font-semibold">Queued for sending</p>
+        <p>{{ receipt.deliveryIds.length }} individual messages queued.</p>
+        <NgbButton v-if="capabilities.canViewHistory" @click="emit('navigate', historyPath(target))">Communications History</NgbButton>
+      </div>
+      <template v-else-if="preview && current">
+        <label v-if="preview.recipients.length > 1">Recipient
+          <select v-model="selected" class="field">
+            <option v-for="(recipient, index) in preview.recipients" :key="index" :value="index">{{ recipient.address }}</option>
+          </select>
+        </label>
+        <p class="text-ngb-muted">To {{ current.name }} &lt;{{ current.address }}&gt;</p>
+        <h3 class="text-lg font-semibold">{{ current.subject }}</h3>
+        <NgbMessagePreview :html="current.html" :text="current.message" />
+        <button v-for="file in preview.files" :key="file.id" type="button" class="block text-ngb-blue underline"
+          @click="download(file)">{{ file.name }} · {{ file.size.toLocaleString() }} bytes</button>
+      </template>
+      <fieldset v-else :disabled="busy" class="space-y-4">
+        <label class="block">Scenario
+          <select v-model="code" class="field">
+            <option v-for="item in scenarios" :key="item.code" :value="item.code">{{ item.label }}</option>
+          </select>
+        </label>
+        <div v-if="scenario?.requiresPeriod" class="grid grid-cols-2 gap-3">
+          <label>From<input v-model="from" class="field" type="date" /></label>
+          <label>Through<input v-model="to" class="field" type="date" /></label>
+        </div>
+        <template v-if="prepared">
+          <div v-for="(row, index) in drafts" :key="index" class="space-y-3 rounded-[var(--ngb-radius)] border border-ngb-border p-4">
+            <label class="flex gap-2 font-medium">
+              <input v-model="row.selected" type="checkbox" :disabled="!!row.recipientId && !row.valid" />
+              {{ row.recipientId ? row.name : 'Custom recipient' }}
+            </label>
+            <p v-if="row.recipientId" :class="row.valid ? 'text-ngb-muted' : 'text-ngb-danger'">{{ row.valid ? row.address : 'No valid contact address' }}</p>
+            <template v-else>
+              <label class="block">Name<input v-model="row.name" class="field" maxlength="256" /></label>
+              <label class="block">Address<input v-model="row.address" class="field" :type="channel === 'Email' ? 'email' : 'tel'" /></label>
+            </template>
+            <template v-if="row.selected">
+              <label v-if="channel === 'Email'" class="block">Subject<input v-model="row.subject" class="field" /></label>
+              <label class="block">Message<textarea v-model="row.message" class="field" rows="6" /></label>
+            </template>
+          </div>
+          <p v-if="!drafts.length" class="text-ngb-muted">No linked recipient available.</p>
+          <NgbButton v-if="prepared.manual" @click="manual">Add recipient</NgbButton>
+          <div v-if="channel === 'Email' && (scenario?.generatedFile || canAttach)" class="space-y-3">
+            <p class="font-semibold">Attachments · {{ count }} / {{ capabilities.maxAttachments }}</p>
+            <p :class="overLimit ? 'text-ngb-danger' : 'text-ngb-muted'">{{ (capabilities.maxBytes - size).toLocaleString() }} bytes remaining</p>
+            <p v-if="canAttach && fileError" role="alert" class="text-ngb-danger">{{ fileError }}</p>
+            <NgbButton v-if="canAttach && fileError" :disabled="filesLoading" @click="loadFiles">Retry attachments</NgbButton>
+            <label v-for="file in canAttach ? attachments : []" :key="file.id" class="flex items-center gap-2">
+              <input v-model="selectedFiles" type="checkbox" :value="file.id" />
+              {{ file.fileName }} · {{ file.sizeBytes.toLocaleString() }} bytes
+            </label>
+            <NgbButton v-if="canAttach && fileCursor && !fileError" :disabled="filesLoading" @click="loadFiles">Show more attachments</NgbButton>
+            <div v-if="scenario?.generatedFile">
+              <NgbButton @click="generate">{{ generated ? 'Regenerate XLSX' : 'Generate XLSX' }}</NgbButton>
+              <span v-if="generated" class="ml-2">{{ generated.name }}</span>
+            </div>
+            <template v-if="canAttach && uploadAllowed">
+              <p class="text-xs text-ngb-muted">Uploads stay attached to this object even if you close this window.</p>
+              <input ref="fileInput" type="file" hidden @change="selectFile" />
+              <NgbButton v-if="completionId" @click="upload()">Retry verification</NgbButton>
+              <NgbButton v-else @click="fileInput?.click()">Upload and Attach</NgbButton>
+            </template>
+          </div>
+        </template>
+      </fieldset>
+    </div>
+    <template #footer>
+      <div class="flex items-center justify-end gap-3">
+        <span v-if="busy" role="status" class="mr-auto text-sm text-ngb-muted">Working…</span>
+        <NgbButton v-if="receipt" @click="emit('close')">Done</NgbButton>
+        <template v-else-if="preview">
+          <NgbButton :disabled="busy" @click="preview = null">Edit</NgbButton>
+          <NgbButton variant="primary" :disabled="busy" @click="send">Confirm and queue</NgbButton>
+        </template>
+        <NgbButton v-else-if="prepared" variant="primary" :disabled="busy || !canPreview" @click="review">Preview</NgbButton>
+        <NgbButton v-else variant="primary" :disabled="busy || !canPrepare" @click="prepare">Prepare</NgbButton>
+      </div>
+    </template>
+  </NgbDrawer>
+</template>
+
+<style scoped>
+.field {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--ngb-border);
+  border-radius: var(--ngb-radius);
+  background: var(--ngb-bg);
+  color: inherit;
+}
+</style>

@@ -1,8 +1,11 @@
 using EquipmentInspection.PostgreSql;
 using EquipmentInspection.Runtime;
+using NGB.Attachments.MinIO;
+using NGB.BackgroundJobs.DependencyInjection;
 using NGB.BackgroundJobs.Hosting;
 using NGB.BackgroundJobs.PostgreSql;
 using NGB.BackgroundJobs.PostgreSql.DependencyInjection;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.PostgreSql.AspNetCore.DependencyInjection;
 using NGB.PostgreSql.DependencyInjection;
 using NGB.Runtime.DependencyInjection;
@@ -26,6 +29,15 @@ public sealed class Program
         builder.Services.AddHealthChecks().AddNgbPostgresHealthCheck(bootstrap.ApplicationConnectionString);
         builder.Services.AddEquipmentRuntime();
         builder.Services.AddEquipmentPersistence();
+
+        builder.Services.AddNgbSmtp(builder.Configuration, worker: true);
+        builder.Services.AddNgbCommunicationWorker(builder.Configuration);
+        if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+        {
+            builder.Services.AddNgbMinioCommunications(
+                builder.Configuration.GetSection("Attachments:MinIO").Bind,
+                builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+        }
 
         var app = builder.Build();
         app.UseNgbBackgroundJobs();

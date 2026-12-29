@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock('../../src/pages/InspectionDashboardPage.vue', () => ({ default: defineComponent({}) }))
 vi.mock('@ngbplatform/ui/lazy', () => ({
-  loadNgbAccountingPeriodClosingPage: vi.fn(),
+  loadNgbAccountingPeriodClosingPage: vi.fn(), loadNgbCommunicationsPage: vi.fn(),
   loadNgbGeneralJournalEntryEditPage: vi.fn(), loadNgbGeneralJournalEntryListPage: vi.fn(),
   loadNgbDocumentEffectsPage: vi.fn(), loadNgbDocumentFlowPage: vi.fn(), loadNgbDocumentPrintPage: vi.fn(),
   loadNgbMetadataCatalogEditPage: vi.fn(), loadNgbMetadataDocumentEditPage: vi.fn(),
@@ -224,7 +224,8 @@ it('guards list and direct editor routes with the public authentication guard', 
     '/dashboard', '/inspection-sources/:equipmentId', '/', '/catalogs/:catalogType', '/catalogs/:catalogType/:id', '/documents/:documentType', '/documents/:documentType/:id',
     '/documents/:documentType/:id/effects', '/documents/:documentType/:id/flow', '/documents/:documentType/:id/print',
     '/reports/:reportCode', '/accounting/general-journal-entries', '/accounting/general-journal-entries/new',
-    '/accounting/general-journal-entries/:id', '/admin/accounting/period-closing', '/work-center', '/settings/notifications', '/:pathMatch(.*)*',
+    '/accounting/general-journal-entries/:id', '/admin/accounting/period-closing',
+    '/communications', '/work-center', '/settings/notifications', '/:pathMatch(.*)*',
   ])
   const dashboard = state.createRouter.mock.lastCall![0].routes.find((route: { path: string }) => route.path === '/dashboard')
   expect((await dashboard.component()).default).toBeDefined()

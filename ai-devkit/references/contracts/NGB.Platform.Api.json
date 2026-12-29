@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Api",
-  "version": "3.6.0",
-  "packageSha256": "94157c3aa12e0504e5bf1ffe19eb472a29d8cd0f310561352d1deb1467505a2f",
+  "version": "3.7.0",
+  "packageSha256": "7b56f7a2b315518a07a6abdac38bf218c0e38d33e505972219102ef3dd1bf370",
   "assembly": {
     "name": "NGB.Api",
     "version": "3.0.0.0",
-    "sha256": "e7850c81e70830da0230181e239f8fd61519b10d6e680ec005d68bf24e98fe92"
+    "sha256": "26eae8bf64035f9b4e9a27d6f368847529d6751b87ad7438fd41b94fbfa29693"
   },
-  "contractSha256": "e311c9c03d6885472ef0356bfc8b2565a34941621985900a8687cfe1abc7b594",
+  "contractSha256": "4e91dc2c6bdbd45de3cce423b813b8d62c4dca84b3eb7cf4c07987cbcd47d830",
   "types": [
     {
       "name": "NGB.Api.Attachments.AttachmentsNotesApiExtensions",
@@ -16,6 +16,15 @@
       "contractSha256": "404a96d45ca1b46940b96c8c44872a03c48a7052321b58fa1c6ec54409c2d694",
       "methods": [
         "AddNgbAttachmentsNotesApi"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Communications.CommunicationApiExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "1d0142453afe5659b6e185ac72601e58fe50f60d28a82abe01698b2f86056a34",
+      "methods": [
+        "AddNgbCommunicationsApi"
       ],
       "fields": []
     },
@@ -110,9 +119,28 @@
       "fields": []
     },
     {
+      "name": "NGB.Api.Controllers.CommunicationsController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5b2cbed997d052dd97b5e5ba07fcb605c68592b2cc72108ebab6ab1a14831f55",
+      "methods": [
+        ".ctor",
+        "Capabilities",
+        "Details",
+        "Download",
+        "Generate",
+        "Prepare",
+        "Preview",
+        "Resend",
+        "ResendPreview",
+        "Search",
+        "Send"
+      ],
+      "fields": []
+    },
+    {
       "name": "NGB.Api.Controllers.DocumentControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "03e6f9f83aa451688ff5f949ed11567a39e7d8aa858c3833f74a3fcfc118db21",
+      "contractSha256": "c119023c59bc35b8d2d61b20be3d5c2e4a44c227bbf8226d754ab4e95dacfb64",
       "methods": [
         ".ctor",
         "CreateDraft",
@@ -139,7 +167,7 @@
     {
       "name": "NGB.Api.Controllers.DocumentPrintController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "6f4a668700d5d83ef15c8ecd18def83d39badeab2838221ca865a2dfb407ff68",
+      "contractSha256": "c69046e48fe74a75c51a18e9d66dadac0bd322eacbc979de8c5874c0950dc7bd",
       "methods": [
         ".ctor",
         "Get"
@@ -149,7 +177,7 @@
     {
       "name": "NGB.Api.Controllers.FeaturesController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ad30af40d7e564a0a3d403913866c30bacd27d3fec272613608e6a7d372c5065",
+      "contractSha256": "58d491ef10e1815500fc0643592eb83493892097cd49238032e725c6b20286a1",
       "methods": [
         ".ctor",
         "Get"
@@ -159,7 +187,7 @@
     {
       "name": "NGB.Api.Controllers.GeneralJournalEntriesController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ac63eb9c2572c6b7c40b1034bb21b31b4de452b3a3ed2491143435a5a90739cc",
+      "contractSha256": "5e69ef5e9af077db136c281fa845cee6b01fda91a41617be5dd1994925240508",
       "methods": [
         ".ctor",
         "Approve",
@@ -181,7 +209,7 @@
     {
       "name": "NGB.Api.Controllers.NotesController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b854911e10084fe31d2538fc291e0713422cd9a7cb1f9fdc3fd3d09d795bd3cf",
+      "contractSha256": "87b07e286245e2e81bd9185ba0b765917371ab08a0d8231de0b46a1b0b2cff4b",
       "methods": [
         ".ctor",
         "Create",
@@ -194,7 +222,7 @@
     {
       "name": "NGB.Api.Controllers.ReferenceUsageController",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "d31d66694a1b0d2ebf8f730ca15a24a68bd8c705e133771ee9a6b597c6238165",
+      "contractSha256": "a556714bf1256c6fdca713c70b5153f6b26b2668072c1cf1bdc1ef7ab605cf4c",
       "methods": [
         ".ctor",
         "Get"
@@ -204,7 +232,7 @@
     {
       "name": "NGB.Api.Controllers.ReportControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "f622051c1afe2a7e3530e868a91438a5feb915b159105550e90015fcf7d284ae",
+      "contractSha256": "41c5316598a765227f3a4af0352e3246c1c3266f7abb6c9bf73aba175618228a",
       "methods": [
         ".ctor",
         "DeleteVariant",
@@ -222,7 +250,7 @@
     {
       "name": "NGB.Api.Controllers.SecurityControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "cd9bec232a4c4af41d4d6e0e9c04840b62a2e0c2423a16e9da5c558d5e17c5f1",
+      "contractSha256": "e47ddb647799cc1831031afa245bd35e3a31d2b2cf08fbfabaa368597c00c8b8",
       "methods": [
         ".ctor",
         "CreateRole",
@@ -248,17 +276,19 @@
     {
       "name": "NGB.Api.Controllers.WorkCenterControllerBase",
       "attributes": "Public, Abstract, BeforeFieldInit",
-      "contractSha256": "6b7458ed6ef24ef21d4121496fee4754bdb74c6d99223fc05d56590197159cd5",
+      "contractSha256": "13f73178a5361a892fa4bfc9fc9ef4e38ecff4a1b2a590ee17cab7f0eb856926",
       "methods": [
         ".ctor",
         "ClaimTask",
         "DismissNotification",
+        "GetDeliveryPreferences",
         "GetItems",
         "GetPreferences",
         "GetSummary",
         "MarkNotificationRead",
         "MarkTaskRead",
         "SnoozeTask",
+        "UpdateDeliveryPreferences",
         "UpdatePreferences"
       ],
       "fields": []

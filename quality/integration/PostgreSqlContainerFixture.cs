@@ -29,6 +29,8 @@ public abstract class PostgreSqlContainerFixture(int maxPoolSize, bool useMainte
 
     public virtual Task InitializeAsync() => StartDatabaseContainerAsync(CancellationToken.None);
 
+    protected virtual PostgreSqlBuilder ConfigureContainer(PostgreSqlBuilder builder) => builder;
+
     protected virtual Task StartContainerAsync(PostgreSqlContainer container, CancellationToken cancellationToken)
         => container.StartAsync(cancellationToken);
 
@@ -47,10 +49,10 @@ public abstract class PostgreSqlContainerFixture(int maxPoolSize, bool useMainte
         {
             cancellationToken.ThrowIfCancellationRequested();
             string? connectionString = null;
-            var container = new PostgreSqlBuilder(PostgreSqlImage)
+            var container = ConfigureContainer(new PostgreSqlBuilder(PostgreSqlImage)
                 .WithDatabase(DatabaseName)
                 .WithUsername("postgres")
-                .WithPassword("postgres")
+                .WithPassword("postgres"))
                 .Build();
 
             try

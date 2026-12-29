@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { parseArgs } from 'node:util'
 
-export const toolVersion = '3.6.0'
+export const toolVersion = '3.7.0'
 export const migrationGuide = 'https://docs.ngbplatform.com/architecture/external-app-upgrades'
 
 export function withManagedIgnores(original) {
@@ -98,6 +98,7 @@ export function planUpgrade(files, target) {
     || source === '3.3.0' && target === '3.4.0'
     || source === '3.4.0' && target === '3.5.0'
     || source === '3.5.0' && target === '3.6.0'
+    || source === '3.6.0' && target === '3.7.0'
   assert.ok(supported, `No automated migration is registered for ${source} → ${target}. See ${migrationGuide}.`)
   assert.ok(!/<PropertyGroup\b[^>]*\bCondition=[^>]*>(?:(?!<\/PropertyGroup>)[\s\S])*<NgbPlatformVersion>/.test(props),
     'Conditional platform versions need manual migration.')

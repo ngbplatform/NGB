@@ -17,12 +17,20 @@ namespace NGB.IntegrationTests.Content;
 internal static class ContentIntegrationAssertions
 {
     public static void Configure(IServiceCollection services)
+        => Configure(services, false);
+
+    public static void Configure(IServiceCollection services, bool communications)
     {
-        services.AddNgbFeatureManagement(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["FeatureManagement:Attachments"] = bool.TrueString,
-            ["FeatureManagement:Notes"] = bool.TrueString
-        }).Build());
+            ["FeatureManagement:Notes"] = bool.TrueString,
+            ["FeatureManagement:Communications"] = communications.ToString()
+        }).Build();
+        services.AddNgbFeatureManagement(configuration);
+        if (communications)
+            services.AddNgbCommunications(configuration);
+
         services.AddNgbAttachmentsAndNotes();
         services.AddSingleton<IAttachmentObjectStorage, VerifiedStorage>();
         services.AddSingleton<ContentAccess>();

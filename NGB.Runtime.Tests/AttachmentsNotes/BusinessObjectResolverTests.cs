@@ -95,6 +95,26 @@ public sealed class BusinessObjectResolverTests
         await Assert.ThrowsAsync<NgbPermissionDeniedException>(() => resolver.ResolveAsync(target, default));
     }
 
+    [Fact]
+    public async Task Document_reference_preserves_custom_service_access_checks_before_locking()
+    {
+        var target = new BusinessObjectRef(BusinessObjectKind.Document, "invoice", Guid.CreateVersion7());
+        var documents = new Mock<IDocumentService>();
+        var access = new Mock<INgbAccessChecker>();
+        documents.Setup(x => x.GetTypeMetadataAsync(target.TypeCode, default))
+            .ReturnsAsync(new DocumentTypeMetadataDto(target.TypeCode, "Document", EntityKind.Document));
+        documents.Setup(x => x.GetByIdAsync(target.TypeCode, target.Id, default))
+            .ThrowsAsync(new NgbPermissionDeniedException(new NgbPermissionKey("document", target.TypeCode, "view")));
+        var resolver = new BusinessObjectResolver(Mock.Of<ICatalogService>(), documents.Object,
+            Mock.Of<IGeneralJournalEntryUiService>(), access.Object);
+
+        var resolve = () => resolver.ResolveDocumentAsync(target, true, default);
+
+        await resolve.Should().ThrowAsync<NgbPermissionDeniedException>();
+        access.Verify(x => x.RequireAsync("document", target.TypeCode, "view", default), Times.Once);
+        documents.Verify(x => x.GetByIdAsync(target.TypeCode, target.Id, default), Times.Once);
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]

@@ -18,6 +18,11 @@ Type-checking, diagnostic tests and live k6 runs are local maintainer checks; th
 no GitHub Actions performance workflow. Live runs should target dedicated non-production
 environments.
 
+## Communications
+
+[Isolated Communications profiles](docs/performance/communications.md) exercise PM HTTP traffic, Jobs delivery,
+concurrent CRM posting and upgrade behavior. They use disposable fixtures and separate opt-in commands.
+
 ## Version and Compatibility
 
 Match the major and minor version in the [workspace manifest](package.json)

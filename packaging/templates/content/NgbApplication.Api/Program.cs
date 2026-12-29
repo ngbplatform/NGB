@@ -6,9 +6,11 @@ using NGB.AiAssistant.AspNetCore;
 using NGB.AiAssistant.Ollama;
 using NGB.Api;
 using NGB.Api.Attachments;
+using NGB.Api.Communications;
 using NGB.Api.WorkCenter;
 using NGB.Application.Abstractions.Services;
 using NGB.Attachments.MinIO;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Hosting.AspNetCore;
 using NGB.Hosting.AspNetCore.ErrorHandling;
 using NGB.Hosting.AspNetCore.Health;
@@ -73,6 +75,15 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddNgbMcp(builder.Configuration);
 builder.Services.AddNgbAiAssistant(builder.Configuration, services =>
     services.AddNgbOllamaChatClient(builder.Configuration.GetSection(OllamaAssistantOptions.SectionName).Bind));
+
+builder.Services.AddNgbSmtp(builder.Configuration, worker: false);
+builder.Services.AddNgbCommunicationsApi(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+{
+    builder.Services.AddNgbMinioCommunications(
+        builder.Configuration.GetSection("Attachments:MinIO").Bind,
+        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+}
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();

@@ -1,6 +1,6 @@
 # Background jobs and register projections
 
-Target: NGB 3.6.0. Read the public
+Target: NGB 3.7.0. Read the public
 [BackgroundJobs](contracts/NGB.Platform.BackgroundJobs.json),
 [PostgreSQL adapter](contracts/NGB.Platform.BackgroundJobs.PostgreSql.json) and
 [Runtime](contracts/NGB.Platform.Runtime.json) contracts.
@@ -136,3 +136,7 @@ workflows. Extend the documented contributor/provider interfaces when required.
 The dashboard authentication filter alone is insufficient as an administrator
 policy; keep `MapNgbBackgroundJobs` and its admin-console endpoint authorization.
 
+## Communications
+
+Use the built-in worker and maintenance job. Investigate paused provider identity before changing the queue.
+See [outbound communications](communications.md).

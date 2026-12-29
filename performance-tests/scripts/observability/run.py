@@ -77,8 +77,8 @@ def prerequisites(files):
     for profile in PROFILES:
         if not (PERF / 'ngb-property-management-perf/src/tests' / (profile + '.ts')).is_file():
             raise RuntimeError(f'Missing PM profile {profile}.')
-    if '3.6.0' not in (ROOT / 'Directory.Build.props').read_text():
-        raise RuntimeError('Expected the 3.6.0 candidate.')
+    if '3.7.0' not in (ROOT / 'Directory.Build.props').read_text():
+        raise RuntimeError('Expected the 3.7.0 candidate.')
     try:
         baseline = execute('git', 'rev-parse', '--verify', BASE + '^{commit}')
     except RuntimeError as error:

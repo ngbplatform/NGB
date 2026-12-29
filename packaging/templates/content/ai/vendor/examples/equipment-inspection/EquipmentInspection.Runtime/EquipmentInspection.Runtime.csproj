@@ -4,6 +4,8 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="NGB.Platform.Communications" Version="[$(NgbPlatformVersion)]" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
         <PackageReference Include="NGB.Platform.Accounting" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.Application.Abstractions" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.Contracts" Version="[$(NgbPlatformVersion)]" />
@@ -13,4 +15,27 @@
         <PackageReference Include="NGB.Platform.Runtime" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.Tools" Version="[$(NgbPlatformVersion)]" />
     </ItemGroup>
+
+    <ItemGroup>
+        <OutputTemplate Include="Document" />
+        <EmbeddedResource Include="$(IntermediateOutputPath)Document.xlsx" LogicalName="Inspection.Output.Document.xlsx" />
+        <EmbeddedResource Include="Inspection.email.json" />
+        <EmbeddedResource Include="Inspection.email.html" />
+    </ItemGroup>
+
+    <Target Name="PrepareOutputTemplates" BeforeTargets="PrepareForBuild"
+            Outputs="$(IntermediateOutputPath)%(OutputTemplate.Identity).xlsx">
+        <PropertyGroup>
+            <FixtureStage>$(IntermediateOutputPath)OutputTemplates/%(OutputTemplate.Identity)</FixtureStage>
+        </PropertyGroup>
+        <ItemGroup>
+            <WorkbookPart Include="OutputTemplates/Common/**/*" Exclude="OutputTemplates/Common/ContentTypes.xml" />
+            <WorkbookPart Include="OutputTemplates/%(OutputTemplate.Identity)/**/*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(WorkbookPart)" DestinationFiles="@(WorkbookPart->'$(FixtureStage)/%(RecursiveDir)%(Filename)%(Extension)')" />
+        <Copy SourceFiles="OutputTemplates/Common/ContentTypes.xml" DestinationFiles="$(FixtureStage)/[Content_Types].xml" />
+        <ZipDirectory SourceDirectory="$(FixtureStage)"
+                      DestinationFile="$(IntermediateOutputPath)%(OutputTemplate.Identity).xlsx"
+                      Overwrite="true" />
+    </Target>
 </Project>

@@ -5,6 +5,9 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="NGB.Platform.Communications" Version="[$(NgbPlatformVersion)]" />
+        <PackageReference Include="NGB.Platform.Communications.Smtp" Version="[$(NgbPlatformVersion)]" />
+        <PackageReference Include="NGB.Platform.Attachments.MinIO" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.BackgroundJobs" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.BackgroundJobs.PostgreSql" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.PostgreSql" Version="[$(NgbPlatformVersion)]" />

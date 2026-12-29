@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.Api",
+  "version": "3.6.0",
+  "packageSha256": "88e36adbdd98696561735550684861ec3530a6b306c2026a7557509b57edbcb3",
+  "assembly": {
+    "name": "NGB.Api",
+    "version": "3.0.0.0",
+    "sha256": "f30176d396dbe239ff84ad463dade3c8ded48a9f836c1d8aee4ab7decb2ccbf9"
+  },
+  "contractSha256": "e311c9c03d6885472ef0356bfc8b2565a34941621985900a8687cfe1abc7b594",
+  "types": [
+    {
+      "name": "NGB.Api.Attachments.AttachmentsNotesApiExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "404a96d45ca1b46940b96c8c44872a03c48a7052321b58fa1c6ec54409c2d694",
+      "methods": [
+        "AddNgbAttachmentsNotesApi"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.AccountingPeriodClosingController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f59bf58597d105541bf3ba86e3eba3b42c19d330421d4f5d09428da96b7070a0",
+      "methods": [
+        ".ctor",
+        "CloseFiscalYear",
+        "CloseMonth",
+        "GetCalendar",
+        "GetFiscalYearStatus",
+        "GetMonthStatus",
+        "ReopenFiscalYear",
+        "ReopenMonth",
+        "SearchRetainedEarningsAccounts"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.AdminControllerBase",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "3b4497a383c494971b3f11221b4e351f5674a233bdc276707a4b6c6fddc249c4",
+      "methods": [
+        ".ctor",
+        "CreateChartOfAccount",
+        "GetChartOfAccount",
+        "GetChartOfAccounts",
+        "GetChartOfAccountsByIds",
+        "GetChartOfAccountsMetadata",
+        "GetMainMenu",
+        "MarkChartOfAccountForDeletion",
+        "SetChartOfAccountActive",
+        "UnmarkChartOfAccountForDeletion",
+        "UpdateChartOfAccount"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.AttachmentsController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5a2a8483847321afc3f753837dce18217907606255497a174ef2590cade775cc",
+      "methods": [
+        ".ctor",
+        "Complete",
+        "CreateUpload",
+        "Delete",
+        "Download",
+        "DownloadFromAudit",
+        "List"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.AuditControllerBase",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "b837c689dcd8c04b97abd576c8270943b9d1b4c25f580f83a47756233a154ebf",
+      "methods": [
+        ".ctor",
+        "GetEntityAuditLog"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.BusinessObjectContentController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "05efd7fbe0d58d1b10662992b83d0f00852f8bbb305cdc0977c56d527ee57241",
+      "methods": [
+        ".ctor",
+        "Get"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.CatalogControllerBase",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "50350a1cf9e140b032467c984ef050dd80c2ce10a37f0959a1f4ca7d56ef895b",
+      "methods": [
+        ".ctor",
+        "Create",
+        "GetAllMetadata",
+        "GetById",
+        "GetByIds",
+        "GetPage",
+        "GetTypeMetadata",
+        "Lookup",
+        "MarkForDeletion",
+        "UnmarkForDeletion",
+        "Update"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.DocumentControllerBase",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "03e6f9f83aa451688ff5f949ed11567a39e7d8aa858c3833f74a3fcfc118db21",
+      "methods": [
+        ".ctor",
+        "CreateDraft",
+        "DeleteDraft",
+        "ExecuteAction",
+        "GetAllMetadata",
+        "GetById",
+        "GetByIdsAcrossTypes",
+        "GetEditorState",
+        "GetEffects",
+        "GetGraph",
+        "GetPage",
+        "GetTypeMetadata",
+        "LookupAcrossTypes",
+        "MarkForDeletion",
+        "Post",
+        "Repost",
+        "UnmarkForDeletion",
+        "Unpost",
+        "UpdateDraft"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.DocumentPrintController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "6f4a668700d5d83ef15c8ecd18def83d39badeab2838221ca865a2dfb407ff68",
+      "methods": [
+        ".ctor",
+        "Get"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.FeaturesController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ad30af40d7e564a0a3d403913866c30bacd27d3fec272613608e6a7d372c5065",
+      "methods": [
+        ".ctor",
+        "Get"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.GeneralJournalEntriesController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ac63eb9c2572c6b7c40b1034bb21b31b4de452b3a3ed2491143435a5a90739cc",
+      "methods": [
+        ".ctor",
+        "Approve",
+        "CreateDraft",
+        "GetAccountContext",
+        "GetById",
+        "GetPage",
+        "MarkForDeletion",
+        "PostApproved",
+        "Reject",
+        "ReplaceLines",
+        "ReversePosted",
+        "Submit",
+        "UnmarkForDeletion",
+        "UpdateHeader"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.NotesController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b854911e10084fe31d2538fc291e0713422cd9a7cb1f9fdc3fd3d09d795bd3cf",
+      "methods": [
+        ".ctor",
+        "Create",
+        "Delete",
+        "List",
+        "Update"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.ReferenceUsageController",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d31d66694a1b0d2ebf8f730ca15a24a68bd8c705e133771ee9a6b597c6238165",
+      "methods": [
+        ".ctor",
+        "Get"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.ReportControllerBase",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "f622051c1afe2a7e3530e868a91438a5feb915b159105550e90015fcf7d284ae",
+      "methods": [
+        ".ctor",
+        "DeleteVariant",
+        "Execute",
+        "ExportXlsx",
+        "ExportXlsxForm",
+        "GetAllDefinitions",
+        "GetDefinition",
+        "GetVariant",
+        "GetVariants",
+        "SaveVariant"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.SecurityControllerBase",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "cd9bec232a4c4af41d4d6e0e9c04840b62a2e0c2423a16e9da5c558d5e17c5f1",
+      "methods": [
+        ".ctor",
+        "CreateRole",
+        "CreateUser",
+        "DeactivateRole",
+        "DeactivateUser",
+        "GetCurrentAccess",
+        "GetPermissionDefinitions",
+        "GetRole",
+        "GetRoles",
+        "GetUser",
+        "GetUserEffectiveAccess",
+        "GetUsers",
+        "ReactivateRole",
+        "ReactivateUser",
+        "ReplaceRolePermissions",
+        "ReplaceUserRoles",
+        "UpdateRole",
+        "UpdateUser"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Controllers.WorkCenterControllerBase",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "6b7458ed6ef24ef21d4121496fee4754bdb74c6d99223fc05d56590197159cd5",
+      "methods": [
+        ".ctor",
+        "ClaimTask",
+        "DismissNotification",
+        "GetItems",
+        "GetPreferences",
+        "GetSummary",
+        "MarkNotificationRead",
+        "MarkTaskRead",
+        "SnoozeTask",
+        "UpdatePreferences"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.CurrentUser.HttpCurrentActorContext",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "28c9f570f292c68cb5fc5fa16874f3f5b9e8d1613d238c84d10dc52790d46402",
+      "methods": [
+        ".ctor",
+        "get_Current"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "eeb5f5b9ac8437cd1e5a4d6715716a45e56468f9b63beb64acb882bdc528fad5",
+      "methods": [
+        "AddControllersApi",
+        "AddCurrentUserInfrastructure",
+        "AddExternalLinks",
+        "AddInfrastructure",
+        "AddKeycloakAdminClient",
+        "AddWebApplication",
+        "MapRootEndpoint",
+        "UseHealthChecks",
+        "UseSwagger"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Features.NgbFeatureAttribute",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8c27de308338059c671a5038aab261a86d3b9abe72b7f0e86de1d237dac5b824",
+      "methods": [
+        ".ctor",
+        "OnResourceExecutionAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Models.ExternalLinksSettings",
+      "attributes": "Public, BeforeFieldInit",
+      "contractSha256": "db0fa9b39047bee58680ad9f1e720205abd9c3ab4261d31be0c709ee70c336c0",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "PrintMembers",
+        "ToString",
+        "get_BackgroundJobsUiUrl",
+        "get_EqualityContract",
+        "get_HealthUiUrl",
+        "op_Equality",
+        "op_Inequality",
+        "set_BackgroundJobsUiUrl",
+        "set_HealthUiUrl"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Models.KeycloakApiClientSettings",
+      "attributes": "Public, BeforeFieldInit",
+      "contractSha256": "ed8bd1fb75f5beeb5a15989f6778431ce7e5f0faf77a195e996d5e35224805da",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "PrintMembers",
+        "ToString",
+        "get_ClientId",
+        "get_ClientSecret",
+        "get_EqualityContract",
+        "get_Realm",
+        "get_Url",
+        "op_Equality",
+        "op_Inequality",
+        "set_ClientId",
+        "set_ClientSecret",
+        "set_Realm",
+        "set_Url"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Reporting.HttpReportVariantAccessContext",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4bccb6f5f40521ad880c1ed54edf0abe71612fd3f5b6f40384f34f46e1cdfcb5",
+      "methods": [
+        ".ctor",
+        "get_AuthSubject",
+        "get_DisplayName",
+        "get_Email",
+        "get_IsActive"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Reporting.ReportRequestBudget",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "9d757e7f7f9c08a18641aa72fc623f9f6b9da16e274ac10d8615c2157e973670",
+      "methods": [
+        ".ctor",
+        "AcquireAsync",
+        "Dispose",
+        "Statistics",
+        "Timeout"
+      ],
+      "fields": [
+        "MeterName"
+      ]
+    },
+    {
+      "name": "NGB.Api.Reporting.ReportRequestBudgetAttribute",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "76bb0aefb03e0a61464b55dae12324d63785ed4637d8d8039c55bff30024120c",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Reporting.ReportRequestBudgetFilter",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c174f40364297ad89ea9ac714d38f8ffc54acb72dd2426070df76467cd8c20ed",
+      "methods": [
+        ".ctor",
+        "OnResourceExecutionAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Reporting.ReportRequestLimits",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7e6d6eb42732f65f70d7816ee50ff60cc3604d2a54b37dec9f41b2cca322234e",
+      "methods": [
+        ".ctor",
+        "get_ConcurrentDownloads",
+        "get_ConcurrentPages",
+        "get_DownloadQueueTimeoutSeconds",
+        "get_DownloadTimeoutSeconds",
+        "get_PageQueueTimeoutSeconds",
+        "get_PageTimeoutSeconds",
+        "get_QueuedDownloads",
+        "get_QueuedPages",
+        "set_ConcurrentDownloads",
+        "set_ConcurrentPages",
+        "set_DownloadQueueTimeoutSeconds",
+        "set_DownloadTimeoutSeconds",
+        "set_PageQueueTimeoutSeconds",
+        "set_PageTimeoutSeconds",
+        "set_QueuedDownloads",
+        "set_QueuedPages"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Search.CommandPaletteSearchScope",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "5cff2a0d58b5a57abb52a8e4a1cec3f3ade35d7a7e1fda084adfcf5c49a741fb",
+      "methods": [
+        "Parse"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Sso.KeycloakAdminClient",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2a3785cc0318eb4ce160a7c404cda01ca4221c7467303703f55f52b81922935b",
+      "methods": [
+        ".ctor",
+        "CreateUserAsync",
+        "FindUserByEmailAsync",
+        "FindUsersByEmailsAsync",
+        "GetCachedUsers",
+        "GetUserByIdAsync",
+        "GetUsersAsync",
+        "GetUsersByIdsAsync",
+        "SetTemporaryPasswordAsync",
+        "SetUserEnabledAsync",
+        "UpdateUserAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Sso.KeycloakAdminClientException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8e101a6fb8346430df5ef8cd0d7608308755d2362da98e334b1f4a61e5c45093",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Api.Sso.KeycloakAdminClientSettings",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "248cc81d90db4fc9517acbce2c30ad6b4dc425e2172fa2d561dbbd8be80995b5",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AdminBatchConcurrency",
+        "get_AttemptTimeout",
+        "get_BaseUrl",
+        "get_ClientId",
+        "get_ClientSecret",
+        "get_MaxCachedUserLookups",
+        "get_MaxConcurrentAdminRequests",
+        "get_MaxPendingUserLookups",
+        "get_MaxQueuedAdminRequests",
+        "get_MaxResponseContentBytes",
+        "get_MissingUserCacheTtl",
+        "get_Realm",
+        "get_TotalRequestTimeout",
+        "get_UserLookupCacheTtl",
+        "op_Equality",
+        "op_Inequality",
+        "set_AdminBatchConcurrency",
+        "set_AttemptTimeout",
+        "set_BaseUrl",
+        "set_ClientId",
+        "set_ClientSecret",
+        "set_MaxCachedUserLookups",
+        "set_MaxConcurrentAdminRequests",
+        "set_MaxPendingUserLookups",
+        "set_MaxQueuedAdminRequests",
+        "set_MaxResponseContentBytes",
+        "set_MissingUserCacheTtl",
+        "set_Realm",
+        "set_TotalRequestTimeout",
+        "set_UserLookupCacheTtl"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Sso.KeycloakAdminRequestGate",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "62f66a7a20b0f5f40cffe815805314c6caa0049dfbfbc20bf92c65eb80d3458d",
+      "methods": [
+        ".ctor",
+        "AcquireAsync",
+        "Dispose",
+        "DisposeAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Sso.KeycloakUserLookupCache",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c4abeacf53d53c3c55f9b330f13c4915d78b79dc591074078208160e1fe4c6a5",
+      "methods": [
+        ".ctor",
+        "GetByEmailAsync",
+        "GetByIdAsync",
+        "InvalidateEmail",
+        "InvalidateUser",
+        "Remember",
+        "TryGetByEmail",
+        "TryGetById"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.Sso.TokenCacheService",
+      "attributes": "Public, BeforeFieldInit",
+      "contractSha256": "faba87eb259f84c0aea9814a83220f440dddef874f8cbf4bda32c72c1f7f60b4",
+      "methods": [
+        ".ctor",
+        "GetTokenAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.WorkCenter.NgbWorkCenterHostingOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8bdfc3abc2d11508787bcefc45c50c0aa5b2d33728a61554e80ac267f3750b7b",
+      "methods": [
+        ".ctor",
+        "get_MaintenanceInterval",
+        "get_MaximumProjectionBatchesPerPoll",
+        "get_PollInterval",
+        "get_ProjectionBatchSize",
+        "set_MaintenanceInterval",
+        "set_MaximumProjectionBatchesPerPoll",
+        "set_PollInterval",
+        "set_ProjectionBatchSize"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.WorkCenter.WorkCenterHub",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "43628bc561c4483925024346f0a0b962ab5e332e273b82c6dad312067ae23e8a",
+      "methods": [
+        ".ctor",
+        "OnConnectedAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Api.WorkCenter.WorkCenterRealtimeExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "b2c3e042cb92f417f4cbde6d7800596f985248222d2ec78f0e28512ac0cb87a5",
+      "methods": [
+        "AddNgbWorkCenterHealth",
+        "AddNgbWorkCenterOutboxProcessing",
+        "AddNgbWorkCenterRealtime",
+        "MapNgbWorkCenterHub"
+      ],
+      "fields": []
+    }
+  ]
+}

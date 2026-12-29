@@ -7,10 +7,15 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\NGB.BackgroundJobs\NGB.BackgroundJobs.csproj"/>
         <ProjectReference Include="..\NGB.PropertyManagement.Api\NGB.PropertyManagement.Api.csproj"/>
         <ProjectReference Include="..\NGB.PropertyManagement.PostgreSql\NGB.PropertyManagement.PostgreSql.csproj"/>
         <ProjectReference Include="..\NGB.PropertyManagement.Migrator\NGB.PropertyManagement.Migrator.csproj"/>
         <ProjectReference Include="..\NGB.PostgreSql\NGB.PostgreSql.csproj"/>
+        <ProjectReference Include="../quality/integration/NGB.Communications.TestWorker/NGB.Communications.TestWorker.csproj"
+                          ReferenceOutputAssembly="false"
+                          Private="false"
+                          OutputItemType="CommunicationTestWorker"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -40,6 +45,12 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Compile Include="../quality/integration/CommunicationHostAssertions.cs" Link="Infrastructure/CommunicationHostAssertions.cs"/>
+        <Compile Include="../quality/integration/CommunicationReadCounter.cs" Link="Infrastructure/CommunicationReadCounter.cs"/>
+        <Compile Include="../quality/integration/CommunicationTestRole.cs" Link="Infrastructure/CommunicationTestRole.cs"/>
+        <Compile Include="../quality/integration/CommunicationSmtpFixture.cs" Link="Infrastructure/CommunicationSmtpFixture.cs"/>
+        <Compile Include="../quality/integration/MinioIntegrationFixture.cs" Link="Infrastructure/MinioIntegrationFixture.cs"/>
+        <None Include="../docker/minio/init.sh" Link="Infrastructure/minio-init.sh" CopyToOutputDirectory="PreserveNewest"/>
         <Compile Include="..\quality\integration\ReportPerformanceProbe.cs" Link="Infrastructure\ReportPerformanceProbe.cs"/>
         <Compile Include="..\quality\integration\PostgreSqlContainerFixture.cs" Link="Infrastructure\PostgreSqlContainerFixture.cs"/>
         <Compile Include="..\quality\integration\PostgreSqlIntegrationFixtureBase.cs" Link="Infrastructure\PostgreSqlIntegrationFixtureBase.cs"/>
@@ -54,4 +65,19 @@
         <Compile Include="../quality/mcp/external/KeycloakFixture.cs" Link="Infrastructure/McpKeycloakFixture.cs" />
         <Compile Include="../quality/mcp/external/DatabaseSnapshot.cs" Link="Infrastructure/McpDatabaseSnapshot.cs" />
     </ItemGroup>
+
+    <Target Name="CollectCommunicationTestWorker" BeforeTargets="GetCopyToOutputDirectoryItems"
+            DependsOnTargets="ResolveProjectReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+        <Error Condition="!Exists('@(CommunicationTestWorker)')"
+               Text="The Communications test worker was not built for $(Configuration)."/>
+        <PropertyGroup>
+            <CommunicationWorkerDirectory>@(CommunicationTestWorker->'%(RootDir)%(Directory)')</CommunicationWorkerDirectory>
+        </PropertyGroup>
+        <ItemGroup>
+            <WorkerFile Include="$(CommunicationWorkerDirectory)**/*"/>
+            <ContentWithTargetPath Include="@(WorkerFile)"
+                                   TargetPath="communications-test-worker/%(WorkerFile.RecursiveDir)%(WorkerFile.Filename)%(WorkerFile.Extension)"
+                                   CopyToOutputDirectory="PreserveNewest"/>
+        </ItemGroup>
+    </Target>
 </Project>

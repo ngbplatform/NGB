@@ -10,8 +10,8 @@ A different SDK version needs `upgrade --to <exact-version>`, which coordinates
 SDK, UI, CLI and Kit changes. A new template installation does not rewrite an
 existing application. Preview never writes application files or local caches.
 
-For an application on 3.5.0, preview the 3.6.0 transition with
-`node infrastructure/ngb.mjs upgrade --app . --to 3.6.0`. Review any conflicts
+For an application on 3.6.0, preview the 3.7.0 transition with
+`node infrastructure/ngb.mjs upgrade --app . --to 3.7.0`. Review any conflicts
 and apply the approved plan with the same CLI and `--apply`.
 
 When bringing a generated application to the revised browser gate, merge the
@@ -70,3 +70,11 @@ repaired. Investigate an affected document before an authorized lifecycle correc
 including any closed-period restrictions. Custom SQL depending on the entire row
 shape and custom effective-state readers need review. Standard DTOs and business
 field dictionaries do not expose the internal flag.
+
+## Communications migration in 3.7.0
+
+Preserve the existing `WorkCenterGateway` and `NotificationChannel` contracts.
+Exercise the optional `NotificationDeliveryChannel` methods separately. Stop the
+old API and Jobs, run the 3.7.0 Migrator and start the matching hosts. Merge host
+wiring and private configuration explicitly before enabling external delivery.
+See [outbound communications](communications.md).

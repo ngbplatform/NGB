@@ -5,7 +5,7 @@ import {
   useAuthStore,
   useMainMenuStore,
 } from '@ngbplatform/ui'
-import { loadNgbDocumentEffectsPage, loadNgbDocumentFlowPage, loadNgbDocumentPrintPage, loadNgbNotificationPreferencesPage, loadNgbReportPage, loadNgbRoleEditorPage, loadNgbRolesPage, loadNgbUserEditorPage, loadNgbUsersPage, loadNgbWorkCenterPage } from '@ngbplatform/ui/lazy'
+import { loadNgbDocumentEffectsPage, loadNgbDocumentFlowPage, loadNgbDocumentPrintPage, loadNgbNotificationPreferencesPage, loadNgbReportPage, loadNgbRoleEditorPage, loadNgbRolesPage, loadNgbUserEditorPage, loadNgbUsersPage, loadNgbCommunicationsPage, loadNgbWorkCenterPage } from '@ngbplatform/ui/lazy'
 
 import { createCRMRouteFrameworkConfig } from './framework'
 import { resolvePermissionAwareLanding } from './permissionAwareLanding'
@@ -19,6 +19,7 @@ export const router = createRouter({
   routes: [
     { path: '/', redirect: '/home' },
     { path: '/home', component: loadHomePage },
+    { path: '/communications', component: loadNgbCommunicationsPage },
     { path: '/work-center', component: loadNgbWorkCenterPage, props: { vertical: 'crm' } },
     { path: '/settings/notifications', component: loadNgbNotificationPreferencesPage },
 

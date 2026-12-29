@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import NgbObjectContent from '../business-objects/NgbObjectContent.vue';
+import NgbObjectContent from '../object-actions/NgbObjectContent.vue';
 
 import NgbConfirmDialog from '../components/NgbConfirmDialog.vue';
 import NgbDrawer from '../components/NgbDrawer.vue';
@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<{
   kind: EditorKind;
   mode: EditorMode;
   canBack?: boolean;
+  isDirty?: boolean;
   title: string;
   objectDisplay?: string | null;
   subtitle?: string;
@@ -187,6 +188,9 @@ function normalizeBannerText(value: string | null | undefined): string {
       ref="contentRef"
       :target="{ kind: kind === 'catalog' ? 'CatalogItem' : 'Document', typeCode: entityTypeCode, id: auditEntityId }"
       :show-actions="false"
+      :dirty="isDirty"
+      :object-busy="loading || saving"
+      :revision="status"
       :title="objectDisplay || auditEntityTitle || title"
       @navigate="emit('navigate', $event)"
     />

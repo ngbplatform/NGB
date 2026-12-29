@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.Hosting.AspNetCore",
+  "version": "3.6.0",
+  "packageSha256": "58542e6d46e07b7216b4f56b18d519e4be45ac6db822e8af8b10af612bdf126c",
+  "assembly": {
+    "name": "NGB.Hosting.AspNetCore",
+    "version": "3.0.0.0",
+    "sha256": "b6efe16a8b064c5a84acf454f775709273d86ad9dbc0efee678b1cb0185f39b4"
+  },
+  "contractSha256": "a4241343c3a0da486d98bca3a89f2cc880e9142ea494381ed76f3b5f31da9af0",
+  "types": [
+    {
+      "name": "NGB.Hosting.AspNetCore.Branding.NgbBrandingAssets",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "c087bc41a9e3bc15ac931f00e387277d763b9a4f18271958dd1111610b1c6176",
+      "methods": [],
+      "fields": [
+        "DefaultFaviconHref"
+      ]
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Branding.NgbStandaloneTheme",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "760d08592969bf8cbb6cbd13eeb9d5d610be2ea750b74a93a0f92b1ade493885",
+      "methods": [],
+      "fields": [
+        "HeadScriptTag",
+        "ThemeModeKey"
+      ]
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.ConfigurationTools",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "ddce74cb8cde977404fc7355a51b800104fe3c035499d8969504535071779773",
+      "methods": [
+        "GetSettings"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "dc4d74d3647766f69514f792950310fcacc2d1aaf0c46c0f1099bd4b1523485e",
+      "methods": [
+        "AddCompletelyAllowedCorsPolicy",
+        "AddHealthCheckHttpClient",
+        "AddSerilog",
+        "UseCompletelyAllowedCorsPolicy"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.ErrorHandling.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "fb235588e73191c322c25adbfa147b330fe5ab8136d387e9cbf0d66d5d8c1152",
+      "methods": [
+        "AddGlobalErrorHandling"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.ErrorHandling.GlobalExceptionHandler",
+      "attributes": "Public, BeforeFieldInit",
+      "contractSha256": "cfce09a49841db594aa98e4f4ee07a969171835f191408d7e0409dd829e39074",
+      "methods": [
+        ".ctor",
+        "TryHandleAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.ErrorHandling.INgbExceptionHttpMapper",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "c5f3fca24d83add6b32e24228be48f876fe7ced917aae291255767cdbfb58c77",
+      "methods": [
+        "TryMap"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.ErrorHandling.NgbExceptionHttpMapping",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "85916db0b9f7c387b63ffa90bda7389a92cb54de0d639879bb53d41ba0a30bfa",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Context",
+        "get_ErrorCode",
+        "get_Kind",
+        "get_StatusCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_Context",
+        "set_ErrorCode",
+        "set_Kind",
+        "set_StatusCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Health.BaseHttpExternalHealthCheck",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "26ac09a11a3cb4a782154892c8366aa5894b1294c5a0b417b8ab3f645d283f60",
+      "methods": [
+        ".ctor",
+        "CheckHealthAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Health.NgbHealthCheckResponseWriter",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "c02db20d723ed8c1cc7a56b5939c6bb47590d20feb2bf0de8f2c1af42c0c8d23",
+      "methods": [
+        "WriteAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Identity.AdminConsoleAuthOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "afb053eb785edab87c8535ada46083904fc454584f24292858fbffe383f7fc5a",
+      "methods": [
+        ".ctor",
+        "get_CallbackPath",
+        "get_ForceHttpsRedirectUri",
+        "get_PublicOrigin",
+        "set_CallbackPath",
+        "set_ForceHttpsRedirectUri",
+        "set_PublicOrigin"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Identity.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "1d13816bf8d815bf98cf972cf901a996491878d0730bd94546186d5381ce3803",
+      "methods": [
+        "AddKeycloak",
+        "AddKeycloakForAdminConsole",
+        "GlobalCookieRequireAuthorization",
+        "MapAccountEndpoints",
+        "UseCustomForwardedHeaders"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Identity.FormBearerTokenAttribute",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "c870a1bde2a412f935ed1912c129253c3adf741792e9c799b5653c3997d7133b",
+      "methods": [
+        ".ctor",
+        "ReadTokenAsync"
+      ],
+      "fields": [
+        "MaximumBodyBytes"
+      ]
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Identity.KeycloakHealthCheck",
+      "attributes": "Public, BeforeFieldInit",
+      "contractSha256": "398c3f232069562939974d44cdefde974278a9c9a75ddbfe86f1493bfb697146",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Identity.KeycloakSettings",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "819fab9082a31627b5d573fbeecd8934fb3a8f7037452fe7e61af011f10f7fdc",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ClientIds",
+        "get_Issuer",
+        "get_MetadataAddress",
+        "get_RequireHttpsMetadata",
+        "op_Equality",
+        "op_Inequality",
+        "set_ClientIds",
+        "set_Issuer",
+        "set_MetadataAddress",
+        "set_RequireHttpsMetadata"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Identity.MemoryCacheTicketStore",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0a88c2b06cf0b57aa9b2acee4b5c696c284a43a53d5c176be72c249e0ac8d8c8",
+      "methods": [
+        ".ctor",
+        "Dispose",
+        "RemoveAsync",
+        "RenewAsync",
+        "RetrieveAsync",
+        "StoreAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.Identity.SecurityKeyParameters",
+      "attributes": "Public, BeforeFieldInit",
+      "contractSha256": "1da5eb836f12fcb6ebce77e6bfc94c38db31944405f61ff74925030d225b2ac0",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "PrintMembers",
+        "ToString",
+        "get_EqualityContract",
+        "get_Exponent",
+        "get_Modulus",
+        "op_Equality",
+        "op_Inequality",
+        "set_Exponent",
+        "set_Modulus"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Hosting.AspNetCore.NgbHostingOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0567c79861ac3e02e2b98c94e067343577f2826be3d74b0232e22749f16d12a0",
+      "methods": [
+        ".ctor",
+        "get_PublicApiUrl",
+        "set_PublicApiUrl"
+      ],
+      "fields": [
+        "ConfigurationSection"
+      ]
+    }
+  ]
+}

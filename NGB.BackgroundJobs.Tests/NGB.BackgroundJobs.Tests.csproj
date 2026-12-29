@@ -8,6 +8,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NGB.BackgroundJobs\NGB.BackgroundJobs.csproj"/>
+        <ProjectReference Include="..\NGB.Communications.Smtp\NGB.Communications.Smtp.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

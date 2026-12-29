@@ -7,6 +7,19 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-29
+
+### Added
+
+- `NGB.Platform.Communications` and `NGB.Platform.Communications.Smtp` for outbound delivery.
+- Opt-in outbound communications with business previews, private XLSX snapshots, individual delivery status and authorized resend.
+- Independent Work Center delivery preferences, optional task notifications, job alerts and a TLS-only SMTP adapter. SMS, Push and Messenger use application-provided adapters.
+- A Communications Delivery health check and the NGB Communications dashboard. See the [operations guide](docs/guides/communications.md).
+
+### Changed
+
+- Follow the [3.6.0 → 3.7.0 upgrade guide](docs/architecture/external-app-upgrades.md#migrate-360-to-370). Run the 3.7.0 Migrator before starting the matching API and Jobs. Existing In-App preferences and legacy gateway calls remain available. External channels default to disabled.
+
 ## [3.6.0] - 2026-12-27
 
 ### Added
@@ -361,7 +374,8 @@ See the [template and reference guide](docs/guides/output-templates-and-where-us
 ### Notes
 - This release establishes the first public baseline of the NGB Platform repository.
 
-[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.6.0...HEAD
+[Unreleased]: https://github.com/ngbplatform/ngb/compare/v3.7.0...HEAD
+[3.7.0]: https://github.com/ngbplatform/ngb/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/ngbplatform/ngb/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/ngbplatform/ngb/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/ngbplatform/ngb/compare/v3.3.0...v3.4.0

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.AiAssistant.Anthropic",
+  "version": "3.6.0",
+  "packageSha256": "7c1c13262ae20a756bcb219635f82f41790e9fe94c13e03e172f8693841b6ac6",
+  "assembly": {
+    "name": "NGB.AiAssistant.Anthropic",
+    "version": "3.0.0.0",
+    "sha256": "c432e3458ab6d445e6fb0e8bcee4243dc6da35d6adc341a64cc3eef9645978f0"
+  },
+  "contractSha256": "3dafc7b8117bc4fb23e12f0a234d03ed8ac10714bd7debb822658b76c7e8db11",
+  "types": [
+    {
+      "name": "NGB.AiAssistant.Anthropic.AnthropicAssistantOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e8f03ccfb7c4eaf1283d4cce2646a0563571abc6637d8b45e4c78135b1ca8068",
+      "methods": [
+        ".ctor",
+        "get_ApiKey",
+        "get_Model",
+        "set_ApiKey",
+        "set_Model"
+      ],
+      "fields": [
+        "SectionName"
+      ]
+    },
+    {
+      "name": "NGB.AiAssistant.Anthropic.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "856ab7e1e9558a3d45eb6e766766aa2b8ecc4948139baabf061f0bde9f98d5bb",
+      "methods": [
+        "AddNgbAnthropicChatClient"
+      ],
+      "fields": [
+        "HttpClientName"
+      ]
+    }
+  ]
+}

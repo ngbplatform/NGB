@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPublishable>false</IsPublishable>
+        <PackageId>NGB.Platform.Communications.Smtp</PackageId>
+        <Description>SMTP delivery for NGB Platform using mandatory TLS and MailKit.</Description>
+        <NgbPlatformFirstStableInMajorVersion>3.7.0</NgbPlatformFirstStableInMajorVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\NGB.Communications\NGB.Communications.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="MailKit" Version="5.2.0" />
+        <PackageReference Include="MimeKit.Core" Version="5.2.0" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
+    </ItemGroup>
+
+</Project>

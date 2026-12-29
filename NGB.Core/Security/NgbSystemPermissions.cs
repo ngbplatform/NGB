@@ -2,6 +2,11 @@ namespace NGB.Core.Security;
 
 public static class NgbSystemPermissions
 {
+    public static readonly NgbPermissionKey CommunicationsView = new(NgbResourceKinds.System, NgbPermissionResources.Communications, NgbPermissionActions.View);
+    public static readonly NgbPermissionKey CommunicationsViewAll = new(NgbResourceKinds.System, NgbPermissionResources.Communications, NgbPermissionActions.ViewAll);
+    public static readonly NgbPermissionKey CommunicationsViewSystem = new(NgbResourceKinds.System, NgbPermissionResources.Communications, NgbPermissionActions.ViewSystem);
+    public static readonly NgbPermissionKey CommunicationsResend = new(NgbResourceKinds.System, NgbPermissionResources.Communications, NgbPermissionActions.Resend);
+
     public static readonly NgbPermissionKey UsersView = new(NgbResourceKinds.System, NgbPermissionResources.Users, NgbPermissionActions.View);
     public static readonly NgbPermissionKey UsersManage = new(NgbResourceKinds.System, NgbPermissionResources.Users, NgbPermissionActions.Manage);
     public static readonly NgbPermissionKey RolesView = new(NgbResourceKinds.System, NgbPermissionResources.Roles, NgbPermissionActions.View);
@@ -35,6 +40,10 @@ public static class NgbSystemPermissions
         RolesManage,
         PermissionsView,
         AuditView,
+        CommunicationsView,
+        CommunicationsViewAll,
+        CommunicationsViewSystem,
+        CommunicationsResend,
         AttachmentsRead,
         AttachmentsCreate,
         AttachmentsDelete,

@@ -6,6 +6,8 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="NGB.Platform.Communications" Version="[$(NgbPlatformVersion)]" />
+        <PackageReference Include="NGB.Platform.Communications.Smtp" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.AiAssistant.AspNetCore" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.AiAssistant.OpenAI" Version="[$(NgbPlatformVersion)]" />
         <PackageReference Include="NGB.Platform.AiAssistant.Anthropic" Version="[$(NgbPlatformVersion)]" />

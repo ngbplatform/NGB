@@ -4,11 +4,11 @@
     "net10.0": {
       "NGB.Platform.OpenTelemetry": {
         "type": "Direct",
-        "requested": "[3.6.0, 3.6.0]",
-        "resolved": "3.6.0",
-        "contentHash": "eMDhmQKS5dVKCrM3iW4ch8ODl1mNRZTBbbA9CHj7qhXmdHeqzdYvE/k1AvjrBlsWOtlcbyGtKY8jgHpIaXeKIg==",
+        "requested": "[3.7.0, 3.7.0]",
+        "resolved": "3.7.0",
+        "contentHash": "fT1vV5RRYeyquSWuIl9fVq/1m/32tV5JRpQewJo6Xew59CR+nvZyuLB7NovkrrsQjotO4d3/jp/AxbLwDA9tcw==",
         "dependencies": {
-          "NGB.Platform.Tools": "3.6.0",
+          "NGB.Platform.Tools": "3.7.0",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.22.0",
           "OpenTelemetry.Extensions.Hosting": "1.22.0",
           "OpenTelemetry.Instrumentation.AspNetCore": "1.22.0",
@@ -17,15 +17,15 @@
       },
       "NGB.Platform.Watchdog": {
         "type": "Direct",
-        "requested": "[3.6.0, 3.6.0]",
-        "resolved": "3.6.0",
-        "contentHash": "q0R4jvUjB2nJaIUEQBTGxiJFI/yuemrGHtv/R+e9rv1dvKuY3zVusrxRqM/hMUPge7hp5tkLzIpmoNJXZD5zXA==",
+        "requested": "[3.7.0, 3.7.0]",
+        "resolved": "3.7.0",
+        "contentHash": "Su5Kn/0f080l74HieohMvhXqaF+6bgp492p1fjOUxML+QFmshS2wuTdxvw3FaojVOc7UIqVePhauJ39RQad6mg==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI": "9.0.0",
           "AspNetCore.HealthChecks.UI.InMemory.Storage": "9.0.0",
           "KubernetesClient": "21.0.41",
-          "NGB.Platform.Hosting.AspNetCore": "3.6.0",
-          "NGB.Platform.Tools": "3.6.0",
+          "NGB.Platform.Hosting.AspNetCore": "3.7.0",
+          "NGB.Platform.Tools": "3.7.0",
           "YamlDotNet": "18.1.2"
         }
       },
@@ -310,22 +310,22 @@
       },
       "NGB.Platform.Hosting.AspNetCore": {
         "type": "Transitive",
-        "resolved": "3.6.0",
-        "contentHash": "C8FakztWX2JgnAWWRYC9UpsPDm+QfJS1AAlsdzMaa6wbl/uLgxmEq8aE9F9Vii4EpAFUHe4SUfYEi8+CDMYy7A==",
+        "resolved": "3.7.0",
+        "contentHash": "2b4fLtsZLybJrIKWyJ/N7HH3mVl42LNTFNNzBWwAbo/CflTKMxRauLGsIBYlyPPGrScZfRIzhabrv23KbhP0hQ==",
         "dependencies": {
           "AspNetCore.HealthChecks.UI.Client": "9.0.0",
           "IdentityModel": "5.2.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.16",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "10.0.16",
           "Microsoft.Bcl.Cryptography": "10.0.16",
-          "NGB.Platform.Tools": "3.6.0",
+          "NGB.Platform.Tools": "3.7.0",
           "Serilog.AspNetCore": "10.0.0"
         }
       },
       "NGB.Platform.Tools": {
         "type": "Transitive",
-        "resolved": "3.6.0",
-        "contentHash": "UFLBWyto67m++15H+QwGu34C7sdDobj9prO+ueYNuWiL97d7z6KpiwzaaYD+a5g5PmegUC4gtL0Ofp7zOSB+7g==",
+        "resolved": "3.7.0",
+        "contentHash": "MgojK1XrvEyUa3ChDvnv3yxCWRsAougQGNVHIVdD9FbzDMcKpP4AkTcDdyVrCFyvve3A3mQYnBmErjbwqQwpfw==",
         "dependencies": {
           "FastEnum": "2.1.0"
         }

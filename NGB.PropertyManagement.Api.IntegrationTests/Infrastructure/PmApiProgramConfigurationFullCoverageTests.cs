@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using NGB.Testing.Communications;
 using Xunit;
 
 namespace NGB.PropertyManagement.Api.IntegrationTests.Infrastructure;
@@ -55,6 +56,16 @@ public sealed class PmApiProgramConfigurationFullCoverageTests
         using var factory = new WebApplicationFactory<Program>();
 
         factory.Services.Should().NotBeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Communications_host_respects_the_feature_flag_and_sender_boundary(bool enabled)
+    {
+        var configuration = CommunicationHostAssertions.Configuration(enabled);
+        using var environment = new EnvironmentVariableScope(configuration);
+        await CommunicationHostAssertions.VerifyAsync<Program>(enabled, jobs: false);
     }
 
     private static bool FindException(Exception exception, string messageFragment)

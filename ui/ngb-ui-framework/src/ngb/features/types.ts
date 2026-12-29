@@ -8,6 +8,7 @@ export type FeatureState = {
 export const NGB_FEATURES = {
   attachments: 'Attachments',
   notes: 'Notes',
+  communications: 'Communications',
   mcp: 'Mcp',
   aiAssistant: 'AiAssistant',
 } as const

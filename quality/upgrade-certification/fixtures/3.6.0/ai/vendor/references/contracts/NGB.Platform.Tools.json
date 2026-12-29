@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.Tools",
+  "version": "3.6.0",
+  "packageSha256": "da2155ed1d213973b98239fa2960220e1f341b3eadf9215bd570955a576f8332",
+  "assembly": {
+    "name": "NGB.Tools",
+    "version": "3.0.0.0",
+    "sha256": "74741c89c5d37799b22daacc3b5519764c19a5fe6f8f41e10f2f300c110cf77e"
+  },
+  "contractSha256": "241c2ad2aab824d7736fdd4dd95834f67348f92588612350fb05fe9b7ab66192",
+  "types": [
+    {
+      "name": "NGB.Tools.Diagnostics.NgbDiagnostics",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ffa96465b6000a6a72ebf194ecdf75696b3aa41e8ee6d6ab79ec33bb7aac9639",
+      "methods": [
+        ".ctor",
+        "Dispose",
+        "ExecuteAsync",
+        "IncrementCounter",
+        "RecordMeasurement",
+        "StartOperation"
+      ],
+      "fields": [
+        "MeterName"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Diagnostics.NgbDiagnostics+Operation",
+      "attributes": "NestedPublic, Sealed, BeforeFieldInit",
+      "contractSha256": "e8f7a00d40ee16efd66cdb312e98021e6b28117963bc3344b4718e8a34277836",
+      "methods": [
+        "Cancel",
+        "Complete",
+        "Dispose",
+        "RecordException",
+        "SetAttribute",
+        "StartStage"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Diagnostics.NgbMetricsEnabled",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0e1d2554da0afd6d5957374b8fd057b92557309d1929a72303523b83a7e9634c",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.INgbError",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "0682ee631d8c7a23fae5dc9c3041772bf315ff1fdc757b1d61fe38c8bb8e3080",
+      "methods": [
+        "get_Context",
+        "get_ErrorCode",
+        "get_Kind"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbArgumentInvalidException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "2a80da161c612b1e749bcb569f965e139972a67cfaf41c91e0ddb5c7e0176023",
+      "methods": [
+        ".ctor",
+        "get_ParamName",
+        "get_Reason"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbArgumentLabelFormatter",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "d3c67f683915e851188e29668150768d6fc76c7b2362c590bffb740544559b2d",
+      "methods": [
+        "Format"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbArgumentOutOfRangeException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3179befe4377c769b807a864f11c48efa058975cc737f82db631afffa9ac368d",
+      "methods": [
+        ".ctor",
+        "get_ActualValue",
+        "get_ParamName",
+        "get_Reason"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbArgumentRequiredException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "bb6e240074922649539f1aa10a242131a46cb76f656a0e9c21116647bebf9dbd",
+      "methods": [
+        ".ctor",
+        "get_ParamName"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbConfigurationException",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "806c0cbcabab93956082f2d59b9b1e4ae6e6c7abaec0b7d4af8295f4bd966bd1",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbConfigurationViolationException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "b89c08f1615ba97f02da9432f53bfc0a6661594effe57929f9ca92ebda0a911e",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbConflictException",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "b32c877add97edbd6858e01b9713b4e8910784bb07f1822f92288839d5b39b45",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbErrorKind",
+      "attributes": "Public, Sealed",
+      "contractSha256": "898f3b97435005e2f99c7a7bf3a6219cbb7e5d038e44575168628fc973b3b597",
+      "methods": [],
+      "fields": [
+        "Configuration",
+        "Conflict",
+        "Forbidden",
+        "Infrastructure",
+        "NotFound",
+        "Unknown",
+        "Validation",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbException",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "66e5c56c062be022182ec64b268513eb787db152c356bec6ed5c472bf03ed43e",
+      "methods": [
+        ".ctor",
+        "ToString",
+        "get_Context",
+        "get_ErrorCode",
+        "get_Kind"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbExceptionPolicy",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "850ab38242d453c488172927bef65de45c8fbf88fcd78a85c0de407a17e6cb62",
+      "methods": [
+        "Apply"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbForbiddenException",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "8b52f3771ad20cf42d7ee818f3585deac115a066ecb9c880499cea45823ecfd6",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbInfrastructureException",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "32dbbc00872edb51a0842f8ae1aa91675d618713ab502323d7a4c88e98241aa2",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbInvariantViolationException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "25b27e5667c95cc821faeeb3f34c8fb5e265f734082e231e608d577f34862b2c",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbNotFoundException",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "b4e1e37dd02830e8778fbe3b7944b33c57d167435cdebe190718950d5083f3b1",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbTimeoutException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "29bfb501b5c29b74c6bef9c193621fb82b53c15eccebbd9c28ac7865ce7174a7",
+      "methods": [
+        ".ctor",
+        "get_ExceptionType",
+        "get_Operation"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbUnexpectedException",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ec322cf7e55923a66f23c162a54db8ffacbf5c9803f540a50ade5d513c94ff40",
+      "methods": [
+        ".ctor",
+        "get_ExceptionType",
+        "get_Operation"
+      ],
+      "fields": [
+        "Code"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Exceptions.NgbValidationException",
+      "attributes": "Public, Abstract, BeforeFieldInit",
+      "contractSha256": "cef3025e22864f611609b04ac2440fc72db8dad6e001fbb36209c3416d8ac2fd",
+      "methods": [
+        ".ctor"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Extensions.DateOnlyExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "468e4ff7a8480f84eebbddede216f64aee4c607b99340427d4ac748fb402d627",
+      "methods": [
+        "EnsureMonthStart"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Extensions.DateTimeExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "986ffff5c4ad4b5f5b45e4ec7bf83fadcad02bc7cf5c4b82fcf13899e6dc9862",
+      "methods": [
+        "EnsureUtc"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Extensions.DeterministicGuid",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "17383a1b626c2a0dd4a365129314cfc990d447db7b82a1ab41f27a6b2adddda2",
+      "methods": [
+        "Create"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Extensions.EnumExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "3cb1debf1025152d90de09bda66b4a71560fa97bc3a90257ec393ac886c49900",
+      "methods": [
+        "GetAttribute",
+        "ToCode",
+        "ToDisplay"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Extensions.GuidExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "4ae8a465b3f636915db5faf7fedd7e55b20d79e11961cc8ba4cbcb76189df833",
+      "methods": [
+        "EnsureNonEmpty",
+        "EnsureRequired"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Extensions.JsonElementExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "716b0ef57752376905c94c31372c71a09c5e39cdfb50541b53e9dd324a68edec",
+      "methods": [
+        "ParseGuidOrRef"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Extensions.TimeProviderExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "9ae0b00c7503dd493e6869b35a9643d186e355122446a3f732308797bb8eed67",
+      "methods": [
+        "GetUtcNowDateTime",
+        "GetUtcToday"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Http.HttpEndpointUri",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "f243b197a184711a445dd5875e4970978cfcd0932160fd1401f41b255449f5cd",
+      "methods": [
+        "IsAbsoluteHttp",
+        "IsLocalhost",
+        "IsSecureAbsolute"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.JsonTools",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "c6a289cc7345ec44556a5ab2c34ae03e52730a1e5f9ca5af131c24c064acca60",
+      "methods": [
+        "J",
+        "Jobj"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Normalization.CodeNormalizer",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "329a54787bdffd45710c2b5df953d67b2a08009c63120b8c6698fa8300db9fd7",
+      "methods": [
+        "NormalizeCodeNorm"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Tools.Normalization.IdentifierNormalization",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "7af6019e3c184a155749af3e194146d07f049780df63a1f6d3aa2fd5c0f25d7f",
+      "methods": [
+        "LimitWithHashSuffix",
+        "NormalizeStrictColumnCode",
+        "NormalizeStrictTableCode",
+        "NormalizeStrictToken"
+      ],
+      "fields": [
+        "HashSuffixLen"
+      ]
+    },
+    {
+      "name": "NGB.Tools.Paging.OpaqueCursorCodec",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "fe86916256c13b0a0f9e91d1821f484220805275f90248f670bbecd693fb6da8",
+      "methods": [
+        "BuildKind",
+        "Decode",
+        "Encode"
+      ],
+      "fields": []
+    }
+  ]
+}

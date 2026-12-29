@@ -106,7 +106,7 @@ node quality/ai-devkit/certify.mjs upgrade "$ngb_candidate"
 ```
 
 The final profile requires all three saved reports for the same sealed package set.
-It verifies the upgrade from the frozen 3.5.0 application to 3.6.0, coordinated
+It verifies the upgrade from the frozen 3.6.0 application to 3.7.0, coordinated
 versions, preservation of root and custom instructions, both custom-skill adapters,
 recovery from conflicts and failures, and continued application operation.
 A successful file upgrade alone does not prove database preservation.

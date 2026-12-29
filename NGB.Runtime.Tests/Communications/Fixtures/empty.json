@@ -1,0 +1,6 @@
+{
+  "code": "case.abc",
+  "subject": "Hi {{Recipient.Name}}",
+  "message": "   ",
+  "htmlResource": "valid.html"
+}

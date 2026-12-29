@@ -5,7 +5,7 @@ import {
   ngbRouteAliasRedirectRoutes,
   useAuthStore,
 } from '@ngbplatform/ui'
-import { loadNgbAccountingPeriodClosingPage, loadNgbChartOfAccountsPage, loadNgbDocumentEffectsPage, loadNgbDocumentFlowPage, loadNgbDocumentPrintPage, loadNgbGeneralJournalEntryEditPage, loadNgbGeneralJournalEntryListPage, loadNgbNotificationPreferencesPage, loadNgbReportPage, loadNgbWorkCenterPage } from '@ngbplatform/ui/lazy'
+import { loadNgbAccountingPeriodClosingPage, loadNgbChartOfAccountsPage, loadNgbDocumentEffectsPage, loadNgbDocumentFlowPage, loadNgbDocumentPrintPage, loadNgbGeneralJournalEntryEditPage, loadNgbGeneralJournalEntryListPage, loadNgbNotificationPreferencesPage, loadNgbReportPage, loadNgbCommunicationsPage, loadNgbWorkCenterPage } from '@ngbplatform/ui/lazy'
 
 import { createAgencyBillingRouteFrameworkConfig } from './framework'
 
@@ -19,6 +19,7 @@ export const router = createRouter({
   routes: [
     { path: '/', redirect: '/home' },
     { path: '/home', component: loadHomePage },
+    { path: '/communications', component: loadNgbCommunicationsPage },
     { path: '/work-center', component: loadNgbWorkCenterPage, props: { vertical: 'ab' } },
     { path: '/settings/notifications', component: loadNgbNotificationPreferencesPage },
 

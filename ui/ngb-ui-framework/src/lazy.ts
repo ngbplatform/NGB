@@ -18,5 +18,6 @@ export {
   loadNgbRolesPage,
   loadNgbUserEditorPage,
   loadNgbUsersPage,
+  loadNgbCommunicationsPage,
   loadNgbWorkCenterPage,
 } from './ngb/router/lazyPages'

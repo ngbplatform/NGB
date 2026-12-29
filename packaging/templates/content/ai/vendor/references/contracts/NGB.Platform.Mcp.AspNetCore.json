@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Mcp.AspNetCore",
-  "version": "3.6.0",
-  "packageSha256": "e75d977e39ccf2f0a72acd9f37060a901d5141bd5bcc7389be125c27097aa701",
+  "version": "3.7.0",
+  "packageSha256": "fc507f5ecae806c157694d7cb3a3640035fda89abaf7718ebbf281afe341b7f2",
   "assembly": {
     "name": "NGB.Mcp.AspNetCore",
     "version": "3.0.0.0",
-    "sha256": "74089efa7b4f658b2dd0bf3729e41f8821b46537d528f784068d27bbd4bf0c3a"
+    "sha256": "0fe67ae061a1cd236991300c4f18e2beddb1ecd2290753543fe545bcb7ef5579"
   },
   "contractSha256": "3a986dc523bdc1efc73e75e7b52fe6286e1f1753e99581397087d96137ecc2f4",
   "types": [

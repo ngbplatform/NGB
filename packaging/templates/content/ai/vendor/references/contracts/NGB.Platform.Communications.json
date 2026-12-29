@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.Communications",
+  "version": "3.7.0",
+  "packageSha256": "2e498c9cab356825383cad28ce25bd6c0be58ac6a00fd4577fb46029cdd8f7c7",
+  "assembly": {
+    "name": "NGB.Communications",
+    "version": "3.0.0.0",
+    "sha256": "ce3bd02db4531547fdd7730b573b03f2f90f7bab7602c045dab7d6386ef2816e"
+  },
+  "contractSha256": "f1276f90b5b93037f3a54518daa84a46fc2cb7cf978500fa99aeac702a217b87",
+  "types": [
+    {
+      "name": "NGB.Communications.Configuration.CommunicationConfigurationIssue",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3a5480b6ed77ae3d82f94b3dc07a280400250c50c6eba2252d05d027ffc18344",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Channel",
+        "get_Reason",
+        "op_Equality",
+        "op_Inequality",
+        "set_Channel",
+        "set_Reason"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Configuration.DeliveryOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "e1dd48d622edba18022936f448a5d61e346f0c6e31b4c5fe6f6abe03dff127d3",
+      "methods": [
+        ".ctor",
+        "get_BatchSize",
+        "get_IsValid",
+        "get_MaxAttachments",
+        "get_MaxAttachmentsSizeBytes",
+        "get_MaxAttempts",
+        "get_Parallelism",
+        "get_PollIntervalSeconds",
+        "get_RateLimitPerMinute",
+        "get_TimeoutSeconds",
+        "set_BatchSize",
+        "set_MaxAttachments",
+        "set_MaxAttachmentsSizeBytes",
+        "set_MaxAttempts",
+        "set_Parallelism",
+        "set_PollIntervalSeconds",
+        "set_RateLimitPerMinute",
+        "set_TimeoutSeconds"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Delivery.AttemptOutcome",
+      "attributes": "Public, Sealed",
+      "contractSha256": "30d37a512e501124f6d843afc295ff7feaf6022c6e048cf08e7cc7775b67ed83",
+      "methods": [],
+      "fields": [
+        "Accepted",
+        "AuthenticationRequired",
+        "PermanentFailure",
+        "ProviderUnavailable",
+        "TemporaryFailure",
+        "Unknown",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.Communications.Delivery.CommunicationAttempt",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "1d3ba646176ca3843bfe6487a3a292275a84a9d52dc203ad659100fa104ace10",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Code",
+        "get_Outcome",
+        "get_ProviderId",
+        "get_RetryAfter",
+        "op_Equality",
+        "op_Inequality",
+        "set_Code",
+        "set_Outcome",
+        "set_ProviderId",
+        "set_RetryAfter"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Delivery.NotificationDeliveryChannel",
+      "attributes": "Public, Sealed",
+      "contractSha256": "dfd0c9893e430537b8a58de4849b2a0b140b95754ac8a2abbf47af83659b3083",
+      "methods": [],
+      "fields": [
+        "Email",
+        "InApp",
+        "Messenger",
+        "Push",
+        "Sms",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.Communications.Destinations.CommunicationAddress",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "2b61cc429b3addf91b2782968ca95122e5637ed96812a45b518b27be7e1bea9b",
+      "methods": [
+        "IsHeader",
+        "IsMailbox"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Destinations.CommunicationDestination",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f9e7c0883c6c89e3c5df700253973af1965a6af72dd026604ae3ff6b8db01820",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Address",
+        "get_Key",
+        "get_UserId",
+        "op_Equality",
+        "op_Inequality",
+        "set_Address",
+        "set_Key",
+        "set_UserId"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Destinations.ICommunicationDestinationResolver",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "85e5cddcc3aab8dcbb230cc7c46cde6c82b413f52437f4d272a2fecfd5dff61a",
+      "methods": [
+        "ResolveAsync",
+        "get_Channel"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Messages.EmailAttachment",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "f0642ca6c96bdec7ca3fb489c54b3b90a8d2f0db33dadaf5e64eaf5613b4fe05",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ContentType",
+        "get_FileName",
+        "get_Length",
+        "get_OpenReadAsync",
+        "op_Equality",
+        "op_Inequality",
+        "set_ContentType",
+        "set_FileName",
+        "set_Length",
+        "set_OpenReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Messages.EmailMessage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "cd723f68fcf6c9dfff150af4e128d7cb04be4663b27ba21bdb6b178e4c2a63d1",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Address",
+        "get_Attachments",
+        "get_FromAddress",
+        "get_FromName",
+        "get_Html",
+        "get_MessageId",
+        "get_Name",
+        "get_ReplyTo",
+        "get_Subject",
+        "get_Text",
+        "op_Equality",
+        "op_Inequality",
+        "set_Address",
+        "set_Attachments",
+        "set_FromAddress",
+        "set_FromName",
+        "set_Html",
+        "set_MessageId",
+        "set_Name",
+        "set_ReplyTo",
+        "set_Subject",
+        "set_Text"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Messages.MessengerMessage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "654a5d3f3bfb27be81826685b2584d2ce5535991faebfa44a388656afce2d9fe",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Destination",
+        "get_Text",
+        "op_Equality",
+        "op_Inequality",
+        "set_Destination",
+        "set_Text"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Messages.PushMessage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "3409438c8dd9e1cb34f483870e5fe91fe67e12ffb42293c50113893a5358630c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Data",
+        "get_Device",
+        "get_Text",
+        "get_Title",
+        "op_Equality",
+        "op_Inequality",
+        "set_Data",
+        "set_Device",
+        "set_Text",
+        "set_Title"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Messages.SmsMessage",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "8e41ccd9f29c93040b4784ab2e2ec515f5a094087fa3f1e15c03e80ce9f8df4d",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Number",
+        "get_Text",
+        "op_Equality",
+        "op_Inequality",
+        "set_Number",
+        "set_Text"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.CommunicationProvider",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "08bb23c066b7d56250bf4b478e5e3897c9a02ce181aea7ddac6e6f49612b25ea",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AllowsAttachments",
+        "get_Channel",
+        "get_Code",
+        "get_FromName",
+        "get_ReplyTo",
+        "get_SenderKey",
+        "op_Equality",
+        "op_Inequality",
+        "set_AllowsAttachments",
+        "set_Channel",
+        "set_Code",
+        "set_FromName",
+        "set_ReplyTo",
+        "set_SenderKey"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.ICommunicationDiagnosticCodes",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "9d7848e82356d188ec71a2ffe4cb12351a71fceb30a1e5ba88262c34aa0d44ec",
+      "methods": [
+        "IsSafeCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.ICommunicationSender`1",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "ecb6123a33e7fd7a2260b1a43c321343f983c810bb49ed35a4f1b64117b0280e",
+      "methods": [
+        "SendAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.ICommunicationSession",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "a83f0ea8670af1b4f1574c4becb23458c23210952fe676032fe207d7830bb7ac",
+      "methods": [
+        "PrepareAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.IEmailSender",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "560bb0a8d93abe8f17ab23b3e5eed19be7e498dd1495d33763fbad64c2087559",
+      "methods": [],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.IMessengerSender",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "bfb29c838722acf5d8fbd0f8c8c643c297b1df72ccc1b8010d025c33e6f4bfd0",
+      "methods": [],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.IPushNotificationSender",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "190669c08c2ac84249c6b9839924ae5cac469e92772cc189c9ccf3e94e011eef",
+      "methods": [],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Providers.ISmsSender",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "62c8725ea60daeee973f0afea9854456aca7678a6cd7133733946a9b2035bbdc",
+      "methods": [],
+      "fields": []
+    },
+    {
+      "name": "NGB.Communications.Storage.ICommunicationSnapshotStorage",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "2fb8110e6b0c3c0eb39ee4c604d5102a586ea36a2860d41fe00ac5470b980a87",
+      "methods": [
+        "DeleteAsync",
+        "OpenReadAsync",
+        "WriteAsync"
+      ],
+      "fields": []
+    }
+  ]
+}

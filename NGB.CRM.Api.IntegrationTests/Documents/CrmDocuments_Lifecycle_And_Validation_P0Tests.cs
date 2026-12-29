@@ -1,16 +1,24 @@
+using System.IO.Compression;
+using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NGB.Application.Abstractions.Services;
+using NGB.Communications.Configuration;
+using NGB.Communications.Delivery;
+using NGB.Communications.Providers;
 using NGB.Contracts.BusinessObjects;
+using NGB.Contracts.Communications;
 using NGB.Contracts.Documents;
 using NGB.Contracts.Metadata;
 using NGB.Core.Documents.Actions;
 using NGB.CRM.Api.IntegrationTests.Infrastructure;
 using NGB.CRM.Api.IntegrationTests.Support;
 using NGB.CRM.Runtime;
+using NGB.CRM.Runtime.Communications;
 using NGB.CRM.Runtime.DocumentActions;
 using NGB.IntegrationTests.Content;
+using NGB.Runtime.DependencyInjection;
 using NGB.Runtime.Security;
 using NGB.Tools.Exceptions;
 using Xunit;
@@ -26,12 +34,95 @@ public sealed class CrmDocuments_Lifecycle_And_Validation_P0Tests(CrmPostgresFix
     [Fact]
     public async Task Lead_To_Quote_Workflow_Posts_Documents_Mirrors_Relationships_And_Refreshes_Quote_Amount()
     {
-        using var host = CrmHostFactory.Create(fixture.ConnectionString, ContentIntegrationAssertions.Configure);
+        using var host = CrmHostFactory.Create(fixture.ConnectionString, services =>
+        {
+            services.AddSingleton(new CommunicationProvider(NotificationDeliveryChannel.Email, "fixture", "owner@example.test"));
+            ContentIntegrationAssertions.Configure(services, communications: true);
+            services.AddNgbBusinessCommunications(new DeliveryOptions());
+            services.AddQuoteCommunications();
+        });
         await using var scope = host.Services.CreateAsyncScope();
 
-        var setup = scope.ServiceProvider.GetRequiredService<ICrmSetupService>();
-        var catalogs = scope.ServiceProvider.GetRequiredService<ICatalogService>();
         var documents = scope.ServiceProvider.GetRequiredService<IDocumentService>();
+        var (accountId, contactId, leadId, qualificationId, conversionId, updateId, quoteId) =
+            await CreatePostedQuoteAsync(scope.ServiceProvider);
+        await VerifyProposalAsync(scope.ServiceProvider, quoteId);
+
+        var activity = await documents.CreateDraftAsync(CrmCodes.ActivityLog, CrmIntegrationTestHelpers.Payload(new
+        {
+            document_date_utc = "2026-07-07",
+            activity_type = "Meeting",
+            subject = "Lifecycle proposal review",
+            lead_intake_id = leadId,
+            account_id = accountId,
+            contact_id = contactId,
+            opportunity_id = conversionId,
+            outcome = "Proposal accepted for review"
+        }), CancellationToken.None);
+        activity = await documents.PostAsync(CrmCodes.ActivityLog, activity.Id, CancellationToken.None);
+
+        (await CrmIntegrationTestHelpers.ScalarDecimalAsync(
+            fixture.ConnectionString,
+            $"SELECT amount FROM doc_crm_quote WHERE document_id = '{quoteId}';")).Should().Be(6500m);
+
+        (await CrmIntegrationTestHelpers.CountRowsAsync(
+            fixture.ConnectionString,
+            $"""
+            SELECT COUNT(*)::int
+            FROM document_relationships
+            WHERE (from_document_id, relationship_code_norm, to_document_id) IN (
+                ('{qualificationId}', 'qualifies', '{leadId}'),
+                ('{conversionId}', 'converts', '{leadId}'),
+                ('{updateId}', 'updates', '{conversionId}'),
+                ('{quoteId}', 'quotes', '{conversionId}'),
+                ('{activity.Id}', 'activity_for_lead', '{leadId}'),
+                ('{activity.Id}', 'activity_for_opportunity', '{conversionId}'),
+                ('{qualificationId}', 'created_from', '{leadId}'),
+                ('{conversionId}', 'created_from', '{leadId}'),
+                ('{updateId}', 'created_from', '{conversionId}'),
+                ('{quoteId}', 'created_from', '{conversionId}'),
+                ('{activity.Id}', 'related_to', '{leadId}'),
+                ('{activity.Id}', 'related_to', '{conversionId}')
+            );
+            """)).Should().Be(12);
+
+        var graph = await documents.GetRelationshipGraphAsync(
+            CrmCodes.LeadConversion,
+            conversionId,
+            depth: 2,
+            maxNodes: 20,
+            CancellationToken.None);
+        graph.Nodes.Select(x => x.EntityId).Should().Contain([leadId, qualificationId, updateId, quoteId, activity.Id]);
+        graph.Edges.Select(x => x.RelationshipType).Should().Contain([
+            "converts",
+            "qualifies",
+            "updates",
+            "quotes",
+            "activity_for_lead",
+            "activity_for_opportunity",
+            "created_from",
+            "related_to"
+        ]);
+
+        graph.Edges
+            .Where(edge => edge.RelationshipType is "created_from" or "related_to")
+            .Should()
+            .NotBeEmpty("CRM document flow must include platform canonical relationships rendered by the standard flow page");
+
+        (await CrmIntegrationTestHelpers.CountRowsAsync(
+            fixture.ConnectionString,
+            "SELECT COUNT(*)::int FROM crm_opportunities_current WHERE opportunity_name = 'Lifecycle opportunity' AND amount = 30000 AND probability = 60;")).Should().Be(1);
+        (await CrmIntegrationTestHelpers.CountRowsAsync(
+            fixture.ConnectionString,
+            "SELECT COUNT(*)::int FROM crm_activities_current WHERE subject = 'Lifecycle proposal review';")).Should().Be(1);
+    }
+
+    internal static async Task<(Guid Account, Guid Contact, Guid Lead, Guid Qualification, Guid Conversion, Guid Update, Guid Quote)>
+        CreatePostedQuoteAsync(IServiceProvider services)
+    {
+        var setup = services.GetRequiredService<ICrmSetupService>();
+        var catalogs = services.GetRequiredService<ICatalogService>();
+        var documents = services.GetRequiredService<IDocumentService>();
         await setup.EnsureDefaultsAsync(CancellationToken.None);
 
         var qualificationStageId = await CrmIntegrationTestHelpers.GetCatalogIdByDisplayAsync(catalogs, CrmCodes.OpportunityStage, "Qualification");
@@ -70,11 +161,11 @@ public sealed class CrmDocuments_Lifecycle_And_Validation_P0Tests(CrmPostgresFix
             estimated_value = 25000m,
             currency = CrmCodes.DefaultCurrency
         }), CancellationToken.None);
-        await ContentIntegrationAssertions.VerifyAsync(scope.ServiceProvider, BusinessObjectKind.CatalogItem, CrmCodes.Account, account.Id);
-        await ContentIntegrationAssertions.VerifyAsync(scope.ServiceProvider, BusinessObjectKind.Document, CrmCodes.LeadIntake, lead.Id);
+        await ContentIntegrationAssertions.VerifyAsync(services, BusinessObjectKind.CatalogItem, CrmCodes.Account, account.Id);
+        await ContentIntegrationAssertions.VerifyAsync(services, BusinessObjectKind.Document, CrmCodes.LeadIntake, lead.Id);
         lead = await documents.PostAsync(CrmCodes.LeadIntake, lead.Id, CancellationToken.None);
         lead.Status.Should().Be(DocumentStatus.Posted);
-        await ContentIntegrationAssertions.VerifyAsync(scope.ServiceProvider, BusinessObjectKind.Document, CrmCodes.LeadIntake, lead.Id);
+        await ContentIntegrationAssertions.VerifyAsync(services, BusinessObjectKind.Document, CrmCodes.LeadIntake, lead.Id);
         lead.Number.Should().NotBeNullOrWhiteSpace();
 
         var qualification = await documents.CreateDraftAsync(CrmCodes.LeadQualification, CrmIntegrationTestHelpers.Payload(new
@@ -115,13 +206,20 @@ public sealed class CrmDocuments_Lifecycle_And_Validation_P0Tests(CrmPostgresFix
         }), CancellationToken.None);
         update = await documents.PostAsync(CrmCodes.OpportunityUpdate, update.Id, CancellationToken.None);
 
+        var quote = await PostQuoteAsync(documents, conversion.Id, account.Id, contact.Id, productId);
+        return (account.Id, contact.Id, lead.Id, qualification.Id, conversion.Id, update.Id, quote);
+    }
+
+    internal static async Task<Guid> PostQuoteAsync(
+        IDocumentService documents, Guid conversionId, Guid accountId, Guid contactId, Guid productId)
+    {
         var quote = await documents.CreateDraftAsync(CrmCodes.Quote, CrmIntegrationTestHelpers.Payload(
             new
             {
                 document_date_utc = "2026-07-06",
-                opportunity_id = conversion.Id,
-                account_id = account.Id,
-                contact_id = contact.Id,
+                opportunity_id = conversionId,
+                account_id = accountId,
+                contact_id = contactId,
                 valid_until = "2026-08-06",
                 currency = CrmCodes.DefaultCurrency,
                 quote_status = "Presented",
@@ -133,74 +231,55 @@ public sealed class CrmDocuments_Lifecycle_And_Validation_P0Tests(CrmPostgresFix
             CancellationToken.None);
         quote = await documents.PostAsync(CrmCodes.Quote, quote.Id, CancellationToken.None);
         quote.Status.Should().Be(DocumentStatus.Posted);
+        return quote.Id;
+    }
 
-        var activity = await documents.CreateDraftAsync(CrmCodes.ActivityLog, CrmIntegrationTestHelpers.Payload(new
+    private static async Task VerifyProposalAsync(IServiceProvider services, Guid quoteId)
+    {
+        var communications = services.GetRequiredService<ICommunicationService>();
+        var target = new BusinessObjectRef(BusinessObjectKind.Document, CrmCodes.Quote, quoteId);
+        var request = new PrepareCommunicationDto(target, "crm.commercial_proposal");
+        var prepared = await communications.PrepareAsync(request, default);
+        var contact = prepared.Recipients.Should().ContainSingle().Which;
+        contact.Address.Should().Be("lina.stone@lifecycle.example");
+        contact.Message.Should().Contain("6500.00").And.Contain(CrmCodes.DefaultCurrency);
+        prepared.Manual.Should().NotBeNull();
+
+        var edits = new RecipientEditDto[]
         {
-            document_date_utc = "2026-07-07",
-            activity_type = "Meeting",
-            subject = "Lifecycle proposal review",
-            lead_intake_id = lead.Id,
-            account_id = account.Id,
-            contact_id = contact.Id,
-            opportunity_id = conversion.Id,
-            outcome = "Proposal accepted for review"
-        }), CancellationToken.None);
-        activity = await documents.PostAsync(CrmCodes.ActivityLog, activity.Id, CancellationToken.None);
+            new(contact.RecipientId, null, null, contact.Subject, contact.Message),
+            new(null, "Reviewer", "review@example.test", contact.Subject, "Independent copy")
+        };
+        var draft = new PreviewCommunicationDto(request, prepared.Version, edits, []);
+        var preview = await communications.PreviewAsync(draft, default);
+        preview.Recipients.Should().HaveCount(2).And.OnlyContain(x => !x.Html!.Contains("Lifecycle enablement"));
+        var confirmation = new ConfirmCommunicationDto(draft, preview.Confirmation, Guid.NewGuid());
+        var receipt = await communications.SendAsync(confirmation, default);
+        receipt.DeliveryIds.Should().HaveCount(2).And.OnlyHaveUniqueItems();
+        (await communications.SendAsync(confirmation, default)).Should().BeEquivalentTo(receipt);
+        var history = services.GetRequiredService<ICommunicationHistory>();
+        var entries = await history.SearchAsync(new HistorySearchDto(target), default);
+        entries.Items.Select(x => x.Address).Should().BeEquivalentTo(contact.Address, "review@example.test");
+        var copy = entries.Items.Single(x => x.Address == "review@example.test");
+        (await history.DetailsAsync(copy.Id, default)).Text.Should().Be("Independent copy");
 
-        (await CrmIntegrationTestHelpers.ScalarDecimalAsync(
-            fixture.ConnectionString,
-            $"SELECT amount FROM doc_crm_quote WHERE document_id = '{quote.Id}';")).Should().Be(6500m);
+        await using var stream = new MemoryStream();
+        var exporter = services.GetRequiredService<IDocumentWorkbookService>();
+        await exporter.WriteAsync(CrmCodes.Quote, quoteId, stream, CancellationToken.None);
 
-        (await CrmIntegrationTestHelpers.CountRowsAsync(
-            fixture.ConnectionString,
-            $"""
-            SELECT COUNT(*)::int
-            FROM document_relationships
-            WHERE (from_document_id, relationship_code_norm, to_document_id) IN (
-                ('{qualification.Id}', 'qualifies', '{lead.Id}'),
-                ('{conversion.Id}', 'converts', '{lead.Id}'),
-                ('{update.Id}', 'updates', '{conversion.Id}'),
-                ('{quote.Id}', 'quotes', '{conversion.Id}'),
-                ('{activity.Id}', 'activity_for_lead', '{lead.Id}'),
-                ('{activity.Id}', 'activity_for_opportunity', '{conversion.Id}'),
-                ('{qualification.Id}', 'created_from', '{lead.Id}'),
-                ('{conversion.Id}', 'created_from', '{lead.Id}'),
-                ('{update.Id}', 'created_from', '{conversion.Id}'),
-                ('{quote.Id}', 'created_from', '{conversion.Id}'),
-                ('{activity.Id}', 'related_to', '{lead.Id}'),
-                ('{activity.Id}', 'related_to', '{conversion.Id}')
-            );
-            """)).Should().Be(12);
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        await using var sheet = archive.GetEntry("xl/worksheets/sheet1.xml")!.Open();
+        var xml = await XDocument.LoadAsync(sheet, LoadOptions.None, CancellationToken.None);
+        XNamespace ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+        var cells = xml.Descendants(ns + "c").ToDictionary(cell => cell.Attribute("r")!.Value);
 
-        var graph = await documents.GetRelationshipGraphAsync(
-            CrmCodes.LeadConversion,
-            conversion.Id,
-            depth: 2,
-            maxNodes: 20,
-            CancellationToken.None);
-        graph.Nodes.Select(x => x.EntityId).Should().Contain([lead.Id, qualification.Id, update.Id, quote.Id, activity.Id]);
-        graph.Edges.Select(x => x.RelationshipType).Should().Contain([
-            "converts",
-            "qualifies",
-            "updates",
-            "quotes",
-            "activity_for_lead",
-            "activity_for_opportunity",
-            "created_from",
-            "related_to"
-        ]);
-
-        graph.Edges
-            .Where(edge => edge.RelationshipType is "created_from" or "related_to")
-            .Should()
-            .NotBeEmpty("CRM document flow must include platform canonical relationships rendered by the standard flow page");
-
-        (await CrmIntegrationTestHelpers.CountRowsAsync(
-            fixture.ConnectionString,
-            "SELECT COUNT(*)::int FROM crm_opportunities_current WHERE opportunity_name = 'Lifecycle opportunity' AND amount = 30000 AND probability = 60;")).Should().Be(1);
-        (await CrmIntegrationTestHelpers.CountRowsAsync(
-            fixture.ConnectionString,
-            "SELECT COUNT(*)::int FROM crm_activities_current WHERE subject = 'Lifecycle proposal review';")).Should().Be(1);
+        cells["F10"].Element(ns + "v")!.Value.Should().MatchRegex("^6500([.]0+)?$");
+        cells["F3"].Element(ns + "v").Should().NotBeNull();
+        cells["B3"].Value.Should().Contain("Lifecycle Account");
+        cells["A8"].Value.Should().Contain("Platform Subscription");
+        xml.Descendants(ns + "f").Should().BeEmpty();
+        xml.ToString().Should().NotContain("{{").And.NotContain("Lifecycle enablement");
     }
 
     [Fact]

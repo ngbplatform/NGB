@@ -324,6 +324,27 @@ public sealed class BackendLayeringArchitectureTests
             new[] { "pm.", "trade.", "ab.", "crm." }.Any(marker => source.Contains(marker, StringComparison.OrdinalIgnoreCase)));
     }
 
+    [Fact]
+    public void Communications_keep_transport_and_persistence_details_out_of_application_contracts()
+    {
+        var root = FindRepositoryRoot();
+        foreach (var project in new[] { "NGB.Runtime", "NGB.BackgroundJobs" })
+        {
+            ReadSources(root, project).Should().NotContain(source => source.Contains("smtp_", StringComparison.OrdinalIgnoreCase));
+            ReadReferences(root, $"{project}/{project}.csproj").Should().NotContain(reference =>
+                reference.Contains("Communications.Smtp", StringComparison.OrdinalIgnoreCase)
+                || reference.Contains("MailKit", StringComparison.OrdinalIgnoreCase)
+                || reference.Contains("MimeKit", StringComparison.OrdinalIgnoreCase));
+        }
+
+        ReadReferences(root, "NGB.Application.Abstractions/NGB.Application.Abstractions.csproj")
+            .Should().NotContain(reference => reference.Contains("NGB.Persistence", StringComparison.Ordinal));
+        ReadSources(root, "NGB.PostgreSql/Communications").Should().NotContain(source =>
+            source.Contains("HistorySearchDto", StringComparison.Ordinal));
+        var notifier = File.ReadAllText(Path.Combine(root, "NGB.BackgroundJobs/Communications/CommunicationJobNotifier.cs"));
+        notifier.Should().Contain("ICommunicationQueue").And.NotContain("NGB.Persistence");
+    }
+
     private static IReadOnlyList<string> ReadReferences(string root, string relativeProject)
         => XDocument.Load(Path.Combine(root, relativeProject))
             .Descendants()

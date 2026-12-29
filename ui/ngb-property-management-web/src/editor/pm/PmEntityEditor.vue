@@ -702,6 +702,7 @@ defineExpose({
     ref="editorShellRef"
     :kind="kind"
     :mode="mode"
+    :is-dirty="isDirty"
     :can-back="canBack"
     :title="title"
     :object-display="(kind === 'catalog' ? catalogItem : doc)?.display"

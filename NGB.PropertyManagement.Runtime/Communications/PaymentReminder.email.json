@@ -1,0 +1,6 @@
+{
+  "code": "pm.payment_reminder",
+  "subject": "Payment reminder for {{Object.Display}}",
+  "message": "Hello {{Recipient.Name}},\n\nThe outstanding balance on {{Object.Display}} as of {{AsOf}} is {{Amount}} {{Currency}}. Please contact us if you have questions.",
+  "htmlResource": "Message.email.html"
+}

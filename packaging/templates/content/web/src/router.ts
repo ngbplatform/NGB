@@ -5,6 +5,7 @@ import {
   loadNgbRoleEditorPage,
   loadNgbUsersPage,
   loadNgbUserEditorPage,
+  loadNgbCommunicationsPage,
   loadNgbWorkCenterPage,
   loadNgbNotificationPreferencesPage,
 } from '@ngbplatform/ui/lazy'
@@ -17,6 +18,7 @@ export const router = createRouter({
     { path: '/admin/security/roles/:roleId', component: loadNgbRoleEditorPage },
     { path: '/admin/security/users', component: loadNgbUsersPage },
     { path: '/admin/security/users/:userId', component: loadNgbUserEditorPage },
+    { path: '/communications', component: loadNgbCommunicationsPage },
     { path: '/work-center', component: loadNgbWorkCenterPage },
     { path: '/settings/notifications', component: loadNgbNotificationPreferencesPage },
   ],

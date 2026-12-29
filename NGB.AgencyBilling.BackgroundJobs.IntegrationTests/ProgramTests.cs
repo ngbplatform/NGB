@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NGB.BackgroundJobs.Hosting;
+using NGB.PostgreSql.Bootstrap;
+using NGB.Testing.Communications;
 using NGB.Testing.PostgreSql;
 using Xunit;
 
@@ -39,6 +41,17 @@ public sealed class ProgramTests(PostgreSqlFixture fixture)
 
         factory.Services.GetRequiredService<IOptions<BackgroundJobsHostingOptions>>().Value.DashboardTitle
             .Should().Be("NGB: Agency Billing - Background Jobs");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Communications_host_respects_the_feature_flag_and_sender_boundary(bool enabled)
+    {
+        await DatabaseBootstrapper.InitializeAsync(fixture.ConnectionString, default);
+        var configuration = CommunicationHostAssertions.Configuration(enabled, fixture.ConnectionString);
+        using var environment = new EnvironmentVariableScope(configuration);
+        await CommunicationHostAssertions.VerifyAsync<Program>(enabled, jobs: true);
     }
 
     private sealed class EnvironmentVariableScope : IDisposable

@@ -58,6 +58,12 @@ function emptyReportResponse() {
 }
 
 export async function mockVerticalSmokeApis(page: Page, profile: VerticalSmokeProfile): Promise<void> {
+  await page.route('**/api/features', async (route) => {
+    await fulfillJson(route, [
+      { code: 'Communications', displayName: 'Communications', group: 'Integrations', enabled: false },
+    ])
+  })
+
   await page.route('**/api/security/me/access', async (route) => {
     await fulfillJson(route, {
       userId: 'ngb-e2e-user',

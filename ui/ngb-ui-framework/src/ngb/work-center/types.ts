@@ -81,3 +81,13 @@ export type NotificationPreference = {
   userCanDisable: boolean
   isMandatory: boolean
 }
+
+export type NotificationDeliveryChannel = NotificationChannel | 'Email' | 'Sms' | 'Push' | 'Messenger'
+
+export type NotificationDeliveryPreference = Omit<NotificationPreference, 'channel'> & {
+  channel: NotificationDeliveryChannel
+  version: number
+  unavailableReason?: string | null
+}
+
+export type DeliveryPreferenceUpdate = Pick<NotificationDeliveryPreference, 'code' | 'channel' | 'isEnabled' | 'version'>

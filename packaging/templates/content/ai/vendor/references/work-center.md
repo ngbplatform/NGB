@@ -1,6 +1,6 @@
 # Work Center, outbox and background jobs
 
-Target: NGB 3.6.0. Inspect
+Target: NGB 3.7.0. Inspect
 [application services](contracts/NGB.Platform.Application.Abstractions.json),
 [Definitions](contracts/NGB.Platform.Definitions.json),
 [BackgroundJobs](contracts/NGB.Platform.BackgroundJobs.json) and
@@ -132,7 +132,7 @@ These tests replace the notifier and do not certify SignalR transport or browser
 The [delivery cases](../examples/equipment-inspection/EquipmentInspection.IntegrationTests/OutboxDeliveryTests.cs)
 exercise public Runtime and PostgreSQL packages without an API poller. A test clock
 advances retry/lease time; the real provider retains state across fresh runtime
-service containers. In 3.6.0, the processor claims at most 25 events per call and
+service containers. In 3.7.0, the processor claims at most 25 events per call and
 dead-letters a persistent failure on attempt eight. Backoff is exponential with
 event-specific jitter; do not implement an immediate hot-loop retry. The test
 verifies no retry after one second and eventual eligibility after advancing beyond
@@ -167,3 +167,8 @@ authorization, projection and database writes are real; no HTTP or hub mock feed
 the page. The test records only frame kind/count, never the access-token query in
 the socket URL. Transport reconnect, other browsers and responsive layouts remain
 separate compatibility cases.
+
+## Communications
+
+Retain NotificationChannel.InApp for the legacy gateway. Opt into NotificationDeliveryChannel per definition.
+See [outbound communications](communications.md).

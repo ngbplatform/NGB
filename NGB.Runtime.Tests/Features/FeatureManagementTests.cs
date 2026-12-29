@@ -53,7 +53,8 @@ public sealed class FeatureManagementTests
         (await features.IsEnabledAsync("Unknown", default)).Should().BeFalse();
         var states = await new FeaturesController(features).Get(default);
         states.Select(x => x.Code).Should().BeEquivalentTo(
-            NgbFeatures.Attachments, NgbFeatures.Notes, NgbFeatures.Mcp, NgbFeatures.AiAssistant);
+            NgbFeatures.Attachments, NgbFeatures.Notes, NgbFeatures.Mcp, NgbFeatures.AiAssistant, NgbFeatures.Communications);
+        states.Single(x => x.Code == NgbFeatures.Communications).Enabled.Should().BeFalse();
         states.Single(x => x.Code == NgbFeatures.Attachments).Enabled.Should().Be(attachments);
         states.Single(x => x.Code == NgbFeatures.Notes).Enabled.Should().Be(notes);
         states.Single(x => x.Code == NgbFeatures.Mcp).Enabled.Should().Be(mcp);

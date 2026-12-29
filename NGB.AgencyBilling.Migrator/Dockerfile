@@ -11,6 +11,7 @@ WORKDIR /src
 COPY ["NGB.AgencyBilling.Migrator/NGB.AgencyBilling.Migrator.csproj", "NGB.AgencyBilling.Migrator/"]
 COPY ["NGB.Migrator.Core/NGB.Migrator.Core.csproj", "NGB.Migrator.Core/"]
 COPY ["NGB.PostgreSql/NGB.PostgreSql.csproj", "NGB.PostgreSql/"]
+COPY ["NGB.Communications/NGB.Communications.csproj", "NGB.Communications/"]
 COPY ["NGB.Runtime/NGB.Runtime.csproj", "NGB.Runtime/"]
 COPY ["NGB.AgencyBilling/NGB.AgencyBilling.csproj", "NGB.AgencyBilling/"]
 COPY ["NGB.AgencyBilling.PostgreSql/NGB.AgencyBilling.PostgreSql.csproj", "NGB.AgencyBilling.PostgreSql/"]

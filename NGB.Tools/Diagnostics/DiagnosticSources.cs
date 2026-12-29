@@ -10,6 +10,7 @@ internal static class DiagnosticSources
     public const string DocumentActionsWorkCenter = Prefix + "Platform.DocumentActionsWorkCenter";
     public const string Platform = Prefix + "Platform";
     public const string Reporting = Prefix + "Reporting";
+    public const string Communications = Prefix + "Communications";
     public const string BackgroundJobs = Prefix + "BackgroundJobs";
     public const string Mcp = Prefix + "Mcp";
     public const string AiAssistant = Prefix + "AiAssistant";

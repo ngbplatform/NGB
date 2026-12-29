@@ -1,0 +1,7 @@
+{
+  "code": "case.abc",
+  "subject": "Hi {{Recipient.Name}}",
+  "message": "{{Object.Display}} {{Amount}} {{Currency}} {{AsOf}} {{Period.From}} {{Period.To}}",
+  "htmlResource": "valid.html",
+  "script": true
+}

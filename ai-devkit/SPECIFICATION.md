@@ -905,3 +905,10 @@ Package delivery conventions:
 - .NET template installation and `@version` syntax: https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new-install
 
 **Final directive:** Implement NGB AI Development Kit v3.4.0 completely and correctly on the first release, following production engineering best practices current in 2026. Preserve NGB's architecture and existing compatibility/release contracts. Achieve complete supported-public-capability coverage, strict 100% coverage of applicable Kit/starter/helper/reference-application code, consumer independence and objective package-only conformance. Do not replace implementation with an impressive-looking collection of Markdown files; real correctness must be backed by compiled code, tests and release evidence.
+
+## Outbound communications in 3.7.0
+
+The seventeenth skill, ngb-communications, covers opt-in Work Center channels,
+provider composition, permission checks, confirmed business email and retained
+XLSX snapshots. Verify the source definition, embedded resources, role checks,
+actual delivery outcome and both frontend and backend coverage in the application.

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Attachments.MinIO",
-  "version": "3.6.0",
-  "packageSha256": "027b6e72d7b256df50faf53ae55f11fb0b8041d8beecc0306035ce329a3c50a8",
+  "version": "3.7.0",
+  "packageSha256": "103f73d4f347eec8e5a378062002610db5a1d3960a1a556ec121998aba5a136a",
   "assembly": {
     "name": "NGB.Attachments.MinIO",
     "version": "3.0.0.0",
-    "sha256": "a820cf84db833bb72db0ac820c72aaedebd8c963d21d27c7a96ed0b8f5fa3c9e"
+    "sha256": "37d4701b27a72d02754d13c7d46503844716556b817b0b9cff0817c318901f21"
   },
-  "contractSha256": "41a9cdf5ef9880d09c6fccd1848af5f2d16b9df3f442e16d342100bdf62ae624",
+  "contractSha256": "0d5385b7362e7b8f51197ee3be04905a5b52a6990567a62e7d8ebc0383fb2830",
   "types": [
     {
       "name": "NGB.Attachments.MinIO.MinioAttachmentOptions",
@@ -42,6 +42,15 @@
       "contractSha256": "d88da68c0c68e827dd6a47703ab3acd2d079a113e6af23c5b39bf98c09e1e048",
       "methods": [
         "AddNgbMinioAttachments"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Attachments.MinIO.MinioCommunicationExtensions",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "8b4683dcd2b92fdaf381255cbc72db8ff836011be2d957f46c0fda4a7a87ca0a",
+      "methods": [
+        "AddNgbMinioCommunications"
       ],
       "fields": []
     }

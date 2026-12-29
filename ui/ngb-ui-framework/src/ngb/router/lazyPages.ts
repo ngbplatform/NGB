@@ -16,3 +16,4 @@ export const loadNgbRoleEditorPage = () => import('../security/NgbRoleEditorPage
 export const loadNgbRolesPage = () => import('../security/NgbRolesPage.vue').then((module) => module.default)
 export const loadNgbUserEditorPage = () => import('../security/NgbUserEditorPage.vue').then((module) => module.default)
 export const loadNgbUsersPage = () => import('../security/NgbUsersPage.vue').then((module) => module.default)
+export const loadNgbCommunicationsPage = () => import('../communications/NgbCommunicationsPage.vue').then((module) => module.default)

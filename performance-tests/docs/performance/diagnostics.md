@@ -176,7 +176,7 @@ and local Docker with Compose. Use the repository PM configuration in
 The preflight check requires both versions.
 
 - **Baseline version** — the local Git tag `v3.5.0` for mode A.
-- **Target version** — `3.6.0` in the working tree's `Directory.Build.props` for modes B–F.
+- **Target version** — `3.7.0` in the working tree's `Directory.Build.props` for modes B–F.
 
 ```sh
 ./run-observability-performance.sh --check

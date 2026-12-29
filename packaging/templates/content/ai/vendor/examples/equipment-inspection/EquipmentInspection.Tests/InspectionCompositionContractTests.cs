@@ -1,7 +1,10 @@
 using EquipmentInspection.Definitions;
 using EquipmentInspection.Runtime;
+using NGB.Communications.Delivery;
+using NGB.Core.WorkCenter;
 using NGB.Definitions;
 using NGB.Definitions.Documents.Relationships;
+using NGB.Definitions.WorkCenter;
 using NGB.Tools.Exceptions;
 using Xunit;
 
@@ -9,6 +12,21 @@ namespace EquipmentInspection.Tests;
 
 public sealed class InspectionCompositionContractTests
 {
+    [Fact]
+    public void Inspection_communications_preserve_review_and_require_explicit_email()
+    {
+        var preferences = new InspectionWorkCenterDefinitions().GetDefinitions();
+        var review = preferences.Single(x => x.Code == InspectionWorkCenterDefinitions.ReviewCode);
+        var notice = preferences.Single(x => x.Code == InspectionWorkCenterDefinitions.NotificationCode);
+        Assert.True(review.IsMandatory);
+        Assert.Contains(NotificationChannel.InApp, notice.SupportedChannels);
+        Assert.Equal(NotificationChannelMode.DisabledByDefault, notice.ExternalChannels[NotificationDeliveryChannel.Email]);
+        var resources = typeof(InspectionCommunications).Assembly.GetManifestResourceNames();
+        Assert.Contains("Inspection.Output.Document.xlsx", resources);
+        Assert.Contains("EquipmentInspection.Runtime.Inspection.email.json", resources);
+        Assert.Contains("EquipmentInspection.Runtime.Inspection.email.html", resources);
+    }
+
     [Fact]
     public void Extension_preserves_document_metadata_and_refuses_conflicting_bindings()
     {

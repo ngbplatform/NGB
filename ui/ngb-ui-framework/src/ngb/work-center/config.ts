@@ -26,6 +26,7 @@ export type NgbWorkCenterConfig = {
   gateway: WorkCenterGateway
   session: WorkCenterSessionAdapter
   createRealtimeClient: () => WorkCenterRealtimeClient
+  deliveryPreferencesEnabled?: () => Promise<boolean>
   isUnauthorizedError?: (cause: unknown) => boolean
 }
 

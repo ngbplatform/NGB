@@ -16,7 +16,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Compile Include="../MinioIntegrationFixture.cs" Link="Infrastructure/MinioIntegrationFixture.cs"/>
         <None Include="../../../docker/minio/init.sh" Link="Infrastructure/minio-init.sh" CopyToOutputDirectory="PreserveNewest"/>
         <None Include="../../../NGB.PropertyManagement.Api.IntegrationTests/Infrastructure/Keycloak/ngb-pm-tests-realm.json"
               Link="Infrastructure/Keycloak/ngb-pm-tests-realm.json" CopyToOutputDirectory="PreserveNewest"/>

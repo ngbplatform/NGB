@@ -1,4 +1,6 @@
 import type {
+  DeliveryPreferenceUpdate,
+  NotificationDeliveryPreference,
   NotificationChannel,
   NotificationPreference,
   WorkCenterPage,
@@ -14,6 +16,8 @@ export type WorkCenterGateway = {
   markTaskRead: (id: string) => Promise<void>
   claimTask: (id: string, expectedVersion: number) => Promise<void>
   snoozeTask: (id: string, snoozedUntilUtc: string) => Promise<void>
+  getDeliveryPreferences?: () => Promise<NotificationDeliveryPreference[]>
+  updateDeliveryPreferences?: (preferences: DeliveryPreferenceUpdate[]) => Promise<void>
   getPreferences: () => Promise<NotificationPreference[]>
   updatePreferences: (
     preferences: Array<{ code: string; channel: NotificationChannel; isEnabled: boolean }>,

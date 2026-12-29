@@ -1,0 +1,47 @@
+{
+  "name": "equipment-inspection-web",
+  "version": "3.6.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.19.0 <25"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@ngbplatform/ui": "3.6.0",
+    "keycloak-js": "^26.2.5",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitest/browser-playwright": "4.1.12",
+    "@vitest/coverage-v8": "4.1.12",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "playwright": "1.66.1",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vue-tsc": "^3.4.3",
+    "vitest": "4.1.12",
+    "vitest-browser-vue": "2.1.0"
+  },
+  "overrides": {
+    "js-beautify": {
+      "glob": "14.0.9",
+      "editorconfig": {
+        "minimatch": "11.0.19"
+      }
+    }
+  }
+}

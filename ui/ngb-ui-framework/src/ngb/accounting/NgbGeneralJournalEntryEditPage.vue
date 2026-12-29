@@ -19,7 +19,7 @@ import NgbInput from '../primitives/NgbInput.vue'
 import NgbTabs from '../primitives/NgbTabs.vue'
 import NgbSelect from '../primitives/NgbSelect.vue'
 import { useToasts } from '../primitives/toast'
-import NgbObjectContent from '../business-objects/NgbObjectContent.vue'
+import NgbObjectContent from '../object-actions/NgbObjectContent.vue'
 import NgbMoreActionsMenu from '../components/NgbMoreActionsMenu.vue'
 import NgbPageHeader from '../layout/NgbPageHeader.vue'
 import { navigateBack } from '../router/backNavigation'
@@ -137,6 +137,20 @@ const isMarkedForDeletion = computed(() => !!details.value?.document?.isMarkedFo
 const canEditDraft = computed(() => !saving.value && allowed('edit_draft') && (
   isNew.value ? allowed('create') : isManualSource.value && documentStatus.value === 1 && approvalState.value === 1
 ))
+const savedHeader = ref('')
+const savedLines = ref('')
+const currentHeader = computed(() => JSON.stringify([
+  draftDate.value,
+  journalType.value,
+  reasonCode.value,
+  memo.value,
+  externalReference.value,
+  autoReverse.value,
+  autoReverseOnUtc.value,
+]))
+const currentLines = computed(() => JSON.stringify(lines.value))
+const isDirty = computed(() => !!details.value && canEditDraft.value
+  && (currentHeader.value !== savedHeader.value || currentLines.value !== savedLines.value))
 const canSave = computed(() => isNew.value ? allowed('create') && !saving.value : canEditDraft.value)
 const canSubmit = computed(() => allowed('edit_draft') && !isNew.value && isManualSource.value && documentStatus.value === 1 && approvalState.value === 1 && !isMarkedForDeletion.value && !saving.value)
 const canApprove = computed(() => allowed('post') && !isNew.value && documentStatus.value === 1 && approvalState.value === 2 && !saving.value)
@@ -236,6 +250,8 @@ async function applyDetails(dto: GeneralJournalEntryDetailsDto) {
   reversalDate.value = todayDateOnly()
   reversePostImmediately.value = true
   lines.value = hydrateLines(dto.lines, dto.accountContexts ?? [])
+  savedHeader.value = currentHeader.value
+  savedLines.value = currentLines.value
 }
 
 async function load() {
@@ -571,6 +587,9 @@ function extractErrorMessages(error: unknown): string[] {
           ref="contentRef"
           :target="{ kind: 'GeneralJournalEntry', typeCode: 'general_journal_entry', id: currentId }"
           :show-actions="false"
+          :dirty="isDirty"
+          :object-busy="loading || saving || details?.document.id !== currentId"
+          :revision="details"
           :title="pageTitle"
           @navigate="router.push($event)"
         />

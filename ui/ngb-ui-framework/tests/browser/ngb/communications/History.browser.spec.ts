@@ -1,0 +1,460 @@
+import { page } from 'vitest/browser'
+import { beforeEach, expect, test, vi } from 'vitest'
+import { render } from 'vitest-browser-vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { nextTick } from 'vue'
+import { useAccessStore } from '../../../../src/ngb/security/useAccessStore'
+import { createPinia } from 'pinia'
+import { useFeatureStore } from '../../../../src/ngb/features/useFeatureStore'
+import NgbCommunicationsPage from '../../../../src/ngb/communications/NgbCommunicationsPage.vue'
+import { capabilities } from '../../../../src/ngb/communications/api'
+import { download } from '../../../../src/ngb/communications/download'
+import { historyPath } from '../../../../src/ngb/communications/navigation'
+
+const http = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  file: vi.fn(),
+  enabled: true,
+  admin: true,
+  canView: false,
+  viewAll: true,
+}))
+
+vi.mock('../../../../src/ngb/api/http', () => ({
+  httpGet: http.get,
+  httpPost: http.post,
+  httpPostFile: http.file,
+  httpDelete: vi.fn(),
+  httpPut: vi.fn(),
+}))
+
+vi.mock('../../../../src/ngb/features/api', () => ({
+  getFeatures: async () => [{ code: 'Communications', enabled: http.enabled }],
+}))
+
+vi.mock('../../../../src/ngb/security/api', () => ({
+  getCurrentAccess: async () => ({
+    isActive: true,
+    isBootstrapAdmin: http.admin,
+    authSubject: 'fixture',
+    accessVersion: http.viewAll ? 1 : 2,
+    permissions: http.canView ? [
+      { resourceKind: 'system', resourceCode: 'communications', actionCode: 'view' },
+      ...(http.viewAll ? [
+        { resourceKind: 'system', resourceCode: 'communications', actionCode: 'view_all' },
+        { resourceKind: 'system', resourceCode: 'communications', actionCode: 'resend' },
+      ] : []),
+    ] : [],
+    roles: [],
+  }),
+}))
+
+const row = {
+  id: 'delivery',
+  status: 'Unknown',
+  target: null,
+  createdAtUtc: '2026-12-12T12:00:00Z',
+  source: 'WorkCenter',
+  recipient: 'Recipient',
+  address: 'before@example.test',
+  channel: 'Email',
+  subject: 'Monthly statement',
+  sender: 'sender@example.test',
+  provider: 'smtp',
+  attachments: 1,
+  attempts: 1,
+}
+const target = { kind: 'Document' as const, id: '42', typeCode: 'sample.quote' }
+const button = (name: string) => page.getByRole('button', { name, exact: true })
+
+async function openHistory(path = '/communications') {
+  const pinia = createPinia()
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/communications', component: NgbCommunicationsPage }],
+  })
+  await router.push(path)
+  await render(NgbCommunicationsPage, { global: { plugins: [pinia, router] } })
+  return { features: useFeatureStore(pinia), access: useAccessStore(pinia), router }
+}
+
+beforeEach(() => {
+  http.enabled = true
+  http.admin = true
+  http.canView = false
+  http.viewAll = true
+  http.get.mockReset()
+  http.post.mockReset()
+  http.file.mockReset()
+})
+
+test('direct navigation fails closed and toggling the feature removes existing data', async () => {
+  http.enabled = false
+  const { features: store } = await openHistory()
+  await expect.element(page.getByRole('alert')).toBeVisible()
+  expect(http.post).not.toHaveBeenCalled()
+
+  http.post.mockResolvedValue({ items: [row], nextCursor: null })
+  http.enabled = true
+  await store.load(true)
+  await expect.element(page.getByText(row.subject)).toBeInTheDocument()
+  store.reset()
+  await expect.element(page.getByText(row.subject)).not.toBeInTheDocument()
+  expect(http.post).toHaveBeenCalledTimes(1)
+})
+
+test('uses the object scope, resets the cursor and discards stale pages', async () => {
+  const signal = new AbortController().signal
+  await capabilities(target, signal)
+  expect(http.get).toHaveBeenCalledWith('/api/communications/capabilities', {
+    kind: target.kind, typeCode: target.typeCode, objectId: target.id,
+  }, { signal })
+
+  http.post.mockResolvedValueOnce({ items: [{ ...row, target }], nextCursor: 'second' })
+    .mockResolvedValueOnce({ items: [], nextCursor: null })
+    .mockResolvedValueOnce({ items: [row], nextCursor: 'second' })
+    .mockRejectedValueOnce(new Error('Temporary error'))
+    .mockResolvedValueOnce({ items: [], nextCursor: null })
+  await openHistory(historyPath(target))
+  await expect.element(button('Next')).toBeEnabled()
+  expect(http.post.mock.calls[0]?.[1]).toMatchObject({ target, cursor: null })
+  await button('Next').click()
+  await expect.element(page.getByText('Page 2')).toBeInTheDocument()
+  expect(http.post.mock.calls[1]?.[1]).toMatchObject({ target, cursor: 'second' })
+  await button('Previous').click()
+  await expect.element(page.getByText('Page 1')).toBeInTheDocument()
+  await page.getByRole('textbox', { name: 'Recipient or subject' }).fill(' missing ')
+  await button('Apply').click()
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Temporary error')
+  expect(http.post.mock.calls[3]?.[1]).toMatchObject({ search: 'missing', cursor: null })
+  await button('sample.quote · Clear object filter').click()
+  await expect.element(page.getByText('No communications match these filters.')).toBeVisible()
+  expect(http.post.mock.calls[4]?.[1]).toMatchObject({ target: null, cursor: null })
+})
+
+test('warns about an unknown outcome and a changed address before requesting a new delivery', async () => {
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null })
+    .mockResolvedValueOnce({
+      recipients: [{ address: 'after@example.test' }],
+      previousAddress: row.address,
+      confirmation: 'confirmed',
+    })
+    .mockRejectedValueOnce(new Error('Connection lost'))
+    .mockResolvedValueOnce({ operationId: 'copy' })
+  http.get.mockResolvedValueOnce({
+    item: row,
+    text: 'Plain text message',
+    files: [{ id: 'snapshot', name: 'Quote.xlsx', size: 15, generated: true }],
+    canResend: true,
+    reason: 'handoff_unknown',
+    completedAtUtc: row.createdAtUtc,
+  })
+  http.file.mockResolvedValue({ blob: new Blob(['test']) })
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  try {
+    await openHistory()
+    await page.getByText(row.subject).click()
+    await expect.element(page.getByText('Plain text message')).toBeVisible()
+    await expect.element(page.getByText(/may create a duplicate/)).toBeVisible()
+    await button('Quote.xlsx · 15 bytes').click()
+    await vi.waitFor(() => expect(click).toHaveBeenCalledOnce())
+    await button('Resend').click()
+    await expect.element(page.getByText('The recipient address has changed.')).toBeVisible()
+    await button('Confirm resend').click()
+    await expect.element(page.getByRole('alert')).toHaveTextContent('Connection lost')
+    await button('Confirm resend').click()
+    await expect.element(page.getByText('A new copy was queued.')).toBeVisible()
+    expect(http.post.mock.calls[2]?.[1]).toEqual(http.post.mock.calls[3]?.[1])
+    expect(http.post.mock.calls[3]?.[0]).toBe('/api/communications/deliveries/delivery/resend')
+  } finally {
+    click.mockRestore()
+  }
+})
+
+test('applies the complete local calendar range and restores the list after a read error', async () => {
+  http.post.mockRejectedValueOnce(new Error('Temporarily offline'))
+    .mockResolvedValueOnce({ items: [row], nextCursor: null })
+    .mockResolvedValueOnce({ items: [], nextCursor: null })
+  await openHistory()
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Temporarily offline')
+  await button('Refresh').click()
+  await expect.element(page.getByText(row.subject)).toBeVisible()
+  await page.getByText('More filters').click()
+  const select = (name: string, value: string) =>
+    page.getByRole('combobox', { name, exact: true }).selectOptions(value)
+  await select('Channel', 'Email')
+  await select('Status', 'Accepted')
+  await select('Source', 'BusinessObject')
+  await select('Date order', 'Oldest first')
+  await select('Attachments', 'With files')
+  for (const [label, day] of [['From', '2026-03-01'], ['Through', '2026-03-31']]) {
+    const input = page.getByLabelText(label).element() as HTMLInputElement
+    input.value = day
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  for (const [name, value] of [['Provider', 'smtp'], ['Template', 'quote'], ['Sender', 'sender'], ['Type code', 'sample.quote']]) {
+    await page.getByRole('textbox', { name, exact: true }).fill(' ' + value + ' ')
+  }
+  await button('Apply').click()
+  await vi.waitFor(() => expect(http.post).toHaveBeenCalledTimes(3))
+  expect(http.post.mock.calls[2]?.[1]).toMatchObject({
+    channel: 'Email',
+    status: 'Accepted',
+    source: 'BusinessObject',
+    ascending: true,
+    hasFiles: true,
+    fromUtc: new Date(2026, 2, 1).toISOString(),
+    untilUtc: new Date(2026, 3, 1).toISOString(),
+    provider: 'smtp',
+    template: 'quote',
+    sender: 'sender',
+    typeCode: 'sample.quote',
+    cursor: null,
+  })
+  await expect.element(page.getByText(row.subject)).not.toBeInTheDocument()
+})
+
+test('distinguishes acceptance from inbox delivery and checks access to the original message', async () => {
+  http.post.mockResolvedValue({ items: [row], nextCursor: null })
+  http.get.mockResolvedValueOnce({
+    item: { ...row, status: 'Accepted', sender: null, address: null },
+    text: 'Copied message',
+    files: [],
+    canResend: false,
+    resendOf: 'original',
+  }).mockRejectedValueOnce(new Error('Access revoked'))
+  await openHistory()
+  await page.getByText(row.subject).click()
+  await expect.element(page.getByText(/Inbox delivery is unconfirmed/)).toBeVisible()
+  await expect.element(button('Resend')).not.toBeInTheDocument()
+  await button('Original communication').click()
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Access revoked')
+  await expect.element(page.getByText('Copied message')).not.toBeInTheDocument()
+  expect(http.get).toHaveBeenLastCalledWith('/api/communications/deliveries/original', {}, { signal: expect.any(AbortSignal) })
+})
+
+test('uses sealed originals before confirmation and revokes local download URLs for saved files', async () => {
+  const signal = new AbortController().signal
+  const file = { id: 'original', name: 'Invoice.pdf', size: 4, generated: false }
+  const url = 'https://storage.example.test/invoice'
+  http.post.mockResolvedValueOnce({ url })
+  http.file.mockResolvedValue({ blob: new Blob(['file']) })
+  const anchors: HTMLAnchorElement[] = []
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    anchors.push(this)
+  })
+  const revoke = vi.spyOn(URL, 'revokeObjectURL')
+  try {
+    await download(file, false, signal)
+    expect(http.post).toHaveBeenCalledWith('/api/attachments/original/download', undefined, { signal })
+    expect(anchors[0]?.href).toBe(url)
+    expect(anchors[0]?.rel).toContain('noreferrer')
+    expect(http.file).not.toHaveBeenCalled()
+    await download(file, true, signal)
+    expect(http.file).toHaveBeenCalledWith('/api/communications/attachments/original/download', undefined, { signal })
+    expect(anchors[1]?.download).toBe(file.name)
+    expect(anchors[1]?.href).toMatch(/^blob:/)
+    await download({ ...file, generated: true }, false, signal)
+    expect(anchors[2]?.href).toMatch(/^blob:/)
+    expect(http.post).toHaveBeenCalledOnce()
+    expect(http.file).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith(anchors[1]?.href), { timeout: 3000 })
+  } finally {
+    click.mockRestore()
+    revoke.mockRestore()
+  }
+})
+
+test('an active non-administrator without the history permission cannot request a page', async () => {
+  http.admin = false
+  await openHistory()
+  await expect.element(page.getByRole('alert')).toHaveTextContent('unavailable for this account')
+  expect(http.post).not.toHaveBeenCalled()
+})
+
+test.each(['resolve', 'reject'])('discards a late page after access is revoked (%s)', async outcome => {
+  const pending = Promise.withResolvers<unknown>()
+  http.post.mockReturnValueOnce(pending.promise)
+  const { features: store } = await openHistory()
+  await vi.waitFor(() => expect(http.post).toHaveBeenCalledOnce())
+  const signal = http.post.mock.calls[0]?.[2].signal
+  store.reset()
+  await expect.element(page.getByRole('alert')).toHaveTextContent('unavailable for this account')
+  expect(signal.aborted).toBe(true)
+  if (outcome === 'resolve') pending.resolve({ items: [row], nextCursor: null })
+  else pending.reject(new Error('Old account'))
+  await expect.element(page.getByRole('alert')).toHaveTextContent('unavailable for this account')
+  await expect.element(page.getByText(row.subject)).not.toBeInTheDocument()
+})
+
+test.each(['details', 'details-error', 'preview', 'confirm', 'file'])('closing the drawer cancels pending %s', async phase => {
+  const pending = Promise.withResolvers<unknown>()
+  const file = { id: 'snapshot', name: 'Statement.xlsx', size: 42, generated: true }
+  const details = { item: row, files: [file], text: 'Private statement', canResend: true }
+  const preview = { previousAddress: row.address, recipients: [{ address: row.address }], confirmation: 'intent' }
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null })
+  http.get.mockResolvedValueOnce(details)
+  if (phase.startsWith('details')) http.get.mockReset().mockReturnValueOnce(pending.promise)
+  if (phase === 'preview') http.post.mockReturnValueOnce(pending.promise)
+  if (phase === 'confirm') http.post.mockResolvedValueOnce(preview).mockReturnValueOnce(pending.promise)
+  if (phase === 'file') http.file.mockReturnValueOnce(pending.promise)
+  await openHistory()
+  await page.getByText(row.subject).click()
+  await expect.element(page.getByTestId('drawer-panel')).toBeVisible()
+  const signal = http.get.mock.calls[0]?.[2].signal
+  if (phase === 'preview' || phase === 'confirm') await button('Resend').click()
+  if (phase === 'confirm') {
+    await expect.element(page.getByText('The recipient address has changed.')).not.toBeInTheDocument()
+    await button('Confirm resend').click()
+  }
+  if (phase === 'file') {
+    const attachment = button('Statement.xlsx · 42 bytes')
+    await expect.element(attachment).toBeVisible()
+    await attachment.click()
+    await attachment.click()
+    expect(http.file).toHaveBeenCalledOnce()
+  }
+  await button('Close').click()
+  await vi.waitFor(() => expect(signal.aborted).toBe(true))
+  if (phase === 'details-error' || phase === 'file') pending.reject(new Error('Obsolete error'))
+  else if (phase === 'details') pending.resolve(details)
+  else if (phase === 'preview') pending.resolve(preview)
+  else pending.resolve({ deliveryIds: ['copied'] })
+  await expect.element(page.getByTestId('drawer-panel')).not.toBeInTheDocument()
+  await expect.element(page.getByRole('alert')).not.toBeInTheDocument()
+
+  http.get.mockResolvedValueOnce({ ...details, text: 'Current message' })
+  await page.getByText(row.subject).click()
+  await expect.element(page.getByText('Current message')).toBeVisible()
+  await expect.element(button('Resend')).toBeEnabled()
+  await expect.element(page.getByText('A new copy was queued.')).not.toBeInTheDocument()
+})
+
+test('keeps only the selected delivery present in a concurrent refresh', async () => {
+  const refresh = Promise.withResolvers<unknown>()
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null }).mockReturnValueOnce(refresh.promise)
+  http.get.mockResolvedValueOnce({ item: row, text: 'Previous message', files: [] })
+  await openHistory()
+  await expect.element(page.getByText(row.subject)).toBeVisible()
+  await button('Refresh').click()
+  await page.getByText(row.subject).click()
+  await expect.element(page.getByText('Previous message')).toBeVisible()
+  refresh.resolve({ items: [{ ...row, id: 'new', subject: 'Current' }], nextCursor: null })
+
+  await expect.element(page.getByText('Previous message')).not.toBeInTheDocument()
+  await expect.element(page.getByText('Current')).toBeVisible()
+  expect(http.get.mock.calls[0]?.[2].signal.aborted).toBe(true)
+})
+
+test('a submit during feature revocation cannot start another history request', async () => {
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null })
+  const { features: store } = await openHistory()
+  await expect.element(page.getByText(row.subject)).toBeVisible()
+  const form = (button('Apply').element() as HTMLButtonElement).form!
+  store.reset()
+  form.requestSubmit()
+
+  await expect.element(page.getByRole('alert')).toHaveTextContent('unavailable for this account')
+  expect(http.post).toHaveBeenCalledOnce()
+})
+
+test('purges cached details when a regular user loses only elevated rights', async () => {
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null }).mockResolvedValue({ items: [], nextCursor: null })
+  http.get.mockResolvedValueOnce({ item: row, text: 'Synthetic body', files: [], canResend: true })
+  http.admin = false
+  http.canView = true
+  const { access } = await openHistory()
+  await page.getByText(row.subject).click()
+  await expect.element(button('Resend')).toBeVisible()
+  http.viewAll = false
+  await access.load(true)
+  await nextTick()
+  expect(access.current?.accessVersion).toBe(2)
+  expect(access.hasPermission('system.communications.view')).toBe(true)
+  expect(access.hasPermission('system.communications.resend')).toBe(false)
+  expect(http.post).toHaveBeenCalledTimes(2)
+  await expect.element(page.getByText('Synthetic body')).not.toBeInTheDocument()
+  await expect.element(button('Resend')).not.toBeInTheDocument()
+})
+
+test('refreshes the drawer when the same ID has a new status', async () => {
+  const refresh = Promise.withResolvers<unknown>()
+  const pending = { ...row, status: 'Processing' }
+  const updated = { ...row, status: 'Accepted' }
+  http.post.mockResolvedValueOnce({ items: [pending], nextCursor: null })
+    .mockReturnValueOnce(refresh.promise)
+  http.get.mockResolvedValueOnce({ item: pending, text: 'Synthetic body', files: [], canResend: false })
+    .mockResolvedValueOnce({ item: updated, text: 'Synthetic body', files: [], canResend: true })
+  await openHistory()
+  await expect.element(page.getByText(row.subject)).toBeVisible()
+  await button('Refresh').click()
+  await page.getByText(row.subject).click()
+  await expect.element(page.getByText('Synthetic body')).toBeVisible()
+  refresh.resolve({ items: [updated], nextCursor: null })
+  await vi.waitFor(() => expect(document.querySelector('section')?.textContent).toContain('Accepted'))
+  await vi.waitFor(() => expect(http.post).toHaveBeenCalledTimes(2))
+  await nextTick()
+  expect(http.get).toHaveBeenCalledTimes(2)
+  await expect.element(page.getByTestId('drawer-panel')).toHaveTextContent('Accepted')
+})
+
+test('aborts pre-revocation requests even when the page remains authorized', async () => {
+  const pending = Promise.withResolvers<unknown>()
+  http.post.mockReturnValueOnce(pending.promise).mockResolvedValue({ items: [], nextCursor: null })
+  http.admin = false
+  http.canView = true
+  const { access } = await openHistory()
+  await vi.waitFor(() => expect(http.post).toHaveBeenCalledOnce())
+  expect(access.hasPermission('system.communications.view_all')).toBe(true)
+  http.viewAll = false
+  await access.load(true)
+  await nextTick()
+  expect(access.hasPermission('system.communications.view_all')).toBe(false)
+  expect(http.post.mock.calls[0]?.[2].signal.aborted).toBe(true)
+  pending.resolve({ items: [row], nextCursor: null })
+  await nextTick()
+  await expect.element(page.getByText(row.subject)).not.toBeInTheDocument()
+})
+
+test.each(['?id=42', '?typeCode=x&kind=Document&id=42&id=43', '?typeCode=x&kind=Unknown&id=42'])(
+  'never requests global history for a malformed scope %s', async query => {
+    await openHistory('/communications' + query)
+    await expect.element(page.getByRole('alert')).toHaveTextContent('Invalid communications history object filter')
+    expect(http.post).not.toHaveBeenCalled()
+  },
+)
+
+test('suspends the global type filter only while an object is selected', async () => {
+  http.post.mockResolvedValue({ items: [], nextCursor: null })
+  const { router } = await openHistory()
+  await page.getByText('More filters').click()
+  await page.getByRole('textbox', { name: 'Type code' }).fill('other.document')
+  await router.replace(historyPath(target))
+  await vi.waitFor(() => expect(http.post.mock.calls[1]?.[1]).toMatchObject({ target, typeCode: null }))
+  await router.replace('/communications')
+  await vi.waitFor(() => expect(http.post.mock.calls[2]?.[1]).toMatchObject({ target: null, typeCode: 'other.document' }))
+})
+
+test('retains an unresolved resend across closing and reopening the drawer', async () => {
+  const item = { ...row, target, source: 'BusinessObject' }
+  const preview = { confirmation: 'same', recipients: [{ address: item.address }] }
+  http.get.mockResolvedValue({ item, files: [], text: 'Example', canResend: true })
+  http.post.mockResolvedValueOnce({ items: [item], nextCursor: null })
+    .mockResolvedValueOnce(preview)
+    .mockRejectedValueOnce(new Error('Lost reply'))
+    .mockResolvedValueOnce(preview)
+    .mockResolvedValueOnce({ operationId: 'copy' })
+  await openHistory()
+  await page.getByText(item.subject).click()
+  await button('Resend').click()
+  await button('Confirm resend').click()
+  await expect.element(page.getByText('Lost reply')).toBeVisible()
+  await button('Close').click()
+  await page.getByText(item.subject).click()
+  await button('Resend').click()
+  await expect.element(page.getByText(/Retry with the same request ID/)).toBeVisible()
+  await button('Confirm resend').click()
+  await expect.element(page.getByText('A new copy was queued.')).toBeVisible()
+  expect(http.post.mock.calls[2]?.[1]).toEqual(http.post.mock.calls[4]?.[1])
+})

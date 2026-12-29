@@ -87,3 +87,39 @@ policy_name="ngb-attachments-$MINIO_BUCKET"
 mc admin policy create ngb "$policy_name" "$bootstrap_dir/attachment-policy.json" >/dev/null
 printf '%s\n%s\n' "$MINIO_APP_ACCESS_KEY" "$MINIO_APP_SECRET_KEY" | mc admin user add ngb >/dev/null
 mc admin policy attach ngb "$policy_name" --user "$MINIO_APP_ACCESS_KEY" >/dev/null
+
+if [ "${FEATURE_COMMUNICATIONS:-false}" = "true" ]; then
+  bucket="${MINIO_COMMUNICATIONS_BUCKET:-ngb-communications}"
+  case "$bucket" in
+    *[!a-z0-9-]*|-*|*-)
+      printf '%s\n' 'Invalid communication bucket name.' >&2
+      exit 1
+      ;;
+  esac
+  if [ "${#bucket}" -lt 3 ] || [ "${#bucket}" -gt 63 ] || [ "$bucket" = "$MINIO_BUCKET" ]; then
+    printf '%s\n' 'A separate communication bucket is required.' >&2
+    exit 1
+  fi
+
+  mc mb --ignore-existing "ngb/$bucket" >/dev/null
+  mc anonymous set none "ngb/$bucket" >/dev/null
+  cat > "$bootstrap_dir/communications-policy.json" <<POLICY
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetBucketLocation", "s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::$bucket"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": ["arn:aws:s3:::$bucket/snapshots/*"]
+    }
+  ]
+}
+POLICY
+  mc admin policy create ngb "ngb-communications-$bucket" "$bootstrap_dir/communications-policy.json" >/dev/null
+  mc admin policy attach ngb "ngb-communications-$bucket" --user "$MINIO_APP_ACCESS_KEY" >/dev/null
+fi

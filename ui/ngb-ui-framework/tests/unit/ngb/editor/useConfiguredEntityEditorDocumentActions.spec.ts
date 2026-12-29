@@ -158,7 +158,7 @@ describe('configured entity editor document actions', () => {
         items: [{
           key: 'document-action:email',
           title: 'Email — Recipient is missing.',
-          icon: 'play',
+          icon: 'mail',
           disabled: true,
         }],
       },

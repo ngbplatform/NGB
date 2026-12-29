@@ -1,6 +1,7 @@
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { toErrorMessage } from '../utils/errorMessage'
-import { contentApi, startAttachmentDownload, uploadBytes } from './api'
+import { contentApi, startAttachmentDownload } from './api'
+import { useAttachmentUpload } from './useAttachmentUpload'
 import type { Attachment, BusinessObjectRef, ContentSummary, Note } from './types'
 
 type ContentCapabilities = { attachments: boolean; notes: boolean }
@@ -16,8 +17,8 @@ export function useObjectContent(target: Ref<BusinessObjectRef>, capabilities: R
   const busy = ref(false)
   const error = ref('')
   const summaryError = ref('')
-  const completionId = ref<string | null>(null)
-  const uploadPhase = ref('')
+  const transfer = useAttachmentUpload()
+  const { completionId, uploadPhase } = transfer
   let lifetime = new AbortController()
   let listRequest: AbortController | null = null
   let operation: AbortController | null = null
@@ -119,27 +120,19 @@ export function useObjectContent(target: Ref<BusinessObjectRef>, capabilities: R
 
   async function upload(file: File) {
     await mutate('attachments', async signal => {
-      completionId.value = null
-      uploadPhase.value = 'Preparing upload…'
-      const uploadTarget = await contentApi.requestUpload(target.value, file, signal)
-      if (signal.aborted) return
-      uploadPhase.value = 'Uploading…'
-      await uploadBytes(uploadTarget, file, signal)
-      if (signal.aborted) return
-      completionId.value = uploadTarget.attachmentId
-      uploadPhase.value = 'Verifying upload…'
-      await contentApi.complete(uploadTarget.attachmentId, signal)
-      if (!signal.aborted) completionId.value = null
+      await transfer.upload(target.value, file, signal)
     })
   }
 
   async function retryCompletion() {
-    const id = completionId.value
-    if (!id) return
+    if (!completionId.value) return
     await mutate('attachments', async signal => {
-      await contentApi.complete(id, signal)
-      if (!signal.aborted) completionId.value = null
+      await transfer.complete(signal)
     })
+  }
+
+  async function attachmentsChanged() {
+    await Promise.all([refreshSummary(), drawer.value === 'attachments' ? load() : undefined])
   }
 
   function cancelUpload() {
@@ -210,6 +203,6 @@ export function useObjectContent(target: Ref<BusinessObjectRef>, capabilities: R
   return {
     summary, drawer, attachments, notes, cursor, loading, busy, error, summaryError,
     completionId, uploadPhase, open, close, load, upload, retryCompletion, cancelUpload,
-    deleteAttachment, download, saveNote, deleteNote, refreshSummary,
+    deleteAttachment, download, saveNote, deleteNote, refreshSummary, attachmentsChanged,
   }
 }

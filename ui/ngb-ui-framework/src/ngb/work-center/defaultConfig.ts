@@ -1,6 +1,8 @@
 import { ApiError } from '../api/http'
 import { getAccessToken, getAuthSnapshot, subscribeAuth } from '../auth/keycloak'
 import { readAppEnv } from '../env/runtimeConfig'
+import { NGB_FEATURES } from '../features/types'
+import { useFeatureStore } from '../features/useFeatureStore'
 import { workCenterHttpGateway } from './api'
 import type { NgbWorkCenterConfig } from './config'
 import { createSignalRWorkCenterClient } from './signalr'
@@ -17,6 +19,12 @@ function apiBaseUrl(): string {
 export function createDefaultNgbWorkCenterConfig(): NgbWorkCenterConfig {
   return {
     gateway: workCenterHttpGateway,
+    async deliveryPreferencesEnabled() {
+      const features = useFeatureStore()
+      await features.load()
+      if (features.error) throw new Error(features.error)
+      return features.isEnabled(NGB_FEATURES.communications)
+    },
     session: {
       getSnapshot: getAuthSnapshot,
       getAccessToken,

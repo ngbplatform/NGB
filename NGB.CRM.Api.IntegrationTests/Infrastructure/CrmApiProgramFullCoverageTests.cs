@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NGB.Application.Abstractions.Features;
 using NGB.Attachments;
 using NGB.Core.Features;
+using NGB.Testing.Communications;
 using Xunit;
 
 namespace NGB.CRM.Api.IntegrationTests.Infrastructure;
@@ -80,6 +81,16 @@ public sealed class CrmApiProgramFullCoverageTests
 
         act.Should().Throw<Exception>()
             .Where(exception => FindException(exception, "Please provide PostgreSQL connection string"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Communications_host_respects_the_feature_flag_and_sender_boundary(bool enabled)
+    {
+        var configuration = CommunicationHostAssertions.Configuration(enabled);
+        using var environment = new EnvironmentVariableScope(configuration);
+        await CommunicationHostAssertions.VerifyAsync<Program>(enabled, jobs: false);
     }
 
     private static Dictionary<string, string?> ValidConfiguration(string environmentName) => new(StringComparer.Ordinal)

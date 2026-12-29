@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Definitions",
-  "version": "3.6.0",
-  "packageSha256": "5b0be7a97bc6486a9d00da723f422ab339d827fbf546e932197a00804d5d08ec",
+  "version": "3.7.0",
+  "packageSha256": "354f6b83a3ec47bea03845b1832a78febffbd5f4c10a3e908b689545f4d0efde",
   "assembly": {
     "name": "NGB.Definitions",
     "version": "3.0.0.0",
-    "sha256": "c0c49e99e3cd318d202e8ac00ee0324cff4fc45f3d241c518141d7284ebe6a3a"
+    "sha256": "d60a79698369db77eb6e5be3a5484f2a53daddd9fba997700f5e1fe45271d743"
   },
-  "contractSha256": "e683e284915a606ce2c64735f85687adfb08a85771db68e05af77874b3112201",
+  "contractSha256": "42412ceb1070971aceaaeeabca45992ba63f195191a476b8d174366d71bf4cce",
   "types": [
     {
       "name": "NGB.Definitions.Catalogs.CatalogTypeDefinition",
@@ -26,7 +26,7 @@
     {
       "name": "NGB.Definitions.Catalogs.Validation.CatalogUpsertValidationContext",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "0daabd0437a7a5244afa211eb492963066b87811446f8f0223aaa02434d4a381",
+      "contractSha256": "8d9a9bd2911bd545e6f7a3a1420f08532ab6323aaacdd20c526b726456f65127",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -50,7 +50,7 @@
     {
       "name": "NGB.Definitions.Catalogs.Validation.ICatalogUpsertValidator",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "92b46b705d00a3dbbb20693c708d575f3370e84183c3106a2fe053812012b43d",
+      "contractSha256": "b43171bf22ea60a0a7b068017e226fc95f6d623f22ea813bfce0b8aeb74f2e86",
       "methods": [
         "ValidateUpsertAsync",
         "get_TypeCode"
@@ -69,9 +69,47 @@
       "fields": []
     },
     {
+      "name": "NGB.Definitions.Communications.CommunicationDefinition",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "788c518cd14200ca95f4635c222cd627daae39d5187e4b9865cc65d878e37e3e",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AllowCustomRecipient",
+        "get_Channel",
+        "get_Code",
+        "get_Kind",
+        "get_Label",
+        "get_PrintDocument",
+        "get_ReportCode",
+        "get_RequiresPeriod",
+        "get_ResourceName",
+        "get_ResourceOwner",
+        "get_TypeCode",
+        "op_Equality",
+        "op_Inequality",
+        "set_AllowCustomRecipient",
+        "set_Channel",
+        "set_Code",
+        "set_Kind",
+        "set_Label",
+        "set_PrintDocument",
+        "set_ReportCode",
+        "set_RequiresPeriod",
+        "set_ResourceName",
+        "set_ResourceOwner",
+        "set_TypeCode"
+      ],
+      "fields": []
+    },
+    {
       "name": "NGB.Definitions.DefinitionsBuilder",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4a18c122ab023d23e3b85453d44cecbf79ac38ad7d06d3c8c4fbb5451e3039e9",
+      "contractSha256": "4c02a80b66163557f745054a015d5722467646913cce793fbfa19c23458d387c",
       "methods": [
         ".ctor",
         "AddCatalog",
@@ -90,7 +128,7 @@
     {
       "name": "NGB.Definitions.DefinitionsRegistry",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "dcf3c929be340e39657106149354b4a5a0506469df2f46879ca3da34bc358319",
+      "contractSha256": "d2d57adcd51d091f399132cdba50ed81b5dcfaef76902278a494a361560d1a31",
       "methods": [
         ".ctor",
         "GetCatalog",
@@ -112,7 +150,7 @@
     {
       "name": "NGB.Definitions.Documents.Actions.DocumentActionDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3f2b364ea5d9be662b5ae9ae23255c6b397879991e916c70f456e0b58d8d488b",
+      "contractSha256": "c4cbaf9fb44f656861e0e7c7ef0c7738778a5ccc74aa724f770aa9739eae098a",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -140,7 +178,7 @@
     {
       "name": "NGB.Definitions.Documents.Actions.DocumentActionDefinitionsBuilder",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "1b746d79d4ab2dc639f35a1e3d45bedd85e1f0ee233c33a3325814286931a797",
+      "contractSha256": "4ca5030a656f4e875dbadbc116e330a963fb3a7ecd6cfb68eaed155a307898d8",
       "methods": [
         ".ctor",
         "Add",
@@ -151,7 +189,7 @@
     {
       "name": "NGB.Definitions.Documents.Actions.IDocumentActionDefinitionsContributor",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "bcb10c4b950479754533bf1888c8f15c7de3695d6443dd112e866c45564ed95d",
+      "contractSha256": "50faa887e8d7a65eccb916d7036ed12af690022267afb7cf556891ab0d2e7268",
       "methods": [
         "Contribute"
       ],
@@ -160,7 +198,7 @@
     {
       "name": "NGB.Definitions.Documents.Approval.IDocumentApprovalPolicy",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "3428c246ebd6d5c5a540cbf340868de63652eb50f5dca9b7824d078521473847",
+      "contractSha256": "8b45ff56372dc9341b11f111826321bf5e1425855cd85e6e526341ca3bef0bd4",
       "methods": [
         "EnsureCanPostAsync",
         "get_TypeCode"
@@ -170,7 +208,7 @@
     {
       "name": "NGB.Definitions.Documents.Derivations.DocumentDerivationDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "14e3f216fd740b47839f7bccfface7401547fb6cdfc70683605dd1c9c04973ca",
+      "contractSha256": "c988137349d04f1ceb6aa5ed44f8615001eb9f0cf265162fea8e4904de1c41f4",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -198,7 +236,7 @@
     {
       "name": "NGB.Definitions.Documents.Derivations.DocumentDerivationDefinitionBuilder",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "eda34ae89053009c08a196f1f79177e27153080a4350d53e65967f180e5383e5",
+      "contractSha256": "00eccf13f53ae17ae20e19d37d03d17925e1170906f9feb8cebb5b3f1b02af89",
       "methods": [
         "From",
         "Handler",
@@ -242,7 +280,7 @@
     {
       "name": "NGB.Definitions.Documents.Posting.IDocumentOperationalRegisterPostingHandler",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "3f3dfde044ac7f37907c126c7977a91151577e6bd16aaecb0266a59c900bd2e3",
+      "contractSha256": "bd4a9acf52fd6d83e99ac828138f5bf15ca69fdee990470dc4df984010a35351",
       "methods": [
         "BuildMovementsAsync",
         "get_TypeCode"
@@ -252,7 +290,7 @@
     {
       "name": "NGB.Definitions.Documents.Posting.IDocumentPostingHandler",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "3babee275c7d685b59e0179d61ac93442d9ed4f766c809ca7329c832c64f3f1d",
+      "contractSha256": "fdc53a687f7496a55adf931da5725d20f618005493e2db3ca9ee78d3fc49112e",
       "methods": [
         "BuildEntriesAsync",
         "get_TypeCode"
@@ -262,7 +300,7 @@
     {
       "name": "NGB.Definitions.Documents.Posting.IDocumentReferenceRegisterPostingHandler",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "63db9d5a7a6fbca64a181f6d39edd790900cc093545e889876ccd3e7cc09a784",
+      "contractSha256": "940aec4943f0d4cb393c2e042d08ef2da04275681d3e8632fdb0f963b5483d41",
       "methods": [
         "BuildRecordsAsync",
         "get_TypeCode"
@@ -272,7 +310,7 @@
     {
       "name": "NGB.Definitions.Documents.Relationships.DocumentRelationshipCardinality",
       "attributes": "Public, Sealed",
-      "contractSha256": "ace2e085aac27fbc9a33cac2c8395587470c3fa64b96feb198405863a8d01f32",
+      "contractSha256": "0e73e8bfd4d01d68e74c546e9e7199aff4b7b883da33c282ed1d133fef050e3a",
       "methods": [],
       "fields": [
         "ManyToMany",
@@ -285,7 +323,7 @@
     {
       "name": "NGB.Definitions.Documents.Relationships.DocumentRelationshipTypeDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "98c567663e0e8dc07854a7e25f36f8a40668434dbd1127667d6fcb4810f1483f",
+      "contractSha256": "e795cb0ecbc4e188c772cf4bb4aa4a65c83e5dc5d353e8dddc53243a0dd38a1f",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -315,7 +353,7 @@
     {
       "name": "NGB.Definitions.Documents.Relationships.DocumentRelationshipTypeDefinitionBuilder",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "7d3b624468be685ee1b36346179797d22500117492efab358ddd435b8437db45",
+      "contractSha256": "ba7de3859050c1ecbd7e5282d39471727a0ef0e83fa4d3566c006aa5980f3bc2",
       "methods": [
         "AllowFromDocumentTypes",
         "AllowToDocumentTypes",
@@ -332,7 +370,7 @@
     {
       "name": "NGB.Definitions.Documents.Validation.IDocumentDraftValidator",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "5cb46ab045500dc5c2134de6fb0542b89672240132fed2e59c8fca921fe61882",
+      "contractSha256": "45723f3237ff0b2165095355f09cf4aeaecc0a37123ac8569737fd1aca1071f2",
       "methods": [
         "ValidateCreateDraftAsync",
         "get_TypeCode"
@@ -342,7 +380,7 @@
     {
       "name": "NGB.Definitions.Documents.Validation.IDocumentPostValidator",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "e88d8f2c2be7d493cba32cc94904b746867e934fa66e2530e7d5f5ad0c0a6689",
+      "contractSha256": "b7d8240bb9fe2a63a11fe2f0e5767aae5ea3ee3c125113979dfadbfef7f8937f",
       "methods": [
         "ValidateBeforePostAsync",
         "get_TypeCode"
@@ -413,16 +451,28 @@
     {
       "name": "NGB.Definitions.WorkCenter.IWorkCenterPreferenceDefinitionSource",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "0d146d23e67c884e5497328a44bf40480dd5be599dc2197a7c65da764f3eca8b",
+      "contractSha256": "b75819ae9f981f9770a20192ede767f8727028f39a5e07a767a0c70c737867c1",
       "methods": [
         "GetDefinitions"
       ],
       "fields": []
     },
     {
+      "name": "NGB.Definitions.WorkCenter.NotificationChannelMode",
+      "attributes": "Public, Sealed",
+      "contractSha256": "6a948e9b5c79c06a344ea81db82c717397d31cf29a22f7507d37d72455993344",
+      "methods": [],
+      "fields": [
+        "DisabledByDefault",
+        "EnabledByDefault",
+        "Mandatory",
+        "value__"
+      ]
+    },
+    {
       "name": "NGB.Definitions.WorkCenter.WorkCenterPreferenceDefinition",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "15b6ccc9be0efdba40d230ff2a9a1cb5c47072c50bb0bcb0ced75e2550a46089",
+      "contractSha256": "1038a2cf82abccaadc41bb7f3a7f24ceea9d5c1e23aa06ac5b7cb76f7f741c7a",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -433,10 +483,12 @@
         "get_ApplicableRoleCodes",
         "get_Category",
         "get_Code",
+        "get_CreationNotificationCode",
         "get_DefaultEnabled",
         "get_DefaultSeverity",
         "get_Description",
         "get_DisplayName",
+        "get_ExternalChannels",
         "get_IsMandatory",
         "get_Kind",
         "get_LabelKey",
@@ -448,10 +500,12 @@
         "set_ApplicableRoleCodes",
         "set_Category",
         "set_Code",
+        "set_CreationNotificationCode",
         "set_DefaultEnabled",
         "set_DefaultSeverity",
         "set_Description",
         "set_DisplayName",
+        "set_ExternalChannels",
         "set_IsMandatory",
         "set_Kind",
         "set_LabelKey",

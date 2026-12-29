@@ -2,6 +2,7 @@ namespace NGB.Core.Security;
 
 public static class NgbPermissionResources
 {
+    public const string Communications = "communications";
     public const string Users = "users";
     public const string Roles = "roles";
     public const string Permissions = "permissions";

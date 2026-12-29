@@ -1,7 +1,7 @@
 {
   "name": "ngb-performance-tests",
   "private": true,
-  "version": "3.6.0",
+  "version": "3.7.0",
   "type": "module",
   "workspaces": [
     "ngb-performance-tests-framework",
@@ -17,6 +17,13 @@
     "pm:stress": "./scripts/run-k6.sh --env-file ngb-property-management-perf/.env.local --test ngb-property-management-perf/src/tests/stress.ts",
     "pm:spike": "./scripts/run-k6.sh --env-file ngb-property-management-perf/.env.local --test ngb-property-management-perf/src/tests/spike.ts",
     "pm:soak": "./scripts/run-k6.sh --env-file ngb-property-management-perf/.env.local --test ngb-property-management-perf/src/tests/soak.ts",
+    "pm:communications:queries": "bash scripts/run-communications.sh queries",
+    "pm:communications:upgrade": "bash scripts/run-communications.sh upgrade",
+    "pm:communications:delivery": "bash scripts/run-communications.sh delivery",
+    "pm:communications:load": "bash scripts/run-communications.sh load",
+    "pm:communications:stress": "bash scripts/run-communications.sh stress",
+    "pm:communications:soak": "bash scripts/run-communications.sh soak",
+    "pm:communications:all": "bash scripts/run-communications.sh all",
     "pm:business-day": "./scripts/run-k6.sh --env-file ngb-property-management-perf/.env.local --test ngb-property-management-perf/src/tests/business-day.ts",
     "pm:reporting-regression": "./scripts/run-k6.sh --env-file ngb-property-management-perf/.env.local --test ngb-property-management-perf/src/tests/reporting-regression.ts",
     "pm:platform-read": "./scripts/run-k6.sh --env-file ngb-property-management-perf/.env.local --test ngb-property-management-perf/src/tests/platform-read.ts",

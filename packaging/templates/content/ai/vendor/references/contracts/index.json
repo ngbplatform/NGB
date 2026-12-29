@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "3.6.0",
+  "version": "3.7.0",
   "purpose": "Artifact-derived public symbol and export inventory. Public visibility alone does not establish a supported extension workflow.",
   "generator": "quality/ai-devkit/prepare-contracts.mjs",
   "sdk": "10.0.401",
@@ -50,32 +50,32 @@
     {
       "package": "NGB.Platform.Api",
       "reference": "references/contracts/NGB.Platform.Api.json",
-      "types": 36,
-      "contractSha256": "e311c9c03d6885472ef0356bfc8b2565a34941621985900a8687cfe1abc7b594"
+      "types": 38,
+      "contractSha256": "4e91dc2c6bdbd45de3cce423b813b8d62c4dca84b3eb7cf4c07987cbcd47d830"
     },
     {
       "package": "NGB.Platform.Application.Abstractions",
       "reference": "references/contracts/NGB.Platform.Application.Abstractions.json",
-      "types": 87,
-      "contractSha256": "28b3890d32fc40430c7eaac0f9f6043a3589aacfadd165b7fbf3f4182e36b440"
+      "types": 97,
+      "contractSha256": "77e69662f1926da5a5f4b3f62eeef957f1e66af4ed2f6d631536adf94617c06a"
     },
     {
       "package": "NGB.Platform.Attachments",
       "reference": "references/contracts/NGB.Platform.Attachments.json",
-      "types": 11,
-      "contractSha256": "e75d995ee7a626bceb215845a8756d699032eb5581b7514b2516367a78ae382f"
+      "types": 12,
+      "contractSha256": "9adff0e8833b03249677fdfe550b118104c9223b2b3eed311f17e82cef2b2100"
     },
     {
       "package": "NGB.Platform.Attachments.MinIO",
       "reference": "references/contracts/NGB.Platform.Attachments.MinIO.json",
-      "types": 2,
-      "contractSha256": "41a9cdf5ef9880d09c6fccd1848af5f2d16b9df3f442e16d342100bdf62ae624"
+      "types": 3,
+      "contractSha256": "0d5385b7362e7b8f51197ee3be04905a5b52a6990567a62e7d8ebc0383fb2830"
     },
     {
       "package": "NGB.Platform.BackgroundJobs",
       "reference": "references/contracts/NGB.Platform.BackgroundJobs.json",
-      "types": 37,
-      "contractSha256": "70acbdc6f03be94d1fe0cb43fc4b08e2255f9e31d1b225f686b00973bc84d104"
+      "types": 40,
+      "contractSha256": "4a29d5337c2b1053f1bbc7660fb3d2058b6de0b96d51479841e687110fb06b03"
     },
     {
       "package": "NGB.Platform.BackgroundJobs.PostgreSql",
@@ -84,22 +84,34 @@
       "contractSha256": "e535b16ae6c4bee4c5453d80d3d50fe3b97efb12763ec04e846bd6c0131ed270"
     },
     {
+      "package": "NGB.Platform.Communications",
+      "reference": "references/contracts/NGB.Platform.Communications.json",
+      "types": 22,
+      "contractSha256": "f1276f90b5b93037f3a54518daa84a46fc2cb7cf978500fa99aeac702a217b87"
+    },
+    {
+      "package": "NGB.Platform.Communications.Smtp",
+      "reference": "references/contracts/NGB.Platform.Communications.Smtp.json",
+      "types": 3,
+      "contractSha256": "574abf7714c117a10abbe0ad65b1da362e42c8a3c1257193cb016ea74de88f58"
+    },
+    {
       "package": "NGB.Platform.Contracts",
       "reference": "references/contracts/NGB.Platform.Contracts.json",
-      "types": 222,
-      "contractSha256": "ff7014baefb0c5015f5cc072113aac97d8986bfc422df1950411b10c67d99d41"
+      "types": 242,
+      "contractSha256": "b76fb4a0339b8fd55f6e18b4fc1ee407ccbb7ef6079b69c43d3f74c4a6ff7fc1"
     },
     {
       "package": "NGB.Platform.Core",
       "reference": "references/contracts/NGB.Platform.Core.json",
       "types": 99,
-      "contractSha256": "91dc14b8981f0df7edb1cbb4e5bc2b96185710201a342d9356682aff857c1144"
+      "contractSha256": "46c5d4c8682a96c6e80b0ffdde8eaf0e469b2ffb49e134f4719de7044a3305d4"
     },
     {
       "package": "NGB.Platform.Definitions",
       "reference": "references/contracts/NGB.Platform.Definitions.json",
-      "types": 28,
-      "contractSha256": "e683e284915a606ce2c64735f85687adfb08a85771db68e05af77874b3112201"
+      "types": 30,
+      "contractSha256": "42412ceb1070971aceaaeeabca45992ba63f195191a476b8d174366d71bf4cce"
     },
     {
       "package": "NGB.Platform.Hosting.AspNetCore",
@@ -152,14 +164,14 @@
     {
       "package": "NGB.Platform.Persistence",
       "reference": "references/contracts/NGB.Platform.Persistence.json",
-      "types": 250,
-      "contractSha256": "e78aba5b48d492581fdc6fb959951b8e5861f4c6ec01964135cad06913e69249"
+      "types": 276,
+      "contractSha256": "62c68a6c2f556417f31454cb33af45103a52efdafb102b23aa4d35a2c5e65345"
     },
     {
       "package": "NGB.Platform.PostgreSql",
       "reference": "references/contracts/NGB.Platform.PostgreSql.json",
       "types": 242,
-      "contractSha256": "fa11ac903b69c98b3d4f499b024e6d36a12b209ae211e1924dae1cd3f6fe404a"
+      "contractSha256": "d05b1258e2bdc14faeb2c9b6a67b0b9e02e207cc3df10ff70ad2e43e9e4801b4"
     },
     {
       "package": "NGB.Platform.PostgreSql.AspNetCore",
@@ -176,8 +188,8 @@
     {
       "package": "NGB.Platform.Runtime",
       "reference": "references/contracts/NGB.Platform.Runtime.json",
-      "types": 358,
-      "contractSha256": "a6bd6795c4f3b0ce19c517acf2fb32b130d44d897c5e88d8fb1ccdbd9502a677"
+      "types": 371,
+      "contractSha256": "593890fdcb431486e1187b94f87d59458ff542af298b90ab0925fdafad82fbdb"
     },
     {
       "package": "NGB.Platform.Runtime.Hosting",
@@ -189,7 +201,7 @@
       "package": "NGB.Platform.Tools",
       "reference": "references/contracts/NGB.Platform.Tools.json",
       "types": 33,
-      "contractSha256": "241c2ad2aab824d7736fdd4dd95834f67348f92588612350fb05fe9b7ab66192"
+      "contractSha256": "27b8b36b10a246a00b64d86417c043a87ca267a22ae80145f4c9ce4ed109bdb7"
     },
     {
       "package": "NGB.Platform.Watchdog",
@@ -200,38 +212,40 @@
   ],
   "ui": "references/contracts/ui.json",
   "files": {
-    "references/contracts/NGB.Platform.Accounting.json": "f2f128b1137faa4da040d49a3d45b5c3bd4f43598d3d8c0fdb4eeae5609fff36",
-    "references/contracts/NGB.Platform.AiAssistant.json": "44b11cb9bf184359c8d3373f751ef91025a8a20cf0d16a9882b920aec8a266e5",
-    "references/contracts/NGB.Platform.AiAssistant.Anthropic.json": "5410055d37cb457fdbaee40febec34d5fa970328c3449781196f70f681c1ea59",
-    "references/contracts/NGB.Platform.AiAssistant.AspNetCore.json": "4b32321477c01625b49cedccba11b9e7e99bfea8fbdba3a10a31552e51713dd1",
-    "references/contracts/NGB.Platform.AiAssistant.Bedrock.json": "61fbaea83c5dd0e5d567090fa377ce79c2986947553985bc951d82c5e70f05b7",
-    "references/contracts/NGB.Platform.AiAssistant.Ollama.json": "8ee547551553844fc4131c12118c270558128c7e83770a6d8e0cc0ac2562c025",
-    "references/contracts/NGB.Platform.AiAssistant.OpenAI.json": "08b0e68cd2510dc1285836b154fbec8b399575eaaa9122500f6b967fd105b143",
-    "references/contracts/NGB.Platform.Api.json": "ec51693144a1dafb5a8f5c4cbafb7047d8011a612d96b3b1f4610cf4a5b4031a",
-    "references/contracts/NGB.Platform.Application.Abstractions.json": "3748b581364d72aa06f67c4389d027b2d426c0e2b62f41ea6ee8585293a6f2f5",
-    "references/contracts/NGB.Platform.Attachments.json": "6e0aaf06dc690febaef4e8304b265889680f259cbb781f02b8bba3c8900287a8",
-    "references/contracts/NGB.Platform.Attachments.MinIO.json": "6e11e3f42b211ac4a6a342f747c588089e9dccaa111f093ac46fcaff77d39f74",
-    "references/contracts/NGB.Platform.BackgroundJobs.json": "1e743ae6728a1bb2142fffd92d65af8c5e0f26d19e0083e2e2ffe6df278e4999",
-    "references/contracts/NGB.Platform.BackgroundJobs.PostgreSql.json": "fdf13cef75d4a505f7a8c900c44baf0f4f4bcbb53cbe0b7a0ddd8ae4d8e4ebf7",
-    "references/contracts/NGB.Platform.Contracts.json": "8f6af4fd1601afabe3732f49f8637de3c0a5c7e4d0761b563883e8d1e88a4c05",
-    "references/contracts/NGB.Platform.Core.json": "38d1142ca8ca165f865804efbfa4bbd71cd84903cb2b4fff14c6abf77e71d408",
-    "references/contracts/NGB.Platform.Definitions.json": "deeeb66e39056e7da6350c71d5e0df4f41227272a73b074fffe79b12905580f2",
-    "references/contracts/NGB.Platform.Hosting.AspNetCore.json": "8fca64e6ec1e7cc4e165e5aa4bfdfb6e3d700ca0620cc2aaa7bd24fa7d337897",
-    "references/contracts/NGB.Platform.Mcp.json": "8bc5477899b57a04255c86763bca44c240085222926972f235a91942497412d1",
-    "references/contracts/NGB.Platform.Mcp.AspNetCore.json": "6fcbc086b23f621d59ea22e997a04d223e935d7c74483f07b90f845d3579f289",
-    "references/contracts/NGB.Platform.Metadata.json": "47deb372e5bab44affe36609858c6f49d39e9187318a97a72fd2af416aaf53ef",
-    "references/contracts/NGB.Platform.Migrator.Core.json": "4915c85a1c4464fa38e0460f52a3a8133a79787a385179e5f0d9ca29e070dfb8",
-    "references/contracts/NGB.Platform.Notes.json": "d70fbadbb84171b9f86f0fa00a228c25030c713494d5b6886b79fc9686d5b8ce",
-    "references/contracts/NGB.Platform.OpenTelemetry.json": "0b8f87d211ad48f40f522405783d4a4ad71e1ea17c700128fe2dfc1e3c8abab6",
-    "references/contracts/NGB.Platform.OperationalRegisters.json": "f63170da4ed26787d5f0c1b6485372285d462af2d32c67931547f86ad33c77b6",
-    "references/contracts/NGB.Platform.Persistence.json": "07edb8b0191c3f905098d63e53fcc52decd27c0223ced9784f8dcc23c833130d",
-    "references/contracts/NGB.Platform.PostgreSql.json": "f9e981d51ac8512cc11a44bfe564c84424c1c4e56bcaad6ccc4b51ed0e563876",
-    "references/contracts/NGB.Platform.PostgreSql.AspNetCore.json": "f61251339f95851ea27d44799cc8266d5f4a95138a3cf9cfb3910d9e87fd267c",
-    "references/contracts/NGB.Platform.ReferenceRegisters.json": "55f2126794b15e5e976e05444d76ff0fe82e3f5f6dede85cfb2d83f1eb53cbe9",
-    "references/contracts/NGB.Platform.Runtime.json": "ec05d80796cd38ed6e6ba419c803b3580e9ecc12e6261a6aaaba2a7a579240d6",
-    "references/contracts/NGB.Platform.Runtime.Hosting.json": "ada47ef8d68dfcf795741ecb42fc9b6559040fdd8229b482d04617c4c19288b6",
-    "references/contracts/NGB.Platform.Tools.json": "75593966768745a1073ac6833d4b7910869ac6aabf4fcd06b9c3948995640b8d",
-    "references/contracts/NGB.Platform.Watchdog.json": "68b2a20e15b83d1187212d4fac2abec4f9d77825256e86e65af2f65273a26224",
-    "references/contracts/ui.json": "07722d1b8aede85767043383987118b52791e532ca1b262ffa744cbc8729668e"
+    "references/contracts/NGB.Platform.Accounting.json": "3090fddb2095a5021cdd865084d254f134ceb0f0d56ce0ee0f8f9496ad772fec",
+    "references/contracts/NGB.Platform.AiAssistant.json": "9843c189742d6cde9fffbe0c35f1557bad964412f405ff8477e6ab7962d8a3b8",
+    "references/contracts/NGB.Platform.AiAssistant.Anthropic.json": "5f2e255007459f377502b90728365d30b003cbec043044f25034d1b8908bf274",
+    "references/contracts/NGB.Platform.AiAssistant.AspNetCore.json": "b85b4c783d2c309983a7f20bd3182159822aecf2e2229af135233beeb04f25fb",
+    "references/contracts/NGB.Platform.AiAssistant.Bedrock.json": "a6a3a7ad5c6cd5e0056c43ec56980b08aeb76e5338dd692416996d07a78b33dc",
+    "references/contracts/NGB.Platform.AiAssistant.Ollama.json": "e6900f8c2a2b6643b7e48c829451e6f4cd450e5713ffd301cf92b2228229ddc1",
+    "references/contracts/NGB.Platform.AiAssistant.OpenAI.json": "5396be5034dcdf3d970c5d77b9e2305a52459009e80f91ab3de7056d389da67a",
+    "references/contracts/NGB.Platform.Api.json": "780bb084181f8d52f617cc58f8399f43a50b76a6e25b0113d623ee7c4c1f8d9e",
+    "references/contracts/NGB.Platform.Application.Abstractions.json": "802d956ed78714fcc8ff2cd073cc557a406de1562f00762476744c8240dcecc8",
+    "references/contracts/NGB.Platform.Attachments.json": "4ba7ec672c3c1c08d2ca7cb240b6e907fdd1f5fb294be6ce5428eaf492d934b0",
+    "references/contracts/NGB.Platform.Attachments.MinIO.json": "92dc408ff57f53635327438921ce19a87df2df49ef37888beb0cb8f29132d9f3",
+    "references/contracts/NGB.Platform.BackgroundJobs.json": "d1d4ba4f14946c92b9171125dbf3d06de43f8928920c6df14b4f6f18a694860e",
+    "references/contracts/NGB.Platform.BackgroundJobs.PostgreSql.json": "6e1436380d030416e929738746fff919987ed95ca7e6bdd0197f9e68c0d4126a",
+    "references/contracts/NGB.Platform.Communications.json": "45b3fa7a22303dc8ec85c38be6ac0a2fe0312c3723f05dea2788a59c6128c792",
+    "references/contracts/NGB.Platform.Communications.Smtp.json": "9aa179eb0f69621c2b8f42fa1d6ee178b961c8672bf23313517c2cf6dd73030d",
+    "references/contracts/NGB.Platform.Contracts.json": "3e25530cfe0c3a6ee5f443d2bbdc7555ebf94fddcd7d04f1f07c764c899c4140",
+    "references/contracts/NGB.Platform.Core.json": "de04c819caeec33660fd5817fe84fce00483d98df0eba9c7ec9ad5d64005eba0",
+    "references/contracts/NGB.Platform.Definitions.json": "ea4bf739df70f16162ed9fd95623e8545a2040ae915ddc0ce12c74dc49dba336",
+    "references/contracts/NGB.Platform.Hosting.AspNetCore.json": "b896d023c641128367ed26ac284fc4e47278a1254fb7dc88d99e03ba5431ca46",
+    "references/contracts/NGB.Platform.Mcp.json": "f5fe630591821f4ac86650f1e1accabfd9c73fb7ab9365fc4803330147e0f8eb",
+    "references/contracts/NGB.Platform.Mcp.AspNetCore.json": "d53898f261f20539b2e545cdae863a40bc3c4dfdf77251f9f2da5d2ce05614dc",
+    "references/contracts/NGB.Platform.Metadata.json": "c137745d4b9c7bb75ea13c8af0d590f61307991feee842fb3177281ca18eab88",
+    "references/contracts/NGB.Platform.Migrator.Core.json": "1f655d5d9b6ae31eb95e2538713cda59e2eec3f9e3b22fd8ba9a99723ed3622a",
+    "references/contracts/NGB.Platform.Notes.json": "120c736f1009b0b85aa7d262600411c969695475b98672c2801739c429131c60",
+    "references/contracts/NGB.Platform.OpenTelemetry.json": "2d2a3a4560956bb508a91a618031dbbf6642ca33f5349e6151a3f433a7a8e489",
+    "references/contracts/NGB.Platform.OperationalRegisters.json": "d4154b28b5d890dca8ba75de1fc18b19ff1b1f007ba2e770e415ae57cc1339ae",
+    "references/contracts/NGB.Platform.Persistence.json": "09d56c8f2ac775c72ede358c1af003997862ca7b9c4cbf9666b4d516bcabf081",
+    "references/contracts/NGB.Platform.PostgreSql.json": "46912183afdad8bbcb8ba9645fc8326c72597229a2111b4aa18a1eb00ccbc64d",
+    "references/contracts/NGB.Platform.PostgreSql.AspNetCore.json": "b2cda53c2781ddbb4306c78c49e45e7028716dc287396e38bbe611440f921b54",
+    "references/contracts/NGB.Platform.ReferenceRegisters.json": "5983b2be05a33a9d7030c89b9ffd70e9b8f7a60411a140080b143076438d6141",
+    "references/contracts/NGB.Platform.Runtime.json": "fe2428c3aebf353374415c5ac65458c88f7496ee36d5be531a93f7549538d77e",
+    "references/contracts/NGB.Platform.Runtime.Hosting.json": "f8fde1e4f493483b38bb765e42d73d3bc847ce9205db9472ed509e32cc1bb5e6",
+    "references/contracts/NGB.Platform.Tools.json": "6467a18e97c322b53e5f6c430866e20da717123c68e8ebc119238415c39146e4",
+    "references/contracts/NGB.Platform.Watchdog.json": "f3e46b42edae5a11f53ba25a61a370e6dbffb67eba138d60c44c99d3d869d326",
+    "references/contracts/ui.json": "c38a57332967d0dd8e33477b2c3ecfc924146efb08a792de334e538478785fb7"
   }
 }

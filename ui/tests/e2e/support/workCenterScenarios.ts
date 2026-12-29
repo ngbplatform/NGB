@@ -62,9 +62,20 @@ export async function verifyVerticalWorkCenterPreferences(
   await expect(page.getByText(`${profile.roleName} Notifications`, { exact: true })).toBeVisible()
 
   const taskPreference = page.getByRole('checkbox', { name: new RegExp(workCenter.taskTitle) })
+  const notificationPreference = page.getByRole('checkbox', { name: new RegExp(workCenter.notificationTitle) })
   await expect(taskPreference).toBeChecked()
+  await expect(notificationPreference).toBeChecked()
   await taskPreference.uncheck()
+
+  const saved = page.waitForResponse((response) =>
+    response.request().method() === 'PUT' && new URL(response.url()).pathname === '/api/me/notification-preferences')
   await page.getByRole('button', { name: 'Save preferences', exact: true }).click()
-  await expect.poll(() => workCenter.getMutations()).toContain('preferences')
+
+  const response = await saved
+  expect(response.ok()).toBe(true)
+  expect(response.request().postDataJSON()).toEqual({
+    preferences: [{ code: `${vertical}.demo.follow_up`, channel: 'InApp', isEnabled: false }],
+  })
   await expect(taskPreference).not.toBeChecked()
+  await expect(notificationPreference).toBeChecked()
 }

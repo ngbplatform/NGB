@@ -29,6 +29,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Compile Include="../quality/integration/CommunicationHostAssertions.cs" Link="Infrastructure/CommunicationHostAssertions.cs"/>
         <Compile Include="..\quality\integration\PostgreSqlContainerFixture.cs" Link="Infrastructure\PostgreSqlContainerFixture.cs"/>
     </ItemGroup>
 </Project>

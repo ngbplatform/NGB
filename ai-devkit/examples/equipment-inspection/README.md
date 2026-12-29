@@ -103,9 +103,10 @@ Migration acceptance also starts from the four frozen application migrations in
 `MigrationFixtures/Baseline`, creates real equipment and an inspection through
 public services, and upgrades to the checklist schema. It verifies preserved
 records/audit, repeat execution, checksum rejection and recovery with the original
-scripts. The frozen application schema comes from SDK 3.4.0 and is exercised on SDK 3.6.0. The separate Migrator
-process runs from its own build output, where all of its runtime dependencies are
-present; its copied DLL in a test project's output is not a standalone deployment.
+scripts. The frozen application schema comes from SDK 3.4.0. The tests exercise
+it on SDK 3.7.0. Run the separate Migrator process from its own build output
+so it can load all runtime dependencies. The DLL copied into a test project's
+output lacks those dependencies.
 
 `DatedWorkflowTests` loads `TemporalFixtures/work-calendar.sql` into a private
 PostgreSQL database. The example uses daily closing balances, distinct funding
@@ -120,7 +121,7 @@ subject, reopens the posted document and compares the downloaded attachment byte
 
 Copy this directory to a temporary directory outside your application before
 building. The installed `ai/vendor/` tree is immutable guidance. Use the exact
-3.6.0 packages from NuGet and npm and a fresh package cache.
+3.7.0 packages from NuGet and npm and a fresh package cache.
 
 ```sh
 dotnet restore EquipmentInspection.slnx --configfile NuGet.Config --packages .packages

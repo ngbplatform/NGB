@@ -1,6 +1,6 @@
 # Attachments, notes and audit
 
-Target: NGB 3.6.0. Inspect [Attachments](contracts/NGB.Platform.Attachments.json),
+Target: NGB 3.7.0. Inspect [Attachments](contracts/NGB.Platform.Attachments.json),
 [MinIO adapter](contracts/NGB.Platform.Attachments.MinIO.json),
 [Notes](contracts/NGB.Platform.Notes.json) and
 [application services](contracts/NGB.Platform.Application.Abstractions.json).
@@ -169,3 +169,8 @@ identity and disabled deployment state. Its browser case uploads and downloads
 real bytes through the shared editor and verifies reader controls. These tests
 do not claim coverage of every storage provider, physical cleanup, journal parents
 or all infrastructure outage/restart modes.
+
+## Communications
+
+Keep generated XLSX snapshots private and retain sealed attachment bytes while referenced.
+See [outbound communications](communications.md).

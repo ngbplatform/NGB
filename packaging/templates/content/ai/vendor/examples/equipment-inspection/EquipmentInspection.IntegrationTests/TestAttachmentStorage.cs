@@ -51,6 +51,8 @@ internal sealed class TestAttachmentStorage : IAsyncDisposable
             mc alias set fixture http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null
             mc mb --ignore-existing fixture/equipment-attachments >/dev/null
             mc anonymous set none fixture/equipment-attachments >/dev/null
+            mc mb --ignore-existing fixture/ngb-communications >/dev/null
+            mc anonymous set none fixture/ngb-communications >/dev/null
             cat > /tmp/attachments-policy.json <<'POLICY'
             {
               "Version": "2012-10-17",
@@ -58,12 +60,13 @@ internal sealed class TestAttachmentStorage : IAsyncDisposable
                 {
                   "Effect": "Allow",
                   "Action": ["s3:GetBucketLocation", "s3:ListBucket"],
-                  "Resource": ["arn:aws:s3:::equipment-attachments"]
+                  "Resource": ["arn:aws:s3:::equipment-attachments", "arn:aws:s3:::ngb-communications"]
                 },
                 {
                   "Effect": "Allow",
                   "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-                  "Resource": ["arn:aws:s3:::equipment-attachments/uploads/*", "arn:aws:s3:::equipment-attachments/attachments/*"]
+                  "Resource": ["arn:aws:s3:::equipment-attachments/uploads/*", "arn:aws:s3:::equipment-attachments/attachments/*",
+                               "arn:aws:s3:::ngb-communications/snapshots/*"]
                 }
               ]
             }

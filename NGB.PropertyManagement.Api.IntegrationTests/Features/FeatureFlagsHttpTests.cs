@@ -39,7 +39,7 @@ public sealed class FeatureFlagsHttpTests(PmIntegrationFixture fixture) : IAsync
         var states = await client.GetFromJsonAsync<FeatureStateDto[]>("/api/features");
         states.Should().NotBeNull().And.OnlyContain(x => !x.Enabled);
         states!.Select(x => x.Code).Should().BeEquivalentTo(
-            NgbFeatures.Attachments, NgbFeatures.Notes, NgbFeatures.Mcp, NgbFeatures.AiAssistant);
+            NgbFeatures.Attachments, NgbFeatures.Notes, NgbFeatures.Mcp, NgbFeatures.AiAssistant, NgbFeatures.Communications);
         factory.Services.GetService<IAttachmentObjectStorage>().Should().BeNull();
         (await client.GetAsync("/api/security/me/access")).StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -48,6 +48,7 @@ public sealed class FeatureFlagsHttpTests(PmIntegrationFixture fixture) : IAsync
         var query = $"kind=CatalogItem&typeCode=pm.party&objectId={id}";
         var calls = new Func<Task<HttpResponseMessage>>[]
         {
+            () => client.PostAsJsonAsync("/api/communications/history/search", new { }),
             () => client.GetAsync($"/api/attachments?{query}"),
             () => client.PostAsJsonAsync("/api/attachments/uploads", new CreateAttachmentUploadRequest(target, "file.txt", "text/plain", 3)),
             () => client.PostAsync($"/api/attachments/{id}/complete", null),

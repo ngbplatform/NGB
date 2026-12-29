@@ -1,0 +1,6 @@
+{
+  "code": "example.inspection-report",
+  "subject": "Equipment inspection {{Object.Display}}",
+  "message": "Please review the results for inspection {{Object.Display}}.",
+  "htmlResource": "Inspection.email.html"
+}

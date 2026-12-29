@@ -16,7 +16,8 @@ function fixture(content = '[Details](../../references/details.md#supported-acti
 
 test('every packaged skill and reference resolves independently from both agent directories', async () => {
   const result = verifyGuidance(await preparePayload())
-  assert.equal(result.skills.length, 16)
+  assert.equal(result.skills.length, 17)
+  assert.ok(result.skills.includes('ngb-communications'))
   assert.ok(result.skills.includes('ngb-background-jobs'))
   assert.ok(result.localLinks > 50)
   assert.deepEqual(verifyGuidance(fixture()), { skills: ['ngb-example'], localLinks: 6 })

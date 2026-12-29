@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
+using NGB.Communications.Storage;
 using NGB.Testing.Minio;
 using Xunit;
 
@@ -9,7 +10,7 @@ namespace NGB.Attachments.MinIO.IntegrationTests;
 
 public sealed class MinioStorageTests : IAsyncLifetime
 {
-    private readonly MinioIntegrationFixture _fixture = new();
+    private readonly MinioIntegrationFixture _fixture = new(communications: true);
     private ServiceProvider? _provider;
     private IAttachmentObjectStorage _storage = null!;
 
@@ -18,7 +19,7 @@ public sealed class MinioStorageTests : IAsyncLifetime
         await _fixture.InitializeAsync();
 
         var services = new ServiceCollection();
-        services.AddNgbMinioAttachments(options =>
+        void Configure(MinioAttachmentOptions options)
         {
             options.InternalEndpoint = _fixture.Endpoint;
             options.PublicEndpoint = _fixture.Endpoint;
@@ -26,7 +27,10 @@ public sealed class MinioStorageTests : IAsyncLifetime
             options.SecretKey = _fixture.SecretKey;
             options.Bucket = _fixture.Bucket;
             options.AllowInsecureHttp = true;
-        });
+        }
+
+        services.AddNgbMinioAttachments(Configure);
+        services.AddNgbMinioCommunications(Configure, "ngb-communications");
 
         _provider = services.BuildServiceProvider();
         _storage = _provider.GetRequiredService<IAttachmentObjectStorage>();
@@ -62,6 +66,13 @@ public sealed class MinioStorageTests : IAsyncLifetime
         using var replay = await http.PutAsync(upload.Url, new StringContent("replaced"));
         replay.EnsureSuccessStatusCode();
 
+        var reader = _provider!.GetRequiredService<ISealedAttachmentReader>();
+        await using (var sealedFile = await reader.OpenReadAsync("attachments/test", 3, default))
+        {
+            using var text = new StreamReader(sealedFile);
+            Assert.Equal("abc", await text.ReadToEndAsync());
+        }
+
         // Bootstrap removes the old expiry rule while retaining both stored objects.
         await _fixture.AddLegacyStagingExpiryAsync();
         Assert.True(await _fixture.HasLegacyStagingExpiryAsync());
@@ -91,6 +102,46 @@ public sealed class MinioStorageTests : IAsyncLifetime
         cancellation.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             _storage.GetObjectInfoAsync("anything", cancellation.Token));
+    }
+
+    [Fact]
+    public async Task Private_snapshots_use_bounded_streams_and_independent_deletion_rights()
+    {
+        const string key = "snapshots/test";
+        var storage = _provider!.GetRequiredService<ICommunicationSnapshotStorage>();
+        var bytes = new byte[15 * 1024 * 1024];
+        new Random(370).NextBytes(bytes);
+        await using var source = new MemoryStream(bytes, writable: false);
+        await storage.WriteAsync(key, source, bytes.Length, default);
+        using var http = new HttpClient();
+        using var anonymous = await http.GetAsync($"{_fixture.Endpoint}/ngb-communications/{key}");
+        Assert.Equal(HttpStatusCode.Forbidden, anonymous.StatusCode);
+
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => VerifyReadAsync()));
+        await Assert.ThrowsAsync<InvalidDataException>(() => storage.OpenReadAsync(key, bytes.Length - 1, default));
+        await Assert.ThrowsAsync<InvalidDataException>(() => storage.OpenReadAsync(key, bytes.Length + 1, default));
+        await storage.DeleteAsync(key, default);
+        await storage.DeleteAsync(key, default);
+        await Assert.ThrowsAsync<FileNotFoundException>(() => storage.OpenReadAsync(key, bytes.Length, default));
+
+        async Task VerifyReadAsync()
+        {
+            string path;
+            await using (var file = await storage.OpenReadAsync(key, bytes.Length, default))
+            {
+                path = Assert.IsType<FileStream>(file).Name;
+                Assert.Equal(0, file.Position);
+                Assert.Equal(bytes.Length, file.Length);
+                var buffer = new byte[65536];
+                for (var offset = 0; offset < bytes.Length; offset += buffer.Length)
+                {
+                    await file.ReadExactlyAsync(buffer);
+                    Assert.True(buffer.AsSpan().SequenceEqual(bytes.AsSpan(offset, buffer.Length)));
+                }
+            }
+
+            Assert.False(File.Exists(path));
+        }
     }
 
     public async Task DisposeAsync()

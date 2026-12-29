@@ -104,6 +104,12 @@ public sealed class HttpPayloadTests
     }
 
     [Theory]
+    [InlineData("/api/%63ommunications/preview")]
+    [InlineData("/proxy/api/Communications/history/search")]
+    [InlineData("/api/me/delivery-preferences")]
+    [InlineData("/api/attachments/upload")]
+    [InlineData("/private-bucket/snapshots/test.xlsx")]
+    [InlineData("/ngb-communications/key")]
     [InlineData("/api/ai-assistant/chat")]
     [InlineData("/mcp")]
     [InlineData("/HUBS/work-center")]

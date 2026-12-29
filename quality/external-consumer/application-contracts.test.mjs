@@ -88,7 +88,7 @@ test('shared props update the platform property and direct references together',
   assert.ok(!updated.includes('3.1.0'))
 })
 
-for (const [source, target] of [['3.3.0', '3.4.0'], ['3.4.0', '3.5.0'], ['3.5.0', '3.6.0']]) {
+for (const [source, target] of [['3.3.0', '3.4.0'], ['3.4.0', '3.5.0'], ['3.5.0', '3.6.0'], ['3.6.0', '3.7.0']]) {
   test(`${source} to ${target} registers dependency changes for coordinated Kit installation`, () => {
     const files = Object.fromEntries(Object.entries(application()).map(([path, text]) => [path, text.replaceAll('3.1.0', source)]))
     const before = structuredClone(files)

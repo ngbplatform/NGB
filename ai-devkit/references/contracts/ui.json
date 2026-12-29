@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "package": "@ngbplatform/ui",
-  "version": "3.6.0",
-  "packageSha256": "5959e13cecb32bcb050a968549d650c9adfb777581d16528e9c4e664d5ac6e2e",
+  "version": "3.7.0",
+  "packageSha256": "2795b83a7241ec64980216557a095f8987a3ecfaffe9b517e5b22a7944791375",
   "exports": [
     {
       "subpath": ".",
       "files": [
         {
           "path": "./src/index.ts",
-          "sha256": "7ea147bc48b2a5cdc5b290f3aa11f4684ec1ff97e3ec9c05fee8830caf7c2140"
+          "sha256": "8c8ceabba7a8e2661467a5e013f58754ad399f09eaec381f75795d3137bb8cd5"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "files": [
         {
           "path": "./src/editor.ts",
-          "sha256": "c3a878178ff7c2d52e6817aee37bbaee72cdc5426cb7f44a822a121b4c011ce4"
+          "sha256": "a995480903cd353d26c30f54c54beab41f6762ad965050483b082eb6504b7bdf"
         }
       ]
     },
@@ -45,7 +45,7 @@
       "files": [
         {
           "path": "./src/lazy.ts",
-          "sha256": "ba368445176ac0e0f6ff40926d2ddd868ffd1a696a665aff90ad28d63d9884d0"
+          "sha256": "682458ade6097041dc9bb92878c6aa28ff85b4517d1ca1a644f34780fcfc9a09"
         }
       ]
     },
@@ -63,7 +63,7 @@
       "files": [
         {
           "path": "./src/work-center.ts",
-          "sha256": "a7c1934833ff3dc8c051598739fb56ed2698b297f8dde25b920826b2d175d7b0"
+          "sha256": "b6ad01703393d1de9c24238b2939862432ea8cf129f0d3be787091ce88f08df7"
         }
       ]
     },

@@ -317,17 +317,19 @@ Recovery verifies original bytes and refuses to overwrite subsequent edits or
 take over a live operation. Existing historical `.ngb/upgrades` records remain
 available. Keep the recovery directory until the upgrade has been reviewed.
 
-New apps carry the tool at `infrastructure/ngb.mjs`; it acquires the exact target
-CLI when a registered newer transition requires it. To preview the upgrade from
-3.5.0 to 3.6.0, run this command from the existing application's root.
+New apps carry the tool at `infrastructure/ngb.mjs`. It acquires the exact target
+CLI when a registered newer transition requires it. To preview the
+[3.6.0 → 3.7.0 upgrade](https://docs.ngbplatform.com/architecture/external-app-upgrades#migrate-3-6-0-to-3-7-0),
+run this command from the existing 3.6.0 application's root.
 
 ```sh
-npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.7.0 -- ngb upgrade --app . --to 3.7.0
 ```
 
-Review the plan, then run the command with `--apply`. The migration guide covers
-application-specific configuration and tests. Installing a template never
-rewrites an existing app.
+Review the plan, then run the command with `--apply`. The 3.7.0 migration
+preserves existing In-App preferences. Follow the
+[Communications guide](https://docs.ngbplatform.com/guides/communications#configure-and-deploy)
+to enable external delivery separately. Installing a template never rewrites an existing app.
 
 Before an upgrade, take consistent backups of PostgreSQL, Keycloak and
 object storage. Stop API and worker writers. Run the target Migrator against the

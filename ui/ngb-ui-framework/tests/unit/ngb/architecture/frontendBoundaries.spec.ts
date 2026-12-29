@@ -74,6 +74,33 @@ describe('frontend architecture boundaries', () => {
     expect(violations, 'Verticals may collaborate only through platform contracts and public package entrypoints.').toEqual([])
   })
 
+  it('keeps object storage independent of Communications and object action composition', () => {
+    const objects = resolve(frameworkSource, 'ngb/business-objects')
+    const violations = sourceFiles(objects).flatMap(file => imports(readFileSync(file, 'utf8'))
+      .filter(specifier => /(?:^|\/)(?:communications|object-actions)(?:\/|$)/.test(specifier))
+      .map(specifier => `${relative(file)} -> ${specifier}`))
+
+    expect(violations).toEqual([])
+  })
+
+  it('keeps Communications transport, presentation and object actions separate', () => {
+    const modules = ['communications', 'object-actions'].flatMap(name => sourceFiles(resolve(frameworkSource, 'ngb', name)))
+    const violations: string[] = []
+    for (const file of modules) {
+      const source = readFileSync(file, 'utf8')
+      const dependencies = imports(source)
+      if (file.endsWith('.vue') && dependencies.some(path => /(?:^|\/)api(?:\/|$)/.test(path))) {
+        violations.push(relative(file))
+      }
+      if (!file.endsWith('/api.ts') && source.includes('/api/communications')) violations.push(relative(file))
+      if (file.endsWith('/api.ts') && (/\b(?:document|window|URLSearchParams)\b/.test(source)
+        || dependencies.some(path => path.endsWith('.vue') || path === 'vue-router'))) {
+        violations.push(relative(file))
+      }
+    }
+    expect(violations).toEqual([])
+  })
+
   it('keeps Work Center presentation and state independent from editor internals', () => {
     const workCenterRoot = resolve(frameworkSource, 'ngb/work-center')
     const violations = sourceFiles(workCenterRoot).flatMap((file) => imports(readFileSync(file, 'utf8'))
@@ -100,7 +127,7 @@ describe('frontend architecture boundaries', () => {
       .flatMap((file) => imports(readFileSync(file, 'utf8'))
         .filter((specifier) =>
           specifier === '@microsoft/signalr'
-          || /(?:^|\/)(?:api|auth|env)(?:\/|$)/.test(specifier))
+          || /(?:^|\/)(?:api|auth|env|features)(?:\/|$)/.test(specifier))
         .map((specifier) => `${relative(file)} -> ${specifier}`))
 
     expect(violations).toEqual([])

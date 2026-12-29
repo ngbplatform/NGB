@@ -31,7 +31,7 @@ export async function initialUpgradeAssets(root, original, dependencies, candida
   const incoming = JSON.parse(tooling['infrastructure/ngb/kit-payload.json'])
   let previousTooling = null
   let previousPaths = []
-  if (dependencies.source === '3.4.0' || dependencies.source === '3.5.0') {
+  if (dependencies.source === '3.4.0' || dependencies.source === '3.5.0' || dependencies.source === '3.6.0') {
     const published = await acquireCli(dependencies.source, { applicationRoot: root, signal })
     previousTooling = await readVerifiedTooling(published, dependencies.source)
     const previous = JSON.parse(previousTooling['infrastructure/ngb/kit-payload.json'])

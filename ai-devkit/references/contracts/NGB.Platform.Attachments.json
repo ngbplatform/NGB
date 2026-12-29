@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Attachments",
-  "version": "3.6.0",
-  "packageSha256": "804d79a6816108a5a55f8ff44f4d44d0f3684546c9db70b3c1dea17c1090c788",
+  "version": "3.7.0",
+  "packageSha256": "a37f956e4a23bc2de0f29ac1a31de0b893c0f27bf98539ad9d3cd6440b7f0971",
   "assembly": {
     "name": "NGB.Attachments",
     "version": "3.0.0.0",
-    "sha256": "8aa55525c0160b7b52e38a12cc744400774fe5f29340bf104b17c32ce97a3f64"
+    "sha256": "3a0bf44cc758df01004395089abd78e07f359faec44139658e681bead0a8f26a"
   },
-  "contractSha256": "e75d995ee7a626bceb215845a8756d699032eb5581b7514b2516367a78ae382f",
+  "contractSha256": "9adff0e8833b03249677fdfe550b118104c9223b2b3eed311f17e82cef2b2100",
   "types": [
     {
       "name": "NGB.Attachments.AttachmentException",
@@ -193,6 +193,15 @@
       "contractSha256": "294bc005b795bed169786736cb09e4cc381a15af6547ad152062c434fef82476",
       "methods": [
         "ExpirePendingAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Attachments.ISealedAttachmentReader",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "5cf132ed35eaea86f2b86d024db5623d7eae6f3e72c1136ada3f542107b385f1",
+      "methods": [
+        "OpenReadAsync"
       ],
       "fields": []
     }

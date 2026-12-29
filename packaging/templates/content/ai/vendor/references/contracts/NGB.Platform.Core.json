@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Core",
-  "version": "3.6.0",
-  "packageSha256": "932b26aa52a8daf98cf8b9481a3ddfedabb9a50a35da77a9e8dce08c4c1f88d4",
+  "version": "3.7.0",
+  "packageSha256": "01e3cd64d61fde28b50c7dad26a99166ca8e033896f289c55e5649b5862dcd53",
   "assembly": {
     "name": "NGB.Core",
     "version": "3.0.0.0",
-    "sha256": "393c8897e976e1ff98fe8c56ce3b93a3e522e46dd629cd74a96dd99a9c970a17"
+    "sha256": "11de29f3b516a94eae89fe59da937df95a7ff542cc1ef7efd5dc9ba672354ee5"
   },
-  "contractSha256": "91dc14b8981f0df7edb1cbb4e5bc2b96185710201a342d9356682aff857c1144",
+  "contractSha256": "46c5d4c8682a96c6e80b0ffdde8eaf0e469b2ffb49e134f4719de7044a3305d4",
   "types": [
     {
       "name": "NGB.Core.AuditLog.AuditEntityKind",
@@ -1182,11 +1182,12 @@
     {
       "name": "NGB.Core.Features.NgbFeatures",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "3ac13f322c517b2748cdc47bbff0959ea49550b27b382598ac4e7c89a0a7885f",
+      "contractSha256": "a9d73b2bfe152516467ed6dca92cf4c36a0cb20650fcf743c6e18382cc8150e2",
       "methods": [],
       "fields": [
         "AiAssistant",
         "Attachments",
+        "Communications",
         "Mcp",
         "Notes"
       ]
@@ -1301,7 +1302,7 @@
     {
       "name": "NGB.Core.Security.NgbPermissionActions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "b80114cf3e10bbea2c871afdf3ae00a91b80ccc65298cfe88f1e225823ebb291",
+      "contractSha256": "673efe9b751634858835cf5a3aed3dc3de9183aa91e63ea95640438e9757752c",
       "methods": [],
       "fields": [
         "CloseFiscalYear",
@@ -1326,14 +1327,20 @@
         "ReopenFiscalYear",
         "ReopenMonth",
         "Repost",
+        "Resend",
         "SavePrivateVariant",
+        "SendCommunication",
+        "SendCommunicationToCustomRecipient",
         "UnmarkForDeletion",
         "Unpost",
         "Update",
         "View",
+        "ViewAll",
         "ViewAudit",
+        "ViewCommunications",
         "ViewEffects",
         "ViewFlow",
+        "ViewSystem",
         "ViewWhereUsed"
       ]
     },
@@ -1359,12 +1366,13 @@
     {
       "name": "NGB.Core.Security.NgbPermissionResources",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "cfb9c326238a7f945b2298db0369ee39183bb6c27270b9bdebee3d2a6749a9e7",
+      "contractSha256": "94fda4487b9ed628a69303d935aac4148af2af21866bf7eed8618c30086a773b",
       "methods": [],
       "fields": [
         "Attachments",
         "Audit",
         "ChartOfAccounts",
+        "Communications",
         "Integrity",
         "Notes",
         "PeriodClosing",
@@ -1392,7 +1400,7 @@
     {
       "name": "NGB.Core.Security.NgbSystemPermissions",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "649285b9b7f5f94bf1f3f072d75d6c83eeafdd7cfe625e634aae9a1a0657b30c",
+      "contractSha256": "b9ead30f3906c2d882aaea05fca18640e988db9ea2db0a7ab44fbdd8c96d90f5",
       "methods": [
         "get_All"
       ],
@@ -1403,6 +1411,10 @@
         "AuditView",
         "ChartOfAccountsManage",
         "ChartOfAccountsView",
+        "CommunicationsResend",
+        "CommunicationsView",
+        "CommunicationsViewAll",
+        "CommunicationsViewSystem",
         "IntegrityView",
         "NotesCreate",
         "NotesDelete",

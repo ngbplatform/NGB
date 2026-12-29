@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.AiAssistant.OpenAI",
+  "version": "3.6.0",
+  "packageSha256": "ed493290d17070160d7255547b85b761932d4803e8fc38352a5c732170d3c73c",
+  "assembly": {
+    "name": "NGB.AiAssistant.OpenAI",
+    "version": "3.0.0.0",
+    "sha256": "be014eabd3b90e74ba55fbee15671db92826a905303d3752131ac11ae3954448"
+  },
+  "contractSha256": "ae0c212c4ff6b71580a3bc7b4742281436d4c36a0bd9759fc3c26e0807d9331e",
+  "types": [
+    {
+      "name": "NGB.AiAssistant.OpenAI.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "46fc1ad174914a7eabf56cc78ce50b17bc686f7aa294517759e33fe6ef07f77c",
+      "methods": [
+        "AddNgbOpenAiChatClient"
+      ],
+      "fields": [
+        "HttpClientName"
+      ]
+    },
+    {
+      "name": "NGB.AiAssistant.OpenAI.OpenAiAssistantOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "20222611ee248ffc0e5eb3f25acecb6ad7f74d16fdab7077722b17876a266265",
+      "methods": [
+        ".ctor",
+        "get_ApiKey",
+        "get_Endpoint",
+        "get_Model",
+        "set_ApiKey",
+        "set_Endpoint",
+        "set_Model"
+      ],
+      "fields": [
+        "SectionName"
+      ]
+    }
+  ]
+}

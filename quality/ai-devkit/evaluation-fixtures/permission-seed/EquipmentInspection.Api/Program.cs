@@ -6,10 +6,12 @@ using Microsoft.AspNetCore.Authorization;
 using NGB.AiAssistant.AspNetCore;
 using NGB.Api;
 using NGB.Api.Attachments;
+using NGB.Api.Communications;
 using NGB.Api.Reporting;
 using NGB.Api.WorkCenter;
 using NGB.Application.Abstractions.Services;
 using NGB.Attachments.MinIO;
+using NGB.Communications.Smtp.DependencyInjection;
 using NGB.Hosting.AspNetCore.ErrorHandling;
 using NGB.Mcp;
 using NGB.Mcp.AspNetCore;
@@ -51,6 +53,16 @@ builder.Services.Configure<NgbAdministratorOptions>(options =>
     options.ApplicationRoleCodes.Add("Administrator"));
 builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+builder.Services.AddNgbSmtp(builder.Configuration, worker: false);
+builder.Services.AddNgbCommunicationsApi(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("FeatureManagement:Communications"))
+{
+    InspectionCommunications.Register(builder.Services);
+    builder.Services.AddNgbMinioCommunications(
+        builder.Configuration.GetSection("Attachments:MinIO").Bind,
+        builder.Configuration["Communications:Bucket"] ?? "ngb-communications");
+}
 
 var app = builder.Build();
 app.UseExceptionHandler();

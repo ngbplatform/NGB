@@ -1,6 +1,6 @@
 {
   "name": "ngb-agency-billing-web",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "keycloak-js": "^26.2.5",
-    "@ngbplatform/ui": "3.6.0",
+    "@ngbplatform/ui": "3.7.0",
     "pinia": "^3.0.4",
     "vue": "^3.5.48",
     "vue-router": "^4.6.5"

@@ -160,3 +160,8 @@ username to `CreateClientAsync` and to any subsequent `DeactivateUserAsync` call
 use a custom username, construct `new TestIdentity(additionalUsers: [username])`,
 await `identity.StartAsync()`, then start `new InspectionHost(activeIdentity: identity)`.
 Dispose the host before the identity. `TestInfrastructureTests` exercises this setup.
+
+## Communications
+
+Capture MIME in a local fixture and compare the downloaded XLSX with every transmitted copy. Require 100% backend and frontend coverage.
+See [outbound communications](communications.md).

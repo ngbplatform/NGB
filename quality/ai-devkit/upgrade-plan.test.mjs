@@ -144,6 +144,15 @@ test('3.6.0 upgrades application-specific coverage filters without accepting oth
   installed[path] = settings.replaceAll('NgbApplication', 'My.App')
   const changes = materializeInitialKitUpgrade(planInstalledKitUpgrade(named), installed)
   assert.equal(changes[path], installed[path] + '\n')
+
+  const communications = structuredClone(incoming)
+  communications.version = communications.source.version = '3.7.0'
+  const currentRelease = { ...installed, ...changes }
+  const next = { ...target, [payload]: JSON.stringify(communications), [path]: settings + '\n\n' }
+  const planned = planInstalledKitUpgrade({ ...named, previousTooling: target, incoming: communications,
+    tooling: next, current: currentRelease })
+  assert.equal(materializeInitialKitUpgrade(planned, currentRelease)[path], changes[path] + '\n')
+
   installed[path] += '<SkipAutoProps>true</SkipAutoProps>'
   const conflict = planInstalledKitUpgrade(named)
   assert.equal(conflict.entries.find(entry => entry.path === path).state, 'conflict')

@@ -14,7 +14,7 @@ public sealed class MinioIntegrationFixture : IAsyncDisposable
         "@sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9";
     private readonly IContainer _container;
 
-    public MinioIntegrationFixture(string? browserOrigin = null)
+    public MinioIntegrationFixture(string? browserOrigin = null, bool communications = false)
     {
         var image = Environment.GetEnvironmentVariable("NGB_TEST_MINIO_IMAGE");
         if (string.IsNullOrWhiteSpace(image))
@@ -26,6 +26,7 @@ public sealed class MinioIntegrationFixture : IAsyncDisposable
             .WithEnvironment("MINIO_ROOT_PASSWORD", Guid.NewGuid().ToString("N"))
             .WithEnvironment("MINIO_ENDPOINT", "http://localhost:9000")
             .WithEnvironment("MINIO_BUCKET", Bucket)
+            .WithEnvironment("FEATURE_COMMUNICATIONS", communications ? "true" : "false")
             .WithEnvironment("MINIO_APP_ACCESS_KEY", AccessKey)
             .WithEnvironment("MINIO_APP_SECRET_KEY", SecretKey)
             .WithEnvironment("MINIO_API_CORS_ALLOW_ORIGIN", browserOrigin ?? "http://localhost")
@@ -61,6 +62,10 @@ public sealed class MinioIntegrationFixture : IAsyncDisposable
             throw;
         }
     }
+
+    public Task StopAsync(CancellationToken ct) => _container.StopAsync(ct);
+
+    public Task RestartAsync(CancellationToken ct) => _container.StartAsync(ct);
 
     public async Task ProvisionAsync()
     {

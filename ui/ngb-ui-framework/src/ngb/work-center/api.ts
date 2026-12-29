@@ -1,5 +1,6 @@
 import { httpGet, httpPost, httpPut } from '../api/http'
 import type {
+  NotificationDeliveryPreference,
   NotificationChannel,
   NotificationPreference,
   WorkCenterPage,
@@ -63,6 +64,8 @@ export const workCenterHttpGateway: WorkCenterGateway = {
   markTaskRead: markWorkCenterTaskRead,
   claimTask: claimWorkCenterTask,
   snoozeTask: snoozeWorkCenterTask,
+  getDeliveryPreferences: () => httpGet<NotificationDeliveryPreference[]>('/api/me/delivery-preferences'),
+  updateDeliveryPreferences: preferences => httpPut<void>('/api/me/delivery-preferences', { preferences }),
   getPreferences: getNotificationPreferences,
   updatePreferences: updateNotificationPreferences,
 }

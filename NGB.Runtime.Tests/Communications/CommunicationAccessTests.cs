@@ -1,0 +1,194 @@
+using FluentAssertions;
+using Moq;
+using NGB.Application.Abstractions.BusinessObjects;
+using NGB.Application.Abstractions.Features;
+using NGB.Application.Abstractions.Services;
+using NGB.Communications.Delivery;
+using NGB.Contracts.BusinessObjects;
+using NGB.Contracts.Common;
+using NGB.Contracts.Services;
+using NGB.Core.Catalogs;
+using NGB.Core.Documents;
+using NGB.Core.Features;
+using NGB.Core.Security;
+using NGB.Definitions.Communications;
+using NGB.Persistence.Catalogs;
+using NGB.Persistence.Documents;
+using NGB.Runtime.Communications;
+using NGB.Runtime.Security;
+using Xunit;
+
+namespace NGB.Runtime.Tests.Communications;
+
+public sealed class CommunicationAccessTests
+{
+    private static readonly BusinessObjectRef Catalog = new(BusinessObjectKind.CatalogItem, "example.party", Guid.NewGuid());
+    private static readonly BusinessObjectRef Order = new(BusinessObjectKind.Document, "example.order", Guid.NewGuid());
+
+    private readonly Mock<INgbAccessChecker> _access = new(MockBehavior.Strict);
+    private readonly Mock<INgbFeatureService> _features = new(MockBehavior.Strict);
+    private readonly Mock<IBusinessObjectResolver> _objects = new(MockBehavior.Strict);
+    private readonly Mock<IDocumentRepository> _documents = new(MockBehavior.Strict);
+    private readonly Mock<ICatalogRepository> _catalogs = new(MockBehavior.Strict);
+    private readonly Mock<ICatalogService> _items = new(MockBehavior.Strict);
+
+    [Theory]
+    [InlineData(false, true, "user")]
+    [InlineData(true, false, "user")]
+    [InlineData(true, true, null)]
+    [InlineData(true, true, " ")]
+    public async Task Rejects_unauthenticated_inactive_or_unidentifiable_actors_even_with_admin_claims(
+        bool authenticated, bool active, string? subject)
+    {
+        var actor = new PermissionSnapshot(null, subject, authenticated, active, true, 1, []);
+        _features.Setup(x => x.RequireAsync(NgbFeatures.Communications, default)).Returns(Task.CompletedTask);
+        _access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(actor);
+
+        var load = () => Create().CurrentAsync(default);
+
+        await load.Should().ThrowAsync<NgbPermissionDeniedException>();
+        _objects.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Bootstrap_admin_without_a_platform_user_still_obeys_attachment_deployment_settings()
+    {
+        var actor = new PermissionSnapshot(null, "administrator", true, true, true, 0, []);
+        _features.Setup(x => x.RequireAsync(NgbFeatures.Communications, default)).Returns(Task.CompletedTask);
+        _features.SetupSequence(x => x.IsEnabledAsync(NgbFeatures.Attachments, default))
+            .ReturnsAsync(false).ReturnsAsync(true);
+        _access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(actor);
+        var access = Create();
+
+        (await access.CurrentAsync(default)).Should().BeSameAs(actor);
+        (await access.CanAttachAsync(actor, default)).Should().BeFalse();
+        (await access.CanAttachAsync(actor, default)).Should().BeTrue();
+        (await access.CanAttachAsync(User(), default)).Should().BeFalse();
+
+        var scope = CommunicationAccess.Scope(actor);
+        scope.UserId.Should().BeNull();
+        scope.AllTypes.Should().BeTrue();
+        scope.ViewAll.Should().BeTrue();
+        scope.ViewSystem.Should().BeTrue();
+        scope.ActorKey.Should().NotContain("administrator");
+    }
+
+    [Fact]
+    public async Task History_requires_both_view_permissions_and_separates_system_records_from_other_users()
+    {
+        var party = CommunicationAccess.Key(Catalog, NgbPermissionActions.ViewCommunications);
+        var order = CommunicationAccess.Key(Order, NgbPermissionActions.ViewCommunications);
+        var reader = User(NgbSystemPermissions.CommunicationsView, NgbSystemPermissions.CommunicationsViewAll,
+            party, order, CommunicationAccess.Key(Order, NgbPermissionActions.View));
+
+        var scope = CommunicationAccess.Scope(reader);
+        scope.Documents.Should().Equal(Order.TypeCode);
+        scope.Catalogs.Should().BeEmpty();
+        scope.AllTypes.Should().BeFalse();
+        scope.ViewAll.Should().BeTrue();
+        scope.ViewSystem.Should().BeFalse();
+
+        var restricted = User(NgbSystemPermissions.CommunicationsView, NgbSystemPermissions.CommunicationsViewSystem,
+            party, CommunicationAccess.Key(Catalog, NgbPermissionActions.View));
+        CommunicationAccess.Scope(restricted).Catalogs.Should().Equal(Catalog.TypeCode);
+        CommunicationAccess.Scope(restricted).ViewAll.Should().BeFalse();
+        var denied = () => Create().RequireHistoryObjectAsync(Order, restricted, default);
+        await denied.Should().ThrowAsync<NgbPermissionDeniedException>();
+        _objects.VerifyNoOtherCalls();
+        var noGlobalPermission = () => CommunicationAccess.Scope(User(order));
+        noGlobalPermission.Should().Throw<NgbPermissionDeniedException>();
+    }
+
+    [Fact]
+    public void Workbook_permissions_do_not_transfer_between_print_and_report_export()
+    {
+        const string report = "example.statement";
+        var print = new CommunicationDefinition("order", "Order", Order.Kind, Order.TypeCode,
+            NotificationDeliveryChannel.Email, typeof(CommunicationAccessTests), "valid.json", PrintDocument: true);
+        var statement = print with { PrintDocument = false, ReportCode = report };
+        var printPermission = CommunicationAccess.Key(Order, NgbPermissionActions.Print);
+        var view = new NgbPermissionKey(NgbResourceKinds.Report, report, NgbPermissionActions.View);
+        var execute = new NgbPermissionKey(NgbResourceKinds.Report, report, NgbPermissionActions.Execute);
+        var export = new NgbPermissionKey(NgbResourceKinds.Report, report, NgbPermissionActions.Export);
+
+        CommunicationAccess.CanReadFiles(User(printPermission), Order, print).Should().BeTrue();
+        CommunicationAccess.CanReadFiles(User(view, execute, export), Order, print).Should().BeFalse();
+        CommunicationAccess.CanReadFiles(User(printPermission), Order, print with { PrintDocument = false }).Should().BeFalse();
+        CommunicationAccess.CanReadFiles(User(printPermission), Order, statement).Should().BeFalse();
+        CommunicationAccess.CanReadFiles(User(view, export), Order, statement).Should().BeFalse();
+        CommunicationAccess.CanReadFiles(User(view, execute), Order, statement).Should().BeFalse();
+        CommunicationAccess.CanReadFiles(User(view, execute, export), Order, statement).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("missing", false)]
+    [InlineData("wrong-kind", true)]
+    [InlineData("deleted", false)]
+    [InlineData("marked", true)]
+    [InlineData("active", false)]
+    [InlineData("active", true)]
+    public async Task Only_the_current_active_catalog_identity_can_be_confirmed(string state, bool locked)
+    {
+        var timestamp = DateTime.UnixEpoch.AddDays(12);
+        var row = state == "missing" ? null : new CatalogRecord
+        {
+            Id = Catalog.Id,
+            CatalogCode = state == "wrong-kind" ? "other" : Catalog.TypeCode,
+            CreatedAtUtc = DateTime.UnixEpoch,
+            UpdatedAtUtc = timestamp,
+            IsDeleted = state == "deleted"
+        };
+        _objects.Setup(x => x.ResolveAsync(Catalog, default)).ReturnsAsync(new ResolvedBusinessObject(Catalog, null));
+        if (locked)
+            _catalogs.Setup(x => x.GetForUpdateAsync(Catalog.Id, default)).ReturnsAsync(row);
+        else
+            _catalogs.Setup(x => x.GetAsync(Catalog.Id, default)).ReturnsAsync(row);
+
+        if (state is "active" or "marked")
+        {
+            _items.Setup(x => x.GetByIdAsync(Catalog.TypeCode, Catalog.Id, default))
+                .ReturnsAsync(new CatalogItemDto(Catalog.Id, "Party", new RecordPayload(), state == "marked", false));
+        }
+
+        var version = await Create().VersionAsync(Catalog, locked, default);
+
+        version.Should().Be(state == "active" ? timestamp.Ticks : null);
+        _objects.Verify(x => x.ResolveAsync(Catalog, default), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("missing", false)]
+    [InlineData("wrong-kind", true)]
+    [InlineData("draft", true)]
+    [InlineData("marked", false)]
+    [InlineData("posted", false)]
+    [InlineData("posted", true)]
+    public async Task Confirmation_requires_the_same_posted_document_type(string state, bool locked)
+    {
+        var row = state == "missing" ? null : new DocumentRecord
+        {
+            Id = Order.Id,
+            TypeCode = state == "wrong-kind" ? "other" : Order.TypeCode,
+            DateUtc = DateTime.UnixEpoch,
+            Status = state == "draft" ? DocumentStatus.Draft : DocumentStatus.Posted,
+            MarkedForDeletionAtUtc = state == "marked" ? DateTime.UnixEpoch : null,
+            Version = 12
+        };
+        _objects.Setup(x => x.ResolveAsync(Order, default)).ReturnsAsync(new ResolvedBusinessObject(Order, null));
+        if (locked)
+            _documents.Setup(x => x.GetForUpdateAsync(Order.Id, default)).ReturnsAsync(row);
+        else
+            _documents.Setup(x => x.GetAsync(Order.Id, default)).ReturnsAsync(row);
+
+        var version = await Create().VersionAsync(Order, locked, default);
+
+        version.Should().Be(state == "posted" ? 12L : null);
+        _objects.Verify(x => x.ResolveAsync(Order, default), Times.Once);
+    }
+
+    private CommunicationAccess Create()
+        => new(_access.Object, _features.Object, _objects.Object, _documents.Object, _catalogs.Object, _items.Object);
+
+    private static PermissionSnapshot User(params NgbPermissionKey[] permissions)
+        => new(Guid.NewGuid(), "reader", true, true, false, 1, permissions);
+}

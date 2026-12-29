@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-vue'
 import { page } from 'vitest/browser'
-import NgbObjectContent from '../../../../src/ngb/business-objects/NgbObjectContent.vue'
+import NgbObjectContent from '../../../../src/ngb/object-actions/NgbObjectContent.vue'
 import { contentApi, uploadBytes, startAttachmentDownload } from '../../../../src/ngb/business-objects/api'
 import type { Attachment, Note } from '../../../../src/ngb/business-objects/types'
 

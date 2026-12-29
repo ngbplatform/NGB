@@ -74,6 +74,7 @@ vi.mock('@ngbplatform/ui', async () => {
             ...attrs,
             afterFormExtensions: attrs.afterFormExtensions ?? attrs['after-form-extensions'],
             dialogExtensions: attrs.dialogExtensions ?? attrs['dialog-extensions'],
+            isDirty: attrs.isDirty ?? attrs['is-dirty'],
             pageActions: attrs.pageActions ?? attrs['page-actions'],
           } as Record<string, any>
           mocks.shellProps = normalized
@@ -565,16 +566,22 @@ describe('PM configured editor specialization', () => {
     mocks.documentContext!.model.value = { memo: 'before' }
     mocks.documentContext!.resetInitialSnapshot()
     mocks.documentContext!.model.value = { memo: 'dirty' }
+    await nextTick()
+    expect(mocks.shellProps!.isDirty).toBe(true)
     mocks.persistence!.save.mockImplementationOnce(async () => {
       mocks.errorRef!.value = null
       mocks.documentContext!.resetInitialSnapshot()
     })
     expect(await beforeExecute('post')).toEqual({ proceed: true, refreshState: true })
     expect(mocks.persistence!.save).toHaveBeenCalled()
+    await nextTick()
+    expect(mocks.shellProps!.isDirty).toBe(false)
 
     mocks.documentContext!.model.value = { memo: 'dirty-again' }
     mocks.errorRef!.value = { summary: 'save failed' }
     expect(await beforeExecute('post')).toEqual({ proceed: false, refreshState: true })
+    await nextTick()
+    expect(mocks.shellProps!.isDirty).toBe(true)
 
     mocks.documentActionArgs!.applyActionDocument({
       status: 2,

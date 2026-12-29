@@ -17,12 +17,18 @@ PostgreSQL and Keycloak provide local infrastructure. The backend uses the
 The starter includes versioned Codex and Claude Code guidance, public contract
 references, a shared CLI and backend, integration, frontend and browser tests.
 
-To upgrade an existing 3.5.0 application, follow the
-[3.5.0 → 3.6.0 migration guide](https://docs.ngbplatform.com/architecture/external-app-upgrades#migrate-3-5-0-to-3-6-0).
+To upgrade an existing 3.6.0 application, follow the
+[3.6.0 → 3.7.0 migration guide](https://docs.ngbplatform.com/architecture/external-app-upgrades#migrate-3-6-0-to-3-7-0).
 From the application root, preview the update with
-`npm exec --ignore-scripts --package=@ngbplatform/cli@3.6.0 -- ngb upgrade --app . --to 3.6.0`.
+`npm exec --ignore-scripts --package=@ngbplatform/cli@3.7.0 -- ngb upgrade --app . --to 3.7.0`.
 Review the plan, then run the same command with `--apply`.
 Reinstalling this template does not upgrade an existing application.
+
+## Communications
+
+Stop the old API and Jobs, run the 3.7.0 Migrator and start the matching hosts.
+Existing In-App preferences are preserved. External delivery is opt-in.
+See [Communications setup](https://docs.ngbplatform.com/guides/communications#configure-and-deploy).
 
 ## Observability
 

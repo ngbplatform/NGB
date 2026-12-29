@@ -184,14 +184,16 @@ public sealed class SecuritySurfaceFullCoverageTests
         var metadata = await new MetadataPermissionDefinitionSource(documents.Object, catalogs.Object)
             .GetDefinitionsAsync(default);
 
-        metadata.Should().HaveCount(30 + 16);
+        metadata.Should().HaveCount(36 + 22);
+        metadata.Where(x => x.ActionCode == NgbPermissionActions.SendCommunication).Should().HaveCount(4);
+        metadata.Where(x => x.ActionCode == NgbPermissionActions.ViewCommunications).Should().HaveCount(4);
         StandardDocumentActionCodes.ViewWhereUsed.Value.Should().Be(NgbPermissionActions.ViewWhereUsed);
         metadata.Where(x => x.ActionCode == NgbPermissionActions.ViewWhereUsed).Should().HaveCount(4);
         metadata.First().ResourceCode.Should().Be("a-document");
         metadata.Should().Contain(x => x.DisplayName == "Z catalog: View Audit");
 
         var platform = await new PlatformPermissionDefinitionSource().GetDefinitionsAsync(default);
-        platform.Should().HaveCount(22);
+        platform.Should().HaveCount(26);
         platform.Select(x => new NgbPermissionKey(x.ResourceKind, x.ResourceCode, x.ActionCode))
             .Should().OnlyHaveUniqueItems().And.BeEquivalentTo(NgbSystemPermissions.All);
         platform.Where(x => x.Group == "Attachments & Notes")

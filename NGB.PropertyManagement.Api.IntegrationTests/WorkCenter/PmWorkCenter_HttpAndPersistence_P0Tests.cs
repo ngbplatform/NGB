@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
@@ -5,16 +6,20 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGB.Api.WorkCenter;
 using NGB.Application.Abstractions.Services;
+using NGB.Communications.Delivery;
 using NGB.Contracts.Documents;
 using NGB.Contracts.WorkCenter;
 using NGB.Core.Security;
 using NGB.Core.WorkCenter;
+using NGB.Definitions.WorkCenter;
 using NGB.Persistence.AuditLog;
 using NGB.Persistence.Outbox;
 using NGB.Persistence.Security;
@@ -27,7 +32,9 @@ using NGB.PropertyManagement.WorkCenter;
 using NGB.Runtime.Observability;
 using NGB.Runtime.UnitOfWork;
 using NGB.Tools.Diagnostics;
+using NGB.Tools.Exceptions;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace NGB.PropertyManagement.Api.IntegrationTests.WorkCenter;
 
@@ -40,11 +47,230 @@ public sealed class PmWorkCenter_HttpAndPersistence_P0Tests : IAsyncLifetime
     };
 
     private readonly PmIntegrationFixture _fixture;
+    private readonly ITestOutputHelper _output;
 
-    public PmWorkCenter_HttpAndPersistence_P0Tests(PmIntegrationFixture fixture) => _fixture = fixture;
+    public PmWorkCenter_HttpAndPersistence_P0Tests(PmIntegrationFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
 
     public Task InitializeAsync() => _fixture.ResetDatabaseAsync();
     public Task DisposeAsync() => Task.CompletedTask;
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Legacy_updates_preserve_external_preferences_and_email_only_projection_is_idempotent(bool communications)
+    {
+        await using var factory = new PmApiFactory(_fixture, new Dictionary<string, string?>
+        {
+            ["FeatureManagement:Communications"] = communications.ToString(),
+            ["Communications:Smtp:Host"] = "smtp.invalid",
+            ["Communications:Smtp:Anonymous"] = "true",
+            ["Communications:Email:FromAddress"] = "test@example.org"
+        });
+        using var authenticated = factory.CreateClient();
+        var (admin, _) = await SeedUsersAndAdminRoleAsync(factory, await GetSubjectAsync(PmKeycloakTestUsers.Admin),
+            await GetSubjectAsync(PmKeycloakTestUsers.Viewer));
+        await using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton<IWorkCenterPreferenceDefinitionSource, EmailDefinition>()));
+        var browser = Environment.GetEnvironmentVariable("NGB_LEGACY_PREFERENCES_TEST");
+        if (!string.IsNullOrEmpty(browser))
+            host.UseKestrel(0);
+
+        var endpoint = string.IsNullOrEmpty(browser)
+            ? new Uri("https://localhost")
+            : new Uri(host.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
+        using var client = host.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = endpoint });
+        client.DefaultRequestHeaders.Authorization = authenticated.DefaultRequestHeaders.Authorization;
+
+        const string delivery = "/api/me/delivery-preferences";
+        const string legacy = "/api/me/notification-preferences";
+        const string code = EmailDefinition.Code;
+        if (communications)
+        {
+            var before = await GetAsync<NotificationDeliveryPreferenceDto[]>(client, delivery);
+            before.Single(x => x.Code == code && x.Channel == "Email").IsEnabled.Should().BeFalse();
+            var update = new UpdateDeliveryPreferencesDto([new(code, "Email", true, 0)]);
+            using var enabled = await client.PutAsJsonAsync(delivery, update, JsonOptions);
+            enabled.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            using var stale = await client.PutAsJsonAsync(delivery, update, JsonOptions);
+            stale.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        }
+
+        var previous = await GetAsync<NotificationPreferenceDto[]>(client, legacy);
+        previous.Should().OnlyContain(x => x.Channel == NGB.Contracts.WorkCenter.NotificationChannel.InApp);
+        previous.Single(x => x.Code == code).IsEnabled.Should().BeTrue();
+        if (!string.IsNullOrEmpty(browser))
+        {
+            await SubmitLegacyPreferencesAsync(browser, client.BaseAddress!);
+        }
+        else
+        {
+            var disable = new UpdateNotificationPreferencesRequestDto(
+                [new(code, NGB.Contracts.WorkCenter.NotificationChannel.InApp, false)]);
+            using var disabled = await client.PutAsJsonAsync(legacy, disable, JsonOptions);
+            disabled.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        if (!communications)
+        {
+            var current = await GetAsync<NotificationPreferenceDto[]>(client, legacy);
+            current.Single(x => x.Code == code).IsEnabled.Should().BeFalse();
+            current.Should().OnlyContain(x => x.Channel == NGB.Contracts.WorkCenter.NotificationChannel.InApp);
+            return;
+        }
+
+        var after = await GetAsync<NotificationDeliveryPreferenceDto[]>(client, delivery);
+        after.Single(x => x.Code == code && x.Channel == "InApp").IsEnabled.Should().BeFalse();
+        after.Single(x => x.Code == code && x.Channel == "Email").IsEnabled.Should().BeTrue();
+
+        await using var scope = host.Services.CreateAsyncScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<INotificationService>();
+        var source = Source(Guid.CreateVersion7());
+        var request = new CreateNotificationRequest(code, source, "Payment", "Review the payment", null,
+            [admin], null, "test-email", null, null);
+        (await notifications.CreateAsync(request, default)).ItemId.Should().BeNull();
+        (await notifications.CreateAsync(request, default)).ItemId.Should().BeNull();
+
+        var outbox = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
+        (await outbox.GetHealthAsync("communications.email", default)).PendingCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Role_notifications_batch_recipients_and_reject_overflow_without_partial_writes()
+    {
+        await using var factory = new PmApiFactory(_fixture, new Dictionary<string, string?>
+        {
+            ["FeatureManagement:Communications"] = "true",
+            ["Communications:Smtp:Host"] = "smtp.invalid",
+            ["Communications:Smtp:Anonymous"] = "true",
+            ["Communications:Email:FromAddress"] = "test@example.org"
+        });
+
+        using var client = factory.CreateClient();
+        var (admin, _) = await SeedUsersAndAdminRoleAsync(factory, await GetSubjectAsync(PmKeycloakTestUsers.Admin),
+            await GetSubjectAsync(PmKeycloakTestUsers.Viewer));
+        await using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton<IWorkCenterPreferenceDefinitionSource>(
+                new EmailDefinition(NotificationChannelMode.EnabledByDefault))));
+        await using var scope = host.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var uow = services.GetRequiredService<IUnitOfWork>();
+        var users = services.GetRequiredService<IPlatformUserRepository>();
+        var assignments = services.GetRequiredService<IPlatformUserRoleRepository>();
+        var role = await services.GetRequiredService<IPlatformRoleRepository>().GetByCodeAsync("pm-ar-clerk");
+        var outbox = services.GetRequiredService<IOutboxEventRepository>();
+        var notifications = services.GetRequiredService<INotificationService>();
+        var expected = 0;
+        var members = 1;
+        var calls = 0;
+        using var measurement = new Activity("WorkCenter.RoleFanOut").Start();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "Npgsql",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+            ActivityStarted = activity =>
+            {
+                if (activity.TraceId == measurement.TraceId)
+                    Interlocked.Increment(ref calls);
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        var measure = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NGB_COMMUNICATIONS_K6"));
+        foreach (var size in new[] { 1, 100, 2000, 2001 })
+        {
+            await uow.ExecuteInUowTransactionAsync(async ct =>
+            {
+                while (members < size)
+                {
+                    var index = ++members;
+                    var id = await users.UpsertAsync($"probe-{index}", $"member{index}@example.test", $"Member {index}", true, ct);
+                    await assignments.ReplaceUserRolesAsync(id, [role!.RoleId], admin, ct);
+                }
+            }, default);
+
+            var samples = new List<double>();
+            var maximumCalls = 0;
+            for (var i = 0; i < (measure ? 23 : 1); i++)
+            {
+                var request = new CreateNotificationRequest(EmailDefinition.Code, Source(Guid.CreateVersion7()),
+                    "Payment", "Review the payment", null, [], null, Guid.NewGuid().ToString(), null, null)
+                {
+                    RecipientRoleCode = "pm-ar-clerk"
+                };
+
+                calls = 0;
+                var started = Stopwatch.GetTimestamp();
+                if (size > 2000)
+                {
+                    await FluentActions.Awaiting(() => notifications.CreateAsync(request, default))
+                        .Should().ThrowAsync<NgbConfigurationViolationException>();
+                }
+                else
+                {
+                    (await notifications.CreateAsync(request, default)).ItemId.Should().NotBeNull();
+                    expected += size;
+                }
+
+                if (i >= 3)
+                    samples.Add(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+
+                maximumCalls = Math.Max(maximumCalls, calls);
+                calls.Should().BeInRange(1, 20, "role membership, permissions and deliveries use bounded batches");
+                (await outbox.GetHealthAsync("communications.email", default)).PendingCount.Should().Be(expected);
+            }
+
+            if (measure)
+            {
+                samples.Sort();
+                _output.WriteLine($"Role {size} SQL max={maximumCalls} pending={expected} create with commit ms "
+                    + $"p50={samples[9]:F2} p95={samples[18]:F2} p99={samples[19]:F2}");
+            }
+        }
+    }
+
+    private async Task SubmitLegacyPreferencesAsync(string script, Uri api)
+    {
+        api.IsLoopback.Should().BeTrue();
+        var keycloak = _fixture.Keycloak;
+        var start = new ProcessStartInfo("node")
+        {
+            ArgumentList = { script },
+            UseShellExecute = false
+        };
+        start.Environment["NGB_TEST_API"] = api.GetLeftPart(UriPartial.Authority);
+        start.Environment["NGB_TEST_KEYCLOAK"] = keycloak.BaseUrl;
+        start.Environment["NGB_TEST_REALM"] = keycloak.Realm;
+        start.Environment["NGB_TEST_CLIENT"] = PmKeycloakTestClients.WebClient;
+        start.Environment["NGB_TEST_USERNAME"] = keycloak.DefaultUser.Username;
+        start.Environment["NGB_TEST_PASSWORD"] = keycloak.DefaultUser.Password;
+        using var process = Process.Start(start)!;
+        await process.WaitForExitAsync();
+        process.ExitCode.Should().Be(0);
+    }
+
+    private sealed class EmailDefinition(NotificationChannelMode mode = NotificationChannelMode.DisabledByDefault)
+        : IWorkCenterPreferenceDefinitionSource
+    {
+        public const string Code = "pm.test_email";
+
+        public IReadOnlyList<WorkCenterPreferenceDefinition> GetDefinitions() =>
+        [
+            new(Code, NGB.Core.WorkCenter.WorkCenterPreferenceKind.Notification, "Payment", "Receivables",
+                true, true, NGB.Core.WorkCenter.NotificationSeverity.Information,
+                new HashSet<NGB.Core.WorkCenter.NotificationChannel> { NGB.Core.WorkCenter.NotificationChannel.InApp },
+                TimeSpan.FromDays(30))
+            {
+                ExternalChannels = new Dictionary<NotificationDeliveryChannel, NotificationChannelMode>
+                {
+                    [NotificationDeliveryChannel.Email] = mode
+                }
+            }
+        ];
+    }
 
     [Fact]
     public async Task WorkCenter_supports_deduplication_feed_mutations_preferences_claims_and_source_IDOR_protection()

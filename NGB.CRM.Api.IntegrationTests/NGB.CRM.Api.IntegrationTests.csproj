@@ -36,8 +36,15 @@
     </ItemGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="NGB.Performance.CrmHost"/>
+        <Compile Include="../quality/integration/CommunicationHostAssertions.cs" Link="Infrastructure/CommunicationHostAssertions.cs"/>
         <Compile Include="..\quality\integration\ContentIntegrationAssertions.cs" Link="Infrastructure\ContentIntegrationAssertions.cs"/>
         <Compile Include="..\quality\integration\ReportScaleAssertions.cs" Link="Infrastructure\ReportScaleAssertions.cs"/>
+        <Compile Include="../quality/integration/CommunicationReadCounter.cs" Link="Infrastructure/CommunicationReadCounter.cs"/>
+        <Compile Include="../quality/integration/CommunicationTestRole.cs" Link="Infrastructure/CommunicationTestRole.cs"/>
+        <Compile Include="../quality/integration/CommunicationSmtpFixture.cs" Link="Infrastructure/CommunicationSmtpFixture.cs"/>
+        <Compile Include="../quality/integration/MinioIntegrationFixture.cs" Link="Infrastructure/MinioIntegrationFixture.cs"/>
+        <None Include="../docker/minio/init.sh" Link="Infrastructure/minio-init.sh" CopyToOutputDirectory="PreserveNewest"/>
         <Compile Include="..\quality\integration\ReportPerformanceProbe.cs" Link="Infrastructure\ReportPerformanceProbe.cs"/>
         <Compile Include="..\quality\integration\PostgreSqlContainerFixture.cs" Link="Infrastructure\PostgreSqlContainerFixture.cs"/>
         <Compile Include="..\quality\integration\PostgreSqlIntegrationFixtureBase.cs" Link="Infrastructure\PostgreSqlIntegrationFixtureBase.cs"/>

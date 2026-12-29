@@ -50,11 +50,12 @@ function applicationCoverage(tooling, solution) {
 export function planInstalledKitUpgrade({ previousTooling, incoming, tooling, current, solution, customSources = {}, artifactIdentity }) {
   const baseline = JSON.parse(previousTooling['infrastructure/ngb/kit-payload.json'])
   assert.ok(baseline.version === '3.4.0' && incoming.version === '3.5.0'
-    || baseline.version === '3.5.0' && incoming.version === '3.6.0', 'Unsupported installed Kit upgrade.')
+    || baseline.version === '3.5.0' && incoming.version === '3.6.0'
+    || baseline.version === '3.6.0' && incoming.version === '3.7.0', 'Unsupported installed Kit upgrade.')
   assert.ok(current['ai/kit.json'], 'The installed source Kit manifest is required.')
   const installed = JSON.parse(current['ai/kit.json'])
   const kitPlan = planKit({ baseline, incoming, installed, current, customSources })
-  const application = incoming.version === '3.6.0' && current[coveragePath] !== previousTooling[coveragePath]
+  const application = ['3.6.0', '3.7.0'].includes(incoming.version) && current[coveragePath] !== previousTooling[coveragePath]
     ? solution : undefined
   return planToolingChange({ kitPlan, previousTooling: applicationCoverage(previousTooling, application),
     tooling: applicationCoverage(tooling, application), current, customSources,

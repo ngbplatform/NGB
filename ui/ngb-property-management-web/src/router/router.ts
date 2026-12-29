@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { buildChartOfAccountsPath, createAuthGuard, ngbRouteAliasRedirectRoutes, useAuthStore, useMainMenuStore } from '@ngbplatform/ui'
-import { loadNgbAccountingPeriodClosingPage, loadNgbChartOfAccountsPage, loadNgbDocumentEffectsPage, loadNgbDocumentFlowPage, loadNgbDocumentPrintPage, loadNgbGeneralJournalEntryEditPage, loadNgbGeneralJournalEntryListPage, loadNgbNotificationPreferencesPage, loadNgbReportPage, loadNgbRoleEditorPage, loadNgbRolesPage, loadNgbUserEditorPage, loadNgbUsersPage, loadNgbWorkCenterPage } from '@ngbplatform/ui/lazy'
+import { loadNgbAccountingPeriodClosingPage, loadNgbChartOfAccountsPage, loadNgbDocumentEffectsPage, loadNgbDocumentFlowPage, loadNgbDocumentPrintPage, loadNgbGeneralJournalEntryEditPage, loadNgbGeneralJournalEntryListPage, loadNgbNotificationPreferencesPage, loadNgbReportPage, loadNgbRoleEditorPage, loadNgbRolesPage, loadNgbUserEditorPage, loadNgbUsersPage, loadNgbCommunicationsPage, loadNgbWorkCenterPage } from '@ngbplatform/ui/lazy'
 import { createPmRouteFrameworkConfig } from './framework'
 import { resolvePermissionAwareLanding } from './permissionAwareLanding'
 
@@ -18,6 +18,7 @@ export const router = createRouter({
   routes: [
     { path: '/', redirect: '/home' },
     { path: '/home', component: loadHomePage },
+    { path: '/communications', component: loadNgbCommunicationsPage },
     { path: '/work-center', component: loadNgbWorkCenterPage, props: { vertical: 'pm' } },
     { path: '/settings/notifications', component: loadNgbNotificationPreferencesPage },
 

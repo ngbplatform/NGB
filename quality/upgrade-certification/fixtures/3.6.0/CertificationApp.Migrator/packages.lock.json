@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "NGB.Platform.Migrator.Core": {
+        "type": "Direct",
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "Pkum9fYwdu+Opxkh7ebm+twmhHni4L4LHmKP62fJOP+yXu/iJVmYtGkiPFmikCt56Zsjl15UvRpfguiThwtSyw==",
+        "dependencies": {
+          "NGB.Platform.Persistence": "3.6.0",
+          "NGB.Platform.PostgreSql": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "Dapper": {
+        "type": "Transitive",
+        "resolved": "2.1.100",
+        "contentHash": "zKwgGfxkDIVLGU2WIsl57DwTgj17+fa5v0u2eiVMxU92GXN2fRIn2M8QMGtyGFrPSbVOYKgGFxAxEFL6CB9tTw=="
+      },
+      "Evolve": {
+        "type": "Transitive",
+        "resolved": "3.2.0",
+        "contentHash": "MSkI0OHrwqKYwykHdp0GIiLgaBEVl1mMJjO5R5sebj2X0kPOfWTNs47SuNc5Yka8OruvIOlHre0eZRm5BBtnGg=="
+      },
+      "FastEnum": {
+        "type": "Transitive",
+        "resolved": "2.1.0",
+        "contentHash": "fH+61NF5lsIC7rLEy95pMs+9I4WQDeLMbSHkh9tVjlnkw1pdALGrJ6Xxtz6ooxxxKyb/oLg/qsZ0Ve7gUrnYKA==",
+        "dependencies": {
+          "FastEnum.Core": "2.1.0",
+          "FastEnum.Generators": "2.1.0"
+        }
+      },
+      "FastEnum.Core": {
+        "type": "Transitive",
+        "resolved": "2.1.0",
+        "contentHash": "F0bZDQMnYjRaXCGSB3/mJ4V2C+VJWCGyz/CC2W29Zvv43zciOnySUNtmeWdgZHzgLX7fJnKqSSci6DTOYYDl3A=="
+      },
+      "FastEnum.Generators": {
+        "type": "Transitive",
+        "resolved": "2.1.0",
+        "contentHash": "Ho2f6YG9uy9DWT+YV60ZkrerQ8wm2lHs2KXj7uHk0dtuGNmqRZlTFo5DWTDw0qgKTiIxD5eBqvLsWOA+h07Y2g=="
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Options": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "PIYQLRwj8UAXFl+Lzzt5XxqEsUvVoNcreVg4n42k9bcSdsxISgg/9uER+2d0vRvDc/fHVes4BOjP3NUT4KDWdg==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA=="
+      },
+      "NGB.Platform.Accounting": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "ixt30cbHIuXe4UXhS03EFSzWBkXin6njLlvYc9hZ0M36TiBKKfxxYd9PLSqXceNpPYuxmMzGl1LMzsBpxVfYyw==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Application.Abstractions": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "WBLQDsapc4ZE8b3R1abFjoTn06JBWN1cG1XbhRRw5YlrVMD0zI6upSUgZwZgDFu5Bt/TM3OTxs3VVdv2JF7ClA==",
+        "dependencies": {
+          "NGB.Platform.Contracts": "3.6.0",
+          "NGB.Platform.Core": "3.6.0"
+        }
+      },
+      "NGB.Platform.Attachments": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "wRTvT9ZaCYqhdjbkTgpvAcY0neVh/Br/n+fHwZxPGowM8MfiUjZ7Ffaw3MGWjxQ36WKqtr5KWkT3+7dMbnVhEg==",
+        "dependencies": {
+          "NGB.Platform.Contracts": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Contracts": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "d6HhTyP0s3e5JhuUREBZipG3lTpo1ZQCJVsiKOULgDMVgyYYHtZ0XBlovahoVOGjo8CBSXzYSvqmmgWOkfAZyQ==",
+        "dependencies": {
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Core": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "P/SEpf/JcT/EM/Z4kGcNkvyZSFOJkg1TwZKIMG6kyt+NJ8OtZf0PK7mVrma/A5omwvN5Yf8nzdE5ihbUsJVndA==",
+        "dependencies": {
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Definitions": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "lWC2iQ60EDXHCk3a2JwrugtDzbLZEG8MD8HEL+fbDFI+1u6cDRRWL518OhGUddPJGU1XsmcDP53QQeUtacKu5g==",
+        "dependencies": {
+          "NGB.Platform.Accounting": "3.6.0",
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Metadata": "3.6.0",
+          "NGB.Platform.OperationalRegisters": "3.6.0",
+          "NGB.Platform.ReferenceRegisters": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Metadata": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "8097AlWCyGDLyEW0cGr8ejc2zzZWdHOL2GOcgl8ovuFl3N2TK/o/76fnKqPXUxKo8s9PNDAzWJZAKOWHpaQgvw==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Notes": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "WYCZr3ctdFXIw1PoI5ndWWvvbt4nrMcRuoikJi9wMNVQYQvWaHicox/wClnFSq4z69NCfbTlZpwN+7yG4vVwWw==",
+        "dependencies": {
+          "NGB.Platform.Contracts": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.OperationalRegisters": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "kODXA5Jm+fuCRbCL+xQ2xeGhe+6xELXxEVmVqmg6d5qNayX3X35Vkep64Q9YQYtE7TjXZQB34RUC2hueGfFuww==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Persistence": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "AVsdxvExmao7nxX/U1QnGrC+iAo8WDnBqEco1dYbTXRjEnsBeqH9hUVHq5rqZR2sqBi627ZQvc0MQFsBv8kjYg==",
+        "dependencies": {
+          "NGB.Platform.Accounting": "3.6.0",
+          "NGB.Platform.Attachments": "3.6.0",
+          "NGB.Platform.Contracts": "3.6.0",
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Metadata": "3.6.0",
+          "NGB.Platform.Notes": "3.6.0",
+          "NGB.Platform.OperationalRegisters": "3.6.0",
+          "NGB.Platform.ReferenceRegisters": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.PostgreSql": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "rJFetlo9YkZAWVtremnce4tvSV2g03nbBFAiFxcTAPK4E8qMAsPr6elkA7d4AxaojWQEQdsDoq10wLxXVMl24w==",
+        "dependencies": {
+          "Dapper": "2.1.100",
+          "Evolve": "3.2.0",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Options": "10.0.16",
+          "NGB.Platform.Accounting": "3.6.0",
+          "NGB.Platform.Application.Abstractions": "3.6.0",
+          "NGB.Platform.Attachments": "3.6.0",
+          "NGB.Platform.Contracts": "3.6.0",
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Metadata": "3.6.0",
+          "NGB.Platform.Notes": "3.6.0",
+          "NGB.Platform.OperationalRegisters": "3.6.0",
+          "NGB.Platform.Persistence": "3.6.0",
+          "NGB.Platform.ReferenceRegisters": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0",
+          "Npgsql": "10.0.4"
+        }
+      },
+      "NGB.Platform.ReferenceRegisters": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "EwZ5HfdLCiQMiIqqr7fkUGz0ZwQagjyh8puSnwzWmK8T4eivdccep1bSBwb3kWZrXb/E7P2J1/bmbdRFbJu/tg==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Metadata": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Tools": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "4QY3rKkbuO+5K22MflNzlBeibRmT9e+rDv5HAxi+jGIEqVSxSQkLlLo6aGXwNd/rzx5fnPa4bVvJXIJ7Ri8qzQ==",
+        "dependencies": {
+          "FastEnum": "2.1.0"
+        }
+      },
+      "Npgsql": {
+        "type": "Transitive",
+        "resolved": "10.0.4",
+        "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.0"
+        }
+      },
+      "certificationapp.definitions": {
+        "type": "Project",
+        "dependencies": {
+          "NGB.Platform.Definitions": "[3.6.0, )",
+          "NGB.Platform.Metadata": "[3.6.0, )"
+        }
+      },
+      "certificationapp.postgresql": {
+        "type": "Project",
+        "dependencies": {
+          "CertificationApp.Definitions": "[1.0.0, )",
+          "Dapper": "[2.1.100, )",
+          "NGB.Platform.Persistence": "[3.6.0, )",
+          "NGB.Platform.PostgreSql": "[3.6.0, )"
+        }
+      }
+    }
+  }
+}

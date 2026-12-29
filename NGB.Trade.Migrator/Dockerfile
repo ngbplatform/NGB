@@ -11,6 +11,7 @@ WORKDIR /src
 COPY ["NGB.Trade.Migrator/NGB.Trade.Migrator.csproj", "NGB.Trade.Migrator/"]
 COPY ["NGB.Migrator.Core/NGB.Migrator.Core.csproj", "NGB.Migrator.Core/"]
 COPY ["NGB.PostgreSql/NGB.PostgreSql.csproj", "NGB.PostgreSql/"]
+COPY ["NGB.Communications/NGB.Communications.csproj", "NGB.Communications/"]
 COPY ["NGB.Runtime/NGB.Runtime.csproj", "NGB.Runtime/"]
 COPY ["NGB.Trade/NGB.Trade.csproj", "NGB.Trade/"]
 COPY ["NGB.Trade.PostgreSql/NGB.Trade.PostgreSql.csproj", "NGB.Trade.PostgreSql/"]

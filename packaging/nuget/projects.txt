@@ -1,3 +1,5 @@
+NGB.Communications/NGB.Communications.csproj
+NGB.Communications.Smtp/NGB.Communications.Smtp.csproj
 NGB.Attachments/NGB.Attachments.csproj
 NGB.Notes/NGB.Notes.csproj
 NGB.Attachments.MinIO/NGB.Attachments.MinIO.csproj

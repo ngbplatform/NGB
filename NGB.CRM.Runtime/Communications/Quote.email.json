@@ -1,0 +1,6 @@
+{
+  "code": "crm.commercial_proposal",
+  "subject": "Commercial proposal {{Object.Display}}",
+  "message": "Hello {{Recipient.Name}},\n\nThe total for our proposal {{Object.Display}} is {{Amount}} {{Currency}}. Please let us know if you would like to discuss it.",
+  "htmlResource": "Message.email.html"
+}

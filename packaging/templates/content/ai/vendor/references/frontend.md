@@ -1,6 +1,6 @@
 # Public Vue UI composition
 
-Target: `@ngbplatform/ui` 3.6.0. The exact package entry points and their artifact
+Target: `@ngbplatform/ui` 3.7.0. The exact package entry points and their artifact
 hashes are in [the UI contract snapshot](contracts/ui.json).
 
 Use the main entry or the declared `contracts`, `editor`, `layout`, `lazy`,
@@ -189,3 +189,8 @@ The public-assets Vite plugin copies the favicon but does not modify HTML. Add
 to the document head, as in the starter. Verify the built HTML and served icon
 under the deployed base path. An asset in `dist` alone does not establish browser
 branding. See [application acceptance](application-generation.md#acceptance-evidence).
+
+## Communications
+
+Existing WorkCenterGateway implementations can keep NotificationChannel. Use the optional NotificationDeliveryChannel methods for the extended preferences page.
+See [outbound communications](communications.md).

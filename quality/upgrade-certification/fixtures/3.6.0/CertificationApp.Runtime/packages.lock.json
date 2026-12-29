@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "NGB.Platform.Definitions": {
+        "type": "Direct",
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "lWC2iQ60EDXHCk3a2JwrugtDzbLZEG8MD8HEL+fbDFI+1u6cDRRWL518OhGUddPJGU1XsmcDP53QQeUtacKu5g==",
+        "dependencies": {
+          "NGB.Platform.Accounting": "3.6.0",
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Metadata": "3.6.0",
+          "NGB.Platform.OperationalRegisters": "3.6.0",
+          "NGB.Platform.ReferenceRegisters": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Tools": {
+        "type": "Direct",
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "4QY3rKkbuO+5K22MflNzlBeibRmT9e+rDv5HAxi+jGIEqVSxSQkLlLo6aGXwNd/rzx5fnPa4bVvJXIJ7Ri8qzQ==",
+        "dependencies": {
+          "FastEnum": "2.1.0"
+        }
+      },
+      "FastEnum": {
+        "type": "Transitive",
+        "resolved": "2.1.0",
+        "contentHash": "fH+61NF5lsIC7rLEy95pMs+9I4WQDeLMbSHkh9tVjlnkw1pdALGrJ6Xxtz6ooxxxKyb/oLg/qsZ0Ve7gUrnYKA==",
+        "dependencies": {
+          "FastEnum.Core": "2.1.0",
+          "FastEnum.Generators": "2.1.0"
+        }
+      },
+      "FastEnum.Core": {
+        "type": "Transitive",
+        "resolved": "2.1.0",
+        "contentHash": "F0bZDQMnYjRaXCGSB3/mJ4V2C+VJWCGyz/CC2W29Zvv43zciOnySUNtmeWdgZHzgLX7fJnKqSSci6DTOYYDl3A=="
+      },
+      "FastEnum.Generators": {
+        "type": "Transitive",
+        "resolved": "2.1.0",
+        "contentHash": "Ho2f6YG9uy9DWT+YV60ZkrerQ8wm2lHs2KXj7uHk0dtuGNmqRZlTFo5DWTDw0qgKTiIxD5eBqvLsWOA+h07Y2g=="
+      },
+      "NGB.Platform.Accounting": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "ixt30cbHIuXe4UXhS03EFSzWBkXin6njLlvYc9hZ0M36TiBKKfxxYd9PLSqXceNpPYuxmMzGl1LMzsBpxVfYyw==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Core": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "P/SEpf/JcT/EM/Z4kGcNkvyZSFOJkg1TwZKIMG6kyt+NJ8OtZf0PK7mVrma/A5omwvN5Yf8nzdE5ihbUsJVndA==",
+        "dependencies": {
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.Metadata": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "8097AlWCyGDLyEW0cGr8ejc2zzZWdHOL2GOcgl8ovuFl3N2TK/o/76fnKqPXUxKo8s9PNDAzWJZAKOWHpaQgvw==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.OperationalRegisters": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "kODXA5Jm+fuCRbCL+xQ2xeGhe+6xELXxEVmVqmg6d5qNayX3X35Vkep64Q9YQYtE7TjXZQB34RUC2hueGfFuww==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "NGB.Platform.ReferenceRegisters": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "EwZ5HfdLCiQMiIqqr7fkUGz0ZwQagjyh8puSnwzWmK8T4eivdccep1bSBwb3kWZrXb/E7P2J1/bmbdRFbJu/tg==",
+        "dependencies": {
+          "NGB.Platform.Core": "3.6.0",
+          "NGB.Platform.Metadata": "3.6.0",
+          "NGB.Platform.Tools": "3.6.0"
+        }
+      },
+      "certificationapp.definitions": {
+        "type": "Project",
+        "dependencies": {
+          "NGB.Platform.Definitions": "[3.6.0, )",
+          "NGB.Platform.Metadata": "[3.6.0, )"
+        }
+      }
+    }
+  }
+}

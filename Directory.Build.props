@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Product / release version -->
-    <Version>3.6.0</Version>
+    <Version>3.7.0</Version>
     <NgbPlatformAssemblyVersion>3.0.0.0</NgbPlatformAssemblyVersion>
     <AssemblyVersion>$(NgbPlatformAssemblyVersion)</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
@@ -25,7 +25,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>NGB;NGB Platform;.NET;PostgreSQL;business applications</PackageTags>
-    <PackageReleaseNotes>Observability and diagnostics for NGB applications. Guide: https://docs.ngbplatform.com/guides/observability</PackageReleaseNotes>
+    <PackageReleaseNotes>Outbound communications, multichannel Work Center preferences and SMTP delivery.</PackageReleaseNotes>
     <Copyright>Copyright (c) NGB Platform 2026</Copyright>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -36,6 +36,9 @@
       Condition="!$([System.String]::Copy('$(MSBuildProjectName)').EndsWith('Tests'))">true</DisableTransitiveProjectReferences>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!-- Keep Fluent Assertions from generating agent instructions in the repository. -->
+    <FluentAssertionsSkill>false</FluentAssertionsSkill>
   </PropertyGroup>
 
   <ItemGroup Condition="$([System.String]::Copy('$(MSBuildProjectName)').EndsWith('Tests'))">

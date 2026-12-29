@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyName>NGB.Performance.CrmHost</AssemblyName>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>false</IsTestProject>
+        <DisableTransitiveProjectReferences>false</DisableTransitiveProjectReferences>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+        <ProjectReference Include="../../../NGB.CRM.Api.IntegrationTests/NGB.CRM.Api.IntegrationTests.csproj"/>
+        <Compile Include="../Timings.cs" Link="Timings.cs"/>
+    </ItemGroup>
+</Project>

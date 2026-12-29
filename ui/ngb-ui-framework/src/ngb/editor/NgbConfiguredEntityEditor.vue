@@ -710,6 +710,7 @@ defineExpose(exposedHandle)
     :audit-open="auditOpen"
     :audit-entity-kind="auditEntityKind"
     :audit-entity-id="auditEntityId"
+    :is-dirty="isDirty"
     :audit-entity-title="auditEntityTitle"
     :leave-open="leaveOpen"
     :mark-confirm-open="markConfirmOpen"

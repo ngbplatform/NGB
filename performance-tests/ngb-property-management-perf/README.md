@@ -13,6 +13,11 @@ The intent is to test NGB Platform capabilities through realistic PM data, not t
 - period-closing read surfaces
 - canonical accounting reports and the composable Ledger Analysis report
 
+## Communications
+
+Use the [Communications runbook](../docs/performance/communications.md) for the isolated k6 and worker profiles.
+They create their own synthetic tenants, credentials and mail sink. The environment files below apply to the existing PM profiles.
+
 ## Environment
 
 ```bash

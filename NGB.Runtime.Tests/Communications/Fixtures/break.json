@@ -1,0 +1,6 @@
+{
+  "code": "case.abc",
+  "subject": "Bill\r\nBcc: b@example.test",
+  "message": "{{Object.Display}} {{Amount}} {{Currency}} {{AsOf}} {{Period.From}} {{Period.To}}",
+  "htmlResource": "valid.html"
+}

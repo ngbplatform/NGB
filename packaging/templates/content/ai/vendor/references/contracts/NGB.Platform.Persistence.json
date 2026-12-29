@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "package": "NGB.Platform.Persistence",
-  "version": "3.6.0",
-  "packageSha256": "774e9362e7f77cdd286a1074416a4783293c8ee77c60ac09588fcd9660a71acf",
+  "version": "3.7.0",
+  "packageSha256": "59af9e6cdda901ee11efa6de7d4158376018875cbf621ffa086314f23cfcd23f",
   "assembly": {
     "name": "NGB.Persistence",
     "version": "3.0.0.0",
-    "sha256": "03fd46aa910e6068cfeb9cdbe3ff7dafc56ac83b8872d6cacb33acccc4b05b50"
+    "sha256": "e10c83c604287665f0b7865bbc43e3990b112b6a7cb7ed21f77e2546bb56bad9"
   },
-  "contractSha256": "e78aba5b48d492581fdc6fb959951b8e5861f4c6ec01964135cad06913e69249",
+  "contractSha256": "62c68a6c2f556417f31454cb33af45103a52efdafb102b23aa4d35a2c5e65345",
   "types": [
     {
       "name": "NGB.Persistence.Accounts.ChartOfAccountsAdminPage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "aab7467b10170467c6eddd1c1bc997a3a6003a5584900a0a215af21d3237cec5",
+      "contractSha256": "db32181396ef733450d911738039c06c91860838a2de8ff90dd5a512832f3180",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -39,7 +39,7 @@
     {
       "name": "NGB.Persistence.Accounts.ChartOfAccountsAdminPageQuery",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b6a55b9b350d8bc544f631ce4499b59b061dbf57ae511344ddfcadb42e33f546",
+      "contractSha256": "1349b5ce3ac5f14937fe620d41b8ad06df932b087fb83f94ff1138c79e2760a1",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -77,7 +77,7 @@
     {
       "name": "NGB.Persistence.Accounts.ICashFlowLineRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "523bdac4d40836a3ee7e0718a0c8090d9097d9156dbfc1eb83207429464905d5",
+      "contractSha256": "58fc939284afdd21d6bdd4bfa0aed33f111e0c64dccb8152aa1100d8855b3466",
       "methods": [
         "GetAllAsync",
         "GetByCodeAsync"
@@ -96,7 +96,7 @@
     {
       "name": "NGB.Persistence.Accounts.IChartOfAccountsRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "1ae06e1519c688ddee8d22e6b9c730c3d570404ca5642607356998ae9827f3bf",
+      "contractSha256": "199aa5142332a024a14fef88e8d7099d86f1f2ec2804d506d28cdcf446e14baf",
       "methods": [
         "CreateAsync",
         "GetAdminByIdAsync",
@@ -116,10 +116,11 @@
     {
       "name": "NGB.Persistence.Attachments.IAttachmentRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "d0a5e3f0971863afd5aee0018bd61b63c036210c0429b456f8d3ae2c115d2616",
+      "contractSha256": "ae0cf59ae1711ff86232cf241255d8a2ea7dae010cbdaf4a38b851bcf3274f86",
       "methods": [
         "CountReservedAsync",
         "GetAsync",
+        "GetByIdsAsync",
         "InsertAsync",
         "ListAsync",
         "LockStalePendingAsync",
@@ -131,7 +132,7 @@
     {
       "name": "NGB.Persistence.Attachments.IBusinessObjectContentSummaryReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "c93492a6ff280ac602c272af77c721574fc65a9693fadcab9bb677188ecd9a72",
+      "contractSha256": "fe06d33169b60bba652e721d1af49f4ea7901017cbbd3f9c1b26024e0e36b26f",
       "methods": [
         "GetAsync"
       ],
@@ -161,7 +162,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IAuditEventReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "477e0fd5f25f39f5522a5ab2d5fcb0a3f8a236c78562b295fcce641deb6ccc57",
+      "contractSha256": "416442b852cb2b49c1108efdb9d5b05c701573d53f672af8adadd20fc6429026",
       "methods": [
         "QueryAsync"
       ],
@@ -170,7 +171,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IAuditEventWriter",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "6277070a131ca3b2a73d9ae5cb8f5d5a3ef08dd64d237d21fe593e78b3070969",
+      "contractSha256": "4b0b69e058688af3ab8fd46e3cf794ba12b73748bdd7656e889c50bd9310d8a9",
       "methods": [
         "WriteAsync",
         "WriteBatchAsync"
@@ -180,7 +181,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IAuditHealthReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "2fe1445e9025353e4633a8b83f20783d50472595a28e4a0605684b1fb38bf829",
+      "contractSha256": "1843fa4d140b48cba1f87a7df0f1325741ece135ce057ee129f53b4989b19b68",
       "methods": [
         "ReadAsync"
       ],
@@ -189,7 +190,7 @@
     {
       "name": "NGB.Persistence.AuditLog.IPlatformUserRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "3eb7be9fb8fe60167b97e469f91e03e24483775b7f7f6227836543fc649ec9f9",
+      "contractSha256": "43d068f1ca02c3cc510dc0eb0c53de387f1e1b0cfb95abd8a3261e9904df3d1e",
       "methods": [
         "GetByAuthSubjectAsync",
         "GetByEmailsAsync",
@@ -205,7 +206,7 @@
     {
       "name": "NGB.Persistence.AuditLog.PlatformUserPage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "3ccda3be1c9bec3e529ab2db164a48085d0dabf07055b1e0900127788382cee5",
+      "contractSha256": "85814b31606c5627e7b4c04baa047ffd2eb2fe5a3509827bcdacbd68b332b6eb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -231,7 +232,7 @@
     {
       "name": "NGB.Persistence.AuditLog.PlatformUserPageCursor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "8be8808d269d7d4321d822f66a4de44f100393929b36039efb47427d0a8b6f92",
+      "contractSha256": "b72977a83dc94a843d482c56e7d35632d0acc703cb12784af72c5beb0f35f604",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -255,7 +256,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.BackgroundJobExecutionLockRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ae64cb612fbe16912a115553b196e9e2120a551dd692077aa3bf687ec904a597",
+      "contractSha256": "fea6e3e112df5e25f3671decdf07006e6bf7649aee2cd15361388b0eed43ec85",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -288,7 +289,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.IBackgroundJobExecutionLockProvider",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "8e2fc1010d04b724f6c6df938f1a3a4248c651b3661dd5c5f79d0eac9dcf4cd2",
+      "contractSha256": "1793b876383a470868dfdcbdc8c423cbd9e5501eb32a406af2688d0c9b8a5e19",
       "methods": [
         "TryAcquireAsync"
       ],
@@ -297,7 +298,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.IRecurringJobHashBatchReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "9867f5bcc3d5a87b23cbec21b8137cc359935bd22a7be535a5bb30b96b8c742f",
+      "contractSha256": "cbd77c7bd93da61736c8fe6afc31970007c42f7ec3d8f01f1aa66dc4c5b07f32",
       "methods": [
         "GetManyAsync"
       ],
@@ -306,7 +307,7 @@
     {
       "name": "NGB.Persistence.BackgroundJobs.RecurringJobHashBatchRequest",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ecff0395762734c164026d33b21d24b0841a085af18179e6da397353f732809e",
+      "contractSha256": "d5692eac62b24f89cf82ec3c8d17364f8d2d94aeb9db7a66b3b3f3d419bf4a53",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -328,7 +329,7 @@
     {
       "name": "NGB.Persistence.BusinessObjects.IReferenceUsageReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "380d885dd3308c2200b0ee3bc5b0105672e7a8f4b42495ea9292069d9af75214",
+      "contractSha256": "3ac3f585f9666539dbc8fb807df6f3371a05f8ac4bbee870a6d9d0fcaedd6ed8",
       "methods": [
         "ReadAsync"
       ],
@@ -337,7 +338,7 @@
     {
       "name": "NGB.Persistence.BusinessObjects.ReferenceUsageField",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "94087b376be5bde6e1d6c0deb08b8b378adb2b0a7cc837d7cbfa955dd89bb535",
+      "contractSha256": "11d59f705c6d27fc6f354e5b21d4f143ed2b2a7ee1e614d79168bc047942ee20",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -361,7 +362,7 @@
     {
       "name": "NGB.Persistence.BusinessObjects.ReferenceUsageSource",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "289a2d93e31b66eb4b212c528f87212dde5a01960b41dc5b5a8e2aed62b6cccf",
+      "contractSha256": "b90d44063b79b1042ed46a78d56c2c3f550e05db20140c680d120b1186c1cf22",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -401,7 +402,7 @@
     {
       "name": "NGB.Persistence.Catalogs.ICatalogRepository",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "ab87437d2b209873f8cd69fb3d4430300417cd60b674d0c90f3a6b5f5a0560c6",
+      "contractSha256": "87855aebee9e719f853474121377d7701f1d71117aef9a4914b0d188de8e6587",
       "methods": [
         "CreateAsync",
         "CreateManyAsync",
@@ -428,7 +429,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Storage.ICatalogTypeStorageResolver",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "21f9184f741ace6d9a09b10847cae8874b52ab1cb97fb6b883b556b81d765a75",
+      "contractSha256": "8ae25a29ba0bca1e52af7f1b5484aeee216b2fd9e3180c60a7a270ac80ac79d4",
       "methods": [
         "TryResolve"
       ],
@@ -437,7 +438,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogFilter",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "ffb4ae82dfe275cd8e31c7250ea7cec308f8c0ab2d5fc8d50311329b684237f4",
+      "contractSha256": "7172bc9696f8315cf23ee598b36fa9bbbd5c8e743c4df5b44b3c23d366f6eaf8",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -457,7 +458,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogHeadColumn",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "72a93ef48beb4c398819b116b2e98bef3c496125876695b1c5a1566128447bd4",
+      "contractSha256": "73cce729313c09373af67609c764a9e64b5b0c9e8333a0550632f7d3a7190d60",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -477,7 +478,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogHeadDescriptor",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "76a8dc109d2ee3f7fefa7ee0ff18ed9603d86e69028d10131c954b83869ce73a",
+      "contractSha256": "8b2a12529bfa9b2473f30c6e09b812913b8d2f050f329215deff1a96b6414667",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -501,7 +502,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogHeadQueryPage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "2be0ce33b87d7c8f5d55e9b2087f3f4a91a87053d646b473418bc1e57f0ec3c5",
+      "contractSha256": "d9276350d04c7427c0b5d43d1db7cfcec8220ac99a741a5eedf96c94c47101c5",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -521,7 +522,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogHeadRow",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "679a8af196efb90b7ee50f53acc60feb9eeb61bff934749df5fb669ff32d055f",
+      "contractSha256": "ba94d13d85991ded45eb5dc700bc32ccd8731dbf7c4918d9fe80d610b91ad97c",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -545,7 +546,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogHeadSeekPage",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "38ce0d01f79a6b5fb78397b4d9d4be70e258151c79b4c2dbfc0c839be0d7fca9",
+      "contractSha256": "2426048ea62efdbd98153f1a6313b675130739a67311449a51cfd214ff952abb",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -571,7 +572,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogHeadValue",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "4ffe9fa87dc9cdec98bb89988e4090b551e8e45bb3a0ddaa99210afcae7e0d5e",
+      "contractSha256": "cdbb079fc3907daac9ae1f4c1f450bcc7e23ea9bb90a4708c32b5065721125cc",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -593,7 +594,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogHeadWriteRow",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "b777b3efac95d7ab22352f0af76f6ced779b3f0a6c4e49bb922f679b0dd79961",
+      "contractSha256": "5b3a1ab09b856f4268def9cc3476610b1aab7834a26b6858b84e9aa188dc81f5",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -613,7 +614,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogLookupRow",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "39858e304d14b92f728f36863632b9b01382e6945ac9c899eed20bcf0d595672",
+      "contractSha256": "4bab61e2e29742cbf9db0dc7e13543ed3af868b88d5a2d355b2f6bc7503f8920",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -633,7 +634,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogLookupSearchRow",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "e8b3d94c31b9c528b475b74a06af968fa78855b559a4f757109e60014671f68b",
+      "contractSha256": "7ebfb701d628b3dcfa7a893b1a27c5b097b291da5f22070fa81eb828e1f3783a",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -657,7 +658,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.CatalogQuery",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "34f5c63fd4ddfe9f60966b5e2221ac1a7039d8713ff61f83c12cde9b2cbd56dc",
+      "contractSha256": "386acc45f1818e147a63fc38b614b52cff0c67c024ec6d547bf5cbeab911a997",
       "methods": [
         ".ctor",
         "<Clone>$",
@@ -679,7 +680,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.ICatalogCombinedPageReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "426a0a84d77f04e90bbffbca73ab4fe08a01149aae35f0b8027da771191e6dd5",
+      "contractSha256": "f4ca2a3c5dbd39dec8f6fcaa530eeb6504fb266c71d02f12081347dd654a74ed",
       "methods": [
         "GetPageWithTotalAsync"
       ],
@@ -688,7 +689,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.ICatalogPartsReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "87a1edc9cdba1dd4e58a535ffb5c7c5acdf0444ec5855ca716fa7fa3ab5aff0f",
+      "contractSha256": "788ae8035048ff98b2bf1e95df9833dfd1de472ce00e7e5e1c45582591b95743",
       "methods": [
         "GetPartsAsync"
       ],
@@ -697,7 +698,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.ICatalogPartsWriter",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "5510f0757d8221602236872853b3079ff8698b09da6cc450274bfafabd530fb2",
+      "contractSha256": "7897203def91a5930e92d146f1824a44632bb46230c6fb8b8e24a5afbcf688b6",
       "methods": [
         "ReplacePartsAsync"
       ],
@@ -706,7 +707,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.ICatalogReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "eebf39d7c0b16e619cd922ab0b5ece342561984777abdc6544a5e8adaba36b4d",
+      "contractSha256": "c1c8dce29ec5745ab5a09e61afc1aab7b844f32c1981905585f933402f1a96a4",
       "methods": [
         "CountAsync",
         "GetActiveDescendantIdsAsync",
@@ -723,7 +724,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.ICatalogSeekPageReader",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "401548040b106176b578e60089993410d32703d356d85b164db505ccfc3f73b8",
+      "contractSha256": "1a6373ed017d96de4d844802c6d184a41a29c1550a61830cc1e118c5f467d5b9",
       "methods": [
         "GetSeekPageAsync"
       ],
@@ -732,7 +733,7 @@
     {
       "name": "NGB.Persistence.Catalogs.Universal.ICatalogWriter",
       "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
-      "contractSha256": "aeed3bad5c1fc6f329576fd9910fd033eb6939eae705f1db16a72ac856dc2763",
+      "contractSha256": "3c88a0c7c3be88300fbe1541cafb6fe63d7c44796a30659f16c9f8c06376c6da",
       "methods": [
         "UpsertHeadAsync",
         "UpsertHeadsAsync"
@@ -760,7 +761,7 @@
     {
       "name": "NGB.Persistence.Common.SoftDeleteFilterMode",
       "attributes": "Public, Sealed",
-      "contractSha256": "a0393bc768f2e4f9472680679a0786c4c57849995b9971f732bb3fa661ffa747",
+      "contractSha256": "4cc17489844a26325a4cdf80ec00dc7cbb2f9fd0d4eb30af34e61f53226ab5ba",
       "methods": [],
       "fields": [
         "Active",
@@ -768,6 +769,694 @@
         "Deleted",
         "value__"
       ]
+    },
+    {
+      "name": "NGB.Persistence.Communications.CommunicationBinding",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0b81df5f582fd680c005daf5e06146acd854354f6b20ec3a71494830c167c5c3",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AttachmentId",
+        "get_Binding",
+        "get_ContentType",
+        "get_FileName",
+        "get_Id",
+        "get_SizeBytes",
+        "get_SnapshotId",
+        "get_StorageKey",
+        "get_VersionTag",
+        "op_Equality",
+        "op_Inequality",
+        "set_AttachmentId",
+        "set_Binding",
+        "set_ContentType",
+        "set_FileName",
+        "set_Id",
+        "set_SizeBytes",
+        "set_SnapshotId",
+        "set_StorageKey",
+        "set_VersionTag"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.CommunicationOperation",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "533f098f55d28c4b8807cc5f8a0ba447b8dd224540b9fe00572114749479839d",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ActorKey",
+        "get_ActorUserId",
+        "get_CausationId",
+        "get_CorrelationId",
+        "get_CreatedAtUtc",
+        "get_Fingerprint",
+        "get_Id",
+        "get_Object",
+        "get_ObjectVersion",
+        "get_RequestKey",
+        "get_ResendOf",
+        "get_SourceKey",
+        "get_SourceKind",
+        "op_Equality",
+        "op_Inequality",
+        "set_ActorKey",
+        "set_ActorUserId",
+        "set_CausationId",
+        "set_CorrelationId",
+        "set_CreatedAtUtc",
+        "set_Fingerprint",
+        "set_Id",
+        "set_Object",
+        "set_ObjectVersion",
+        "set_RequestKey",
+        "set_ResendOf",
+        "set_SourceKey",
+        "set_SourceKind"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.CommunicationReceipt",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "0c31dcae6a31503bd604f19e8f72078d56c9fcf34a367cca63a8a084d873cbf2",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DeliveryIds",
+        "get_Fingerprint",
+        "get_Id",
+        "op_Equality",
+        "op_Inequality",
+        "set_DeliveryIds",
+        "set_Fingerprint",
+        "set_Id"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.CommunicationSnapshot",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "642918a2e71363fbb5a470ebff2905f312e76fb20d0bdd2cd97086944c7e4f62",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_BodyHtml",
+        "get_BodyText",
+        "get_Channel",
+        "get_DefinitionCode",
+        "get_Id",
+        "get_Metadata",
+        "get_ReplyTo",
+        "get_SenderKey",
+        "get_SenderName",
+        "get_Subject",
+        "get_TemplateCode",
+        "get_TemplateVersion",
+        "op_Equality",
+        "op_Inequality",
+        "set_BodyHtml",
+        "set_BodyText",
+        "set_Channel",
+        "set_DefinitionCode",
+        "set_Id",
+        "set_Metadata",
+        "set_ReplyTo",
+        "set_SenderKey",
+        "set_SenderName",
+        "set_Subject",
+        "set_TemplateCode",
+        "set_TemplateVersion"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.CommunicationSource",
+      "attributes": "Public, Sealed",
+      "contractSha256": "a9174ded6ad3260ac0fca57a2b5149582a980ee08b0f3b40459f1cc7ced5133c",
+      "methods": [],
+      "fields": [
+        "BusinessObject",
+        "PlatformJob",
+        "Task",
+        "WorkCenter",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliveryClaim",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4373b5ed7c1ba2c8b7800fca773950451c0874ac853ba62ceff965c93b9429ec",
+      "methods": [
+        ".ctor",
+        "get_Address",
+        "get_AttemptCount",
+        "get_BodyHtml",
+        "get_BodyText",
+        "get_ClaimNumber",
+        "get_CommunicationId",
+        "get_EventId",
+        "get_Files",
+        "get_Id",
+        "get_Metadata",
+        "get_PreparationFailures",
+        "get_RecipientName",
+        "get_ReplyTo",
+        "get_SenderKey",
+        "get_SenderName",
+        "get_Subject",
+        "get_Terminal",
+        "get_TraceParent",
+        "get_TransmissionStarted",
+        "get_ValidEvent",
+        "set_Address",
+        "set_AttemptCount",
+        "set_BodyHtml",
+        "set_BodyText",
+        "set_ClaimNumber",
+        "set_CommunicationId",
+        "set_EventId",
+        "set_Files",
+        "set_Id",
+        "set_Metadata",
+        "set_PreparationFailures",
+        "set_RecipientName",
+        "set_ReplyTo",
+        "set_SenderKey",
+        "set_SenderName",
+        "set_Subject",
+        "set_Terminal",
+        "set_TraceParent",
+        "set_TransmissionStarted",
+        "set_ValidEvent"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliveryFile",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "7af0b8e02427e8422829727320a7f6f5ca258d713f82de1a6bf01644fc0a0e4f",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ContentType",
+        "get_FileName",
+        "get_Generated",
+        "get_SizeBytes",
+        "get_StorageKey",
+        "get_VersionTag",
+        "op_Equality",
+        "op_Inequality",
+        "set_ContentType",
+        "set_FileName",
+        "set_Generated",
+        "set_SizeBytes",
+        "set_StorageKey",
+        "set_VersionTag"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliveryHealth",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "49c33beb2443d8a81bef4d1d64bf6f14845f88c83956fab09f22e9370ca14486",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Blocked",
+        "get_Channel",
+        "get_Deferred",
+        "get_Failed",
+        "get_OldestReady",
+        "get_Processing",
+        "get_Ready",
+        "get_Stale",
+        "get_Unknown",
+        "op_Equality",
+        "op_Inequality",
+        "set_Blocked",
+        "set_Channel",
+        "set_Deferred",
+        "set_Failed",
+        "set_OldestReady",
+        "set_Processing",
+        "set_Ready",
+        "set_Stale",
+        "set_Unknown"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliveryHistoryQuery",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4d671af7060e9525934fdec431b4562677d7dea0aaba408fddd5742cb6a20b82",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_AfterId",
+        "get_AfterUtc",
+        "get_Ascending",
+        "get_Channel",
+        "get_DeliveryId",
+        "get_FromUtc",
+        "get_HasFiles",
+        "get_HasFilters",
+        "get_Provider",
+        "get_Scope",
+        "get_Search",
+        "get_Sender",
+        "get_Source",
+        "get_Status",
+        "get_Target",
+        "get_Template",
+        "get_TypeCode",
+        "get_UntilUtc",
+        "op_Equality",
+        "op_Inequality",
+        "set_AfterId",
+        "set_AfterUtc",
+        "set_Ascending",
+        "set_Channel",
+        "set_DeliveryId",
+        "set_FromUtc",
+        "set_HasFiles",
+        "set_Provider",
+        "set_Scope",
+        "set_Search",
+        "set_Sender",
+        "set_Source",
+        "set_Status",
+        "set_Target",
+        "set_Template",
+        "set_TypeCode",
+        "set_UntilUtc"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliveryRequest",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d3500eb98156fd05d492dc055fc7b80ae4341f210815de8130b569ef6cdb073c",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Address",
+        "get_CommunicationId",
+        "get_DeduplicationKey",
+        "get_DestinationKey",
+        "get_EventId",
+        "get_Id",
+        "get_ProviderCode",
+        "get_RecipientId",
+        "get_RecipientKind",
+        "get_RecipientName",
+        "get_ResendOf",
+        "op_Equality",
+        "op_Inequality",
+        "set_Address",
+        "set_CommunicationId",
+        "set_DeduplicationKey",
+        "set_DestinationKey",
+        "set_EventId",
+        "set_Id",
+        "set_ProviderCode",
+        "set_RecipientId",
+        "set_RecipientKind",
+        "set_RecipientName",
+        "set_ResendOf"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliveryResult",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ea02ad27e8e018ced0062ac0185284daecec9f03b608c498861b28aaa1fdb980",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_CountAttempt",
+        "get_PreparationFailure",
+        "get_ProviderId",
+        "get_ProviderOutcome",
+        "get_ReasonCode",
+        "get_RetryAtUtc",
+        "get_Status",
+        "op_Equality",
+        "op_Inequality",
+        "set_CountAttempt",
+        "set_PreparationFailure",
+        "set_ProviderId",
+        "set_ProviderOutcome",
+        "set_ReasonCode",
+        "set_RetryAtUtc",
+        "set_Status"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliverySetting",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "ee084b01c1a2c51e11b1f222aecf95466a489da7aa149117c693d110304774da",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_Channel",
+        "get_Code",
+        "get_Enabled",
+        "get_UserId",
+        "get_Version",
+        "op_Equality",
+        "op_Inequality",
+        "set_Channel",
+        "set_Code",
+        "set_Enabled",
+        "set_UserId",
+        "set_Version"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.DeliveryStatus",
+      "attributes": "Public, Sealed",
+      "contractSha256": "3eb1900f12c0a4d24f52b676f101324bc1497f330f05826e58665c0ef0934504",
+      "methods": [],
+      "fields": [
+        "Accepted",
+        "Failed",
+        "Processing",
+        "Queued",
+        "RetryScheduled",
+        "Unknown",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.Persistence.Communications.HistoryQuery",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "4c1f48a95a498ede3f513b4961f1cdef41deee21b29d3d63887a959062160634",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToQuery",
+        "ToString",
+        "get_AfterId",
+        "get_AfterUtc",
+        "get_Channel",
+        "get_DeliveryId",
+        "get_Filters",
+        "get_Scope",
+        "get_Source",
+        "get_Status",
+        "op_Equality",
+        "op_Inequality",
+        "set_AfterId",
+        "set_AfterUtc",
+        "set_Channel",
+        "set_DeliveryId",
+        "set_Filters",
+        "set_Scope",
+        "set_Source",
+        "set_Status"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.HistoryRecord",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "5aa0ad3b0c7402b371b34c8ae5ff848789bf595723c30e0d843bd1f7ad1f38ad",
+      "methods": [
+        ".ctor",
+        "get_Address",
+        "get_Attachments",
+        "get_AttemptedAtUtc",
+        "get_Attempts",
+        "get_Body",
+        "get_Channel",
+        "get_CommunicationId",
+        "get_CompletedAtUtc",
+        "get_CreatedAtUtc",
+        "get_Definition",
+        "get_Html",
+        "get_Id",
+        "get_ObjectId",
+        "get_ObjectKind",
+        "get_Provider",
+        "get_Reason",
+        "get_Recipient",
+        "get_RecipientId",
+        "get_ResendOf",
+        "get_Sender",
+        "get_Source",
+        "get_Status",
+        "get_Subject",
+        "get_Target",
+        "get_Template",
+        "get_TemplateVersion",
+        "get_TypeCode",
+        "set_Address",
+        "set_Attachments",
+        "set_AttemptedAtUtc",
+        "set_Attempts",
+        "set_Body",
+        "set_Channel",
+        "set_CommunicationId",
+        "set_CompletedAtUtc",
+        "set_CreatedAtUtc",
+        "set_Definition",
+        "set_Html",
+        "set_Id",
+        "set_ObjectId",
+        "set_ObjectKind",
+        "set_Provider",
+        "set_Reason",
+        "set_Recipient",
+        "set_RecipientId",
+        "set_ResendOf",
+        "set_Sender",
+        "set_Source",
+        "set_Status",
+        "set_Subject",
+        "set_Template",
+        "set_TemplateVersion",
+        "set_TypeCode"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.HistoryScope",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "304e84e3ed3d49e01953e6975fbf0f82b9a64bdc8094db8faf1c6363d2e73be8",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_ActorKey",
+        "get_AllTypes",
+        "get_Catalogs",
+        "get_Documents",
+        "get_UserId",
+        "get_ViewAll",
+        "get_ViewSystem",
+        "op_Equality",
+        "op_Inequality",
+        "set_ActorKey",
+        "set_AllTypes",
+        "set_Catalogs",
+        "set_Documents",
+        "set_UserId",
+        "set_ViewAll",
+        "set_ViewSystem"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.ICommunicationHealthReader",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "1ce82cdc6f072bf93d4f6eb1cb6587225590ef96c10ee20c183825f29fe81533",
+      "methods": [
+        "ReadAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.ICommunicationHistoryRepository",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "01558f0f2c79ae077b4ee10ffe4d34740e03b8b1efcaf23795b6680f139fdedb",
+      "methods": [
+        "BindAsync",
+        "FileAsync",
+        "FilesAsync",
+        "MarkReadyAsync",
+        "ReadAsync",
+        "RegisterAsync",
+        "SearchAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.ICommunicationMaintenanceRepository",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "1cc2f994349b06bd710343201542d06386ce6780f4a4e086f7079584c7ab8505",
+      "methods": [
+        "ClaimFilesAsync",
+        "ConfirmAsync",
+        "PruneAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.ICommunicationOutbox",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "87ae98f78bea19bcf3f73aa069f6a68e6ef64c6149b955cbe05dcbc333c0a0cd",
+      "methods": [
+        "AppendBatchAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.ICommunicationRepository",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "dcf2d94652e53b06d5946375a695d30f973c6921d7322b41daeb0a3659b8ead0",
+      "methods": [
+        "AppendAsync",
+        "FindAsync",
+        "LockActorAsync",
+        "ReserveAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.IDeliveryPreferenceRepository",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "0ba15dc0114c28f3a53154f4b21dbf02d03b1ef0da59e5a9721b2dbd87d6b922",
+      "methods": [
+        "ReadAsync",
+        "ReadForNotificationAsync",
+        "SaveAsync",
+        "SelectAuthorizedAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.IDeliveryRepository",
+      "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "contractSha256": "091acadc34d324bcc3014c1764e9eae4eb61c64f5c211d4a2731afab8355aed0",
+      "methods": [
+        "BeginTransmissionAsync",
+        "ClaimAsync",
+        "FinishAsync"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.RecipientKind",
+      "attributes": "Public, Sealed",
+      "contractSha256": "de49cab93117a1f96d86e788ab4666f7ef898c936154bbc8509ec7d27df2f7eb",
+      "methods": [],
+      "fields": [
+        "Device",
+        "Manual",
+        "Related",
+        "System",
+        "User",
+        "value__"
+      ]
+    },
+    {
+      "name": "NGB.Persistence.Communications.SnapshotDeletion",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d8663daf7f045541ed6c029bab80ffafd46fdbb4de13de7b6054915c5a47ad04",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DeleteObject",
+        "get_Id",
+        "get_StorageKey",
+        "op_Equality",
+        "op_Inequality",
+        "set_DeleteObject",
+        "set_Id",
+        "set_StorageKey"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Persistence.Communications.StoredCommunicationFile",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "021e47fd7a9ff328998a77b8b5e7a7b8e9b0772330bed53f7ec4322904e74c67",
+      "methods": [
+        ".ctor",
+        "<Clone>$",
+        "Deconstruct",
+        "Equals",
+        "GetHashCode",
+        "ToString",
+        "get_DeliveryId",
+        "get_File",
+        "get_OwnerKey",
+        "get_State",
+        "get_Target",
+        "op_Equality",
+        "op_Inequality",
+        "set_DeliveryId",
+        "set_File",
+        "set_OwnerKey",
+        "set_State",
+        "set_Target"
+      ],
+      "fields": []
     },
     {
       "name": "NGB.Persistence.Databases.IDatabaseProvisioner",
@@ -1469,7 +2158,7 @@
     {
       "name": "NGB.Persistence.Documents.Universal.DocumentQuery",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "5a03f5d4b6cf65fdc6d9dc3bd0b1c2691162dddcfb8dab35d49051f63d299c4f",
+      "contractSha256": "baea7bcd12e8ce2e763099b1b942cc1cbe7587361256d48b44a0ca89b454a758",
       "methods": [
         ".ctor",
         "<Clone>$",

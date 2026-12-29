@@ -887,13 +887,8 @@ test('Work Center preferences keep task and notification choices separate and pe
       channel: 'InApp',
       isEnabled: false,
     },
-    {
-      code: 'ngb.work_center.required',
-      channel: 'InApp',
-      isEnabled: true,
-    },
   ]))
-  expect(preferencesApi.get).toHaveBeenCalledTimes(2)
+  await vi.waitFor(() => expect(preferencesApi.get).toHaveBeenCalledTimes(2))
 })
 
 test('Work Center preferences expose deterministic load and save errors', async () => {
@@ -904,6 +899,7 @@ test('Work Center preferences expose deterministic load and save errors', async 
   preferencesApi.get.mockResolvedValueOnce([preference()])
   await render(NgbNotificationPreferencesPage)
   await vi.waitFor(() => expect(preferencesApi.get).toHaveBeenCalledTimes(2))
+  document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click()
   preferencesApi.update.mockRejectedValueOnce('gateway failure')
   const saveButtons = page.getByRole('button', { name: 'Save preferences' })
   await saveButtons.last().click()

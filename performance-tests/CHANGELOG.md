@@ -6,6 +6,21 @@ vertical scenario packages. Platform releases are documented in the
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-29
+
+### Added
+
+- Six isolated [PM Communications profiles](docs/performance/communications.md)
+  cover history queries, Outbox migration under concurrent writes, delivery,
+  load, stress and soak. Run them sequentially with `pm:communications:all`.
+- Stress and soak exercise SMTP and MinIO outages and recovery. The runner
+  reconciles persisted deliveries with messages accepted by the test SMTP server.
+
+### Changed
+
+- The observability benchmark compares the 3.7.0 working tree with the existing
+  `v3.5.0` baseline.
+
 ## [3.6.0] - 2026-12-27
 
 ### Added

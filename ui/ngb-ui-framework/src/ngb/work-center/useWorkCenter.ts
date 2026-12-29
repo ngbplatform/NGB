@@ -454,6 +454,13 @@ export function useWorkCenterPreferences(options: {
   const { runtime, owned } = useNgbWorkCenterRuntime(options)
   if (owned && getCurrentScope()) onScopeDispose(() => { void runtime.dispose() })
   return {
+    deliveryEnabled: runtime.config.deliveryPreferencesEnabled,
+    session: {
+      getSnapshot: () => runtime.config.session.getSnapshot(),
+      subscribe: (listener: (snapshot: WorkCenterSessionSnapshot) => void) => runtime.config.session.subscribe(listener),
+    },
+    loadDelivery: runtime.config.gateway.getDeliveryPreferences?.bind(runtime.config.gateway),
+    saveDelivery: runtime.config.gateway.updateDeliveryPreferences?.bind(runtime.config.gateway),
     load: (): Promise<NotificationPreference[]> => runtime.config.gateway.getPreferences(),
     save: (
       preferences: Array<{ code: string; channel: NotificationChannel; isEnabled: boolean }>,

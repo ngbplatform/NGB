@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "package": "NGB.Platform.Mcp.AspNetCore",
+  "version": "3.6.0",
+  "packageSha256": "519e5333b9955e42812fbd07900f1ef43b05d9269bc027c402e51b2680bc99ac",
+  "assembly": {
+    "name": "NGB.Mcp.AspNetCore",
+    "version": "3.0.0.0",
+    "sha256": "1e56fdef55ab3db0703e575b8cec97b45dfaeda1d8659452522146780dabccf5"
+  },
+  "contractSha256": "3a986dc523bdc1efc73e75e7b52fe6286e1f1753e99581397087d96137ecc2f4",
+  "types": [
+    {
+      "name": "NGB.Mcp.AspNetCore.DependencyInjection",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "66a92759bb1ba770dcc44bc66a2f6546ab56683f47064613a796c5bb0d7373d9",
+      "methods": [
+        "AddNgbMcp",
+        "GetNgbMcpEndpoint",
+        "MapNgbMcp"
+      ],
+      "fields": [
+        "CurrentUserPolicyName"
+      ]
+    },
+    {
+      "name": "NGB.Mcp.AspNetCore.NgbMcpOptions",
+      "attributes": "Public, Sealed, BeforeFieldInit",
+      "contractSha256": "d4ab7d6cc9f341a22ee7ccd1d53793bcb7005e50e3623aebc48ddbec4cbc549d",
+      "methods": [
+        ".ctor",
+        "get_AllowLocalhostHttp",
+        "get_AllowedOrigins",
+        "get_AuthenticationScheme",
+        "get_ConcurrentRequests",
+        "get_MaxRequestBytes",
+        "get_PublicUiOrigin",
+        "get_RequestTimeoutSeconds",
+        "get_RequestsPerMinute",
+        "get_Resource",
+        "get_UiRoutes",
+        "set_AllowLocalhostHttp",
+        "set_AllowedOrigins",
+        "set_AuthenticationScheme",
+        "set_ConcurrentRequests",
+        "set_MaxRequestBytes",
+        "set_PublicUiOrigin",
+        "set_RequestTimeoutSeconds",
+        "set_RequestsPerMinute",
+        "set_Resource",
+        "set_UiRoutes"
+      ],
+      "fields": []
+    },
+    {
+      "name": "NGB.Mcp.AspNetCore.NgbMcpToolMetadata",
+      "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+      "contractSha256": "57eb59d2f4972a2484ba7f39a4ca51606458fe61a6dba505f3beb4867605fd1d",
+      "methods": [],
+      "fields": [
+        "CompatibilityOnly"
+      ]
+    }
+  ]
+}

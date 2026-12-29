@@ -1,6 +1,6 @@
 # Identity, permissions and feature flags
 
-Target: NGB 3.6.0. Public contracts:
+Target: NGB 3.7.0. Public contracts:
 [Runtime](contracts/NGB.Platform.Runtime.json),
 [ASP.NET hosting](contracts/NGB.Platform.Hosting.AspNetCore.json),
 [application services](contracts/NGB.Platform.Application.Abstractions.json).
@@ -87,3 +87,8 @@ projection/cache and must not issue one remote identity-provider call per row.
 
 Deployment `NgbFeatureDefinition` metadata stays independent of these identities
 and permissions. An administrator grant does not enable a disabled feature.
+
+## Communications
+
+Grant manual addresses and cross-user history independently from object access.
+See [outbound communications](communications.md).

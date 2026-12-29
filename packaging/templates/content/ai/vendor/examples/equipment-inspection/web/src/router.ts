@@ -11,6 +11,7 @@ import {
   loadNgbMetadataDocumentEditPage,
   loadNgbNotificationPreferencesPage,
   loadNgbReportPage,
+  loadNgbCommunicationsPage,
   loadNgbWorkCenterPage,
 } from '@ngbplatform/ui/lazy'
 import EntityEditor from './EntityEditor.vue'
@@ -37,6 +38,7 @@ export const router = createRouter({
     { path: '/accounting/general-journal-entries/new', component: loadNgbGeneralJournalEntryEditPage },
     { path: '/accounting/general-journal-entries/:id', component: loadNgbGeneralJournalEntryEditPage },
     { path: '/admin/accounting/period-closing', component: loadNgbAccountingPeriodClosingPage },
+    { path: '/communications', component: loadNgbCommunicationsPage },
     { path: '/work-center', component: loadNgbWorkCenterPage },
     { path: '/settings/notifications', component: loadNgbNotificationPreferencesPage },
     { path: '/:pathMatch(.*)*', component: NotFoundPage },
