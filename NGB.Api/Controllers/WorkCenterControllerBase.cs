@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using NGB.Application.Abstractions.Features;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.WorkCenter;
+using NGB.Core.Features;
 
 namespace NGB.Api.Controllers;
 
@@ -65,6 +68,37 @@ public abstract class WorkCenterControllerBase(IWorkCenterQueryService workCente
         CancellationToken ct)
     {
         await workCenter.UpdateNotificationPreferencesAsync(request, ct);
+        return NoContent();
+    }
+
+    [HttpGet("~/api/me/delivery-preferences")]
+    public async Task<ActionResult<IReadOnlyList<NotificationDeliveryPreferenceDto>>> GetDeliveryPreferences(
+        CancellationToken ct)
+    {
+        if (workCenter is not IDeliveryPreferences preferences
+            || HttpContext.RequestServices.GetService<INgbFeatureService>() is not { } features
+            || !await features.IsEnabledAsync(NgbFeatures.Communications, ct))
+        {
+            return NotFound();
+        }
+
+        return Ok(await preferences.GetDeliveryPreferencesAsync(ct));
+    }
+
+    [HttpPut("~/api/me/delivery-preferences")]
+    public async Task<IActionResult> UpdateDeliveryPreferences(
+        [FromBody] UpdateDeliveryPreferencesDto request,
+        CancellationToken ct)
+    {
+        if (workCenter is not IDeliveryPreferences preferences
+            || HttpContext.RequestServices.GetService<INgbFeatureService>() is not { } features
+            || !await features.IsEnabledAsync(NgbFeatures.Communications, ct))
+        {
+            return NotFound();
+        }
+
+        await preferences.UpdateDeliveryPreferencesAsync(request, ct);
+
         return NoContent();
     }
 }

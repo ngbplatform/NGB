@@ -15,6 +15,8 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="NGB.Platform.Communications.Smtp" Version="$(NgbPlatformPackageVersion)" />
+        <PackageReference Include="NGB.Platform.Attachments.MinIO" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.OpenTelemetry" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.BackgroundJobs" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.BackgroundJobs.PostgreSql" Version="$(NgbPlatformPackageVersion)" />

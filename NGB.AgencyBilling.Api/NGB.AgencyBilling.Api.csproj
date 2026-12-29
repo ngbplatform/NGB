@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\NGB.Communications.Smtp\NGB.Communications.Smtp.csproj" />
         <ProjectReference Include="..\NGB.OpenTelemetry\NGB.OpenTelemetry.csproj" />
         <ProjectReference Include="..\NGB.AgencyBilling\NGB.AgencyBilling.csproj"/>
         <ProjectReference Include="..\NGB.AgencyBilling.PostgreSql\NGB.AgencyBilling.PostgreSql.csproj"/>

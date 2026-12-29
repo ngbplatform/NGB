@@ -36,6 +36,11 @@ using DocumentStatus = NGB.Contracts.Metadata.DocumentStatus;
 
 namespace NGB.Runtime.Documents;
 
+internal interface IDocumentReferenceReader
+{
+    Task<DocumentRecord> GetReferenceAsync(string documentType, Guid id, bool forUpdate, CancellationToken ct);
+}
+
 /// <summary>
 /// Universal, metadata-driven document CRUD.
 ///
@@ -64,7 +69,7 @@ public sealed class DocumentService(
     TimeProvider? timeProvider = null,
     IAuditLogService? audit = null,
     IDocumentEffectsQueryService? effectsQuery = null)
-    : IDocumentService, IDocumentSystemLifecycleService
+    : IDocumentService, IDocumentSystemLifecycleService, IDocumentReferenceReader
 {
     private readonly TimeProvider _timeProvider = ResolveTimeProvider(timeProvider);
     public Task<IReadOnlyList<DocumentTypeMetadataDto>> GetAllMetadataAsync(CancellationToken ct)
@@ -156,6 +161,22 @@ public sealed class DocumentService(
             total is null ? null : checked((int)total.Value),
             hasMore,
             nextCursor);
+    }
+
+    async Task<DocumentRecord> IDocumentReferenceReader.GetReferenceAsync(
+        string documentType,
+        Guid id,
+        bool forUpdate,
+        CancellationToken ct)
+    {
+        var row = forUpdate
+            ? await documents.GetForUpdateAsync(id, ct)
+            : await documents.GetAsync(id, ct);
+
+        if (row is null || row.TypeCode != documentType)
+            throw new DocumentNotFoundException(id);
+
+        return row;
     }
 
     public Task<DocumentDto> GetByIdAsync(string documentType, Guid id, CancellationToken ct)

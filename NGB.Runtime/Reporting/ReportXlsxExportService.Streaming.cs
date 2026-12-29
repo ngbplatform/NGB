@@ -169,29 +169,7 @@ public sealed partial class ReportXlsxExportService
             }
 
             if (format is not null)
-            {
-                var page = format.Template.Page;
-                await new XElement(NsSpreadsheet + "pageMargins",
-                        new XAttribute("top", page.Top),
-                        new XAttribute("left", page.Left),
-                        new XAttribute("bottom", page.Bottom),
-                        new XAttribute("right", page.Right),
-                        new XAttribute("header", 0),
-                        new XAttribute("footer", 0))
-                    .WriteToAsync(writer, ct);
-
-                await new XElement(NsSpreadsheet + "pageSetup",
-                        new XAttribute("orientation", page.Orientation),
-                        new XAttribute("paperSize", page.Paper == "A4" ? XlsxFormat.A4PaperCode : XlsxFormat.LetterPaperCode))
-                    .WriteToAsync(writer, ct);
-
-                if (format.Template.Image is not null)
-                {
-                    var drawing = new XElement(NsSpreadsheet + XlsxFormat.DrawingRelationship,
-                        new XAttribute(XlsxFormat.OfficeRelationships + "id", XlsxFormat.FirstRelationshipId));
-                    await drawing.WriteToAsync(writer, ct);
-                }
-            }
+                await WritePageAsync(writer, format.Template, ct);
 
             await writer.WriteEndElementAsync();
             await writer.WriteEndDocumentAsync();
@@ -199,7 +177,14 @@ public sealed partial class ReportXlsxExportService
 
             Task WriteRowAsync(ReportSheetRowDto row)
             {
-                var xml = BuildRowXml(BuildWorksheetRow(row, index++, template.Columns.Count, merges, occupied, format));
+                var xml = BuildRowXml(BuildWorksheetRow(
+                    row, 
+                    index++,
+                    template.Columns.Count,
+                    merges,
+                    occupied,
+                    format));
+
                 if (format is not null)
                     SetRowHeight(xml, format.Height(row.RowKind));
 
@@ -216,6 +201,33 @@ public sealed partial class ReportXlsxExportService
         foreach (var (path, content) in BuildWorkbookParts(titles, template.Meta?.Title ?? title, format, headerCount))
         {
             await WriteEntryAsync(archive, path, content, ct);
+        }
+    }
+
+    private static async Task WritePageAsync(XmlWriter writer, OutputTemplate template, CancellationToken ct)
+    {
+        var page = template.Page;
+        await new XElement(NsSpreadsheet + "pageMargins",
+                new XAttribute("top", page.Top),
+                new XAttribute("left", page.Left),
+                new XAttribute("bottom", page.Bottom),
+                new XAttribute("right", page.Right),
+                new XAttribute("header", 0),
+                new XAttribute("footer", 0))
+            .WriteToAsync(writer, ct);
+
+        await new XElement(NsSpreadsheet + "pageSetup",
+                new XAttribute("orientation", page.Orientation),
+                new XAttribute("paperSize", page.Paper == "A4" ? XlsxFormat.A4PaperCode : XlsxFormat.LetterPaperCode))
+            .WriteToAsync(writer, ct);
+
+        if (template.Image is not null)
+        {
+            var drawing = new XElement(
+                NsSpreadsheet + XlsxFormat.DrawingRelationship,
+                new XAttribute(XlsxFormat.OfficeRelationships + "id", XlsxFormat.FirstRelationshipId));
+
+            await drawing.WriteToAsync(writer, ct);
         }
     }
 

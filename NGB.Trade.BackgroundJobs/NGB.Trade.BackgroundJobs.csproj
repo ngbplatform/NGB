@@ -8,6 +8,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\NGB.Communications.Smtp\NGB.Communications.Smtp.csproj" />
+        <ProjectReference Include="..\NGB.Attachments.MinIO\NGB.Attachments.MinIO.csproj" />
         <ProjectReference Include="..\NGB.OpenTelemetry\NGB.OpenTelemetry.csproj" />
         <ProjectReference Include="..\NGB.BackgroundJobs\NGB.BackgroundJobs.csproj"/>
         <ProjectReference Include="..\NGB.BackgroundJobs.PostgreSql\NGB.BackgroundJobs.PostgreSql.csproj"/>

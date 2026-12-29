@@ -10,6 +10,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\NGB.Communications\NGB.Communications.csproj" />
         <ProjectReference Include="..\NGB.Contracts\NGB.Contracts.csproj"/>
         <ProjectReference Include="..\NGB.Core\NGB.Core.csproj" />
     </ItemGroup>

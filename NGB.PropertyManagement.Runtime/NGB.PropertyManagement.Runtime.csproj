@@ -22,4 +22,10 @@
         <ProjectReference Include="..\NGB.Tools\NGB.Tools.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\NGB.Communications\NGB.Communications.csproj" />
+        <EmbeddedResource Include="Communications/*.json" />
+        <EmbeddedResource Include="Communications/*.html" />
+    </ItemGroup>
+
 </Project>

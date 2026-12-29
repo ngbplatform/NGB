@@ -355,7 +355,6 @@ concurrency. The defaults are 2 and 1 respectively.
 - [Documentation home](https://docs.ngbplatform.com) and [platform introduction video](https://youtu.be/jeZZZaD8OoM)
 - [Developer workflows](docs/guides/developer-workflows.md) and [platform extension points](docs/guides/platform-extension-points.md)
 - [Public API reference](docs/reference/platform-api-surface.md) and [platform projects](docs/reference/platform-projects.md)
-- [Observability & Diagnostics](docs/guides/observability.md)
 - [Changelog](CHANGELOG.md) and [release instructions](packaging/PUBLISHING.md)
 
 ## Contributing

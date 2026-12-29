@@ -32,7 +32,8 @@ public sealed partial class ReportXlsxExportService
         IReadOnlyList<string> titles,
         string coreTitle,
         ReportTemplateFormat? format = null,
-        int headerCount = 0)
+        int headerCount = 0,
+        OutputTemplate? document = null)
     {
         var workbookRelationships = new XElement(RelationshipsElement);
         var rootRelationships = new XElement(RelationshipsElement,
@@ -71,7 +72,7 @@ public sealed partial class ReportXlsxExportService
 
         workbookRelationships.Add(OfficeRelationship(titles.Count + 1, "styles", StylesTarget));
 
-        if (format?.Template.Image is { } logo)
+        if ((format?.Template.Image ?? document?.Image) is { } logo)
         {
             contentTypes.Add(DefaultContentType("png", XlsxFormat.PngContentType));
             var drawing = logo.BuildDrawing().ToString(SaveOptions.DisableFormatting);
@@ -93,7 +94,7 @@ public sealed partial class ReportXlsxExportService
         yield return (AppPropertiesPath, ToXmlString(BuildAppProperties(titles)));
         yield return (WorkbookPath, ToXmlString(workbook));
         yield return (XlsxFormat.RelationshipsPath(WorkbookPath), ToXmlString(workbookRelationships));
-        yield return (StylesPath, format?.StyleSheet.ToString(SaveOptions.DisableFormatting) ?? BuildStylesXml());
+        yield return (StylesPath, (format?.StyleSheet ?? document?.StyleSheet)?.ToString(SaveOptions.DisableFormatting) ?? BuildStylesXml());
     }
 
     private static string WorksheetTarget(int number) => $"worksheets/sheet{number}.xml";

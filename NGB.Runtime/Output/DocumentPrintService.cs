@@ -3,6 +3,7 @@ using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Output;
 using NGB.Core.Security;
 using NGB.Definitions;
+using NGB.Runtime.Reporting;
 using NGB.Runtime.Security;
 using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
@@ -12,7 +13,9 @@ namespace NGB.Runtime.Output;
 internal sealed class DocumentPrintService(
     IDocumentService documents,
     INgbAccessChecker access,
-    OutputTemplateRegistry templates) : IDocumentPrintService
+    OutputTemplateRegistry templates,
+    ReportXlsxExportService? exporter = null)
+    : IDocumentPrintService, IDocumentWorkbookService
 {
     private const int MaxPreviewCells = 100_000;
     private const int MaxPreviewCharacters = 2_000_000;
@@ -24,7 +27,21 @@ internal sealed class DocumentPrintService(
             static (state, token) => state.Service.PrepareCoreAsync(state.documentType, state.id, token),
             ct);
 
-    private async Task<DocumentPrintPreview> PrepareCoreAsync(string documentType, Guid id, CancellationToken ct)
+    public async Task WriteAsync(string documentType, Guid id, Stream destination, CancellationToken ct)
+    {
+        var rows = new List<DocumentWorkbookRow>();
+        await PrepareCoreAsync(documentType, id, ct, rows);
+        var template = templates.Find(OutputTemplateKind.DocumentPrint, documentType)
+            ?? throw new NgbArgumentInvalidException(nameof(documentType), "A print template is required.");
+
+        await (exporter ?? new ReportXlsxExportService()).WriteDocumentAsync(destination, template, rows, documentType, ct);
+    }
+
+    private async Task<DocumentPrintPreview> PrepareCoreAsync(
+        string documentType,
+        Guid id,
+        CancellationToken ct,
+        List<DocumentWorkbookRow>? workbook = null)
     {
         await access.RequireAsync(NgbResourceKinds.Document, documentType, NgbPermissionActions.View, ct);
         await access.RequireAsync(NgbResourceKinds.Document, documentType, NgbPermissionActions.Print, ct);
@@ -81,6 +98,7 @@ internal sealed class DocumentPrintService(
             if (area.RowsPart is { } part)
             {
                 var header = template.Areas.SingleOrDefault(x => x.HeaderPart == part);
+                var headings = header is null ? [] : Bind(header, fields);
                 var rows = new List<PrintRow>();
 
                 foreach (var record in document.Payload.Parts?.GetValueOrDefault(part)?.Rows ?? [])
@@ -88,7 +106,7 @@ internal sealed class DocumentPrintService(
                     rows.AddRange(Bind(area, record));
                 }
 
-                sections.Add(new(header is null ? [] : Bind(header, fields), rows));
+                sections.Add(new(headings, rows));
             }
             else
             {
@@ -120,6 +138,7 @@ internal sealed class DocumentPrintService(
                     return new PrintCell(text, cell.Style, cell.ColumnSpan, cell.RowSpan) { Image = cell.Image };
                 }).ToArray();
 
+                workbook?.Add(new DocumentWorkbookRow(row, values));
                 return new PrintRow(row.Height, bound);
             }).ToArray();
     }

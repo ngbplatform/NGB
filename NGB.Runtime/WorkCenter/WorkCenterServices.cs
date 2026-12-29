@@ -7,6 +7,7 @@ using NGB.Core.Security;
 using NGB.Core.WorkCenter;
 using NGB.Definitions.WorkCenter;
 using NGB.Persistence.AuditLog;
+using NGB.Persistence.Communications;
 using NGB.Persistence.Security;
 using NGB.Persistence.UnitOfWork;
 using NGB.Persistence.WorkCenter;
@@ -33,6 +34,7 @@ internal sealed class WorkCenterPreferenceRecipientResolver(
     WorkCenterPreferenceDefinitionRegistry definitions)
 {
     private const int MaxRoleFanOut = 2_000;
+
     private readonly Dictionary<Guid, NGB.Core.AuditLog.PlatformUser?> _users = [];
     private readonly HashSet<Guid> _loadedUsers = [];
     private readonly Dictionary<Guid, IReadOnlyList<PlatformRole>> _rolesByUser = [];
@@ -42,8 +44,11 @@ internal sealed class WorkCenterPreferenceRecipientResolver(
     private readonly Dictionary<string, PlatformRole?> _rolesByCode = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<Guid, IReadOnlyList<Guid>> _membersByRole = [];
 
+    public IReadOnlyList<NGB.Core.AuditLog.PlatformUser> Candidates { get; private set; } = [];
+
     public void Reset()
     {
+        Candidates = [];
         _users.Clear();
         _loadedUsers.Clear();
         _rolesByUser.Clear();
@@ -96,6 +101,7 @@ internal sealed class WorkCenterPreferenceRecipientResolver(
         IReadOnlyList<Guid> candidateUserIds,
         CancellationToken ct)
     {
+        Candidates = [];
         var recipients = candidateUserIds
             .Where(static x => x != Guid.Empty)
             .Distinct()
@@ -154,6 +160,10 @@ internal sealed class WorkCenterPreferenceRecipientResolver(
                 return [];
         }
 
+        Candidates = recipients.Select(id => _users[id]!).ToArray();
+        if (!definition.SupportedChannels.Contains(NotificationChannel.InApp))
+            return [];
+
         var missingPreferenceUsers = recipients.Where(x => !_loadedPreferenceUsers.Contains(x)).ToArray();
         if (missingPreferenceUsers.Length > 0)
         {
@@ -188,7 +198,8 @@ internal sealed class WorkCenterTaskService(
     IUnitOfWork uow,
     IWorkCenterTaskRepository tasks,
     WorkCenterPreferenceRecipientResolver recipientResolver,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    TaskCreationNotification? creationNotification = null)
     : IWorkCenterTaskService
 {
     public Task<WorkCenterMutationResult> CreateAsync(CreateWorkCenterTaskRequest request, CancellationToken ct)
@@ -251,9 +262,10 @@ internal sealed class WorkCenterTaskService(
         CancellationToken ct)
     {
         var now = timeProvider.GetUtcNowDateTime();
+        var taskId = Guid.CreateVersion7();
         var result = await tasks.CreateAsync(
                 new WorkCenterTask(
-                    Guid.CreateVersion7(),
+                    taskId,
                     request.TaskCode,
                     request.TaskCode,
                     request.Source,
@@ -278,6 +290,9 @@ internal sealed class WorkCenterTaskService(
                     : new WorkCenterNavigationTargetRecord(request.Target.Code, request.Target.Parameters),
                 recipients,
                 ct);
+
+        if (result.TaskId == taskId && result.BecameActive && creationNotification is not null)
+            await creationNotification.ProjectAsync(taskId, request, recipients, ct);
 
         return new WorkCenterMutationResult(result.TaskId, result.BecameActive ? recipients : []);
     }
@@ -338,12 +353,42 @@ internal sealed class WorkCenterTaskService(
         => uow.ExecuteInUowTransactionAsync(!uow.HasActiveTransaction, action, ct);
 }
 
+internal sealed class TaskCreationNotification(
+    WorkCenterPreferenceDefinitionRegistry definitions,
+    INotificationService notifications)
+{
+    public async Task ProjectAsync(
+        Guid taskId,
+        CreateWorkCenterTaskRequest request,
+        IReadOnlyList<Guid> recipients,
+        CancellationToken ct)
+    {
+        if (definitions.Get(request.TaskCode).CreationNotificationCode is not { } code)
+            return;
+
+        await notifications.CreateAsync(
+            new CreateNotificationRequest(
+                code,
+                request.Source,
+                request.Title,
+                request.Description,
+                null,
+                recipients,
+                null,
+                $"task.created:{taskId:N}",
+                request.CorrelationId,
+                request.CausationId),
+            ct);
+    }
+}
+
 internal sealed class NotificationService(
     IUnitOfWork uow,
     INotificationRepository notifications,
     WorkCenterPreferenceRecipientResolver recipientResolver,
     WorkCenterPreferenceDefinitionRegistry definitions,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ExternalNotificationService? external = null)
     : INotificationService
 {
     public Task<WorkCenterMutationResult> CreateAsync(CreateNotificationRequest request, CancellationToken ct)
@@ -359,6 +404,9 @@ internal sealed class NotificationService(
                     $"Work Center preference definition '{definition.Code}' is registered as " +
                     $"'{definition.Kind}' and cannot create a notification.");
             }
+
+            if (external is not null && definition.ExternalChannels.Count > 0)
+                recipientResolver.Reset();
 
             IReadOnlyList<Guid> enabledRecipients;
             if (!string.IsNullOrWhiteSpace(request.RecipientRoleCode))
@@ -382,6 +430,9 @@ internal sealed class NotificationService(
                     request.RecipientUserIds,
                     innerCt);
             }
+
+            if (external is not null && definition.ExternalChannels.Count > 0)
+                await external.ProjectAsync(definition, request, recipientResolver.Candidates, innerCt);
 
             if (enabledRecipients.Count == 0)
                 return WorkCenterMutationResult.Empty;
@@ -415,7 +466,7 @@ internal sealed class NotificationService(
         }, ct);
 }
 
-internal sealed class WorkCenterQueryService(
+internal sealed partial class WorkCenterQueryService(
     IUnitOfWork uow,
     IWorkCenterReadRepository reads,
     IWorkCenterTaskRepository tasks,
@@ -425,8 +476,11 @@ internal sealed class WorkCenterQueryService(
     IPermissionSnapshotProvider snapshots,
     WorkCenterPreferenceDefinitionRegistry definitions,
     TimeProvider timeProvider,
-    IWorkCenterRealtimeNotifier realtime)
-    : IWorkCenterQueryService
+    IWorkCenterRealtimeNotifier realtime,
+    IDeliveryPreferenceRepository? deliveryPreferences = null,
+    WorkCenterDeliveryChannels? deliveryChannels = null,
+    IPlatformUserRepository? platformUsers = null)
+    : IWorkCenterQueryService, IDeliveryPreferences
 {
     internal const int MaxPreferenceUpdates = 500;
 

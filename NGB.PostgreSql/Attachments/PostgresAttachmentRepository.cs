@@ -49,6 +49,37 @@ internal sealed class PostgresAttachmentRepository(IUnitOfWork uow) : IAttachmen
         return row?.Map();
     }
 
+    public async Task<IReadOnlyDictionary<Guid, AttachmentRecord>> GetByIdsAsync(
+        BusinessObjectRef target,
+        IReadOnlyCollection<Guid> ids,
+        bool forUpdate,
+        CancellationToken ct)
+    {
+        if (forUpdate)
+            uow.EnsureActiveTransaction();
+
+        if (ids.Count == 0)
+            return new Dictionary<Guid, AttachmentRecord>();
+
+        await uow.EnsureConnectionOpenAsync(ct);
+
+        var sql = Select + " WHERE a.object_kind = @Kind AND a.object_type_code = @TypeCode AND a.object_id = @Id"
+            + " AND a.id = ANY(@Ids) ORDER BY a.id" + (forUpdate ? " FOR UPDATE OF a" : "");
+        var rows = await uow.Connection.QueryAsync<Row>(new CommandDefinition(
+            sql,
+            new
+            {
+                Kind = (short)target.Kind,
+                target.TypeCode,
+                target.Id,
+                Ids = ids.ToArray()
+            },
+            uow.Transaction,
+            cancellationToken: ct));
+
+        return rows.ToDictionary(row => row.Id, row => row.Map());
+    }
+
     public async Task<IReadOnlyList<AttachmentRecord>> ListAsync(
         BusinessObjectRef target,
         int take,

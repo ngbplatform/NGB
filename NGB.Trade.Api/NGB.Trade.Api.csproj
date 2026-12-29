@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\NGB.Communications.Smtp\NGB.Communications.Smtp.csproj" />
         <ProjectReference Include="..\NGB.OpenTelemetry\NGB.OpenTelemetry.csproj" />
         <ProjectReference Include="..\NGB.Api\NGB.Api.csproj"/>
         <ProjectReference Include="..\NGB.Application.Abstractions\NGB.Application.Abstractions.csproj"/>

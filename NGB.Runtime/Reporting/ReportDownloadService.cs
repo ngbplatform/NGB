@@ -18,7 +18,7 @@ public sealed class ReportDownloadService(
     ReportFilterScopeExpander filters,
     IReportReadSession session,
     IStreamingReportExportService exporter)
-    : IReportDownloadService
+    : IReportDownloadService, IExternalReportDownloadService
 {
     private const string ParameterSeparator = "  ·  ";
 
@@ -51,10 +51,18 @@ public sealed class ReportDownloadService(
             static (state, token) => state.Service.PrepareCoreAsync(state.reportCode, state.request, token),
             ct);
 
+    public Task<IReportDownload> PrepareExternalAsync(
+        string reportCode,
+        ReportExportRequestDto request,
+        Func<ReportSheetDto, ReportSheetRowDto, ReportSheetRowDto> project,
+        CancellationToken ct)
+        => PrepareCoreAsync(reportCode, request, ct, project ?? throw new ArgumentNullException(nameof(project)));
+
     private async Task<IReportDownload> PrepareCoreAsync(
         string reportCode,
         ReportExportRequestDto request,
-        CancellationToken ct)
+        CancellationToken ct,
+        Func<ReportSheetDto, ReportSheetRowDto, ReportSheetRowDto>? project = null)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -115,7 +123,7 @@ public sealed class ReportDownloadService(
                 }
             }
 
-            return new Download(sheet, rows, hasFirst, session, exporter, lifetime, output, _templateWriter);
+            return new Download(sheet, rows, hasFirst, session, exporter, lifetime, output, _templateWriter, project);
         }
         catch
         {
@@ -146,7 +154,8 @@ public sealed class ReportDownloadService(
         IStreamingReportExportService exporter,
         CancellationTokenSource lifetime,
         OutputTemplate? output,
-        ReportXlsxExportService? templateWriter)
+        ReportXlsxExportService? templateWriter,
+        Func<ReportSheetDto, ReportSheetRowDto, ReportSheetRowDto>? project)
         : IReportDownload
     {
         private bool _written;
@@ -203,7 +212,7 @@ public sealed class ReportDownloadService(
                 if (rows.Current.Ordinal != ordinal++)
                     throw new NgbInvariantViolationException("A streaming export must emit each row exactly once in order.");
 
-                yield return rows.Current.Row;
+                yield return project is null ? rows.Current.Row : project(template, rows.Current.Row);
 
                 hasRow = await rows.MoveNextAsync();
             }

@@ -24,4 +24,10 @@
         <PackageReference Include="NGB.Platform.Tools" Version="$(NgbPlatformPackageVersion)" />
     </ItemGroup>
 
+    <ItemGroup>
+        <PackageReference Include="NGB.Platform.Communications" Version="$(NgbPlatformPackageVersion)" />
+        <EmbeddedResource Include="Communications/*.json" />
+        <EmbeddedResource Include="Communications/*.html" />
+    </ItemGroup>
+
 </Project>

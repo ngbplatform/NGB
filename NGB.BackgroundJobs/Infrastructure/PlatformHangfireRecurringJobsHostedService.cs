@@ -2,6 +2,7 @@ using Hangfire;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NGB.BackgroundJobs.Catalog;
+using NGB.BackgroundJobs.Communications;
 using NGB.BackgroundJobs.Contracts;
 
 namespace NGB.BackgroundJobs.Infrastructure;
@@ -16,6 +17,8 @@ public sealed class PlatformHangfireRecurringJobsHostedService(
     ILogger<PlatformHangfireRecurringJobsHostedService> logger)
     : IHostedService
 {
+    private readonly CommunicationMaintenanceOptions? _maintenance;
+
     public PlatformHangfireRecurringJobsHostedService(
         IRecurringJobManager recurringJobManager,
         IJobScheduleProvider scheduleProvider,
@@ -28,8 +31,32 @@ public sealed class PlatformHangfireRecurringJobsHostedService(
     {
     }
 
+    public PlatformHangfireRecurringJobsHostedService(
+        IRecurringJobManager recurringJobManager,
+        IJobScheduleProvider scheduleProvider,
+        IBackgroundJobCatalog catalog,
+        ILogger<PlatformHangfireRecurringJobsHostedService> logger,
+        CommunicationMaintenanceOptions maintenance)
+        : this(recurringJobManager, scheduleProvider, catalog, logger)
+    {
+        _maintenance = maintenance;
+    }
+
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        if (_maintenance is { Enabled: false })
+        {
+            recurringJobManager.RemoveIfExists(CommunicationMaintenance.JobId);
+        }
+        else if (_maintenance is { Enabled: true })
+        {
+            recurringJobManager.AddOrUpdate<CommunicationMaintenance>(
+                CommunicationMaintenance.JobId,
+                job => job.RunAsync(CancellationToken.None),
+                _maintenance.Schedule(),
+                new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+        }
+
         foreach (var jobId in catalog.All)
         {
             var schedule = scheduleProvider.GetSchedule(jobId);

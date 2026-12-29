@@ -15,6 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="NGB.Platform.Communications.Smtp" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.OpenTelemetry" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.Api" Version="$(NgbPlatformPackageVersion)" />
         <PackageReference Include="NGB.Platform.Application.Abstractions" Version="$(NgbPlatformPackageVersion)" />

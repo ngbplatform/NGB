@@ -1,3 +1,4 @@
+using NGB.Communications.Delivery;
 using NGB.Definitions.WorkCenter;
 using NGB.Tools.Exceptions;
 
@@ -17,6 +18,17 @@ public sealed class WorkCenterPreferenceDefinitionRegistry
 
             if (!definitions.TryAdd(definition.Code, definition))
                 throw new NgbConfigurationViolationException($"Work Center preference definition '{definition.Code}' is registered more than once.");
+        }
+
+        foreach (var task in definitions.Values.Where(x => x.CreationNotificationCode is not null))
+        {
+            if (task.Kind != Core.WorkCenter.WorkCenterPreferenceKind.Task
+                || !definitions.TryGetValue(task.CreationNotificationCode!, out var linked)
+                || linked.Kind != Core.WorkCenter.WorkCenterPreferenceKind.Notification
+                || linked.Code != task.CreationNotificationCode)
+            {
+                throw new NgbConfigurationViolationException($"Invalid creation notification for '{task.Code}'.");
+            }
         }
 
         _definitions = definitions;
@@ -41,7 +53,16 @@ public sealed class WorkCenterPreferenceDefinitionRegistry
         if (string.IsNullOrWhiteSpace(definition.DisplayName) || string.IsNullOrWhiteSpace(definition.Category))
             throw new NgbConfigurationViolationException($"Work Center preference definition '{definition.Code}' must define display name and category.");
 
-        if (!definition.SupportedChannels.Contains(Core.WorkCenter.NotificationChannel.InApp))
+        if (definition.ExternalChannels.Any(x => x.Key == NotificationDeliveryChannel.InApp
+                || !Enum.IsDefined(x.Key)
+                || !Enum.IsDefined(x.Value))
+            || definition.SupportedChannels.Any(x => x != Core.WorkCenter.NotificationChannel.InApp)
+            || definition is { Kind: Core.WorkCenter.WorkCenterPreferenceKind.Task, ExternalChannels.Count: > 0 })
+        {
+            throw new NgbConfigurationViolationException($"Invalid delivery channels for '{definition.Code}'.");
+        }
+
+        if (definition.SupportedChannels.Count == 0 && definition.ExternalChannels.Count == 0)
             throw new NgbConfigurationViolationException($"Work Center preference definition '{definition.Code}' must support the in-app channel.");
 
         if (definition is { IsMandatory: true, UserCanDisable: true })
