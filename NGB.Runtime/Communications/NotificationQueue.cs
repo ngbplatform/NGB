@@ -18,7 +18,8 @@ internal sealed class NotificationQueue(CommunicationQueue queue) : ICommunicati
 
     public async Task<CommunicationQueuedDto> EnqueueAsync(EnqueueCommunicationRequest request, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        if (request is null)
+            throw new NgbArgumentRequiredException(nameof(request));
 
         if (string.IsNullOrWhiteSpace(request.SourceKey)
             || request.SourceKey.Length > MaxSourceKeyLength

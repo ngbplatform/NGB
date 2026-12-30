@@ -23,7 +23,7 @@ public sealed class WorkerRegistrationTests
     [InlineData("MaxAttempts", 1, 20)]
     [InlineData("RateLimitPerMinute", 0, 100000)]
     [InlineData("MaxAttachments", 0, 100)]
-    [InlineData("MaxAttachmentsSizeBytes", 0, 104857600)]
+    [InlineData("MaxAttachmentsSizeBytes", 0, 100 * 1024 * 1024)]
     public void Delivery_limits_are_inclusive_and_enforced_before_startup(string key, int minimum, int maximum)
     {
         var configuration = Enabled();

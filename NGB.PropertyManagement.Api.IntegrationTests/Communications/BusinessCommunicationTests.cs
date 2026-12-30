@@ -278,6 +278,59 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
     }
 
     [Fact]
+    public async Task Snapshot_failures_have_safe_errors_and_do_not_enqueue_a_delivery()
+    {
+        var storage = new SnapshotStorage();
+        await using var factory = CreateFactory();
+        await using var host = WithStorage(factory, storage);
+        using var test = CreateClient(factory, host);
+        var id = await SeedLeaseAsync(factory);
+        var target = new BusinessObjectRef(BusinessObjectKind.Document, PropertyManagementCodes.Lease, id);
+        var (_, _, confirmation, _) = await PrepareStatementAsync(test, target);
+        var file = confirmation.Request.GeneratedFileId;
+
+        const string sensitive = "private-storage-key";
+        const string missing = "ngb.communications.snapshot_not_found";
+        const string invalid = "ngb.communications.invalid_snapshot";
+        const string unavailable = "attachments.storage_unavailable";
+
+        await VerifyAsync(new CommunicationSnapshotNotFoundException(), HttpStatusCode.NotFound, missing);
+        await VerifyAsync(new InvalidCommunicationSnapshotException(), HttpStatusCode.BadRequest, invalid);
+        await VerifyAsync(new AttachmentStorageUnavailableException(), HttpStatusCode.ServiceUnavailable, unavailable);
+        await VerifyAsync(new FileNotFoundException(sensitive), HttpStatusCode.NotFound, missing);
+        await VerifyAsync(new InvalidDataException(sensitive), HttpStatusCode.BadRequest, invalid);
+        await VerifyAsync(new EndOfStreamException(sensitive), HttpStatusCode.BadRequest, invalid);
+        await VerifyAsync(new IOException(sensitive), HttpStatusCode.ServiceUnavailable, unavailable);
+
+        var page = await PostAsync<CommunicationHistoryDto>(test, "history/search", new HistorySearchDto(target));
+        page.Items.Should().BeEmpty();
+
+        storage.BeforeRead = null;
+        var queued = await PostAsync<CommunicationQueuedDto>(test, "send", confirmation);
+        queued.DeliveryIds.Should().ContainSingle();
+
+        async Task VerifyAsync(Exception failure, HttpStatusCode expected, string code)
+        {
+            storage.BeforeRead = () => throw failure;
+
+            using var download = await test.GetAsync($"{Root}/attachments/{file}/download");
+            await AssertErrorAsync(download, expected, code);
+
+            using var send = await test.PostAsJsonAsync($"{Root}/send", confirmation, Json);
+            await AssertErrorAsync(send, expected, code);
+        }
+
+        static async Task AssertErrorAsync(HttpResponseMessage response, HttpStatusCode expected, string code)
+        {
+            response.StatusCode.Should().Be(expected);
+            var body = await response.Content.ReadAsStringAsync();
+            body.Should().NotContain(sensitive);
+            using var problem = JsonDocument.Parse(body);
+            problem.RootElement.GetProperty("error").GetProperty("code").GetString().Should().Be(code);
+        }
+    }
+
+    [Fact]
     public async Task Invalid_requests_never_enqueue_a_message_or_expose_a_different_snapshot()
     {
         var storage = new SnapshotStorage();

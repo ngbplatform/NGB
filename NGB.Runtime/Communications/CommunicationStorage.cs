@@ -24,17 +24,32 @@ internal sealed class CommunicationStorage(
 
     public async Task<Stream> OpenVerifiedAsync(CommunicationBinding file, CancellationToken ct)
     {
-        var stream = await OpenAsync(file, ct);
+        Stream? stream = null;
         try
         {
+            stream = await OpenAsync(file, ct);
+
             if (!await SnapshotIntegrity.MatchesAsync(stream, file.SizeBytes, file.VersionTag, ct))
                 throw Invalid();
 
             return stream;
         }
-        catch
+        catch (Exception error)
         {
-            await stream.DisposeAsync();
+            if (stream is not null)
+                await stream.DisposeAsync();
+
+            ct.ThrowIfCancellationRequested();
+
+            if (error is FileNotFoundException)
+                throw new CommunicationSnapshotNotFoundException();
+
+            if (error is InvalidDataException or EndOfStreamException)
+                throw new InvalidCommunicationSnapshotException();
+
+            if (error is IOException)
+                throw new AttachmentStorageUnavailableException();
+
             throw;
         }
     }

@@ -1,3 +1,5 @@
+using NGB.Communications.Messages;
+
 namespace NGB.Communications.Configuration;
 
 public sealed class DeliveryOptions
@@ -9,7 +11,6 @@ public sealed class DeliveryOptions
     private const int MaxAttemptCount = 20;
     private const int MaxRateLimitPerMinute = 100_000;
     private const int AttachmentCountLimit = 100;
-    private const long AttachmentSizeLimitBytes = 100L * 1024 * 1024;
 
     public int BatchSize { get; init; } = 20;
     public int Parallelism { get; init; } = 4;
@@ -27,5 +28,5 @@ public sealed class DeliveryOptions
         && MaxAttempts is >= 1 and <= MaxAttemptCount
         && RateLimitPerMinute is >= 0 and <= MaxRateLimitPerMinute
         && MaxAttachments is >= 0 and <= AttachmentCountLimit
-        && MaxAttachmentsSizeBytes is >= 0 and <= AttachmentSizeLimitBytes;
+        && MaxAttachmentsSizeBytes is >= 0 and <= CommunicationMessageLimits.MaxAttachmentBytes;
 }

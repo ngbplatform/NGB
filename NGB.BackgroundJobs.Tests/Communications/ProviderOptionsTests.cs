@@ -6,6 +6,7 @@ using NGB.Communications.Delivery;
 using NGB.Communications.Providers;
 using NGB.Communications.Smtp.Configuration;
 using NGB.Communications.Smtp.DependencyInjection;
+using NGB.Tools.Exceptions;
 
 namespace NGB.BackgroundJobs.Tests.Communications;
 
@@ -17,6 +18,9 @@ public sealed class ProviderOptionsTests
     [InlineData("Email:FromAddress", "test@test.example\r\nBcc: x@y.test")]
     [InlineData("Email:ReplyTo", "missing-address")]
     [InlineData("Email:FromName", "First\nSecond")]
+    [InlineData("Smtp:Port", "synthetic-invalid-port")]
+    [InlineData("Smtp:Security", "synthetic-invalid-security")]
+    [InlineData("Smtp:Anonymous", "synthetic-invalid-flag")]
     [InlineData("Smtp:Port", "0")]
     [InlineData("Smtp:Port", "65536")]
     [InlineData("Smtp:Host", "not a hostname")]
@@ -35,8 +39,29 @@ public sealed class ProviderOptionsTests
 
         var register = () => new ServiceCollection().AddNgbSmtp(config, worker: true);
 
-        register.Should().Throw<InvalidOperationException>()
-            .Which.Message.Should().NotContain("synthetic");
+        var error = register.Should().Throw<NgbConfigurationViolationException>().Which;
+        error.ErrorCode.Should().Be(NgbConfigurationViolationException.Code);
+        error.ToString().Should().NotContain("synthetic");
+    }
+
+    [Theory]
+    [InlineData("FeatureManagement:Communications", "synthetic-invalid")]
+    [InlineData("Communications:Smtp:Port", "synthetic-invalid")]
+    [InlineData("Communications:Smtp:Security", "synthetic-invalid")]
+    [InlineData("Communications:Smtp:Port", "0")]
+    [InlineData("Communications:Smtp:Anonymous", "true")]
+    public void Invalid_configuration_does_not_mark_the_provider_as_registered(string key, string value)
+    {
+        var config = Settings();
+        config[key] = value;
+        var services = new ServiceCollection();
+        var register = () => services.AddNgbSmtp(config, worker: true);
+
+        register.Should().Throw<NgbConfigurationViolationException>().Which.ToString().Should().NotContain("synthetic");
+        services.Should().BeEmpty();
+
+        using var provider = services.AddNgbSmtp(Settings(), worker: true).BuildServiceProvider();
+        provider.GetServices<CommunicationProvider>().Should().ContainSingle();
     }
 
     [Theory]
@@ -107,7 +132,7 @@ public sealed class ProviderOptionsTests
         config["Communications:Email:FromName"] += "x";
 
         var register = () => new ServiceCollection().AddNgbSmtp(config, false);
-        register.Should().Throw<InvalidOperationException>();
+        register.Should().Throw<NgbConfigurationViolationException>();
     }
 
     private static IConfiguration Settings() => new ConfigurationBuilder().AddInMemoryCollection(

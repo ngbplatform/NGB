@@ -4,6 +4,7 @@ using Minio;
 using Minio.DataModel.Args;
 using Minio.Exceptions;
 using Moq;
+using NGB.Tools.Exceptions;
 using Xunit;
 
 namespace NGB.Attachments.MinIO.IntegrationTests;
@@ -15,6 +16,27 @@ public sealed class MinioAdapterContractTests
         InternalEndpoint = "https://internal.test", PublicEndpoint = "https://public.test", AccessKey = "app",
         SecretKey = "secret"
     };
+
+    [Theory]
+    [InlineData("ngb-attachments")]
+    [InlineData("INVALID")]
+    public void Communications_require_a_valid_separate_bucket(string bucket)
+    {
+        var services = new ServiceCollection();
+        var settings = Valid();
+
+        var error = Assert.Throws<NgbConfigurationViolationException>(() =>
+            services.AddNgbMinioCommunications(options =>
+            {
+                options.InternalEndpoint = settings.InternalEndpoint;
+                options.AccessKey = settings.AccessKey;
+                options.SecretKey = settings.SecretKey;
+                options.Bucket = "ngb-attachments";
+            }, bucket));
+
+        Assert.DoesNotContain(settings.SecretKey, error.ToString());
+        Assert.Empty(services);
+    }
 
     [Theory]
     [InlineData("InternalEndpoint", "bad")]

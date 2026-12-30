@@ -31,6 +31,18 @@ public sealed class DeliveryTests
         ProviderOutcome = AttemptOutcome.ProviderUnavailable
     };
 
+    [Theory]
+    [InlineData(NotificationDeliveryChannel.InApp)]
+    [InlineData((NotificationDeliveryChannel)int.MaxValue)]
+    public void Sender_resolution_requires_an_external_channel(NotificationDeliveryChannel channel)
+    {
+        var resolve = () => CommunicationDispatch.SenderType(channel);
+
+        var error = resolve.Should().Throw<NgbArgumentOutOfRangeException>().Which;
+        error.ParamName.Should().Be("channel");
+        error.ActualValue.Should().Be(channel);
+    }
+
     [Fact]
     public void Sliding_window_spans_batches_and_does_not_queue_permits()
     {
@@ -319,7 +331,7 @@ public sealed class DeliveryTests
 
         config["Communications:Smtp:Username"] = "synthetic";
         var anonymous = () => new ServiceCollection().AddNgbSmtp(config, true);
-        anonymous.Should().Throw<InvalidOperationException>();
+        anonymous.Should().Throw<NgbConfigurationViolationException>();
     }
 
     [Fact]

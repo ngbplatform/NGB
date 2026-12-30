@@ -11,6 +11,7 @@ using NGB.Communications.Delivery;
 using NGB.Communications.Messages;
 using NGB.Communications.Smtp;
 using NGB.Communications.Smtp.Configuration;
+using NGB.Communications.Storage;
 
 namespace NGB.BackgroundJobs.Tests.Communications;
 
@@ -157,6 +158,10 @@ public sealed class SmtpTests
 
     [Theory]
     [InlineData("missing", AttemptOutcome.PermanentFailure, "invalid_snapshot")]
+    [InlineData("invalid-data", AttemptOutcome.PermanentFailure, "invalid_snapshot")]
+    [InlineData("truncated", AttemptOutcome.PermanentFailure, "invalid_snapshot")]
+    [InlineData("missing-snapshot", AttemptOutcome.PermanentFailure, "invalid_snapshot")]
+    [InlineData("invalid-snapshot", AttemptOutcome.PermanentFailure, "invalid_snapshot")]
     [InlineData("invalid", AttemptOutcome.PermanentFailure, "invalid_snapshot")]
     [InlineData("unseekable", AttemptOutcome.PermanentFailure, "invalid_snapshot")]
     [InlineData("busy", AttemptOutcome.TemporaryFailure, "attachment_unavailable")]
@@ -181,6 +186,10 @@ public sealed class SmtpTests
             OpenReadAsync = _ => failure switch
             {
                 "missing" => throw new FileNotFoundException(),
+                "invalid-data" => throw new InvalidDataException(),
+                "truncated" => throw new EndOfStreamException(),
+                "missing-snapshot" => throw new CommunicationSnapshotNotFoundException(),
+                "invalid-snapshot" => throw new InvalidCommunicationSnapshotException(),
                 "invalid" => throw new FormatException(),
                 "unseekable" => Task.FromResult<Stream>(second),
                 _ => throw new IOException()

@@ -6,12 +6,14 @@ using NGB.Communications.Delivery;
 using NGB.Communications.Messages;
 using NGB.Communications.Providers;
 using NGB.Communications.Smtp.Configuration;
+using NGB.Communications.Storage;
 
 namespace NGB.Communications.Smtp;
 
 internal sealed class SmtpEmailSender(SmtpOptions options)
     : IEmailSender, ICommunicationSession, ICommunicationDiagnosticCodes, IAsyncDisposable
 {
+    private const int ReplyClassDivisor = 100;
     private const int TemporaryFailureClass = 4;
     private const int PermanentFailureClass = 5;
 
@@ -127,7 +129,7 @@ internal sealed class SmtpEmailSender(SmtpOptions options)
             if (transmitting)
                 return new CommunicationAttempt(AttemptOutcome.Unknown, SmtpReasonCodes.Unconfirmed);
 
-            return error is FormatException or ArgumentException or FileNotFoundException
+            return error is FormatException or ArgumentException || CommunicationSnapshotErrors.IsPermanent(error)
                 ? new CommunicationAttempt(AttemptOutcome.PermanentFailure, DeliveryReasonCodes.InvalidSnapshot)
                 : new CommunicationAttempt(AttemptOutcome.TemporaryFailure, DeliveryReasonCodes.AttachmentUnavailable);
         }
@@ -162,7 +164,7 @@ internal sealed class SmtpEmailSender(SmtpOptions options)
             return new(AttemptOutcome.ProviderUnavailable, SmtpReasonCodes.Unavailable);
 
         // SMTP classifies negative replies by the first digit of the three-digit reply code.
-        return ((int)status / 100) switch
+        return ((int)status / ReplyClassDivisor) switch
         {
             TemporaryFailureClass => new(AttemptOutcome.TemporaryFailure, SmtpReasonCodes.Temporary),
             PermanentFailureClass => new(AttemptOutcome.PermanentFailure, SmtpReasonCodes.Rejected),

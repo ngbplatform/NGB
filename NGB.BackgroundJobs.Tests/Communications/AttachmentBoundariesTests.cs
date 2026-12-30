@@ -39,7 +39,30 @@ public sealed class AttachmentBoundariesTests
     }
 
     [Theory]
+    [InlineData(-1L)]
+    [InlineData(long.MaxValue)]
+    public async Task Invalid_lengths_are_rejected_before_opening_any_file(long length)
+    {
+        var storage = new Store();
+        var claim = Claim(2, 2);
+        claim.Files = [claim.Files[0], claim.Files[1] with { SizeBytes = length }];
+
+        var result = await RunAsync(claim, storage);
+
+        result.Status.Should().Be(DeliveryStatus.Failed);
+        result.ReasonCode.Should().Be(DeliveryReasonCodes.AttachmentLimit);
+        storage.Opened.Should().BeEmpty();
+        storage.Marked.Should().Be(0);
+        storage.Sent.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("missing-snapshot", DeliveryStatus.Failed)]
+    [InlineData("invalid-snapshot", DeliveryStatus.Failed)]
+    [InlineData("storage-unavailable", DeliveryStatus.RetryScheduled)]
     [InlineData("missing", DeliveryStatus.Failed)]
+    [InlineData("invalid-data", DeliveryStatus.Failed)]
+    [InlineData("truncated", DeliveryStatus.Failed)]
     [InlineData("unavailable", DeliveryStatus.RetryScheduled)]
     [InlineData("corrupt", DeliveryStatus.Failed)]
     [InlineData("short", DeliveryStatus.Failed)]
@@ -48,8 +71,25 @@ public sealed class AttachmentBoundariesTests
         var storage = new Store { Failure = error };
         var result = await RunAsync(Claim(3, 512), storage);
         result.Status.Should().Be(expected);
+        result.ReasonCode.Should().Be(expected == DeliveryStatus.Failed
+            ? DeliveryReasonCodes.InvalidSnapshot
+            : DeliveryReasonCodes.AttachmentUnavailable);
         result.CountAttempt.Should().BeFalse();
         storage.Opened.Should().NotBeEmpty().And.OnlyContain(stream => !stream.CanRead);
+        storage.Sent.Should().Be(0);
+        storage.Marked.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Cancellation_during_a_failed_read_does_not_finalize_the_delivery()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var storage = new Store { Failure = "missing-snapshot", BeforeFailure = cancellation.Cancel };
+        var send = () => RunAsync(Claim(3, 512), storage, cancellation.Token);
+
+        var error = await send.Should().ThrowAsync<OperationCanceledException>();
+        error.Which.CancellationToken.Should().Be(cancellation.Token);
+        storage.Opened.Should().ContainSingle().Which.CanRead.Should().BeFalse();
         storage.Sent.Should().Be(0);
         storage.Marked.Should().Be(0);
     }
@@ -89,7 +129,7 @@ public sealed class AttachmentBoundariesTests
         };
     }
 
-    private static async Task<DeliveryResult> RunAsync(DeliveryClaim claim, Store store)
+    private static async Task<DeliveryResult> RunAsync(DeliveryClaim claim, Store store, CancellationToken ct = default)
     {
         await using var services = new ServiceCollection()
             .AddSingleton<ICommunicationSnapshotStorage>(store)
@@ -102,7 +142,7 @@ public sealed class AttachmentBoundariesTests
         {
             store.Marked++;
             return Task.FromResult(true);
-        }, default);
+        }, ct);
     }
 
     private sealed class Store : ICommunicationSnapshotStorage, ISealedAttachmentReader, IEmailSender
@@ -112,6 +152,7 @@ public sealed class AttachmentBoundariesTests
         public long Bytes { get; private set; }
         public bool Retry { get; init; }
         public string? Failure { get; init; }
+        public Action? BeforeFailure { get; init; }
         public List<MemoryStream> Opened { get; } = [];
         public List<string> MessageIds { get; } = [];
 
@@ -121,11 +162,28 @@ public sealed class AttachmentBoundariesTests
 
         public Task<Stream> OpenReadAsync(string key, long length, CancellationToken ct)
         {
-            if (key == "1" && Failure == "missing")
-                throw new FileNotFoundException();
+            if (key == "1" && Failure is not null)
+            {
+                BeforeFailure?.Invoke();
 
-            if (key == "1" && Failure == "unavailable")
-                throw new IOException();
+                switch (Failure)
+                {
+                    case "missing-snapshot":
+                        throw new CommunicationSnapshotNotFoundException();
+                    case "invalid-snapshot":
+                        throw new InvalidCommunicationSnapshotException();
+                    case "storage-unavailable":
+                        throw new AttachmentStorageUnavailableException();
+                    case "missing":
+                        throw new FileNotFoundException();
+                    case "invalid-data":
+                        throw new InvalidDataException();
+                    case "truncated":
+                        throw new EndOfStreamException();
+                    case "unavailable":
+                        throw new IOException();
+                }
+            }
 
             var bytes = new byte[key == "1" && Failure == "short" ? 0 : length];
             if (key == "1" && Failure == "corrupt")

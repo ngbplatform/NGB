@@ -10,6 +10,7 @@ using NGB.Communications.Providers;
 using NGB.Persistence.Communications;
 using NGB.Runtime.Communications;
 using NGB.Tools.Diagnostics;
+using NGB.Tools.Exceptions;
 
 namespace NGB.BackgroundJobs.Tests.Communications;
 
@@ -19,6 +20,14 @@ public sealed class CommunicationHealthTests
     private const NotificationDeliveryChannel Email = NotificationDeliveryChannel.Email;
     private static readonly CommunicationProvider Sender = new(Email, "test", "private@example.test");
     private static readonly DeliveryHealth Empty = new((int)Email, 0, 0, 0, 0, 0, 0, 0, null);
+
+    [Fact]
+    public void An_unmapped_provider_state_violates_the_metrics_invariant()
+    {
+        var label = () => CommunicationWorkerSettings.MetricState((ProviderGateState)int.MaxValue);
+
+        label.Should().Throw<NgbInvariantViolationException>();
+    }
 
     [Fact]
     public void Provider_states_keep_the_existing_dashboard_labels()

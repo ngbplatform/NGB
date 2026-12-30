@@ -3,6 +3,7 @@ using NGB.Communications.Configuration;
 using NGB.Communications.Delivery;
 using NGB.Runtime.Communications;
 using NGB.Tools.Diagnostics;
+using NGB.Tools.Exceptions;
 
 namespace NGB.BackgroundJobs.Communications;
 
@@ -39,7 +40,7 @@ internal sealed class CommunicationWorkerSettings : IDisposable
         ProviderGateState.Open => "open",
         ProviderGateState.HalfOpen => "half_open",
         ProviderGateState.AuthenticationRequired => "authentication_required",
-        _ => throw new ArgumentOutOfRangeException(nameof(state))
+        _ => throw new NgbInvariantViolationException("The provider gate state has no metric label.")
     };
 
     public void Dispose() => _metrics.Dispose();

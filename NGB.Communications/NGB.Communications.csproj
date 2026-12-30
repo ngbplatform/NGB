@@ -9,4 +9,9 @@
         <Description>Typed outbound communication providers, messages and destinations for NGB Platform.</Description>
         <NgbPlatformFirstStableInMajorVersion>3.7.0</NgbPlatformFirstStableInMajorVersion>
     </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\NGB.Tools\NGB.Tools.csproj" />
+    </ItemGroup>
+
 </Project>

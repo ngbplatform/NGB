@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
+using NGB.Communications.Messages;
 using NGB.Communications.Storage;
 using NGB.Testing.Minio;
+using NGB.Tools.Exceptions;
 using Xunit;
 
 namespace NGB.Attachments.MinIO.IntegrationTests;
@@ -118,11 +120,35 @@ public sealed class MinioStorageTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, anonymous.StatusCode);
 
         await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => VerifyReadAsync()));
-        await Assert.ThrowsAsync<InvalidDataException>(() => storage.OpenReadAsync(key, bytes.Length - 1, default));
-        await Assert.ThrowsAsync<InvalidDataException>(() => storage.OpenReadAsync(key, bytes.Length + 1, default));
+
+        foreach (var length in new[] { -1L, CommunicationMessageLimits.MaxAttachmentBytes + 1 })
+        {
+            var error = await Assert.ThrowsAsync<NgbArgumentOutOfRangeException>(() =>
+                storage.OpenReadAsync(key, length, default));
+            Assert.Equal("length", error.ParamName);
+            Assert.Equal(length, error.ActualValue);
+        }
+
+        foreach (var length in new[] { bytes.Length - 1, bytes.Length + 1 })
+        {
+            var error = await Assert.ThrowsAsync<InvalidCommunicationSnapshotException>(() =>
+                storage.OpenReadAsync(key, length, default));
+            Assert.Equal(InvalidCommunicationSnapshotException.Code, error.ErrorCode);
+            Assert.DoesNotContain(key, error.ToString());
+        }
+
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            storage.OpenReadAsync(key, bytes.Length, cancellation.Token));
+
         await storage.DeleteAsync(key, default);
         await storage.DeleteAsync(key, default);
-        await Assert.ThrowsAsync<FileNotFoundException>(() => storage.OpenReadAsync(key, bytes.Length, default));
+
+        var missing = await Assert.ThrowsAsync<CommunicationSnapshotNotFoundException>(() =>
+            storage.OpenReadAsync(key, bytes.Length, default));
+        Assert.Equal(CommunicationSnapshotNotFoundException.Code, missing.ErrorCode);
+        Assert.DoesNotContain(key, missing.ToString());
 
         async Task VerifyReadAsync()
         {
@@ -132,7 +158,7 @@ public sealed class MinioStorageTests : IAsyncLifetime
                 path = Assert.IsType<FileStream>(file).Name;
                 Assert.Equal(0, file.Position);
                 Assert.Equal(bytes.Length, file.Length);
-                var buffer = new byte[65536];
+                var buffer = new byte[64 * 1024];
                 for (var offset = 0; offset < bytes.Length; offset += buffer.Length)
                 {
                     await file.ReadExactlyAsync(buffer);
