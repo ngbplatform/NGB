@@ -78,3 +78,8 @@ The verified configuration layout implies a stable pattern for new jobs:
 - [Background Jobs](/platform/background-jobs)
 - [Background Jobs Deep Dive](/platform/background-jobs-deep-dive)
 - [Configuration reference](/reference/configuration-reference)
+
+## Outbound communications
+
+The communications.maintenance job processes bounded retention and temporary file batches when enabled.
+See [Communications](/reference/communications).

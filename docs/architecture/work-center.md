@@ -129,3 +129,8 @@ Investigate a failed delivery using its event ID, consumer state, attempt histor
 ## Diagnostics
 
 See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.
+
+## Outbound communications
+
+Opt in per notification definition. Legacy settings only affect In-App delivery.
+See [Communications](/architecture/communications).

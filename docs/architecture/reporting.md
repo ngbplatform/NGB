@@ -146,3 +146,8 @@ A good platform does not force everything into one model. NGB intentionally supp
 ## Diagnostics
 
 See [Observability & Diagnostics](../architecture/observability.md) for host settings and [Observability Reference](../reference/observability.md) for available measurements.
+
+## Outbound communications
+
+Outbound reports use explicit external projections and retain the approved workbook.
+See [Communications](/architecture/communications).

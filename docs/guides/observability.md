@@ -88,7 +88,7 @@ the default administrator. Do not remove the volume to change a password.
 ## Check live metrics
 
 Use `--provisioning-only` when the receiver is idle. It checks the home page,
-folder, data sources and panel queries on all six dashboards. Empty results
+folder, data sources and panel queries on all seven dashboards. Empty results
 are allowed in this mode.
 
 For the data check, enable metrics in the API. Open a list in the demo and
@@ -210,7 +210,7 @@ maps the trace attributes to the corresponding metric labels.
 
 Export a dashboard as JSON with a stable UID and put it in the directory for
 its stack. Use a unique application prefix such as `pm-` or `crm-`. Reserve
-`ngb-` for the six platform dashboards. Use the `prometheus` and `tempo`
+`ngb-` for the seven platform dashboards. Use the `prometheus` and `tempo`
 data source UIDs.
 
 | Stack | Application dashboard directory |
@@ -271,7 +271,7 @@ Set the [host settings](../architecture/observability.md#startup-settings)
 as appropriate. For a local receiver, copy the release's `docker/grafana/`
 directory into `infrastructure/grafana/` and merge the Grafana service, volume,
 private settings and environment mapping from a fresh starter. The CLI archive
-does not contain those assets. With an existing Grafana, provision the six JSON
+does not contain those assets. With an existing Grafana, provision the seven JSON
 files and map the `prometheus`, `tempo` and optional `loki` UIDs to your own sources.
 
 ## Follow a request

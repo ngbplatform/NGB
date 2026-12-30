@@ -25,6 +25,7 @@ or [find your upgrade path](/architecture/external-app-upgrades#compatibility-an
 - [Platform overview](/start-here/overview)
 - [Repository structure](/start-here/repository-structure)
 - [Run locally](/start-here/run-locally)
+- [Outbound communications](/guides/communications)
 - [Observability & Diagnostics](/architecture/observability) and [finding a document action in Grafana](/guides/observability#find-a-document-action)
 - [Create and upgrade an external application](/architecture/external-app-upgrades)
 - [Extend an external application](/guides/extend-external-application)

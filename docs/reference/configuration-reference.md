@@ -278,3 +278,8 @@ The shared migrator runner supports both command-line flags and environment-vari
 - [Manual local runbook](/start-here/manual-local-runbook)
 - [Security and SSO](/platform/security-and-sso)
 - [Migrator CLI](/reference/migrator-cli)
+
+## Outbound communications
+
+The deployment feature is off by default. Supply SMTP credentials to Jobs only.
+See [Communications](/reference/communications).

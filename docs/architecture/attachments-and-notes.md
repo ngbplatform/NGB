@@ -218,3 +218,8 @@ General browser assertions live in `ui/tests/e2e/support/contentScenarios.ts` an
 Run the complete frontend gate on Linux with the standard browser binaries installed by the locked Playwright package. An official Playwright container must match that package version. The repository uses the standard Firefox executable. A partial local browser run is not a successful full gate.
 
 Development API credentials come only from the vertical `.env` files through Compose. Starting an API directly from an IDE with Attachments enabled requires the equivalent `Attachments__MinIO__AccessKey` and `Attachments__MinIO__SecretKey` environment variables (or .NET User Secrets); ASP.NET Core does not load Compose `.env` files automatically. Missing credentials then fail options validation at startup. With Attachments disabled, no MinIO settings are required, including when Notes or upload expiration is enabled.
+
+## Outbound communications
+
+Sealed attachments can be referenced by queued messages. Generated workbooks live in separate private storage.
+See [Communications](/architecture/communications).
