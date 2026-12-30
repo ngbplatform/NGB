@@ -20,7 +20,7 @@
             <span class="min-w-0">
               <span class="block text-sm font-semibold text-ngb-text">{{ item.displayName }}</span>
               <span v-if="expanded" class="mt-1 block text-xs font-medium text-ngb-text">
-                {{ item.channel === 'InApp' ? 'In-app' : item.channel }}
+                {{ item.channelLabel ?? (item.channel === 'InApp' ? 'In-app' : item.channel) }}
                 <template v-if="item.isMandatory"> · Required</template>
                 <template v-else-if="!item.userCanDisable"> · Managed by administrator</template>
                 <template v-if="item.unavailableReason === 'missing_email'"> · No valid email address on your profile</template>

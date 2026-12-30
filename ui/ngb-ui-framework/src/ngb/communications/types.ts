@@ -1,9 +1,11 @@
 import type { BusinessObjectRef } from '../business-objects/types'
+import type { FieldOption } from '../metadata/types'
 
 export type CommunicationScenario = {
   code: string
   label: string
   channel: string
+  channelLabel?: string | null
   customRecipient: boolean
   generatedFile: boolean
   generatedFileRequired?: boolean
@@ -53,7 +55,18 @@ export type HistoryItem = {
   provider: string
   template: string
 }
-export type HistoryPage = { items: HistoryItem[]; nextCursor: string | null }
+export type HistoryOptions = {
+  channels: FieldOption[]
+  statuses: FieldOption[]
+  sources: FieldOption[]
+  recordTypes: FieldOption[]
+}
+export type HistoryPage = {
+  items: HistoryItem[]
+  nextCursor: string | null
+  options?: HistoryOptions | null
+  targetDisplay?: string | null
+}
 export type DeliveryDetails = {
   item: HistoryItem
   text: string

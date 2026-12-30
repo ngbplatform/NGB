@@ -57,6 +57,7 @@ public static class CommunicationServiceCollectionExtensions
 
         services.TryAddSingleton(limits);
         services.TryAddSingleton<CommunicationTemplates>();
+        services.TryAddSingleton<CommunicationHistoryOptions>();
         services.TryAddScoped<CommunicationAccess>();
         services.TryAddScoped<CommunicationFiles>();
         services.TryAddScoped<CommunicationPreparation>();

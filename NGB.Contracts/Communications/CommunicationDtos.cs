@@ -1,4 +1,5 @@
 using NGB.Contracts.BusinessObjects;
+using NGB.Contracts.Metadata;
 
 namespace NGB.Contracts.Communications;
 
@@ -10,6 +11,7 @@ public sealed record ScenarioDto(
     bool GeneratedFile,
     bool RequiresPeriod)
 {
+    public string? ChannelLabel { get; init; }
     public bool AllowsAttachments { get; init; }
     public bool GeneratedFileRequired { get; init; }
 }
@@ -112,7 +114,17 @@ public sealed record HistoryItemDto(
     string Template,
     string Provider);
 
-public sealed record CommunicationHistoryDto(IReadOnlyList<HistoryItemDto> Items, string? NextCursor);
+public sealed record CommunicationHistoryOptionsDto(
+    IReadOnlyList<MetadataOptionDto> Channels,
+    IReadOnlyList<MetadataOptionDto> Statuses,
+    IReadOnlyList<MetadataOptionDto> Sources,
+    IReadOnlyList<MetadataOptionDto> RecordTypes);
+
+public sealed record CommunicationHistoryDto(IReadOnlyList<HistoryItemDto> Items, string? NextCursor)
+{
+    public CommunicationHistoryOptionsDto? Options { get; init; }
+    public string? TargetDisplay { get; init; }
+}
 
 public sealed record DeliveryDetailsDto(
     HistoryItemDto Item,

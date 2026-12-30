@@ -11,6 +11,7 @@ using NGB.Runtime.Security;
 using NGB.Runtime.UnitOfWork;
 using NGB.Tools.Diagnostics;
 using NGB.Tools.Exceptions;
+using NGB.Tools.Extensions;
 
 namespace NGB.Runtime.Communications;
 
@@ -70,6 +71,7 @@ internal sealed class CommunicationService(
                     workbook,
                     definition.RequiresPeriod)
                 {
+                    ChannelLabel = definition.Channel.ToDisplay(),
                     AllowsAttachments = provider.AllowsAttachments,
                     GeneratedFileRequired = definition.ReportCode is not null
                 });

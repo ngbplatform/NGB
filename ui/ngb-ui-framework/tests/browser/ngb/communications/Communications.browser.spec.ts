@@ -249,13 +249,14 @@ test('changing scenarios clears unsent messages and uses the new scenario and su
 })
 
 test('manual SMS requires a selected recipient and never reads email attachments', async () => {
-  const scenario = { ...capabilities.scenarios[0]!, channel: 'Sms', generatedFile: false }
+  const scenario = { ...capabilities.scenarios[0]!, channel: 'Sms', channelLabel: 'SMS', generatedFile: false }
   const manual = { ...recipient, recipientId: null, name: '', address: '', subject: '' }
   gateway.post.mockResolvedValueOnce({ recipients: [], manual, version: 'sms' })
     .mockResolvedValueOnce({ recipients: [manual], files: [], confirmation: 'checked' })
   await render(NgbCommunicationComposer, {
     props: { target, capabilities: { ...capabilities, scenarios: [scenario] }, channel: 'Sms', uploadAllowed: true },
   })
+  await expect.element(page.getByText('Send SMS', { exact: true })).toBeVisible()
   await prepare()
   await expect.element(page.getByText('No linked recipient available.')).toBeVisible()
   await expect.element(button('Preview')).toBeDisabled()

@@ -50,6 +50,10 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
         var deliveryId = queued.DeliveryIds.Single();
         var page = await PostAsync<CommunicationHistoryDto>(test, "history/search", new HistorySearchDto(target));
         page.Items.Should().ContainSingle().Which.Id.Should().Be(deliveryId);
+        page.Items.Single().Source.Should().Be("BusinessObject");
+        page.Options!.RecordTypes.Should().ContainSingle(x => x.Value == target.TypeCode && x.Label == "Lease");
+        page.Options.Sources.Should().ContainSingle(x => x.Value == "BusinessObject" && x.Label == "Business Record");
+        page.Options.Statuses.Should().ContainSingle(x => x.Value == "RetryScheduled" && x.Label == "Retry Scheduled");
 
         await using var scope = host.Services.CreateAsyncScope();
         var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();

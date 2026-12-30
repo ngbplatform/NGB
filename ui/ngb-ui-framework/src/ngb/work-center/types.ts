@@ -86,6 +86,7 @@ export type NotificationDeliveryChannel = NotificationChannel | 'Email' | 'Sms' 
 
 export type NotificationDeliveryPreference = Omit<NotificationPreference, 'channel'> & {
   channel: NotificationDeliveryChannel
+  channelLabel?: string | null
   version: number
   unavailableReason?: string | null
 }

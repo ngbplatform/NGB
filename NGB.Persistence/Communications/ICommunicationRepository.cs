@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using NGB.Communications.Delivery;
 using NGB.Contracts.BusinessObjects;
 
@@ -5,9 +6,16 @@ namespace NGB.Persistence.Communications;
 
 public enum CommunicationSource
 {
+    [Display(Name = "Work Center")]
     WorkCenter = 1,
+
+    [Display(Name = "Business Record")]
     BusinessObject = 2,
+
+    [Display(Name = "Background Job")]
     PlatformJob = 3,
+
+    [Display(Name = "Task")]
     Task = 4
 }
 
@@ -22,11 +30,22 @@ public enum RecipientKind
 
 public enum DeliveryStatus
 {
+    [Display(Name = "Queued")]
     Queued = 1,
+
+    [Display(Name = "Processing")]
     Processing = 2,
+
+    [Display(Name = "Retry Scheduled")]
     RetryScheduled = 3,
+
+    [Display(Name = "Accepted")]
     Accepted = 4,
+
+    [Display(Name = "Failed")]
     Failed = 5,
+
+    [Display(Name = "Unknown")]
     Unknown = 6
 }
 

@@ -82,10 +82,11 @@ const actionGroups = computed<DocumentHeaderActionGroup[]>(() => {
     ] })
   }
   const actions: DocumentHeaderActionGroup['items'] = []
-  for (const channel of new Set(communications.value?.scenarios.map(item => item.channel))) {
+  const channels = new Map(communications.value?.scenarios.map(item => [item.channel, item.channelLabel ?? item.channel]))
+  for (const [channel, label] of channels) {
     actions.push({
       key: 'communications.' + channel,
-      title: 'Send ' + channel + (props.dirty ? ' (save changes first)' : ''),
+      title: 'Send ' + label + (props.dirty ? ' (save changes first)' : ''),
       disabled: props.dirty === true,
       icon: 'mail',
     })

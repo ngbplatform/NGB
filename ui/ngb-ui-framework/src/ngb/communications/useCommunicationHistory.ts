@@ -22,7 +22,9 @@ export function useCommunicationHistory() {
   }
   const filters = reactive({ ...emptyFilters })
   const page = ref<HistoryPage>({ items: [], nextCursor: null })
-  const cursors = ref<(string | null)[]>([null])
+  const firstPage = { cursor: null, offset: 0 }
+  const cursors = ref<{ cursor: string | null; offset: number }[]>([firstPage])
+  const offset = computed(() => cursors.value.at(-1)?.offset ?? 0)
   const loading = ref(false)
   const busy = ref(false)
   const failure = ref('')
@@ -63,8 +65,10 @@ export function useCommunicationHistory() {
       ascending: filters.ascending,
     }
     const binding = JSON.stringify(query)
-    const stack = activeFilters === binding ? [...cursors.value] : [null]
-    if (activeFilters === binding && direction === 'next' && page.value.nextCursor) stack.push(page.value.nextCursor)
+    const stack = activeFilters === binding ? [...cursors.value] : [firstPage]
+    if (activeFilters === binding && direction === 'next' && page.value.nextCursor) {
+      stack.push({ cursor: page.value.nextCursor, offset: offset.value + page.value.items.length })
+    }
     if (direction === 'previous' && stack.length > 1) stack.pop()
     pageRequest?.abort()
     const controller = new AbortController()
@@ -72,7 +76,7 @@ export function useCommunicationHistory() {
     loading.value = true
     failure.value = ''
     try {
-      const response = await api.search({ ...query, cursor: stack.at(-1) ?? null }, controller.signal)
+      const response = await api.search({ ...query, cursor: stack.at(-1)?.cursor ?? null }, controller.signal)
       if (controller.signal.aborted) return
       const previous = page.value.items.find(row => row.id === selected.value)
       page.value = response
@@ -152,7 +156,7 @@ export function useCommunicationHistory() {
     pageRequest?.abort()
     page.value = { items: [], nextCursor: null }
     activeFilters = ''
-    cursors.value = [null]
+    cursors.value = [firstPage]
     loading.value = false
     failure.value = ''
     close()
@@ -192,7 +196,7 @@ export function useCommunicationHistory() {
   })
 
   return {
-    authorized, target, filters, loading, page, cursors, selected, failure, load,
+    authorized, target, filters, loading, page, cursors, offset, selected, failure, load,
     delivery, detailError, busy, preview, receipt, uncertain, view, act, close,
   }
 }

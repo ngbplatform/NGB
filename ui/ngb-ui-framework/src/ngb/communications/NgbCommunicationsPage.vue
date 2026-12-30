@@ -1,109 +1,183 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import NgbDrawer from '../components/NgbDrawer.vue'
-import NgbRegisterGrid from '../components/register/NgbRegisterGrid.vue'
-import type { RegisterColumn } from '../components/register/registerTypes'
+import NgbPageHeader from '../layout/NgbPageHeader.vue'
+import NgbBadge from '../primitives/NgbBadge.vue'
 import NgbButton from '../primitives/NgbButton.vue'
+import NgbIcon from '../primitives/NgbIcon.vue'
+import NgbInput from '../primitives/NgbInput.vue'
+import NgbSelect from '../primitives/NgbSelect.vue'
+import { historyLabels, legacyHistoryOptions, statusTone } from './historyPresentation'
+import NgbCommunicationHistoryTable from './NgbCommunicationHistoryTable.vue'
 import NgbMessagePreview from './NgbMessagePreview.vue'
 import { useCommunicationHistory } from './useCommunicationHistory'
 
 const router = useRouter()
+const content = ref<HTMLElement>()
 const {
-  authorized, target, filters, loading, page, cursors, selected, failure, load,
+  authorized, target, filters, loading, page, cursors, offset, selected, failure, load,
   delivery, detailError, busy, preview, receipt, uncertain, view, act, close,
 } = useCommunicationHistory()
 
-const columns: RegisterColumn[] = [
-  { key: 'created', title: 'Created', width: 184 },
-  { key: 'status', title: 'Status', width: 144 },
-  { key: 'source', title: 'Source', width: 154 },
-  { key: 'object', title: 'Object', width: 176 },
-  { key: 'channel', title: 'Channel', width: 112 },
-  { key: 'destination', title: 'Recipient', width: 236 },
-  { key: 'subject', title: 'Subject', width: 288 },
-  { key: 'sender', title: 'Sender', width: 196 },
-  { key: 'attachments', title: 'Files', width: 82 },
-  { key: 'attempts', title: 'Attempts', width: 106 },
-].map(column => ({ ...column, sortable: false }))
-const rows = computed(() => page.value.items.map(row => ({
-  ...row,
-  key: row.id,
-  created: new Date(row.createdAtUtc).toLocaleString(),
-  destination: [row.recipient, row.address].filter(Boolean).join(' · '),
-  object: row.target?.typeCode ?? '—',
-})))
+const options = computed(() => page.value.options ?? legacyHistoryOptions)
+const labels = computed(() => historyLabels(options.value))
+const orderOptions = [
+  { value: false, label: 'Newest first' },
+  { value: true, label: 'Oldest first' },
+]
+const attachmentOptions = [
+  { value: '', label: 'Any attachments' },
+  { value: 'yes', label: 'With files' },
+  { value: 'no', label: 'Without files' },
+]
+
+async function navigate(direction: 'previous' | 'next' | 'refresh') {
+  await load(direction)
+  if (content.value) content.value.scrollTop = 0
+}
+
+function sort(ascending: boolean) {
+  if (filters.ascending === ascending) return
+  filters.ascending = ascending
+  void navigate('refresh')
+}
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto bg-ngb-bg p-4 text-ngb-text md:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold">Communications History</h1>
-      <NgbButton v-if="authorized && target !== undefined" :loading="loading" @click="load()">Refresh</NgbButton>
-    </div>
-    <p v-if="failure" role="alert" class="text-sm text-ngb-danger">{{ failure }}</p>
-    <template v-if="authorized && target !== undefined">
-      <form class="filters flex flex-wrap items-center gap-2 text-sm" @submit.prevent="load()">
-        <input v-model="filters.search" aria-label="Recipient or subject" placeholder="Recipient or subject" maxlength="256" />
-        <select v-model="filters.channel" aria-label="Channel">
-          <option value="">All channels</option>
-          <option v-for="channel in ['Email', 'Sms', 'Push', 'Messenger']" :key="channel">{{ channel }}</option>
-        </select>
-        <select v-model="filters.status" aria-label="Status">
-          <option value="">All statuses</option>
-          <option v-for="status in ['Queued', 'Processing', 'RetryScheduled', 'Accepted', 'Failed', 'Unknown']" :key="status">{{ status }}</option>
-        </select>
-        <select v-model="filters.source" aria-label="Source">
-          <option value="">All sources</option>
-          <option v-for="source in ['BusinessObject', 'WorkCenter', 'PlatformJob', 'Task']" :key="source">{{ source }}</option>
-        </select>
-        <select v-model="filters.ascending" aria-label="Date order">
-          <option :value="false">Newest first</option>
-          <option :value="true">Oldest first</option>
-        </select>
-        <NgbButton type="submit" variant="primary" :disabled="loading">Apply</NgbButton>
-        <details class="w-full">
-          <summary class="cursor-pointer text-ngb-muted">More filters</summary>
-          <div class="mt-3 flex flex-wrap items-center gap-2">
-            <label>From <input v-model="filters.from" type="date" /></label>
-            <label>Through <input v-model="filters.through" type="date" /></label>
-            <input v-model="filters.sender" aria-label="Sender" placeholder="Sender" />
-            <input v-if="!target" v-model="filters.typeCode" aria-label="Type code" placeholder="Type code" />
-            <input v-model="filters.provider" aria-label="Provider" placeholder="Provider" />
-            <input v-model="filters.template" aria-label="Template" placeholder="Template" />
-            <select v-model="filters.files" aria-label="Attachments">
-              <option value="">Any attachments</option>
-              <option value="yes">With files</option>
-              <option value="no">Without files</option>
-            </select>
+  <section class="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-ngb-bg text-ngb-text">
+    <NgbPageHeader title="Communications" can-back @back="router.back()">
+      <template #secondary>
+        <div class="truncate text-xs text-ngb-muted">History</div>
+      </template>
+      <template v-if="authorized && target !== undefined" #actions>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <div
+            role="group"
+            aria-label="Date order"
+            class="inline-flex items-center overflow-hidden rounded-[var(--ngb-radius)] border border-ngb-border bg-ngb-card"
+          >
+            <button
+              v-for="order in orderOptions"
+              :key="order.label"
+              type="button"
+              class="px-2.5 py-1 text-xs font-medium ngb-focus"
+              :class="filters.ascending === order.value
+                ? 'bg-[var(--ngb-row-selected)] text-ngb-text'
+                : 'text-ngb-muted hover:bg-[var(--ngb-row-hover)]'"
+              :aria-pressed="filters.ascending === order.value"
+              :disabled="loading"
+              @click="sort(order.value)"
+            >
+              {{ order.label }}
+            </button>
           </div>
-        </details>
-        <NgbButton v-if="target" size="sm" @click="router.replace('/communications')">{{ target.typeCode }} · Clear object filter</NgbButton>
-      </form>
-      <p v-if="!failure && !rows.length" role="status" class="py-10 text-center text-ngb-muted">
-        {{ loading ? 'Loading…' : 'No communications match these filters.' }}
-      </p>
-      <div v-else-if="rows.length" class="min-h-64 flex-1">
-        <NgbRegisterGrid fill-height class="h-full" :columns="columns" :rows="rows" :show-panel="false"
-          :show-status-column="false" :show-totals="false" activate-on-row-click :selected-keys="selected ? [selected] : []"
-          @row-activate="view" />
-      </div>
-      <div class="flex items-center justify-end gap-3 text-sm">
-        <NgbButton :disabled="loading || cursors.length === 1" @click="load('previous')">Previous</NgbButton>
-        <span>Page {{ cursors.length }}</span>
-        <NgbButton :disabled="loading || !page.nextCursor" @click="load('next')">Next</NgbButton>
-      </div>
-    </template>
+          <div class="mx-1 h-6 w-px bg-ngb-border" aria-hidden="true" />
+          <button type="button" class="ngb-iconbtn" :disabled="loading" title="Refresh" aria-label="Refresh" @click="load()">
+            <NgbIcon name="refresh" />
+          </button>
+        </div>
+      </template>
+    </NgbPageHeader>
+
+    <div ref="content" class="min-h-0 flex-1 space-y-4 overflow-auto p-4 sm:p-6">
+      <p v-if="failure" role="alert" class="text-sm text-ngb-danger">{{ failure }}</p>
+      <template v-if="authorized && target !== undefined">
+        <form
+          class="space-y-3 rounded-[var(--ngb-radius)] border border-ngb-border bg-ngb-card p-4 text-sm shadow-card"
+          @submit.prevent="navigate('refresh')"
+        >
+          <div v-if="target" class="flex flex-wrap items-center gap-3">
+            <NgbBadge>{{ labels.record(target) }}</NgbBadge>
+            <span v-if="page.targetDisplay" class="min-w-0 font-medium [overflow-wrap:anywhere]">{{ page.targetDisplay }}</span>
+            <button type="button" class="text-xs font-medium text-ngb-blue hover:underline ngb-focus" @click="router.replace('/communications')">
+              Clear record filter
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              v-model="filters.search"
+              class="h-9 min-w-0 flex-[2_1_16rem] rounded-[var(--ngb-radius)] border border-ngb-border bg-ngb-card px-3 placeholder:text-ngb-muted/70 ngb-focus"
+              aria-label="Recipient or subject"
+              placeholder="Recipient or subject"
+              maxlength="256"
+            />
+            <NgbSelect
+              v-model="filters.channel"
+              class="min-w-0 flex-[1_1_10rem]"
+              aria-label="Channel"
+              :options="[{ value: '', label: 'All channels' }, ...options.channels]"
+            />
+            <NgbSelect
+              v-model="filters.status"
+              class="min-w-0 flex-[1_1_11rem]"
+              aria-label="Status"
+              :options="[{ value: '', label: 'All statuses' }, ...options.statuses]"
+            />
+            <NgbSelect
+              v-model="filters.source"
+              class="min-w-0 flex-[1_1_11rem]"
+              aria-label="Sent from"
+              :options="[{ value: '', label: 'All sources' }, ...options.sources]"
+            />
+            <NgbButton type="submit" variant="primary" :disabled="loading">Apply</NgbButton>
+          </div>
+
+          <details>
+            <summary class="w-fit cursor-pointer text-ngb-muted">More filters</summary>
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <NgbInput v-model="filters.from" type="date" label="From" aria-label="From" />
+              <NgbInput v-model="filters.through" type="date" label="Through" aria-label="Through" />
+              <NgbInput v-model="filters.sender" label="Sender" aria-label="Sender" />
+              <NgbSelect
+                v-if="!target && options.recordTypes.length"
+                v-model="filters.typeCode"
+                label="Record type"
+                :options="[{ value: '', label: 'All record types' }, ...options.recordTypes]"
+              />
+              <NgbInput v-model="filters.provider" label="Provider" aria-label="Provider" />
+              <NgbInput v-model="filters.template" label="Template" aria-label="Template" />
+              <NgbSelect v-model="filters.files" label="Attachments" :options="attachmentOptions" />
+            </div>
+          </details>
+        </form>
+
+        <NgbCommunicationHistoryTable
+          v-if="!failure"
+          :items="page.items"
+          :labels="labels"
+          :selected="selected"
+          :loading="loading"
+          :page-number="cursors.length"
+          :offset="offset"
+          :has-next="!!page.nextCursor"
+          @navigate="navigate"
+          @view="view"
+        />
+      </template>
+    </div>
+
     <NgbDrawer :open="!!selected" title="Delivery details" @update:open="close">
-      <div class="space-y-4 break-words p-5 text-sm">
+      <div class="space-y-4 break-words text-sm">
         <p v-if="detailError" role="alert" class="text-ngb-danger">{{ detailError }}</p>
         <p v-else-if="!delivery" role="status">Loading…</p>
         <template v-if="delivery">
           <h2 class="text-lg font-semibold">{{ delivery.item.subject }}</h2>
-          <p>{{ delivery.item.status }} · {{ delivery.item.provider }} · {{ delivery.item.attempts }} attempts</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <NgbBadge :tone="statusTone(delivery.item.status)">{{ labels.status(delivery.item) }}</NgbBadge>
+            <span>{{ labels.channel(delivery.item) }} · {{ labels.origin(delivery.item) }}</span>
+            <span class="text-ngb-muted">
+              {{ delivery.item.attempts }} {{ delivery.item.attempts === 1 ? 'attempt' : 'attempts' }}
+            </span>
+          </div>
           <p v-if="delivery.item.status === 'Unknown'" class="text-ngb-danger">The provider may have accepted this message. Sending it again may create a duplicate.</p>
           <p v-if="delivery.item.status === 'Accepted'">The provider accepted the message. Inbox delivery is unconfirmed.</p>
-          <p v-if="delivery.reason">{{ delivery.reason }}</p>
+          <details v-if="delivery.item.provider || delivery.reason" class="text-ngb-muted">
+            <summary class="cursor-pointer">Delivery diagnostics</summary>
+            <p v-if="delivery.item.provider">Provider: {{ delivery.item.provider }}</p>
+            <p v-if="delivery.reason">Reason: {{ delivery.reason }}</p>
+          </details>
           <p v-if="delivery.item.sender">From {{ delivery.item.sender }}</p>
           <p v-if="delivery.item.address">To {{ delivery.item.recipient }} {{ delivery.item.address }}</p>
           <p v-if="delivery.completedAtUtc">Completed {{ new Date(delivery.completedAtUtc).toLocaleString() }}</p>
@@ -124,13 +198,3 @@ const rows = computed(() => page.value.items.map(row => ({
     </NgbDrawer>
   </section>
 </template>
-
-<style scoped>
-.filters input, .filters select {
-  background: var(--ngb-card);
-  border: 1px solid var(--ngb-border);
-  border-radius: var(--ngb-radius);
-  padding: 0.5rem 0.75rem;
-  max-width: 100%;
-}
-</style>

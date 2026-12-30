@@ -14,15 +14,18 @@ internal sealed class CommunicationHistory(
     CommunicationAccess access,
     ICommunicationHistoryRepository repository,
     CommunicationProviders providers,
-    CommunicationTemplates templates) : ICommunicationHistory
+    CommunicationTemplates templates,
+    CommunicationHistoryOptions options)
+    : ICommunicationHistory
 {
     public async Task<CommunicationHistoryDto> SearchAsync(HistorySearchDto request, CancellationToken ct)
     {
         var snapshot = await access.CurrentAsync(ct);
         var scope = CommunicationAccess.Scope(snapshot);
 
-        if (request.Target is { } target)
-            await access.RequireHistoryObjectAsync(target, snapshot, ct);
+        var display = request.Target is { } target
+            ? await access.RequireHistoryObjectAsync(target, snapshot, ct)
+            : null;
 
         if (request.Cursor?.Length > CommunicationRequestLimits.MaxHistoryCursorLength
             || request.Sender?.Length > CommunicationMessageLimits.MaxSenderKeyLength
@@ -66,7 +69,11 @@ internal sealed class CommunicationHistory(
                 items[^1].Id,
                 binding)));
 
-        return new CommunicationHistoryDto(items, next);
+        return new CommunicationHistoryDto(items, next)
+        {
+            Options = options.For(scope),
+            TargetDisplay = display
+        };
     }
 
     public async Task<HistoryRecord> FindAsync(Guid id, PermissionSnapshot snapshot, CancellationToken ct)

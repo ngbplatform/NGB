@@ -15,6 +15,8 @@ using NGB.Core.Documents;
 using NGB.Core.Features;
 using NGB.Core.Security;
 using NGB.Definitions.Communications;
+using NGB.Metadata.Catalogs.Storage;
+using NGB.Metadata.Documents.Storage;
 using NGB.Persistence.Attachments;
 using NGB.Persistence.Catalogs;
 using NGB.Persistence.Communications;
@@ -214,7 +216,7 @@ public sealed class CommunicationAccessTests
             new StoredCommunicationFile(file, Order, ownerKey, state, null));
         var providers = new CommunicationProviders([]);
         var templates = new CommunicationTemplates([]);
-        var history = new CommunicationHistory(access, repository.Object, providers, templates);
+        var history = new CommunicationHistory(access, repository.Object, providers, templates, new CommunicationHistoryOptions());
         var preparation = new CommunicationPreparation(access, templates, providers, []);
         var files = new CommunicationFiles(access, preparation, history, templates, repository.Object,
             Mock.Of<IAttachmentRepository>(), Mock.Of<IUnitOfWork>(), [], new DeliveryOptions(), TimeProvider.System);
@@ -224,6 +226,46 @@ public sealed class CommunicationAccessTests
         await download.Should().ThrowAsync<CommunicationNotFoundException>();
         repository.Verify(x => x.FileAsync(id, false, default), Times.Once);
         repository.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Empty_history_includes_display_names_only_for_visible_record_types_and_keeps_filter_codes()
+    {
+        var actor = User(NgbSystemPermissions.CommunicationsView,
+            CommunicationAccess.Key(Order, NgbPermissionActions.View),
+            CommunicationAccess.Key(Order, NgbPermissionActions.ViewCommunications),
+            CommunicationAccess.Key(Catalog, NgbPermissionActions.View),
+            CommunicationAccess.Key(Catalog, NgbPermissionActions.ViewCommunications));
+        _features.Setup(x => x.RequireAsync(NgbFeatures.Communications, default)).Returns(Task.CompletedTask);
+        _access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(actor);
+        _objects.Setup(x => x.ResolveAsync(Order, default)).ReturnsAsync(new ResolvedBusinessObject(Order, "SO-42"));
+        var documents = new Mock<IDocumentTypeRegistry>(MockBehavior.Strict);
+        documents.Setup(x => x.GetAll()).Returns([
+            new(Order.TypeCode, [], new("Sales Order")),
+            new("example.secret", [], new("Restricted"))
+        ]);
+        var catalogs = new Mock<ICatalogTypeRegistry>(MockBehavior.Strict);
+        catalogs.Setup(x => x.All()).Returns([new(Catalog.TypeCode, "Partner", [], new("parties", "name"), new(1, "hash"))]);
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        repository.Setup(x => x.ReadAsync(It.Is<DeliveryHistoryQuery>(q =>
+                q.Status == DeliveryStatus.RetryScheduled && q.Source == CommunicationSource.BusinessObject), default))
+            .ReturnsAsync(Array.Empty<HistoryRecord>());
+        var history = new CommunicationHistory(
+            Create(), repository.Object, new CommunicationProviders([]), new CommunicationTemplates([]),
+            new CommunicationHistoryOptions(documents.Object, catalogs.Object));
+
+        var result = await history.SearchAsync(
+            new HistorySearchDto(Order, Status: "RetryScheduled", Source: "BusinessObject"), default);
+
+        result.Items.Should().BeEmpty();
+        result.TargetDisplay.Should().Be("SO-42");
+        result.Options!.RecordTypes.Select(x => x.Label).Should().Equal("Partner", "Sales Order");
+        result.Options.Statuses.Should().ContainSingle(x => x.Value == "RetryScheduled" && x.Label == "Retry Scheduled");
+        result.Options.Sources.Should().ContainSingle(x => x.Value == "WorkCenter" && x.Label == "Work Center");
+        result.Options.Sources.Should().ContainSingle(x => x.Value == "PlatformJob" && x.Label == "Background Job");
+        result.Options.Channels.Should().ContainSingle(x => x.Value == "Sms" && x.Label == "SMS");
+        result.Options.Channels.Should().NotContain(x => x.Value == "InApp");
+        _objects.Verify(x => x.ResolveAsync(Order, default), Times.Once);
     }
 
     [Fact]
@@ -238,7 +280,8 @@ public sealed class CommunicationAccessTests
         var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
         repository.Setup(x => x.ReadAsync(It.Is<DeliveryHistoryQuery>(q => q.Sender == sender), default))
             .ReturnsAsync(Array.Empty<HistoryRecord>());
-        var history = new CommunicationHistory(Create(), repository.Object, providers, new CommunicationTemplates([]));
+        var history = new CommunicationHistory(
+            Create(), repository.Object, providers, new CommunicationTemplates([]), new CommunicationHistoryOptions());
 
         await history.SearchAsync(new HistorySearchDto(Sender: sender), default);
 

@@ -66,7 +66,28 @@ const row = {
   attempts: 1,
 }
 const target = { kind: 'Document' as const, id: '42', typeCode: 'sample.quote' }
+const options = {
+  channels: [{ value: 'Email', label: 'Email' }, { value: 'Sms', label: 'SMS' }],
+  statuses: [
+    { value: 'Accepted', label: 'Accepted' },
+    { value: 'RetryScheduled', label: 'Retry Scheduled' },
+  ],
+  sources: [
+    { value: 'BusinessObject', label: 'Business Record' },
+    { value: 'WorkCenter', label: 'Work Center' },
+    { value: 'PlatformJob', label: 'Background Job' },
+  ],
+  recordTypes: [
+    { value: 'sample.quote', label: 'Quote' },
+    { value: 'other.document', label: 'Sales Order' },
+  ],
+}
 const button = (name: string) => page.getByRole('button', { name, exact: true })
+
+async function select(name: string, label: string) {
+  await button(name).click()
+  await page.getByRole('option', { name: label, exact: true }).click()
+}
 
 async function openHistory(path = '/communications') {
   const pinia = createPinia()
@@ -104,6 +125,47 @@ test('direct navigation fails closed and toggling the feature removes existing d
   expect(http.post).toHaveBeenCalledTimes(1)
 })
 
+test('shows server labels in the table, drawer and filters while submitting codes', async () => {
+  const quote = { ...row, source: 'BusinessObject', target, status: 'RetryScheduled' }
+  const job = { ...row, id: 'job', source: 'PlatformJob', status: 'Accepted', channel: 'Sms', subject: 'Reminder' }
+  http.post.mockResolvedValue({ items: [quote, job], nextCursor: null, options })
+  http.get.mockResolvedValue({ item: quote, text: 'Follow up', files: [] })
+  await openHistory()
+  const table = page.getByRole('table', { name: 'Deliveries' })
+  await expect.element(table).toBeVisible()
+  await expect.element(table.getByText('Quote')).toBeVisible()
+  await expect.element(table.getByText('Background Job')).toBeVisible()
+  await expect.element(table.getByText('SMS')).toBeVisible()
+  await expect.element(table.getByText('Retry Scheduled')).toBeVisible()
+  await expect.element(table).not.toHaveTextContent(/sample\.quote|BusinessObject|PlatformJob|RetryScheduled/)
+  await expect.element(page.getByRole('columnheader', { name: /^(Source|Object)$/ })).not.toBeInTheDocument()
+  await expect.element(button('Next')).not.toBeInTheDocument()
+
+  await table.getByText(quote.subject).click()
+  await expect.element(page.getByText('Follow up')).toBeVisible()
+  await expect.element(page.getByRole('dialog')).toHaveTextContent('Retry Scheduled')
+  await button('Close').click()
+  await select('Status', 'Retry Scheduled')
+  await select('Sent from', 'Background Job')
+  await button('Oldest first').click()
+  await vi.waitFor(() => expect(http.post.mock.calls[1]?.[1]).toMatchObject({
+    status: 'RetryScheduled', source: 'PlatformJob', ascending: true, cursor: null,
+  }))
+})
+
+test('keeps the record name visible on an empty page and hides unknown type codes', async () => {
+  http.post.mockResolvedValueOnce({ items: [], nextCursor: null, options, targetDisplay: 'Q-42' })
+    .mockResolvedValueOnce({ items: [], nextCursor: null, options })
+  const { router } = await openHistory(historyPath(target))
+  await expect.element(page.getByText('Quote', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Q-42')).toBeVisible()
+  await expect.element(page.getByText(/sample\.quote/)).not.toBeInTheDocument()
+  await router.replace(historyPath({ ...target, typeCode: 'private.unknown' }))
+  await expect.element(page.getByText('Selected record')).toBeVisible()
+  await expect.element(page.getByText('Q-42')).not.toBeInTheDocument()
+  await expect.element(page.getByText(/private\.unknown/)).not.toBeInTheDocument()
+})
+
 test('uses the object scope, resets the cursor and discards stale pages', async () => {
   const signal = new AbortController().signal
   await capabilities(target, signal)
@@ -128,7 +190,7 @@ test('uses the object scope, resets the cursor and discards stale pages', async 
   await button('Apply').click()
   await expect.element(page.getByRole('alert')).toHaveTextContent('Temporary error')
   expect(http.post.mock.calls[3]?.[1]).toMatchObject({ search: 'missing', cursor: null })
-  await button('sample.quote · Clear object filter').click()
+  await button('Clear record filter').click()
   await expect.element(page.getByText('No communications match these filters.')).toBeVisible()
   expect(http.post.mock.calls[4]?.[1]).toMatchObject({ target: null, cursor: null })
 })
@@ -174,26 +236,24 @@ test('warns about an unknown outcome and a changed address before requesting a n
 
 test('applies the complete local calendar range and restores the list after a read error', async () => {
   http.post.mockRejectedValueOnce(new Error('Temporarily offline'))
-    .mockResolvedValueOnce({ items: [row], nextCursor: null })
-    .mockResolvedValueOnce({ items: [], nextCursor: null })
+    .mockResolvedValueOnce({ items: [row], nextCursor: null, options })
+    .mockResolvedValueOnce({ items: [], nextCursor: null, options })
   await openHistory()
   await expect.element(page.getByRole('alert')).toHaveTextContent('Temporarily offline')
   await button('Refresh').click()
   await expect.element(page.getByText(row.subject)).toBeVisible()
   await page.getByText('More filters').click()
-  const select = (name: string, value: string) =>
-    page.getByRole('combobox', { name, exact: true }).selectOptions(value)
   await select('Channel', 'Email')
   await select('Status', 'Accepted')
-  await select('Source', 'BusinessObject')
-  await select('Date order', 'Oldest first')
+  await select('Sent from', 'Business Record')
+  await select('Record type', 'Quote')
   await select('Attachments', 'With files')
   for (const [label, day] of [['From', '2026-03-01'], ['Through', '2026-03-31']]) {
-    const input = page.getByLabelText(label).element() as HTMLInputElement
+    const input = page.getByLabelText(label, { exact: true }).element() as HTMLInputElement
     input.value = day
     input.dispatchEvent(new Event('input', { bubbles: true }))
   }
-  for (const [name, value] of [['Provider', 'smtp'], ['Template', 'quote'], ['Sender', 'sender'], ['Type code', 'sample.quote']]) {
+  for (const [name, value] of [['Provider', 'smtp'], ['Template', 'quote'], ['Sender', 'sender']]) {
     await page.getByRole('textbox', { name, exact: true }).fill(' ' + value + ' ')
   }
   await button('Apply').click()
@@ -202,7 +262,7 @@ test('applies the complete local calendar range and restores the list after a re
     channel: 'Email',
     status: 'Accepted',
     source: 'BusinessObject',
-    ascending: true,
+    ascending: false,
     hasFiles: true,
     fromUtc: new Date(2026, 2, 1).toISOString(),
     untilUtc: new Date(2026, 3, 1).toISOString(),
@@ -426,10 +486,10 @@ test.each(['?id=42', '?typeCode=x&kind=Document&id=42&id=43', '?typeCode=x&kind=
 )
 
 test('suspends the global type filter only while an object is selected', async () => {
-  http.post.mockResolvedValue({ items: [], nextCursor: null })
+  http.post.mockResolvedValue({ items: [], nextCursor: null, options })
   const { router } = await openHistory()
   await page.getByText('More filters').click()
-  await page.getByRole('textbox', { name: 'Type code' }).fill('other.document')
+  await select('Record type', 'Sales Order')
   await router.replace(historyPath(target))
   await vi.waitFor(() => expect(http.post.mock.calls[1]?.[1]).toMatchObject({ target, typeCode: null }))
   await router.replace('/communications')

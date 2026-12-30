@@ -47,12 +47,12 @@ test('renders independent channels and submits only changed versions', async () 
     { ...email },
     { ...email, channel: 'InApp', isMandatory: true, isEnabled: true },
     { ...email, code: 'closed', displayName: 'Payment closed', unavailableReason: 'missing_email' },
-    { ...email, code: 'assigned', displayName: 'Assignment', channel: 'Sms', userCanDisable: false },
+    { ...email, code: 'assigned', displayName: 'Assignment', channel: 'Sms', channelLabel: 'SMS', userCanDisable: false },
   ])
   await render(NgbNotificationPreferencesPage, { global: { plugins: [createPinia()] } })
   await expect.element(page.getByRole('checkbox', { name: /In-app/ })).toBeDisabled()
   await expect.element(page.getByRole('checkbox', { name: /No valid email/ })).toBeDisabled()
-  await expect.element(page.getByRole('checkbox', { name: /Managed by administrator/ })).toBeDisabled()
+  await expect.element(page.getByRole('checkbox', { name: /SMS · Managed by administrator/ })).toBeDisabled()
   await page.getByRole('checkbox', { name: /Payment due Email/ }).click()
   await page.getByRole('button', { name: 'Save preferences' }).click()
   await vi.waitFor(() => expect(gateway.saveDelivery).toHaveBeenCalledWith([

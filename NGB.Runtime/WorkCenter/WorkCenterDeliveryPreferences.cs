@@ -6,6 +6,7 @@ using NGB.Persistence.Communications;
 using NGB.Runtime.Communications;
 using NGB.Runtime.UnitOfWork;
 using NGB.Tools.Exceptions;
+using NGB.Tools.Extensions;
 
 namespace NGB.Runtime.WorkCenter;
 
@@ -61,7 +62,10 @@ internal sealed partial class WorkCenterQueryService
                     mandatory,
                     definition.Description,
                     preference?.Version ?? 0,
-                    unavailable ? "missing_email" : null));
+                    unavailable ? "missing_email" : null)
+                {
+                    ChannelLabel = channel.ToDisplay()
+                });
             }
         }
 

@@ -71,19 +71,26 @@ internal sealed class CommunicationAccess(
     public async Task<bool> CanAttachAsync(PermissionSnapshot snapshot, CancellationToken ct)
         => snapshot.Has(NgbSystemPermissions.AttachmentsRead) && await features.IsEnabledAsync(NgbFeatures.Attachments, ct);
 
-    private async Task<DocumentRecord?> ResolveObjectAsync(BusinessObjectRef target, bool locked, CancellationToken ct)
+    private async Task<(DocumentRecord? Document, string? Display)> ResolveObjectAsync(
+        BusinessObjectRef target,
+        bool locked,
+        CancellationToken ct)
     {
         if (target.Kind == BusinessObjectKind.Document && objects is IDocumentReferenceResolver resolver)
-            return await resolver.ResolveDocumentAsync(target, locked, ct);
+        {
+            var document = await resolver.ResolveDocumentAsync(target, locked, ct);
 
-        await objects.ResolveAsync(target, ct);
+            return (document, document?.Number);
+        }
 
-        return null;
+        var resolved = await objects.ResolveAsync(target, ct);
+
+        return (null, resolved.Display);
     }
 
     public async Task<long?> VersionAsync(BusinessObjectRef target, bool locked, CancellationToken ct)
     {
-        var document = await ResolveObjectAsync(target, locked, ct);
+        var (document, _) = await ResolveObjectAsync(target, locked, ct);
 
         if (target.Kind == BusinessObjectKind.CatalogItem)
         {
@@ -108,13 +115,15 @@ internal sealed class CommunicationAccess(
             : null;
     }
 
-    public async Task RequireHistoryObjectAsync(
+    public async Task<string?> RequireHistoryObjectAsync(
         BusinessObjectRef target,
         PermissionSnapshot snapshot,
         CancellationToken ct)
     {
         Require(snapshot, Key(target, NgbPermissionActions.ViewCommunications));
-        await ResolveObjectAsync(target, false, ct);
+        var (_, display) = await ResolveObjectAsync(target, false, ct);
+
+        return display;
     }
 
     public static HistoryScope Scope(PermissionSnapshot snapshot)

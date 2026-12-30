@@ -25,7 +25,7 @@ function selectFile(event: Event) {
 </script>
 
 <template>
-  <NgbDrawer :open="true" :title="'Send ' + channel" panel-class="max-w-[660px]" @update:open="emit('close')">
+  <NgbDrawer :open="true" :title="'Send ' + (scenario?.channelLabel ?? channel)" panel-class="max-w-[660px]" @update:open="emit('close')">
     <div class="space-y-4 p-5 text-sm text-ngb-text">
       <p v-if="error" role="alert" class="text-ngb-danger">{{ error }}</p>
       <p v-if="uncertain && !busy" class="text-ngb-danger">The previous request was not confirmed. Retry with the same request ID or check history.</p>
