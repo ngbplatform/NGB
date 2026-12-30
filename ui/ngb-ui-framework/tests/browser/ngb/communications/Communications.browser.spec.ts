@@ -1,4 +1,4 @@
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-vue'
 import NgbCommunicationComposer from '../../../../src/ngb/communications/NgbCommunicationComposer.vue'
@@ -68,6 +68,26 @@ beforeEach(() => {
   gateway.post.mockReset()
   gateway.attachments.mockReset()
   gateway.attachments.mockResolvedValue({ items: [], nextCursor: null })
+})
+
+test('opens the current scenario in the platform listbox and keeps the drawer open on Escape', async () => {
+  const close = vi.fn()
+  await render(NgbCommunicationComposer, {
+    props: { target, capabilities, channel: 'Email', uploadAllowed: false, onClose: close },
+  })
+
+  const scenario = button('Scenario')
+  await expect.element(scenario).toHaveTextContent('Proposal')
+  await scenario.click()
+  const list = page.getByRole('listbox')
+  await expect.element(list).toBeVisible()
+  await expect.element(list.getByRole('option', { name: /Proposal/ })).toHaveAttribute('aria-selected', 'true')
+  await expect.element(list).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(list).not.toBeInTheDocument()
+  await expect.element(scenario).toHaveFocus()
+  expect(close).not.toHaveBeenCalled()
+  expect(gateway.post).not.toHaveBeenCalled()
 })
 
 test('confirms an isolated preview and reuses the intent after a lost HTTP response', async () => {
@@ -140,7 +160,10 @@ test('keeps edits separate and invalidates the preview after changing the recipi
     { address: recipient.address, message: recipient.message },
     { address: reviewer.address, message: reviewer.message },
   ])
-  await page.getByRole('combobox', { name: 'Recipient' }).selectOptions(reviewer.address)
+  await button('Recipient').click()
+  await page.getByRole('option', { name: reviewer.address, exact: true }).click()
+  await expect.element(button('Recipient')).toHaveTextContent(reviewer.address)
+  expect(close).not.toHaveBeenCalled()
   await expect.element(page.getByText(reviewer.message)).toBeVisible()
   await button('Report.txt · 4 bytes').click()
   expect(gateway.download).toHaveBeenCalledWith(file, false, expect.any(AbortSignal))
@@ -233,7 +256,10 @@ test('changing scenarios clears unsent messages and uses the new scenario and su
   await prepare()
   const subject = page.getByRole('textbox', { name: 'Subject' })
   await subject.fill('Do not carry this over')
-  await page.getByRole('combobox', { name: 'Scenario' }).selectOptions('Follow up')
+  await button('Scenario').click()
+  await expect.element(page.getByRole('listbox')).toHaveFocus()
+  await userEvent.keyboard('{ArrowDown}{Enter}')
+  await expect.element(button('Scenario')).toHaveTextContent(alternate.label)
   await expect.element(subject).not.toBeInTheDocument()
   await prepare()
   await expect.element(subject).toHaveValue(recipient.subject)
@@ -281,6 +307,7 @@ test('coalesces rapid prepare actions and ignores a late error after unmount', a
   prepareButton.click()
   prepareButton.click()
   await expect.element(button('Prepare')).toBeDisabled()
+  await expect.element(button('Scenario')).toBeDisabled()
   expect(gateway.post).toHaveBeenCalledOnce()
   const signal = gateway.post.mock.calls[0]?.[2].signal
   await view.unmount()
@@ -292,6 +319,7 @@ test('coalesces rapid prepare actions and ignores a late error after unmount', a
 test('disables prepare when the selected channel has no eligible scenario', async () => {
   await render(NgbCommunicationComposer, { props: { target, capabilities, channel: 'Sms', uploadAllowed: false } })
 
+  await expect.element(button('Scenario')).toBeDisabled()
   await expect.element(button('Prepare')).toBeDisabled()
   expect(gateway.post).not.toHaveBeenCalled()
 })
@@ -313,9 +341,11 @@ test('rejects stale recipient and confirmation clicks during scenario and previe
   await prepare()
   await expect.element(button('Add recipient')).toBeVisible()
   const add = button('Add recipient').element() as HTMLButtonElement
-  const select = page.getByRole('combobox', { name: 'Scenario' }).element() as HTMLSelectElement
-  select.value = 'other'
-  select.dispatchEvent(new Event('change', { bubbles: true }))
+  await button('Scenario').click()
+  const other = page.getByRole('option', { name: second.label, exact: true })
+  await expect.element(other).toBeVisible()
+  const option = other.element() as HTMLElement
+  option.click()
   add.click()
 
   await prepare()

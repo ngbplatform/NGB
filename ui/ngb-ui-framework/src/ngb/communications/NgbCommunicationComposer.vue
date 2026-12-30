@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import NgbDrawer from '../components/NgbDrawer.vue'
 import NgbButton from '../primitives/NgbButton.vue'
+import NgbSelect from '../primitives/NgbSelect.vue'
 import { historyPath } from './navigation'
 import NgbMessagePreview from './NgbMessagePreview.vue'
 import { useCommunicationComposer, type ComposerOptions } from './useCommunicationComposer'
@@ -15,6 +16,16 @@ const {
   canAttach, count, size, overLimit, fileError, filesLoading, loadFiles, manual, upload, completionId,
   prepare, generate, review, send, download,
 } = useCommunicationComposer(props, () => emit('attachmentsChanged'))
+
+const scenarioOptions = computed(() => scenarios.value.map(item => ({
+  value: item.code,
+  label: item.label,
+})))
+
+const recipientOptions = computed(() => (preview.value?.recipients ?? []).map((recipient, index) => ({
+  value: index,
+  label: recipient.address || recipient.name || 'Recipient ' + (index + 1),
+})))
 
 function selectFile(event: Event) {
   const input = event.target as HTMLInputElement
@@ -35,11 +46,12 @@ function selectFile(event: Event) {
         <NgbButton v-if="capabilities.canViewHistory" @click="emit('navigate', historyPath(target))">Communications History</NgbButton>
       </div>
       <template v-else-if="preview && current">
-        <label v-if="preview.recipients.length > 1">Recipient
-          <select v-model="selected" class="field">
-            <option v-for="(recipient, index) in preview.recipients" :key="index" :value="index">{{ recipient.address }}</option>
-          </select>
-        </label>
+        <NgbSelect
+          v-if="preview.recipients.length > 1"
+          v-model="selected"
+          label="Recipient"
+          :options="recipientOptions"
+        />
         <p class="text-ngb-muted">To {{ current.name }} &lt;{{ current.address }}&gt;</p>
         <h3 class="text-lg font-semibold">{{ current.subject }}</h3>
         <NgbMessagePreview :html="current.html" :text="current.message" />
@@ -47,11 +59,12 @@ function selectFile(event: Event) {
           @click="download(file)">{{ file.name }} · {{ file.size.toLocaleString() }} bytes</button>
       </template>
       <fieldset v-else :disabled="busy" class="space-y-4">
-        <label class="block">Scenario
-          <select v-model="code" class="field">
-            <option v-for="item in scenarios" :key="item.code" :value="item.code">{{ item.label }}</option>
-          </select>
-        </label>
+        <NgbSelect
+          v-model="code"
+          label="Scenario"
+          :options="scenarioOptions"
+          :disabled="busy || !scenarios.length"
+        />
         <div v-if="scenario?.requiresPeriod" class="grid grid-cols-2 gap-3">
           <label>From<input v-model="from" class="field" type="date" /></label>
           <label>Through<input v-model="to" class="field" type="date" /></label>
