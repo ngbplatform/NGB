@@ -56,10 +56,14 @@ const recipient = {
 
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 
-async function prepare() {
-  await expect.element(button('Prepare')).toBeEnabled()
+async function waitForDrawer() {
   const panel = page.getByTestId('drawer-panel').element()
   await vi.waitFor(() => expect(panel.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth))
+}
+
+async function prepare() {
+  await expect.element(button('Prepare')).toBeEnabled()
+  await waitForDrawer()
   await button('Prepare').click()
 }
 
@@ -181,33 +185,50 @@ test('keeps edits separate and invalidates the preview after changing the recipi
   expect(close).toHaveBeenCalledOnce()
 })
 
-test('requires a valid period and a new workbook after a date change', async () => {
+test('requires a valid period and a new workbook after a date change', async ({ onTestFinished }) => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
+  vi.setSystemTime(new Date(2026, 2, 15, 12))
+
   const scenario = { ...capabilities.scenarios[0]!, requiresPeriod: true, generatedFileRequired: true }
   const options = { ...capabilities, scenarios: [scenario], canAttach: false }
   gateway.post.mockResolvedValueOnce({ recipients: [recipient, { ...recipient, name: 'Unavailable', valid: false }] })
     .mockResolvedValueOnce({ id: 'statement', name: 'Statement.xlsx', size: 1, generated: true })
     .mockResolvedValueOnce({ recipients: [recipient] })
   await render(NgbCommunicationComposer, { props: { target, capabilities: options, channel: 'Email', uploadAllowed: false } })
+  await waitForDrawer()
   await expect.element(button('Prepare')).toBeDisabled()
-  const date = (name: string, value: string) => {
-    const input = page.getByLabelText(name).element() as HTMLInputElement
-    input.value = value
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-  }
-  date('From', '2026-02-01')
-  date('Through', '2026-01-01')
+  await button('From').click()
+  await expect.element(button('Today')).toBeVisible()
+  await button('2').click()
+  await button('Through').click()
+  await button('1').click()
   await expect.element(button('Prepare')).toBeDisabled()
-  date('Through', '2026-02-28')
+  await button('Through').click()
+  await button('28').click()
+  await expect.element(button('Prepare')).toBeEnabled()
+  await button('From').click()
+  await button('Clear').click()
+  await expect.element(button('Prepare')).toBeDisabled()
+  await button('From').click()
+  await button('1').click()
+  await expect.element(button('From')).toHaveTextContent('03/01/2026')
+  await expect.element(button('Through')).toHaveTextContent('03/28/2026')
+  expect(gateway.post).not.toHaveBeenCalled()
+
   await prepare()
   await expect.element(page.getByRole('checkbox', { name: 'Unavailable' })).toBeDisabled()
   await expect.element(button('Preview')).toBeDisabled()
   await button('Generate XLSX').click()
   await expect.element(button('Preview')).toBeEnabled()
-  date('Through', '2026-03-31')
+  await button('Through').click()
+  await button('31').click()
   await prepare()
   await expect.element(button('Preview')).toBeDisabled()
   expect(gateway.post).toHaveBeenLastCalledWith('/api/communications/prepare', expect.objectContaining({
-    from: '2026-02-01', to: '2026-03-31',
+    from: '2026-03-01', to: '2026-03-31',
   }), { signal: expect.any(AbortSignal) })
   expect(gateway.attachments).not.toHaveBeenCalled()
 })
@@ -360,16 +381,34 @@ test('rejects stale recipient and confirmation clicks during scenario and previe
   expect(gateway.post.mock.calls.map(call => call[0].split('/').at(-1))).toEqual(['prepare', 'prepare', 'preview'])
 })
 
+test('dismisses the date picker without closing the drawer or preparing a message', async () => {
+  const close = vi.fn()
+  const scenario = { ...capabilities.scenarios[0]!, requiresPeriod: true }
+  const options = { ...capabilities, scenarios: [scenario] }
+  await render(NgbCommunicationComposer, {
+    props: { target, capabilities: options, channel: 'Email', uploadAllowed: false, onClose: close },
+  })
+  await waitForDrawer()
+  await button('From').click()
+  await expect.element(button('Today')).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(button('Today')).not.toBeInTheDocument()
+  await expect.element(button('From')).toHaveFocus()
+  expect(close).not.toHaveBeenCalled()
+  expect(gateway.post).not.toHaveBeenCalled()
+})
+
 test('allows a period without a workbook on a server without the new flags', async () => {
   const scenario = { ...capabilities.scenarios[0]!, requiresPeriod: true, generatedFile: false }
   const options = { ...capabilities, scenarios: [scenario], canAttach: false }
   gateway.post.mockResolvedValueOnce({ version: 'v1', recipients: [recipient] })
   await render(NgbCommunicationComposer, { props: { target, capabilities: options, channel: 'Email', uploadAllowed: false } })
-  for (const [label, day] of [['From', '2026-02-01'], ['Through', '2026-02-28']]) {
-    const input = page.getByLabelText(label).element() as HTMLInputElement
-    input.value = day
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-  }
+  await waitForDrawer()
+  await button('From').click()
+  await expect.element(button('Today')).toBeVisible()
+  await button('Today').click()
+  await button('Through').click()
+  await button('Today').click()
   await prepare()
   await expect.element(button('Preview')).toBeEnabled()
   await expect.element(button('Generate XLSX')).not.toBeInTheDocument()

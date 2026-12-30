@@ -4,6 +4,7 @@ import NgbDrawer from '../components/NgbDrawer.vue'
 import NgbButton from '../primitives/NgbButton.vue'
 import NgbSelect from '../primitives/NgbSelect.vue'
 import { historyPath } from './navigation'
+import NgbCommunicationDateField from './NgbCommunicationDateField.vue'
 import NgbMessagePreview from './NgbMessagePreview.vue'
 import { useCommunicationComposer, type ComposerOptions } from './useCommunicationComposer'
 
@@ -65,9 +66,9 @@ function selectFile(event: Event) {
           :options="scenarioOptions"
           :disabled="busy || !scenarios.length"
         />
-        <div v-if="scenario?.requiresPeriod" class="grid grid-cols-2 gap-3">
-          <label>From<input v-model="from" class="field" type="date" /></label>
-          <label>Through<input v-model="to" class="field" type="date" /></label>
+        <div v-if="scenario?.requiresPeriod" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <NgbCommunicationDateField v-model="from" label="From" :disabled="busy" />
+          <NgbCommunicationDateField v-model="to" label="Through" :disabled="busy" />
         </div>
         <template v-if="prepared">
           <div v-for="(row, index) in drafts" :key="index" class="space-y-3 rounded-[var(--ngb-radius)] border border-ngb-border p-4">

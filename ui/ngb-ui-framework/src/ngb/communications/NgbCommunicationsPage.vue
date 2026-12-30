@@ -9,6 +9,7 @@ import NgbIcon from '../primitives/NgbIcon.vue'
 import NgbInput from '../primitives/NgbInput.vue'
 import NgbSelect from '../primitives/NgbSelect.vue'
 import { historyLabels, legacyHistoryOptions, statusTone } from './historyPresentation'
+import NgbCommunicationDateField from './NgbCommunicationDateField.vue'
 import NgbCommunicationHistoryTable from './NgbCommunicationHistoryTable.vue'
 import NgbMessagePreview from './NgbMessagePreview.vue'
 import { useCommunicationHistory } from './useCommunicationHistory'
@@ -126,9 +127,9 @@ function sort(ascending: boolean) {
 
           <details>
             <summary class="w-fit cursor-pointer text-ngb-muted">More filters</summary>
-            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              <NgbInput v-model="filters.from" type="date" label="From" aria-label="From" />
-              <NgbInput v-model="filters.through" type="date" label="Through" aria-label="Through" />
+            <div class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3 2xl:grid-cols-4">
+              <NgbCommunicationDateField v-model="filters.from" label="From" />
+              <NgbCommunicationDateField v-model="filters.through" label="Through" />
               <NgbInput v-model="filters.sender" label="Sender" aria-label="Sender" />
               <NgbSelect
                 v-if="!target && options.recordTypes.length"

@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "86c45fa0bcf18190e79be16c56be040e986e8bb3a5b888f7792872264563d09e",
+  "payloadSha256": "6ffdb0c874409c7905a8aa30e8974f3982ff7bc26a6163ea6dfcf581d6155df3",
   "capabilitySha256": "1b9508b7d80bd79934964a6dd2c34bf3a558bb1b5e55324f09332d9822adb38d",
   "files": [
     {
@@ -1333,7 +1333,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package-lock.json",
       "role": "file",
-      "sha256": "ced869e313bd95b4186404c8591d250ed7eb1020a296727d4d36893e0884b811"
+      "sha256": "e52b8763ca35eaeafcc30e46b4f40065f5b491a48a9c4b3ba9cca9844cf98d24"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package.json",
@@ -1613,7 +1613,7 @@
     {
       "path": "ai/vendor/references/contracts/index.json",
       "role": "file",
-      "sha256": "7c1276997df44a82ff83af32d7eb11fbf58a12e8e5965cf4137cefd6727b563c"
+      "sha256": "d1b234e6c5b6749d75bc0ddfc7d1299b49500e5c445cc76cafe179e11363571f"
     },
     {
       "path": "ai/vendor/references/contracts/NGB.Platform.Accounting.json",
@@ -1788,7 +1788,7 @@
     {
       "path": "ai/vendor/references/contracts/ui.json",
       "role": "file",
-      "sha256": "4b549a1e718ea96a8c15b753d3c0682bc9ae421e6e8786ba013fe54c8173d3b4"
+      "sha256": "4104669e06710fdbf852195dbf75e5c33d79527bd05325741f6f506468e5e04d"
     },
     {
       "path": "ai/vendor/references/custom-document-actions.md",

@@ -234,7 +234,13 @@ test('warns about an unknown outcome and a changed address before requesting a n
   }
 })
 
-test('applies the complete local calendar range and restores the list after a read error', async () => {
+test('applies the complete local calendar range and restores the list after a read error', async ({ onTestFinished }) => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
+  vi.setSystemTime(new Date(2026, 2, 15, 12))
+
   http.post.mockRejectedValueOnce(new Error('Temporarily offline'))
     .mockResolvedValueOnce({ items: [row], nextCursor: null, options })
     .mockResolvedValueOnce({ items: [], nextCursor: null, options })
@@ -248,11 +254,13 @@ test('applies the complete local calendar range and restores the list after a re
   await select('Sent from', 'Business Record')
   await select('Record type', 'Quote')
   await select('Attachments', 'With files')
-  for (const [label, day] of [['From', '2026-03-01'], ['Through', '2026-03-31']]) {
-    const input = page.getByLabelText(label, { exact: true }).element() as HTMLInputElement
-    input.value = day
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-  }
+  await button('From').click()
+  await button('1').click()
+  await button('Through').click()
+  await button('31').click()
+  await expect.element(button('From')).toHaveTextContent('03/01/2026')
+  await expect.element(button('Through')).toHaveTextContent('03/31/2026')
+  expect(http.post).toHaveBeenCalledTimes(2)
   for (const [name, value] of [['Provider', 'smtp'], ['Template', 'quote'], ['Sender', 'sender']]) {
     await page.getByRole('textbox', { name, exact: true }).fill(' ' + value + ' ')
   }
@@ -273,6 +281,27 @@ test('applies the complete local calendar range and restores the list after a re
     cursor: null,
   })
   await expect.element(page.getByText(row.subject)).not.toBeInTheDocument()
+})
+
+test('clears both date filters without submitting the history form until Apply', async () => {
+  http.post.mockResolvedValue({ items: [row], nextCursor: null, options })
+  await openHistory()
+  await expect.element(page.getByText(row.subject)).toBeVisible()
+  await page.getByText('More filters').click()
+
+  for (const field of ['From', 'Through']) {
+    await button(field).click()
+    await button('Today').click()
+    await expect.element(button(field)).not.toHaveTextContent('mm/dd/yyyy')
+    await button(field).click()
+    await button('Clear').click()
+    await expect.element(button(field)).toHaveTextContent('mm/dd/yyyy')
+  }
+
+  expect(http.post).toHaveBeenCalledTimes(1)
+  await button('Apply').click()
+  await vi.waitFor(() => expect(http.post).toHaveBeenCalledTimes(2))
+  expect(http.post.mock.calls[1]?.[1]).toMatchObject({ fromUtc: null, untilUtc: null })
 })
 
 test('distinguishes acceptance from inbox delivery and checks access to the original message', async () => {
