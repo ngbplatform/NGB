@@ -44,6 +44,60 @@ public sealed partial class DeliveryTests
     }
 
     [Fact]
+    public void Every_external_channel_resolves_its_declared_sender_contract()
+    {
+        foreach (var channel in Enum.GetValues<NotificationDeliveryChannel>())
+        {
+            if (ExternalChannelAttribute.For(channel) is { } profile)
+                CommunicationDispatch.SenderType(channel).Should().Be(profile.SenderType);
+        }
+    }
+
+    [Fact]
+    public async Task Failed_preparation_prevents_marking_or_sending_the_message()
+    {
+        var sender = new Mock<ISmsSender>();
+        sender.As<ICommunicationSession>().Setup(x => x.PrepareAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CommunicationAttempt(AttemptOutcome.AuthenticationRequired, "credentials"));
+        await using var services = new ServiceCollection().AddSingleton(sender.Object).BuildServiceProvider();
+        var clock = new Clock();
+        var dispatch = new CommunicationDispatch(services, new DeliveryPolicy(clock, new Random(1)), clock);
+        var beginTransmission = new Mock<Func<CancellationToken, Task<bool>>>();
+
+        var result = await dispatch.SendAsync(Claim(0), NotificationDeliveryChannel.Sms, new(),
+            beginTransmission.Object, default);
+
+        result.Status.Should().Be(DeliveryStatus.RetryScheduled);
+        result.ReasonCode.Should().Be(DeliveryReasonCodes.AuthenticationRequired);
+        result.CountAttempt.Should().BeFalse();
+        beginTransmission.Verify(x => x(It.IsAny<CancellationToken>()), Times.Never);
+        sender.Verify(x => x.SendAsync(It.IsAny<SmsMessage>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task A_prepared_sender_cannot_send_after_losing_ownership()
+    {
+        var sender = new Mock<ISmsSender>();
+        var session = sender.As<ICommunicationSession>();
+        session.Setup(x => x.PrepareAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync((CommunicationAttempt?)null);
+        await using var services = new ServiceCollection().AddSingleton(sender.Object).BuildServiceProvider();
+        var clock = new Clock();
+        var dispatch = new CommunicationDispatch(services, new DeliveryPolicy(clock, new Random(1)), clock);
+
+        var result = await dispatch.SendAsync(Claim(0), NotificationDeliveryChannel.Sms, new(), token =>
+        {
+            session.Verify(x => x.PrepareAsync(token), Times.Once);
+            return Task.FromResult(false);
+        }, default);
+
+        result.Status.Should().Be(DeliveryStatus.RetryScheduled);
+        result.ReasonCode.Should().Be(DeliveryReasonCodes.OwnershipLost);
+        result.CountAttempt.Should().BeFalse();
+        sender.Verify(x => x.SendAsync(It.IsAny<SmsMessage>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public void Sliding_window_spans_batches_and_does_not_queue_permits()
     {
         var time = new Clock();

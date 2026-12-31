@@ -14,6 +14,28 @@ namespace NGB.Runtime.Communications;
 
 public sealed class CommunicationDispatch(IServiceProvider services, DeliveryPolicy policy, TimeProvider clock)
 {
+    private static readonly Dictionary<Type, Handler> Handlers = new Handler[]
+    {
+        Handler.For<IEmailSender, EmailMessage>((claim, attachments) => new(
+            $"{claim.Id:N}@{claim.SenderKey.Split('@')[^1]}",
+            claim.SenderKey,
+            claim.SenderName,
+            claim.ReplyTo,
+            claim.Address,
+            claim.RecipientName,
+            claim.Subject,
+            claim.BodyText,
+            claim.BodyHtml!,
+            attachments)),
+        Handler.For<ISmsSender, SmsMessage>((claim, _) => new(claim.Address, claim.BodyText)),
+        Handler.For<IPushNotificationSender, PushMessage>((claim, _) => new(
+            claim.Address,
+            claim.Subject,
+            claim.BodyText,
+            JsonSerializer.Deserialize<Dictionary<string, string>>(claim.Metadata ?? "{}") ?? [])),
+        Handler.For<IMessengerSender, MessengerMessage>((claim, _) => new(claim.Address, claim.BodyText))
+    }.ToDictionary(handler => handler.SenderType);
+
     public async Task<DeliveryResult> SendAsync(
         DeliveryClaim claim,
         NotificationDeliveryChannel channel,
@@ -64,7 +86,8 @@ public sealed class CommunicationDispatch(IServiceProvider services, DeliveryPol
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(TimeSpan.FromSeconds(options.TimeoutSeconds));
         var token = deadline.Token;
-        var sender = services.GetRequiredService(SenderType(channel));
+        var handler = ResolveHandler(channel);
+        var sender = services.GetRequiredService(handler.SenderType);
         var streams = new List<Stream>(claim.Files.Count);
         try
         {
@@ -145,36 +168,7 @@ public sealed class CommunicationDispatch(IServiceProvider services, DeliveryPol
             try
             {
                 using var measure = CommunicationDiagnostics.Measure("provider");
-                attempt = channel switch
-                {
-                    NotificationDeliveryChannel.Email => await ((IEmailSender)sender).SendAsync(
-                        new EmailMessage(
-                            $"{claim.Id:N}@{claim.SenderKey.Split('@')[^1]}",
-                            claim.SenderKey,
-                            claim.SenderName,
-                            claim.ReplyTo,
-                            claim.Address,
-                            claim.RecipientName,
-                            claim.Subject,
-                            claim.BodyText,
-                            claim.BodyHtml!,
-                            attachments),
-                        token),
-                    NotificationDeliveryChannel.Sms => await ((ISmsSender)sender).SendAsync(
-                        new(claim.Address, claim.BodyText),
-                        token),
-                    NotificationDeliveryChannel.Push => await ((IPushNotificationSender)sender).SendAsync(
-                        new(
-                            claim.Address,
-                            claim.Subject,
-                            claim.BodyText,
-                            JsonSerializer.Deserialize<Dictionary<string, string>>(claim.Metadata ?? "{}") ?? []),
-                        token),
-                    NotificationDeliveryChannel.Messenger => await ((IMessengerSender)sender).SendAsync(
-                        new(claim.Address, claim.BodyText),
-                        token),
-                    _ => throw new NgbInvariantViolationException("The resolved communication channel has no dispatch handler.")
-                };
+                attempt = await handler.Send(sender, claim, attachments, token);
             }
             catch
             {
@@ -209,7 +203,26 @@ public sealed class CommunicationDispatch(IServiceProvider services, DeliveryPol
         return false;
     }
 
-    public static Type SenderType(NotificationDeliveryChannel channel)
-        => ExternalChannelAttribute.For(channel)?.SenderType
+    public static Type SenderType(NotificationDeliveryChannel channel) => ResolveHandler(channel).SenderType;
+
+    private static Handler ResolveHandler(NotificationDeliveryChannel channel)
+    {
+        var senderType = ExternalChannelAttribute.For(channel)?.SenderType
             ?? throw new NgbArgumentOutOfRangeException(nameof(channel), channel, "An external delivery channel is required.");
+
+        return Handlers[senderType];
+    }
+
+    private delegate Task<CommunicationAttempt> SendMessage(
+        object sender,
+        DeliveryClaim claim,
+        IReadOnlyList<EmailAttachment> attachments,
+        CancellationToken ct);
+
+    private sealed record Handler(Type SenderType, SendMessage Send)
+    {
+        public static Handler For<TSender, TMessage>(Func<DeliveryClaim, IReadOnlyList<EmailAttachment>, TMessage> createMessage)
+            where TSender : ICommunicationSender<TMessage>
+            => new(typeof(TSender), (sender, claim, attachments, ct) => ((TSender)sender).SendAsync(createMessage(claim, attachments), ct));
+    }
 }

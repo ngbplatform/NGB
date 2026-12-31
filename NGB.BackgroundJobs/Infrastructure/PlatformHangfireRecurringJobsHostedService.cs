@@ -44,17 +44,20 @@ public sealed class PlatformHangfireRecurringJobsHostedService(
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        if (_maintenance is { Enabled: false })
+        if (_maintenance is { } maintenance)
         {
-            recurringJobManager.RemoveIfExists(CommunicationMaintenance.JobId);
-        }
-        else if (_maintenance is { Enabled: true })
-        {
-            recurringJobManager.AddOrUpdate<CommunicationMaintenance>(
-                CommunicationMaintenance.JobId,
-                job => job.RunAsync(CancellationToken.None),
-                _maintenance.Schedule(),
-                new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+            if (maintenance.Enabled)
+            {
+                recurringJobManager.AddOrUpdate<CommunicationMaintenance>(
+                    CommunicationMaintenance.JobId,
+                    job => job.RunAsync(CancellationToken.None),
+                    maintenance.Schedule(),
+                    new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+            }
+            else
+            {
+                recurringJobManager.RemoveIfExists(CommunicationMaintenance.JobId);
+            }
         }
 
         foreach (var jobId in catalog.All)

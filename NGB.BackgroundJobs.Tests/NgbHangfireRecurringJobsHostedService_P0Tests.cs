@@ -36,6 +36,8 @@ public sealed class NgbHangfireRecurringJobsHostedService_P0Tests
 
         manager.Removed.Should().HaveCount(PlatformJobCatalog.All.Count - 1);
         manager.Removed.Should().NotContain(jobId);
+        manager.Added.Should().NotContain(x => x.JobId == CommunicationMaintenance.JobId);
+        manager.Removed.Should().NotContain(CommunicationMaintenance.JobId);
     }
 
     [Fact]
@@ -71,15 +73,16 @@ public sealed class NgbHangfireRecurringJobsHostedService_P0Tests
             new DictionaryScheduleProvider(new Dictionary<string, JobSchedule>()),
             BackgroundJobCatalog.FromJobIds(PlatformJobCatalog.All),
             NullLogger<PlatformHangfireRecurringJobsHostedService>.Instance,
-            new CommunicationMaintenanceOptions { Enabled = enabled });
+            new CommunicationMaintenanceOptions { Enabled = enabled, IntervalMinutes = 15 });
 
         await service.StartAsync(default);
         await service.StopAsync(default);
 
+        manager.Removed.Should().Contain(PlatformJobCatalog.All);
         if (enabled)
         {
             manager.Added.Should().ContainSingle().Which.Should().Be(
-                new AddCall(CommunicationMaintenance.JobId, Cron.Hourly(), TimeZoneInfo.Utc));
+                new AddCall(CommunicationMaintenance.JobId, "*/15 * * * *", TimeZoneInfo.Utc));
             manager.Removed.Should().NotContain(CommunicationMaintenance.JobId);
         }
         else
