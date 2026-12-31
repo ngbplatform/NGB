@@ -20,6 +20,9 @@ Start with the installed SDK version, existing definitions and provider registra
    For other hosts, follow [schema validation]({{references}}/persistence.md#typed-schema-validation-and-posted-document-guards).
 3. Specify invalid payloads and authorization outcomes before implementing the
    validator. Use the public application service and shared UI contracts.
+   For [rejected writes]({{references}}/testing.md#rejected-writes-and-filtered-counts),
+   verify saved IDs and values. A search matching only the rejected value
+   must remain empty. Count only committed records in concurrent cases.
 4. Run `node infrastructure/ngb.mjs validate --profile build`,
    `node infrastructure/ngb.mjs test` and
    `node infrastructure/ngb.mjs test --profile integration`.

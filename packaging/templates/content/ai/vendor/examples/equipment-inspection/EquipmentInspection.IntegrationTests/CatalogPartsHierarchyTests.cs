@@ -68,6 +68,36 @@ public sealed class CatalogPartsHierarchyTests
     }
 
     [Fact]
+    public async Task Rejected_create_preserves_saved_groups_and_leaves_the_attempted_name_absent_until_retry()
+    {
+        await using var host = CreateHost();
+        await host.StartAsync();
+        await host.ValidateCatalogSchemaAsync();
+        using var admin = await host.CreateClientAsync("administrator");
+        var saved = await PostAsync<CatalogItemDto>(admin, Endpoint, WithRows("Daily checks", (1, "Visual")));
+        const string proposed = "Weekly checks";
+        var search = $"{Endpoint}?search={Uri.EscapeDataString(proposed)}&includeTotal=true";
+        var before = await admin.GetFromJsonAsync<PageResponseDto<CatalogItemDto>>(search, Json);
+        Assert.Empty(before!.Items);
+        Assert.Equal(0, before.Total);
+
+        using var conflict = await admin.PostAsJsonAsync(Endpoint, WithRows(proposed, (1, "Visual"), (1, "Pressure")));
+        Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+
+        var after = await admin.GetFromJsonAsync<PageResponseDto<CatalogItemDto>>(search, Json);
+        Assert.Empty(after!.Items);
+        Assert.Equal(before.Total, after.Total);
+        var groups = await admin.GetFromJsonAsync<PageResponseDto<CatalogItemDto>>(Endpoint + "?includeTotal=true", Json);
+        Assert.Equal(1, groups!.Total);
+        Assert.Equal(saved.Id, Assert.Single(groups.Items).Id);
+
+        var retry = await PostAsync<CatalogItemDto>(admin, Endpoint, WithRows(proposed, (1, "Visual"), (2, "Pressure")));
+        var found = await admin.GetFromJsonAsync<PageResponseDto<CatalogItemDto>>(search, Json);
+        Assert.Equal(1, found!.Total);
+        Assert.Equal(retry.Id, Assert.Single(found.Items).Id);
+    }
+
+    [Fact]
     public async Task Trusted_hierarchy_queries_detect_cycles_and_depth_without_installing_a_parent_write_policy()
     {
         await using var host = CreateHost();

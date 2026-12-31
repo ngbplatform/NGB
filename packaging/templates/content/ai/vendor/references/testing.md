@@ -139,6 +139,25 @@ saved API payload. If input is intermittent, retain the failing report and recor
 the affected field's input events; a successful repetition alone does not identify
 the cause or turn the original failed candidate into a passing one.
 
+## Rejected writes and filtered counts
+
+For a write that must leave data unchanged, capture the saved records and the
+result of the exact query before the request. After the refusal, repeat that
+query and compare IDs, values and totals. A filter that only matches a new value
+from the refused request must still return zero results. A filter that also
+matches existing data must keep its original matches. Request `includeTotal=true`
+when checking a paged total.
+
+Use a successful write as a positive control for the same filter. The
+[catalog parts tests](../examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogPartsHierarchyTests.cs)
+check that a rejected create leaves the proposed name absent, then find the
+saved ID after a corrected retry. For concurrent writes, count successful
+commits and match the returned IDs to the persisted records.
+
+When execution is unavailable, trace each assertion through the setup, the
+accepted and rejected requests, and the filter it actually uses. Report the
+tests as unexecuted.
+
 ## Test identities
 
 Create test identities and initial role links before their first request. To test

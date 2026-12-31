@@ -35,6 +35,9 @@ Reconcile registered documents and roles with named, executed acceptance scenari
    checks, and `test --profile unit|integration|e2e|all` for the needed execution.
 3. Define expected business/security outcomes independently of implementation.
    Use actual hosts/storage for persistence and permission claims.
+   For [rejected writes]({{references}}/testing.md#rejected-writes-and-filtered-counts),
+   compare the same query before and after the request. Review each expected
+   count against the records that were actually saved.
    For manually scoped NGB persistence services, use
    `await using var scope = host.Services.CreateAsyncScope();` so the scoped
    unit of work can release its connection asynchronously.

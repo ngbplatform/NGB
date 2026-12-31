@@ -95,6 +95,9 @@ For a unique business code, combine a database unique constraint with the public
 PostgreSQL exception mapping so concurrent requests cannot both commit that code.
 A preliminary existence check alone is insufficient. Verify duplicate create and
 update responses, simultaneous creates and preservation of the existing records.
+For a refused duplicate, read the original by ID and check that the attempted
+changes are absent. Derive [filtered counts](testing.md#rejected-writes-and-filtered-counts)
+from the records matching each query before the refusal.
 
 The equipment example's application-owned validator requires a nonempty,
 single-line printable name. It permits Unicode and literal markup; output
