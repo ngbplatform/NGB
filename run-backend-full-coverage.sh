@@ -4,8 +4,9 @@ set -euo pipefail
 
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 solution="${repository_root}/NGB.sln"
-runsettings="${repository_root}/quality/coverage/backend-full-coverage.runsettings"
 coverage_root="${repository_root}/artifacts/coverage/backend-full"
+runsettings="${coverage_root}/backend.runsettings"
+verifier="${repository_root}/quality/coverage/verify-backend-full-coverage.mjs"
 raw_root="${coverage_root}/raw"
 report_root="${coverage_root}/report"
 log_root="${coverage_root}/logs"
@@ -30,22 +31,6 @@ cd "${repository_root}"
 dotnet tool restore
 node --test "${repository_root}/quality/coverage/verify-backend-full-coverage.test.mjs"
 
-test_projects=()
-while IFS= read -r project; do
-  [[ -z "${project}" ]] && continue
-  if [[ "${project}" =~ Tests\.csproj$ ]] \
-    || grep -Eq '<IsTestProject>[[:space:]]*true[[:space:]]*</IsTestProject>|Microsoft\.NET\.Test\.Sdk' "${repository_root}/${project}"; then
-    test_projects+=("${project}")
-  fi
-done < <(dotnet sln "${solution}" list | sed -n '/\.csproj$/p')
-
-if [[ ${#test_projects[@]} -eq 0 ]]; then
-  echo "No backend test projects were discovered in ${solution}." >&2
-  exit 1
-fi
-
-echo "Discovered ${#test_projects[@]} backend test projects."
-
 if [[ "${NGB_BACKEND_COVERAGE_NO_RESTORE:-false}" == "true" ]]; then
   echo "Skipping solution restore because NGB_BACKEND_COVERAGE_NO_RESTORE=true."
 else
@@ -59,6 +44,15 @@ else
   # producing incompatible sequence points for the same source file and false coverage gaps.
   dotnet build "${solution}" --configuration Release --no-restore --no-incremental "-m:${coverage_jobs}"
 fi
+
+# Restore imports the test SDK properties used by project discovery.
+node "${verifier}" --prepare "${solution}" "${coverage_root}"
+test_projects=()
+while IFS= read -r project; do
+  test_projects+=("${project}")
+done < "${coverage_root}/test-projects.txt"
+assembly_filters="$(< "${coverage_root}/assembly-filters.txt")"
+echo "Discovered ${#test_projects[@]} backend test projects."
 
 run_test_project() {
   local project="$1"
@@ -158,11 +152,11 @@ dotnet reportgenerator \
   "-reports:${raw_root}/**/coverage.opencover.xml" \
   "-targetdir:${report_root}" \
   "-reporttypes:Html;Cobertura;TextSummary" \
-  "-assemblyfilters:+NGB.*;-*.Tests;-*.IntegrationTests" \
+  "-assemblyfilters:${assembly_filters}" \
   "-filefilters:-**/bin/**;-**/obj/**"
 
 gate_failure=0
-if node "${repository_root}/quality/coverage/verify-backend-full-coverage.mjs" \
+if node "${verifier}" \
   --repository-root "${repository_root}" \
   --solution "${solution}" \
   --report "${report_root}/Cobertura.xml" \
