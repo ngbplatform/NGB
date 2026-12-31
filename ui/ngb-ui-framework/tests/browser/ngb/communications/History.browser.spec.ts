@@ -2,7 +2,7 @@ import { page } from 'vitest/browser'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { nextTick } from 'vue'
+import { defineComponent, nextTick, watch, type Component } from 'vue'
 import { useAccessStore } from '../../../../src/ngb/security/useAccessStore'
 import { createPinia } from 'pinia'
 import { useFeatureStore } from '../../../../src/ngb/features/useFeatureStore'
@@ -10,6 +10,7 @@ import NgbCommunicationsPage from '../../../../src/ngb/communications/NgbCommuni
 import { capabilities } from '../../../../src/ngb/communications/api'
 import { download } from '../../../../src/ngb/communications/download'
 import { historyPath } from '../../../../src/ngb/communications/navigation'
+import { useCommunicationHistory } from '../../../../src/ngb/communications/useCommunicationHistory'
 
 const http = vi.hoisted(() => ({
   get: vi.fn(),
@@ -89,15 +90,28 @@ async function select(name: string, label: string) {
   await page.getByRole('option', { name: label, exact: true }).click()
 }
 
-async function openHistory(path = '/communications') {
+async function openHistory(path = '/communications', component: Component = NgbCommunicationsPage) {
   const pinia = createPinia()
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/communications', component: NgbCommunicationsPage }],
   })
   await router.push(path)
-  await render(NgbCommunicationsPage, { global: { plugins: [pinia, router] } })
-  return { features: useFeatureStore(pinia), access: useAccessStore(pinia), router }
+  const view = await render(component, { global: { plugins: [pinia, router] } })
+  return { features: useFeatureStore(pinia), access: useAccessStore(pinia), router, view }
+}
+
+async function mountHistory() {
+  let history!: ReturnType<typeof useCommunicationHistory>
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null })
+  const { features } = await openHistory('/communications', defineComponent({
+    setup() {
+      history = useCommunicationHistory()
+      return () => null
+    },
+  }))
+  await vi.waitFor(() => expect(history.page.value.items).toHaveLength(1))
+  return { history, features }
 }
 
 beforeEach(() => {
@@ -151,6 +165,84 @@ test('shows server labels in the table, drawer and filters while submitting code
   await vi.waitFor(() => expect(http.post.mock.calls[1]?.[1]).toMatchObject({
     status: 'RetryScheduled', source: 'PlatformJob', ascending: true, cursor: null,
   }))
+})
+
+test('uses safe labels and a single details request for failed deliveries with missing metadata', async () => {
+  const failed = {
+    ...row, status: 'Failed', attempts: 2, recipient: null, address: null, provider: '',
+    channel: 'retired.channel', source: 'retired.source',
+  }
+  const addressed = { ...row, id: 'addressed', status: 'Accepted', recipient: null, subject: '' }
+  const statuses = [...options.statuses, { value: 'Failed', label: 'Failed' }]
+  http.post.mockResolvedValueOnce({ items: [failed, addressed], nextCursor: null, options: { ...options, statuses } })
+    .mockResolvedValueOnce({ confirmation: 'linked', recipients: [{ name: null, address: null }] })
+  http.get.mockResolvedValueOnce({ item: failed, files: [], text: 'Failed message', reason: 'Rejected', canResend: true })
+  await openHistory()
+
+  const table = page.getByRole('table', { name: 'Deliveries' })
+  await expect.element(table.getByText('Failed')).toHaveClass('text-ngb-danger')
+  await expect.element(table).not.toHaveTextContent(/retired\./)
+  await expect.element(button('View delivery for ' + row.address)).toBeVisible()
+  const failedRow = table.getByRole('row', { name: /Failed/ })
+  const addressedRow = table.getByRole('row', { name: row.address })
+  expect(failedRow.getByRole('cell', { name: '—' }).elements()).toHaveLength(3)
+  expect(addressedRow.getByRole('cell', { name: '—' }).elements()).toHaveLength(1)
+  await button('View delivery for ' + failed.subject).click()
+  const drawer = page.getByRole('dialog')
+  await expect.element(drawer).toHaveTextContent('2 attempts')
+  await expect.element(drawer).not.toHaveTextContent(/Provider:|To /)
+  expect(http.get).toHaveBeenCalledOnce()
+  await page.getByText('Delivery diagnostics').click()
+  await expect.element(page.getByText('Reason: Rejected')).toBeVisible()
+  await button('Resend').click()
+  await expect.element(page.getByText(/Send the original message and files to the linked recipient/)).toBeVisible()
+})
+
+test('uses the address alone in details and a linked name for a resend without an address', async () => {
+  const item = { ...row, recipient: null, provider: '' }
+  http.post.mockResolvedValueOnce({ items: [item], nextCursor: null })
+    .mockResolvedValueOnce({ confirmation: 'named', recipients: [{ name: 'Reviewer', address: null }] })
+  http.get.mockResolvedValueOnce({ item, files: [], text: 'Example', canResend: true })
+  await openHistory()
+  await button('View delivery for ' + row.address).click()
+  await expect.element(page.getByRole('dialog')).toHaveTextContent('To ' + row.address)
+  await expect.element(page.getByText('Delivery diagnostics')).not.toBeInTheDocument()
+  await button('Resend').click()
+  await expect.element(page.getByText(/Send the original message and files to Reviewer/)).toBeVisible()
+})
+
+test('keeps the selected channel on empty legacy pages and navigates back without reapplying the same order', async () => {
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null })
+    .mockResolvedValue({ items: [], nextCursor: null })
+  const { router } = await openHistory()
+  await expect.element(page.getByText(row.subject)).toBeVisible()
+  await button('Newest first').click()
+  expect(http.post).toHaveBeenCalledOnce()
+  await select('Channel', row.channel)
+  await button('Apply').click()
+  await expect.element(page.getByText('No communications match these filters.')).toBeVisible()
+  await expect.element(button('Channel')).toHaveTextContent(row.channel)
+  expect(http.post.mock.calls[1]?.[1].channel).toBe(row.channel)
+
+  await router.push(historyPath(target))
+  await expect.element(button('Clear record filter')).toBeVisible()
+  await button('Back').click()
+  await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/communications'))
+  await expect.element(button('Clear record filter')).not.toBeInTheDocument()
+})
+
+test('leaving while a filter request is pending cancels navigation and ignores its result', async () => {
+  const pending = Promise.withResolvers<unknown>()
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null }).mockReturnValueOnce(pending.promise)
+  const { view } = await openHistory()
+  await expect.element(page.getByText(row.subject)).toBeVisible()
+  await button('Apply').click()
+  const signal = http.post.mock.calls[1]?.[2].signal
+  await view.unmount()
+  expect(signal.aborted).toBe(true)
+  pending.resolve({ items: [row], nextCursor: null })
+  await nextTick()
+  await expect.element(page.getByRole('table')).not.toBeInTheDocument()
 })
 
 test('keeps the record name visible on an empty page and hides unknown type codes', async () => {
@@ -486,6 +578,85 @@ test('refreshes the drawer when the same ID has a new status', async () => {
   await nextTick()
   expect(http.get).toHaveBeenCalledTimes(2)
   await expect.element(page.getByTestId('drawer-panel')).toHaveTextContent('Accepted')
+})
+
+test('keeps unchanged details and reloads them when only the attempt count changes', async () => {
+  const { history } = await mountHistory()
+  const retried = { ...row, attempts: 2 }
+  http.get.mockResolvedValueOnce({ item: row, files: [], text: 'First attempt' })
+    .mockResolvedValueOnce({ item: retried, files: [], text: 'Second attempt' })
+  http.post.mockResolvedValueOnce({ items: [row], nextCursor: null })
+    .mockResolvedValueOnce({ items: [retried], nextCursor: null })
+  await history.view(row.id)
+  await history.load()
+  expect(http.get).toHaveBeenCalledOnce()
+  expect(history.delivery.value?.text).toBe('First attempt')
+  await history.load()
+  await vi.waitFor(() => expect(history.delivery.value?.text).toBe('Second attempt'))
+  expect(http.get).toHaveBeenCalledTimes(2)
+})
+
+test('defaults to the first row when the navigation stack is cleared', async () => {
+  const { history } = await mountHistory()
+  history.cursors.value.push({ cursor: 'next', offset: 10 })
+  expect(history.offset.value).toBe(10)
+  history.cursors.value = []
+  expect(history.offset.value).toBe(0)
+})
+
+test('blocks stale detail actions on access loss', async () => {
+  const { history, features } = await mountHistory()
+  features.reset()
+  await history.view(row.id)
+  expect(http.get).not.toHaveBeenCalled()
+  expect(history.selected.value).toBe('')
+  expect(history.page.value.items).toEqual([])
+})
+
+test('requires permission and a fresh preview before a single confirmed resend', async () => {
+  const { history } = await mountHistory()
+  const details = { item: row, text: 'Example', files: [] }
+  http.get.mockResolvedValueOnce({ ...details, canResend: false })
+    .mockResolvedValueOnce({ ...details, canResend: true })
+  http.post.mockResolvedValueOnce({ confirmation: 'previewed', recipients: [{ address: row.address }] })
+    .mockResolvedValueOnce({ operationId: 'copy' })
+  await history.view(row.id)
+  await history.act('preview')
+  await history.view(row.id)
+  await history.act('confirm')
+  // @ts-expect-error An unrecognized action from a JavaScript caller must not submit a resend.
+  await history.act('resend')
+  expect(http.post).toHaveBeenCalledOnce()
+
+  await history.act('preview')
+  await history.act('preview')
+  expect(http.post).toHaveBeenCalledTimes(2)
+  await history.act('confirm')
+  await history.act('preview')
+  expect(history.receipt.value?.operationId).toBe('copy')
+  expect(http.post).toHaveBeenCalledTimes(3)
+  expect(http.post.mock.calls[2]?.[1].confirmation).toBe('previewed')
+})
+
+test('closing details as the resend settles prevents a receipt from reappearing', async () => {
+  const { history } = await mountHistory()
+  http.get.mockResolvedValueOnce({ item: row, text: 'Example', files: [], canResend: true })
+  http.post.mockResolvedValueOnce({ confirmation: 'intent', recipients: [{ address: row.address }] })
+    .mockResolvedValueOnce({ operationId: 'copy' })
+  await history.view(row.id)
+  await history.act('preview')
+  const stop = watch(history.uncertain, pending => {
+    if (!pending) history.close()
+  }, { flush: 'sync' })
+  try {
+    await history.act('confirm')
+    expect(http.post.mock.calls[2]?.[2].signal.aborted).toBe(true)
+    expect(history.selected.value).toBe('')
+    expect(history.receipt.value).toBeNull()
+    expect(history.detailError.value).toBe('')
+  } finally {
+    stop()
+  }
 })
 
 test('aborts pre-revocation requests even when the page remains authorized', async () => {

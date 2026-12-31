@@ -1,8 +1,11 @@
+import { mount } from '@vue/test-utils'
 import { page, userEvent } from 'vitest/browser'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-vue'
+import { defineComponent, reactive, watch } from 'vue'
 import NgbCommunicationComposer from '../../../../src/ngb/communications/NgbCommunicationComposer.vue'
 import type { CommunicationCapabilities } from '../../../../src/ngb/communications/types'
+import { useCommunicationComposer } from '../../../../src/ngb/communications/useCommunicationComposer'
 
 const gateway = vi.hoisted(() => ({
   post: vi.fn(),
@@ -68,6 +71,19 @@ async function prepare() {
   await expect.element(button('Prepare')).toBeEnabled()
   await waitForDrawer()
   await button('Prepare').click()
+}
+
+async function mountComposer(uploadAllowed = false) {
+  const options = reactive({ target, capabilities: structuredClone(capabilities), uploadAllowed })
+  const changed = vi.fn()
+  let composer!: ReturnType<typeof useCommunicationComposer>
+  const view = await render(defineComponent({
+    setup() {
+      composer = useCommunicationComposer(options, changed)
+      return () => null
+    },
+  }))
+  return { composer, options, changed, view }
 }
 
 beforeEach(() => {
@@ -385,6 +401,38 @@ test('switching channels filters scenarios and discards the old draft and files'
   })
 })
 
+test('falls back to channel and recipient labels and clears the preview when editing', async ({ onTestFinished }) => {
+  const scenario = { ...capabilities.scenarios[0]!, channel: 'Chat', addressInputType: null }
+  const linked = { ...recipient, recipientId: 'second', name: null, address: null, message: 'Plain message' }
+  const manual = { ...recipient, recipientId: null, name: '', address: '' }
+  const named = { ...recipient, address: null, html: '<p>Original</p>' }
+  gateway.post.mockResolvedValueOnce({ recipients: [recipient, linked], manual, version: 'v1' })
+    .mockResolvedValueOnce({ confirmation: 'checked', recipients: [named, linked], files: [] })
+  const options = { ...capabilities, scenarios: [scenario, ...capabilities.scenarios] }
+  const wrapper = mount(NgbCommunicationComposer, {
+    attachTo: document.body,
+    props: { target, capabilities: options, uploadAllowed: false },
+  })
+  onTestFinished(() => wrapper.unmount())
+
+  await prepare()
+  await expect.element(page.getByRole('checkbox', { name: 'Linked recipient' })).toBeChecked()
+  await button('Add recipient').click()
+  await expect.element(page.getByRole('textbox', { name: 'Address' })).toHaveAttribute('type', 'text')
+  await page.getByRole('checkbox', { name: 'Custom recipient' }).click()
+  await button('Preview').click()
+  await expect.element(button('Recipient')).toHaveTextContent(recipient.name)
+  await expect.element(page.getByRole('dialog')).toHaveTextContent('To Test recipient · Chat')
+  await expect.element(page.getByTitle('Message preview')).toBeInTheDocument()
+  await button('Recipient').click()
+  await page.getByRole('option', { name: 'Recipient 2' }).click()
+  await expect.element(page.getByText(linked.message)).toBeVisible()
+  await expect.element(page.getByTitle('Message preview')).not.toBeInTheDocument()
+  await button('Edit').click()
+  await expect.element(button('Recipient')).not.toBeInTheDocument()
+  expect(wrapper.vm).toHaveProperty('recipientOptions', [])
+})
+
 test('manual SMS requires a selected recipient and never reads email attachments', async () => {
   const scenario = {
     ...capabilities.scenarios[0]!,
@@ -598,4 +646,133 @@ test('retries only verification and notifies the owner after a confirmed attachm
   expect(gateway.requestUpload).toHaveBeenCalledOnce()
   expect(gateway.upload).toHaveBeenCalledOnce()
   expect(gateway.complete.mock.calls.map(call => call[0])).toEqual(['pending', 'pending'])
+})
+
+test('ignores actions without a valid scenario, prepared draft or permission to upload', async () => {
+  const { composer } = await mountComposer()
+  await composer.upload(new File(['Note'], 'Note.txt'))
+  expect(gateway.requestUpload).not.toHaveBeenCalled()
+
+  composer.channel.value = 'retired'
+  expect(composer.code.value).toBe('')
+  expect(composer.canPrepare.value).toBe(false)
+  await composer.prepare()
+  await composer.generate()
+  await composer.review()
+  await composer.loadFiles()
+  expect(gateway.post).not.toHaveBeenCalled()
+  expect(gateway.attachments).not.toHaveBeenCalled()
+})
+
+test('clears a prepared draft when a newly required period is incomplete', async () => {
+  const { composer, options } = await mountComposer()
+  gateway.post.mockResolvedValueOnce({ recipients: [recipient], version: 'v1' })
+  await composer.prepare()
+  expect(composer.canPrepare.value).toBe(true)
+  options.capabilities.scenarios[0]!.requiresPeriod = true
+  expect(composer.canPrepare.value).toBe(false)
+  composer.from.value = '2026-01-01'
+  expect(composer.prepared.value).toBeNull()
+  expect(composer.drafts.value).toEqual([])
+  await composer.prepare()
+  expect(gateway.post).toHaveBeenCalledOnce()
+})
+
+test('discards a late preparation and workbook after changing the selected scenario', async () => {
+  const { composer } = await mountComposer()
+  const draft = { recipients: [recipient], version: 'v1' }
+  const preparation = Promise.withResolvers<unknown>()
+  const workbook = Promise.withResolvers<unknown>()
+  gateway.post.mockReturnValueOnce(preparation.promise).mockResolvedValueOnce(draft)
+    .mockReturnValueOnce(workbook.promise)
+
+  const preparing = composer.prepare()
+  composer.code.value = ''
+  preparation.resolve(draft)
+  await preparing
+  expect(composer.prepared.value).toBeNull()
+  expect(gateway.attachments).not.toHaveBeenCalled()
+
+  composer.code.value = capabilities.scenarios[0]!.code
+  await composer.prepare()
+  const generating = composer.generate()
+  composer.code.value = ''
+  workbook.resolve({ id: 'old', name: 'Old.xlsx', size: 5, generated: true })
+  await generating
+  expect(composer.generated.value).toBeNull()
+  expect(composer.count.value).toBe(0)
+  expect(gateway.post).toHaveBeenCalledTimes(3)
+})
+
+test('rejects a preview of an earlier edit and does not submit a second preview for the current draft', async () => {
+  const { composer } = await mountComposer()
+  const previous = Promise.withResolvers<unknown>()
+  gateway.post.mockResolvedValueOnce({ recipients: [recipient], version: 'v1' })
+    .mockReturnValueOnce(previous.promise)
+    .mockResolvedValueOnce({ confirmation: 'new', recipients: [{ ...recipient, message: 'Edited' }], files: [] })
+  await composer.prepare()
+  const reviewing = composer.review()
+  composer.drafts.value[0]!.message = 'Edited'
+  previous.resolve({ confirmation: 'old', recipients: [recipient], files: [] })
+  await reviewing
+  expect(composer.preview.value).toBeNull()
+
+  await composer.review()
+  await composer.review()
+  expect(composer.current.value?.message).toBe('Edited')
+  expect(composer.preview.value?.confirmation).toBe('new')
+  expect(gateway.post).toHaveBeenCalledTimes(3)
+})
+
+test('ignores an aborted attachment listing without reporting an error or starting another request', async () => {
+  const { composer, view } = await mountComposer()
+  const pending = Promise.withResolvers<unknown>()
+  gateway.attachments.mockReturnValueOnce(pending.promise)
+  const loading = composer.loadFiles()
+  await composer.loadFiles()
+  expect(gateway.attachments).toHaveBeenCalledOnce()
+  await view.unmount()
+  pending.resolve({ items: [{ id: 'stale' }], nextCursor: null })
+  await loading
+  expect(composer.attachments.value).toEqual([])
+  expect(composer.fileError.value).toBe('')
+  expect(composer.filesLoading.value).toBe(false)
+})
+
+test('does not count a previously selected upload twice or repeat completed verification', async () => {
+  const { composer, changed } = await mountComposer(true)
+  const file = { id: 'existing', fileName: 'Terms.txt', sizeBytes: 5 }
+  gateway.attachments.mockResolvedValueOnce({ items: [file], nextCursor: null })
+  gateway.requestUpload.mockResolvedValueOnce({ attachmentId: file.id })
+  gateway.complete.mockResolvedValueOnce(file)
+  await composer.loadFiles()
+  composer.selectedFiles.value = [file.id]
+  await composer.upload(new File(['Terms'], file.fileName))
+  await composer.upload()
+
+  expect(composer.attachments.value).toEqual([file])
+  expect(composer.selectedFiles.value).toEqual([file.id])
+  expect(composer.size.value).toBe(file.sizeBytes)
+  expect(gateway.complete).toHaveBeenCalledOnce()
+  expect(changed).toHaveBeenCalledOnce()
+})
+
+test('does not publish a receipt if the editor closes as the pending command settles', async () => {
+  const { composer, view } = await mountComposer()
+  gateway.post.mockResolvedValueOnce({ recipients: [recipient], version: 'v1' })
+    .mockResolvedValueOnce({ confirmation: 'checked', recipients: [recipient], files: [] })
+    .mockResolvedValueOnce({ deliveryIds: ['queued'] })
+  await composer.prepare()
+  await composer.review()
+  const stop = watch(composer.uncertain, pending => {
+    if (!pending) void view.unmount()
+  }, { flush: 'sync' })
+  try {
+    await composer.send()
+    expect(gateway.post.mock.calls[2]?.[2].signal.aborted).toBe(true)
+    expect(composer.receipt.value).toBeNull()
+    expect(composer.error.value).toBe('')
+  } finally {
+    stop()
+  }
 })

@@ -189,6 +189,29 @@ test('aborted requests ignore late errors and old summaries cannot leak across p
   expect(state.error.value).toContain('Upload cancelled')
 })
 
+test('external uploads refresh the counts and only reload an open attachments drawer', async () => {
+  const { state } = setup()
+  state.open('attachments')
+  await expect.poll(() => state.loading.value).toBe(false)
+
+  vi.mocked(contentApi.summary).mockResolvedValueOnce({ attachments: 1, notes: 0 })
+  vi.mocked(contentApi.attachments).mockResolvedValueOnce({ items: [attachment], nextCursor: null })
+  await state.attachmentsChanged()
+
+  expect(state.summary.value.attachments).toBe(1)
+  expect(state.attachments.value).toEqual([attachment])
+  expect(contentApi.attachments).toHaveBeenCalledTimes(2)
+
+  state.open('notes')
+  vi.mocked(contentApi.summary).mockResolvedValueOnce({ attachments: 2, notes: 0 })
+  await state.attachmentsChanged()
+
+  expect(state.summary.value.attachments).toBe(2)
+  expect(state.drawer.value).toBe('notes')
+  expect(contentApi.notes).toHaveBeenCalledOnce()
+  expect(contentApi.attachments).toHaveBeenCalledTimes(2)
+})
+
 test('disabled capabilities reject direct UI operations without fetching content', async () => {
   const { state } = setup({ attachments: false, notes: false })
   state.open('attachments')

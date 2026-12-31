@@ -7,7 +7,7 @@ import NgbNotificationPreferencesPage from '../../../../src/ngb/work-center/NgbN
 const gateway = vi.hoisted(() => ({
   deliveryEnabled: vi.fn(),
   session: {
-    getSnapshot: () => ({ authenticated: true, subject: 'one' }),
+    getSnapshot: vi.fn(() => ({ authenticated: true, subject: 'one' })),
     subscribe: vi.fn(),
   },
   load: vi.fn(),
@@ -34,6 +34,7 @@ const email = {
 }
 
 beforeEach(() => {
+  gateway.session.getSnapshot.mockReset()
   gateway.session.subscribe.mockReset()
   gateway.deliveryEnabled.mockReset().mockResolvedValue(true)
   gateway.load.mockReset()
@@ -151,6 +152,90 @@ test('reconciles a partial save with authoritative versions and retries only out
   expect(gateway.saveDelivery).toHaveBeenLastCalledWith([
     { code: '500', channel: 'Email', isEnabled: true, version: 35 },
   ])
+})
+
+test('loads only on sign-in and preserves unsaved edits on a same-account session refresh', async () => {
+  gateway.session.getSnapshot.mockReturnValueOnce({ authenticated: false, subject: 'one' })
+  gateway.loadDelivery.mockResolvedValue([email])
+  await render(NgbNotificationPreferencesPage)
+  const notify = gateway.session.subscribe.mock.calls[0]![0]
+  expect(gateway.deliveryEnabled).not.toHaveBeenCalled()
+
+  notify({ authenticated: true, subject: 'one' })
+  const toggle = page.getByRole('checkbox')
+  await toggle.click()
+  notify({ authenticated: true, subject: 'one' })
+  await expect.element(toggle).toBeChecked()
+  expect(gateway.deliveryEnabled).toHaveBeenCalledOnce()
+
+  notify({ authenticated: false, subject: 'one' })
+  await expect.element(toggle).not.toBeInTheDocument()
+  expect(gateway.deliveryEnabled).toHaveBeenCalledOnce()
+  expect(gateway.saveDelivery).not.toHaveBeenCalled()
+})
+
+test.each(['discovery', 'rows', 'error'])('ignores late %s while loading another account', async phase => {
+  const previous = Promise.withResolvers<unknown>()
+  const current = Promise.withResolvers<unknown>()
+  if (phase === 'discovery') gateway.deliveryEnabled.mockReturnValueOnce(previous.promise)
+  else gateway.loadDelivery.mockReturnValueOnce(previous.promise)
+  gateway.loadDelivery.mockReturnValueOnce(current.promise)
+  await render(NgbNotificationPreferencesPage)
+  const calls = phase === 'discovery' ? 0 : 1
+  await vi.waitFor(() => expect(gateway.loadDelivery).toHaveBeenCalledTimes(calls))
+  gateway.session.subscribe.mock.calls[0]![0]({ authenticated: true, subject: 'two' })
+  await vi.waitFor(() => expect(gateway.loadDelivery).toHaveBeenCalledTimes(calls + 1))
+
+  if (phase === 'error') previous.reject(new Error('Previous account unavailable'))
+  else previous.resolve(phase === 'discovery' ? true : [email])
+  await expect.element(page.getByText('Loading…')).toBeVisible()
+  await expect.element(page.getByText('Previous account unavailable')).not.toBeInTheDocument()
+  await expect.element(page.getByRole('checkbox')).not.toBeInTheDocument()
+
+  current.resolve([{ ...email, displayName: 'Second account' }])
+  await expect.element(page.getByRole('checkbox', { name: /Second account/ })).toBeEnabled()
+  expect(gateway.loadDelivery).toHaveBeenCalledTimes(calls + 1)
+})
+
+test('a failed save from the previous account cannot block the current account', async () => {
+  const pending = Promise.withResolvers<void>()
+  gateway.loadDelivery.mockResolvedValueOnce([email])
+    .mockResolvedValueOnce([{ ...email, displayName: 'Second account' }])
+  gateway.saveDelivery.mockReturnValueOnce(pending.promise)
+  await render(NgbNotificationPreferencesPage)
+  await page.getByRole('checkbox').click()
+  await page.getByRole('button', { name: 'Save preferences' }).click()
+  await expect.element(page.getByRole('button', { name: 'Saving…' })).toBeDisabled()
+  gateway.session.subscribe.mock.calls[0]![0]({ authenticated: true, subject: 'two' })
+  const current = page.getByRole('checkbox', { name: /Second account/ })
+  await expect.element(current).toBeEnabled()
+
+  pending.reject(new Error('Old save failed'))
+  await current.click()
+  await expect.element(current).toBeChecked()
+  await expect.element(page.getByText('Old save failed')).not.toBeInTheDocument()
+  await expect.element(page.getByRole('button', { name: 'Save preferences' })).toBeEnabled()
+})
+
+test('coalesces reloads and drops an unsaved opt-in when the address becomes unavailable', async () => {
+  gateway.loadDelivery.mockResolvedValueOnce([email])
+    .mockResolvedValueOnce([{ ...email, unavailableReason: 'missing_email', version: 8 }])
+  gateway.saveDelivery.mockRejectedValueOnce(new Error('Profile changed'))
+  await render(NgbNotificationPreferencesPage)
+  const toggle = page.getByRole('checkbox')
+  await toggle.click()
+  await page.getByRole('button', { name: 'Save preferences' }).click()
+  const reload = page.getByRole('button', { name: 'Reload preferences' })
+  await expect.element(reload).toBeEnabled()
+  const button = reload.element() as HTMLButtonElement
+  button.click()
+  button.click()
+
+  await expect.element(page.getByText(/No valid email address/)).toBeVisible()
+  await expect.element(toggle).not.toBeChecked()
+  await expect.element(toggle).toBeDisabled()
+  expect(gateway.loadDelivery).toHaveBeenCalledTimes(2)
+  expect(gateway.saveDelivery).toHaveBeenCalledOnce()
 })
 
 test('discards results and stops remaining batches when the active account changes', async () => {
