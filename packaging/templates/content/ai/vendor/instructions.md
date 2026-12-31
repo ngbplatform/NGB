@@ -40,6 +40,9 @@ For document input limits, follow the document skill's payload validation path:
 metadata `MaxLength` and SQL constraints alone do not provide HTTP 400 validation
 on Draft create/update in SDK 3.7.0.
 
+For each catalog that declares tables, [register `ICatalogTypeStorage`](references/catalogs.md#required-storage-registration)
+for its catalog code, even when all writes go through HTTP.
+
 Enforce permissions in backend services and keep UI behavior consistent. Active
 administrators receive all registered capabilities. Use registered application
 role codes and trusted Keycloak `ngb-admin`; never infer roles from display names.

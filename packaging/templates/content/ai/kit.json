@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "81aa6972130150ca5a87edbcde83e1101c976b9fa4dc05430dd426b7ca94f8c1",
+  "payloadSha256": "1483cf72655508d1db8b3bf3a3f1e75a3ee48eceb319968950df49e0d0bbbca0",
   "capabilitySha256": "b69c623fbfe87ede3f7fc1703c4eb21df7781b1d96cf1f9b970f4b4985a6a759",
   "files": [
     {
@@ -33,7 +33,7 @@
     {
       "path": ".agents/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "24de9a12bf946dcb8c852b06d66d36e830e16dfd34d98cd29b132fadd7e6b892"
+      "sha256": "1fafc70700216b8a1ab41eb497a1cb2343f89fb5ec43995e79f5432cae5b81b7"
     },
     {
       "path": ".agents/skills/ngb-communications/SKILL.md",
@@ -118,7 +118,7 @@
     {
       "path": ".claude/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "24de9a12bf946dcb8c852b06d66d36e830e16dfd34d98cd29b132fadd7e6b892"
+      "sha256": "1fafc70700216b8a1ab41eb497a1cb2343f89fb5ec43995e79f5432cae5b81b7"
     },
     {
       "path": ".claude/skills/ngb-communications/SKILL.md",
@@ -1558,7 +1558,7 @@
     {
       "path": "ai/vendor/instructions.md",
       "role": "file",
-      "sha256": "fa21b7f754d24138600074639ff8eb99a1961923eb312e895ddbb3150116ab5f"
+      "sha256": "c2666ea5e2da7e80a4c6656e7f9fe4a84b9161c0c4b47dd1576c602ac4948fab"
     },
     {
       "path": "ai/vendor/known-limitations.json",
@@ -1598,7 +1598,7 @@
     {
       "path": "ai/vendor/references/catalogs.md",
       "role": "file",
-      "sha256": "ea0e469a0526e58b9452daff7394408a9d2e2dacd4c952deb56dec45ea2e3a68"
+      "sha256": "a8e515440c8ec45d9f5d161919d7af0be298f45af058f490fd4ce9ccf602b45b"
     },
     {
       "path": "ai/vendor/references/communications.md",
@@ -1908,7 +1908,7 @@
     {
       "path": "ai/vendor/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "c43ebe6314e0ba5053268a88fcb8349150148915cf4a48f17c8549cfbd291178"
+      "sha256": "94a63c2808afb7ece886ebaf25466bd9d3e4ef5fd53eca800e12851b8e367453"
     },
     {
       "path": "ai/vendor/skills/ngb-communications/SKILL.md",

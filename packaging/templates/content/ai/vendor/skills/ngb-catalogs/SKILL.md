@@ -9,7 +9,10 @@ Start with the installed SDK version, existing definitions and provider registra
 1. Read [catalog contracts](../../references/catalogs.md). Identify the type code,
    fields, parts, supported hierarchy and required public storage interface.
 2. Add the definition, provider adapter and immutable migration in their respective
-   projects. Register the contributor and storage explicitly; metadata is not DI.
+   projects. Register the contributor explicitly. For every catalog that declares
+   tables, [register `ICatalogTypeStorage`](../../references/catalogs.md#required-storage-registration)
+   for its catalog code in DI, even for HTTP-only CRUD. Check the provider
+   registration alongside the metadata before submitting changes.
    Map `ColumnType.String` to PostgreSQL `text`, including bounded fields; use a
    `CHECK` for the database length limit. `varchar(n)` fails SDK schema validation.
    Validate the migrated schema before CRUD tests. In the Equipment Inspection

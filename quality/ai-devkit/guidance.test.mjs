@@ -24,6 +24,28 @@ test('every packaged skill and reference resolves independently from both agent 
   assert.equal(verifyGuidance(fixture('[File](../../references/details.md#)')).localLinks, 3)
 })
 
+test('both agents require storage for table-backed catalogs even when writes only use HTTP', async () => {
+  const payload = await preparePayload()
+  const files = new Map(payload.files.map(file => [file.path, file.content]))
+  const registration = /ICatalogTypeStorage.*catalogs\.md#required-storage-registration/
+  assert.match(files.get('ai/vendor/instructions.md'), registration)
+  for (const directory of ['.agents', '.claude']) {
+    const skill = files.get(`${directory}/skills/ngb-catalogs/SKILL.md`)
+    assert.match(skill, registration)
+    assert.match(skill, /HTTP-only/)
+  }
+
+  const reference = files.get('ai/vendor/references/catalogs.md')
+  assert.match(reference, /CatalogTypeMetadata\.Tables\.Count > 0` requires an\s+`ICatalogTypeStorage`/)
+  assert.match(reference, /ICatalogTypeStorageResolver\.TryResolve\(catalogCode\)/)
+  assert.match(reference, /ICatalogDraftService\.CreateHeaderOnlyAsync/)
+  assert.match(reference, /ICatalogTypeStorage\.EnsureCreatedAsync/)
+
+  const example = 'examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentPersistence.cs'
+  assert.ok(reference.includes(`(../${example})`))
+  assert.match(files.get(`ai/vendor/${example}`), /AddScoped<ICatalogTypeStorage>\(\w+ => new PostgresHeadCatalogTypeStorage\(/)
+})
+
 test('broken links, nonportable paths and absent sections fail preparation', () => {
   for (const link of ['[Missing](missing.md)', '[Bad](file:///tmp/source)', '[Bad](/absolute.md)',
     '[Bad](../../references/details.md#missing)', '[Bad](#workflow#other)',

@@ -20,11 +20,37 @@ an error. Repeating the same validator type is deduplicated. Treat metadata
 changes as coordinated application definition/migration changes, not as a second
 metadata assignment from an extension.
 
-Model the physical tables, keys, indexes and relationships in an immutable
-application migration. Use the public `ICatalogTypeStorage` contract for typed
-storage, keeping SQL in the provider project. Inspect its actual resolved signature
-before implementing it. Reuse the application's scoped unit of work; opening a
-second independent transaction can break atomic writes and audit behavior.
+## Required storage registration
+
+Every catalog with `CatalogTypeMetadata.Tables.Count > 0` requires an
+`ICatalogTypeStorage` registration, including HTTP-only catalogs with a single
+head table. Register the adapter in the provider project with the same
+`CatalogCode` as the metadata. A reader, validator or migration cannot satisfy
+this requirement. Check that `ICatalogTypeStorageResolver.TryResolve(catalogCode)`
+returns the adapter in the application scope. Schema validation fails before
+CRUD tests if the registration is missing.
+
+For a simple PostgreSQL head, follow the
+[scoped provider registration](../examples/equipment-inspection/EquipmentInspection.PostgreSql/EquipmentPersistence.cs).
+Add a separate `AddScoped<ICatalogTypeStorage>` factory for each catalog.
+Construct `PostgresHeadCatalogTypeStorage` with the application's scoped
+`IUnitOfWork`, the catalog code, physical head table and columns.
+Choose draft values that satisfy required fields, length limits and uniqueness
+constraints. Use `PostgresHeadCatalogTypeStorage.Column.DraftString` only where
+its prefix and formatted GUID fit. Keep SQL in the provider project and model
+tables, keys, indexes and relationships in an immutable application migration.
+Keep Definitions and Runtime independent of PostgreSQL. Reuse the application
+transaction so typed writes and audit remain atomic.
+
+Schema validation requires the adapter for both creation paths.
+`ICatalogService.CreateAsync` validates the request, creates a header through
+`ICatalogDraftService.CreateHeaderOnlyAsync` and writes the metadata head in
+its transaction without inserting a placeholder row. Trusted orchestration
+using `ICatalogDraftService.CreateAsync` calls
+`ICatalogTypeStorage.EnsureCreatedAsync` to insert the draft row. The storage
+interface requires an active transaction and supplies no user authorization.
+
+## Schema validation and CRUD
 
 Use PostgreSQL `text` for `ColumnType.String`, including fields with `MaxLength`.
 The SDK schema validator rejects `varchar(n)` for that logical type. Use a
@@ -34,17 +60,6 @@ call `await host.ValidateCatalogSchemaAsync()` on the Equipment Inspection test
 host before exercising CRUD. It runs `ICatalogSchemaValidationService.ValidateAllAsync()`
 and awaits disposal of its DI scope. For other hosts, see
 [schema validation](persistence.md#typed-schema-validation-and-posted-document-guards).
-
-Distinguish the two public creation paths. `ICatalogService.CreateAsync` validates
-the request, creates a header through `ICatalogDraftService.CreateHeaderOnlyAsync`
-and writes the metadata head in its transaction. It does not need a placeholder
-typed row. Trusted application orchestration using `ICatalogDraftService.CreateAsync`
-does invoke the registered `ICatalogTypeStorage.EnsureCreatedAsync`. For a simple
-head table, `PostgresHeadCatalogTypeStorage` supplies parameterized insert/delete
-operations and `Column.DraftString` supplies a placeholder value. Register it in
-the provider project with the scoped `IUnitOfWork`; never reference PostgreSQL
-from Definitions or provider-neutral Runtime. The typed-storage interface itself
-requires an active transaction and supplies no user authorization.
 
 `manageTransaction: true` owns the service transaction. Use `false` only when
 joining an already active application unit of work. A failure in that outer unit
