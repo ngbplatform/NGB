@@ -73,21 +73,27 @@ async function installClaude(directory, version, env) {
   }
 }
 
-export async function discoverAgentClients(repository, matrix, profiles, source = process.env) {
-  assert.equal(process.platform, matrix.platform, 'Live agent evaluations require the declared macOS terminal environment.')
-  assert.equal(process.arch, matrix.architecture)
+function clientEnvironment(source) {
   const env = Object.fromEntries(['HOME', 'USER', 'LOGNAME', 'PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'TERM']
     .filter(name => source[name] !== undefined).map(name => [name, source[name]]))
   env.DISABLE_AUTOUPDATER = '1'
+  return env
+}
+
+export async function discoverAgentClients(repository, matrix, profiles, source = process.env, { authenticate = true } = {}) {
+  assert.equal(process.platform, matrix.platform, 'Live agent evaluations require the declared macOS terminal environment.')
+  assert.equal(process.arch, matrix.architecture)
+  const env = clientEnvironment(source)
   const home = env.HOME ?? homedir()
   const clients = {}
   for (const client of matrix.clients) {
-    const version = profiles[client].discovery.clientVersion
+    const version = (profiles[client].discovery ?? profiles[client].review).clientVersion
     for (const profile of Object.values(profiles[client])) assert.equal(profile.clientVersion, version)
     if (client === 'codex') {
       await codexSkillSetting(join(home, '.codex/skills'), ...Object.values(profiles.codex))
     } else if (client === 'claude') {
-      await verifyClaudePersonalGuidance(join(home, '.claude'), ...Object.values(profiles.claude))
+      const { review, ...evaluations } = profiles.claude
+      await verifyClaudePersonalGuidance(join(home, '.claude'), ...Object.values(evaluations))
     }
     const override = source[`NGB_AI_${client.toUpperCase()}_BINARY`]
     const cache = join(repository, 'artifacts/certification-tools', `${client}-${version}-darwin-arm64`)
@@ -125,18 +131,23 @@ export async function discoverAgentClients(repository, matrix, profiles, source 
     if (!executable && client === 'claude' && !override) executable = await installClaude(cache, version, env)
     assert.ok(executable, `Install the frozen ${client} ${version}, or set NGB_AI_${client.toUpperCase()}_BINARY to that executable.`)
     clients[client] = { executable, version, sha256: digest(await readFile(executable)) }
-    const args = client === 'codex' ? ['login', 'status'] : ['auth', 'status']
-    let auth
-    try {
-      auth = await exec(clients[client].executable, args, { env, timeout: 15000, maxBuffer: 1024 * 1024 })
-    } catch {
-      throw new Error(`${client} subscription login is unavailable. Run ${client === 'codex' ? 'codex login' : 'claude auth login'} in your terminal, then resume certification.`)
-    }
-    if (client === 'codex') assert.match(auth.stdout + auth.stderr, /Logged in using ChatGPT/)
-    else {
-      const status = JSON.parse(auth.stdout)
-      assert.ok(status.loggedIn && status.authMethod === 'claude.ai', 'Sign in to Claude Code with the existing subscription.')
-    }
+    if (authenticate) await verifyAgentAccess(client, executable, source)
   }
   return clients
+}
+
+export async function verifyAgentAccess(client, executable, source = process.env) {
+  const env = clientEnvironment(source)
+  const args = client === 'codex' ? ['login', 'status'] : ['auth', 'status']
+  let auth
+  try {
+    auth = await exec(executable, args, { env, timeout: 15000, maxBuffer: 1024 * 1024 })
+  } catch {
+    throw new Error(`${client} subscription login is unavailable. Run ${client === 'codex' ? 'codex login' : 'claude auth login'} in your terminal, then resume certification.`)
+  }
+  if (client === 'codex') assert.match(auth.stdout + auth.stderr, /Logged in using ChatGPT/)
+  else {
+    const status = JSON.parse(auth.stdout)
+    assert.ok(status.loggedIn && status.authMethod === 'claude.ai', 'Sign in to Claude Code with the existing subscription.')
+  }
 }

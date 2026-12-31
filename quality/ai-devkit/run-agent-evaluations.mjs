@@ -11,62 +11,40 @@ import { digest, distinctPaths } from '../../packaging/templates/content/infrast
 import { evaluationInputs } from './evaluation-inputs.mjs'
 import { evaluationFamily, validateAgentEvaluations } from './evaluation-data.mjs'
 import { evaluationState } from './evaluation-state.mjs'
-import { discoverAgentClients } from './agent-clients.mjs'
+import { agentArguments } from './agent-scope.mjs'
+import { agentRuns, checkAgentRuns, prepareAgentSnapshot } from './agent-runs.mjs'
 import { redactAgentOutput } from './agent-output.mjs'
 import { sourceTree } from './review-contracts.mjs'
 import { providerUnavailable } from './agent-availability.mjs'
 
-const scenario = process.argv[3] === '--scenario' ? process.argv[4] : null
-assert.ok(process.argv[3] === '--scenario' ? process.argv.length === 5 : process.argv.length === 4,
-  'Usage: run-agent-evaluations.mjs <sealed-candidate> <new-verification-output|--check|--scenario client/context/task>')
+const target = process.argv[3]
+const scenario = target === '--scenario' ? process.argv[4] : null
+const { client: selected, options, positional } = agentArguments(process.argv.slice(4))
+assert.ok(process.argv[2] && target && (target === '--scenario'
+  ? !selected && positional.length === 1
+  : positional.length === 0 && (target === '--check' || !target.startsWith('-'))),
+  'Usage: run-agent-evaluations.mjs <sealed-candidate> <new-verification-output|--check> [--client claude|codex] or <sealed-candidate> --scenario client/context/task')
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const candidatePath = resolve(process.argv[2])
-const checkOnly = process.argv[3] === '--check'
+const checkOnly = target === '--check'
 const verificationOutput = scenario ? null : checkOnly
-  ? join(candidatePath, 'certification/agent-preflight', randomUUID()) : resolve(process.argv[3])
+  ? join(candidatePath, 'certification/agent-preflight', randomUUID()) : resolve(target)
 const candidate = await loadCandidate(candidatePath)
-const { matrix, inputs } = await evaluationInputs(repository, candidate)
+const { matrix, inputs } = await evaluationInputs(repository, candidate, candidatePath, selected ?? scenario?.split('/')[0])
 if (scenario !== null) {
   const [client, context, task, ...extra] = scenario.split('/')
   assert.ok(matrix.clients.includes(client) && matrix.workingDirectories.includes(context)
     && matrix.tasks.some(item => item.id === task) && extra.length === 0, 'Unknown agent scenario.')
 }
 if (process.env.NGB_AI_EVALUATION_EVIDENCE) {
-  assert.equal(scenario, null, 'A live scenario cannot use an imported matrix.')
+  assert.ok(!scenario && !selected, 'Imported evidence requires the full agent matrix.')
   await mkdir(dirname(verificationOutput), { recursive: true })
   await command('node', ['quality/ai-devkit/verify-agents.mjs', candidatePath, verificationOutput,
     resolve(process.env.NGB_AI_EVALUATION_EVIDENCE)], { cwd: repository })
   process.exit(0)
 }
-const profiles = {}
-for (const client of matrix.clients) {
-  profiles[client] = {}
-  for (const family of ['discovery', 'development', 'upgrade']) {
-    profiles[client][family] = JSON.parse(await readFile(new URL(`./${client}-${family}-profile.json`, import.meta.url)))
-  }
-}
-const clients = await discoverAgentClients(repository, matrix, profiles)
-const root = join(repository, 'artifacts/ai-devkit/evaluation-runs', candidate.manifestSha256)
-const identity = { candidateSha256: candidate.manifestSha256, inputs, clients }
-const previous = await readOptionalJson(join(root, 'state.json'))
-if (previous) assert.equal(previous.identitySha256, digest(JSON.stringify(identity)), 'Saved agent run uses different inputs or client binaries.')
-for (const [name, history] of Object.entries(previous?.steps ?? {})) {
-  if (scenario && !name.startsWith(scenario + '/')) continue
-  assert.notEqual(history.at(-1)?.status, 'failed',
-    `Agent step ${name} previously failed. Inspect ${join(root, history.at(-1).directory)}. No automatic model retry is permitted.`)
-}
-if (checkOnly) {
-  if (previous) {
-    const check = await evaluationState(root, identity, { log: () => {} })
-    for (const [name, history] of Object.entries(previous.steps)) {
-      if (history.at(-1)?.status === 'passed') await check(name, () => assert.fail('Preflight must not execute an evaluation.'))
-    }
-  }
-  console.log(`Agent prerequisites: passed; ${matrix.clients.length * matrix.workingDirectories.length * matrix.tasks.length} scenarios, authenticated pinned clients.`)
-  console.log(`Agent results and resume state: ${root}`)
-  process.exit(0)
-}
-const unlock = await lockRun(join(root, 'run.lock'))
+const runs = await agentRuns(repository, matrix, inputs)
+const unlocks = []
 const abort = new AbortController()
 const cancel = () => abort.abort()
 process.once('SIGINT', cancel)
@@ -131,7 +109,7 @@ const evaluationFiles = async directory => {
   distinctPaths(paths)
   return paths.map(path => `evaluation/${path}`)
 }
-const persist = async (directory, value) => {
+const persist = async (root, directory, value) => {
   const files = {}
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (entry.name === 'result.json') continue
@@ -146,7 +124,7 @@ const persist = async (directory, value) => {
   await atomicJson(resultPath, { value, sha256: digest(JSON.stringify(value)), files })
   return { value, files: [...Object.keys(files), relative(root, resultPath)] }
 }
-const recover = async directory => {
+const recover = async (root, directory) => {
   // A dead orchestrator can leave a worker briefly alive during cancellation.
   // Never launch another paid inference while that worker still owns its lease.
   const release = await lockRun(join(directory, 'worker.lock'))
@@ -161,7 +139,7 @@ const recover = async directory => {
   }
   return { value: receipt.value, files: [...Object.keys(receipt.files), relative(root, join(directory, 'result.json'))] }
 }
-const loadInference = async (directory, descriptor) => {
+const loadInference = async (root, directory, descriptor) => {
   const evaluation = join(directory, 'evaluation')
   const prefix = `attempts/${descriptor.client}/${descriptor.context}/${descriptor.task}`
   const attemptPath = join(evaluation, prefix, 'attempt.json')
@@ -189,7 +167,7 @@ const loadInference = async (directory, descriptor) => {
       if (bytes) await writeFile(join(snapshot, path), bytes, { mode: 0o600 })
     }
   }
-  const result = await persist(directory, { evaluation, attemptPath, attempt, snapshot, prefix })
+  const result = await persist(root, directory, { evaluation, attemptPath, attempt, snapshot, prefix })
   assert.match(descriptor.fixture, /^\/private\/tmp\/ngb-ae-[A-Za-z0-9]+\/fixture$/)
   await rm(dirname(descriptor.fixture), { recursive: true, force: true })
   return result
@@ -208,10 +186,33 @@ const withFixture = async (inference, operation) => {
     await rm(fixture, { recursive: true, force: true })
   }
 }
+
 try {
-  const step = await evaluationState(root, identity, { signal: abort.signal })
+  for (const run of runs) unlocks.push(await lockRun(join(run.root, 'run.lock')))
+  await checkAgentRuns(runs, matrix, scenario)
+  if (checkOnly) {
+    const count = matrix.clients.length * matrix.workingDirectories.length * matrix.tasks.length
+    console.log(`Agent prerequisites: passed; ${count} scenarios.`)
+  } else {
+    await evaluate()
+  }
+} catch (error) {
+  console.error(redactAgentOutput(error.message))
+  for (const run of runs) console.error(`Agent state and retained evidence: ${run.root}`)
+  process.exitCode = abort.signal.aborted ? 130 : 2
+} finally {
+  clearInterval(watchdog)
+  process.removeListener('SIGINT', cancel)
+  process.removeListener('SIGTERM', cancel)
+  await Promise.all(unlocks.map(unlock => unlock()))
+}
+
+async function evaluate() {
   const accepted = []
-  for (const client of matrix.clients) {
+  for (const run of runs) {
+    const { root, client, identity, evaluator, reviewer } = run
+    const snapshot = await prepareAgentSnapshot(run, candidate)
+    const step = await evaluationState(root, identity, { signal: abort.signal })
     for (const context of matrix.workingDirectories) {
       for (const task of matrix.tasks) {
         abort.signal.throwIfAborted()
@@ -225,7 +226,7 @@ try {
           await atomicJson(join(directory, 'invocation.json'), descriptor)
           if (family !== 'discovery') {
             await worker(directory, 'prepare', `quality/ai-devkit/prepare-${family === 'upgrade' ? 'upgrade-evaluation' : 'development-fixture'}.mjs`,
-              [...family === 'upgrade' ? [] : [task.id], candidatePath, descriptor.fixture])
+              [...family === 'upgrade' ? [] : [task.id], snapshot, descriptor.fixture])
             const original = await applicationFiles(join(descriptor.fixture, 'application'))
             await atomicJson(join(directory, 'before-source.json'), Object.fromEntries(Object.entries(original)
               .filter(([path]) => /\.(?:cs|sql|ts|vue|md)$/.test(path)).map(([path, bytes]) => [path, bytes.toString('utf8')])))
@@ -240,16 +241,16 @@ try {
             }
           }
           await worker(directory, 'evaluate', `quality/ai-devkit/evaluate-${client}-${family}.mjs`, family === 'discovery'
-            ? [candidatePath, join(directory, 'evaluation'), clients[client].executable, context]
-            : [task.id, context, candidatePath, descriptor.fixture, join(directory, 'evaluation'), clients[client].executable])
-          const result = await loadInference(directory, descriptor)
+            ? [snapshot, join(directory, 'evaluation'), evaluator.executable, context]
+            : [task.id, context, snapshot, descriptor.fixture, join(directory, 'evaluation'), evaluator.executable])
+          const result = await loadInference(root, directory, descriptor)
           assert.ok(result, `Evaluator produced no final attempt for ${name}.`)
           return result
         }, async directory => {
-          const result = await recover(directory)
+          const result = await recover(root, directory)
           if (result) return result
           const descriptor = await readOptionalJson(join(directory, 'invocation.json'))
-          return descriptor ? await loadInference(directory, descriptor) : null
+          return descriptor ? await loadInference(root, directory, descriptor) : null
         })
         if (family === 'discovery') {
           accepted.push({ inference })
@@ -257,13 +258,13 @@ try {
         }
         const review = await step(`${name}/review`, async directory => {
           await withFixture(inference, fixture => worker(directory, 'review', 'quality/ai-devkit/review-agent-source.mjs',
-            [candidatePath, fixture, inference.evaluation, inference.attemptPath, join(directory, 'review'), clients.claude.executable]))
+            [snapshot, fixture, inference.evaluation, inference.attemptPath, join(directory, 'review'), reviewer.executable]))
           const report = await json(join(directory, 'review/review.json'))
           assert.equal(report.status, 'passed', report.failure)
           assert.equal(report.producedTreeSha256, inference.attempt.producedTreeSha256)
-          return await persist(directory, { directory: join(directory, 'review'), report })
+          return await persist(root, directory, { directory: join(directory, 'review'), report })
         }, async directory => {
-          const result = await recover(directory)
+          const result = await recover(root, directory)
           if (result) return result
           const report = await readOptionalJson(join(directory, 'review/review.json'))
           if (report?.status === 'failed' && await unavailable(directory)) return null
@@ -272,42 +273,35 @@ try {
           if (report?.status !== 'passed') return null
           assert.equal(report.producedTreeSha256, inference.attempt.producedTreeSha256)
           assert.equal(report.selectionSha256, digest(await readFile(join(directory, 'review/selection.json'))))
-          return await persist(directory, { directory: join(directory, 'review'), report })
+          return await persist(root, directory, { directory: join(directory, 'review'), report })
         })
         const acceptance = await step(`${name}/acceptance`, async directory => {
           const output = join(directory, 'oracle')
           await withFixture(inference, fixture => worker(directory, 'acceptance', `quality/ai-devkit/run-${family}-oracle.mjs`, family === 'upgrade'
-            ? [candidatePath, join(fixture, 'application'), fixture, output, inference.attempt.producedTreeSha256]
-            : [task.id, candidatePath, join(fixture, 'application'), join(fixture, 'before.json'),
+            ? [snapshot, join(fixture, 'application'), fixture, output, inference.attempt.producedTreeSha256]
+            : [task.id, snapshot, join(fixture, 'application'), join(fixture, 'before.json'),
               output, inference.attempt.producedTreeSha256, join(review.directory, 'selection.json')]))
           const report = await json(join(output, 'acceptance.json'))
           assert.equal(report.status, 'passed', report.failure)
           assert.equal(report.producedTreeSha256, inference.attempt.producedTreeSha256)
-          return await persist(directory, { directory: output, report })
-        }, recover)
+          return await persist(root, directory, { directory: output, report })
+        }, directory => recover(root, directory))
         accepted.push({ inference, review, acceptance })
       }
     }
   }
   if (scenario) {
     assert.equal(accepted.length, 1)
-    console.log(`Agent scenario passed: ${scenario}. Checkpoints: ${root}`)
+    console.log(`Agent scenario passed: ${scenario}. Checkpoints: ${runs[0].root}`)
   } else {
     await exportMatrix(accepted)
   }
-} catch (error) {
-  console.error(redactAgentOutput(error.message))
-  console.error(`Agent state and retained evidence: ${root}`)
-  process.exitCode = abort.signal.aborted ? 130 : 2
-} finally {
-  clearInterval(watchdog)
-  process.removeListener('SIGINT', cancel)
-  process.removeListener('SIGTERM', cancel)
-  await unlock()
 }
 
 async function exportMatrix(accepted) {
   // Publish the inventory only after every independent result has passed.
+  const root = selected ? runs[0].root : join(repository, 'artifacts/ai-devkit/evaluation-runs/matrix',
+    digest(JSON.stringify(runs.map(run => run.identity))))
   const evidence = join(root, 'evidence')
   await mkdir(evidence, { recursive: true })
   const save = async (path, bytes) => {
@@ -363,6 +357,6 @@ async function exportMatrix(accepted) {
   const evaluations = { schemaVersion: 1, status: 'passed', profile: matrix.profile, inputs, attempts }
   validateAgentEvaluations(evaluations, matrix, inputs)
   await atomicJson(join(evidence, 'evaluations.json'), evaluations)
-  await command('node', ['quality/ai-devkit/verify-agents.mjs', candidatePath, verificationOutput, evidence], { cwd: repository })
-  console.log(`Agent matrix: passed. Evidence: ${evidence}`)
+  await command('node', ['quality/ai-devkit/verify-agents.mjs', candidatePath, verificationOutput, evidence, ...options], { cwd: repository })
+  console.log(`Agent ${selected ?? 'matrix'}: passed. Evidence: ${evidence}`)
 }

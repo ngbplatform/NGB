@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { sourceFiles } from './source-files.mjs'
+import { sourceFiles, sourceHashes } from './source-files.mjs'
 
 test('source inventory follows working-tree additions, deletions and renames without depending on staging', async t => {
   const root = await mkdtemp(join(tmpdir(), 'ngb-source-files-'))
@@ -27,6 +28,11 @@ test('source inventory follows working-tree additions, deletions and renames wit
   await rm(join(root, 'removed workflow.yml'))
   const expected = ['.gitignore', 'tracked.txt', 'untracked\nsource.txt']
   assert.deepEqual(sourceFiles(root), expected)
+  const sha256 = text => createHash('sha256').update(text).digest('hex')
+  assert.deepEqual(await sourceHashes(root, ['tracked.txt']), [
+    ['.gitignore', sha256('ignored.txt\n')],
+    ['untracked\nsource.txt', sha256('Untracked source')],
+  ])
   git(['add', '-u'])
   assert.deepEqual(sourceFiles(root), expected)
   git(['add', '--', 'untracked\nsource.txt'])

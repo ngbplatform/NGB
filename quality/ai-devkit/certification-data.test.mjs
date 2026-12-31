@@ -7,6 +7,14 @@ const report = profile => ({ schemaVersion: 1, profile, artifactManifestSha256: 
   checks: ['candidate.before', ...certificationChecks[profile], 'candidate.after']
     .map(id => ({ id, state: 'passed', exitCode: 0 })), files: { 'run/check.json': hash } })
 
+test('a verified client result cannot certify the other client or the full agent matrix', () => {
+  const partial = { ...report('agents'), client: 'claude' }
+  assert.equal(validateCertification(partial, 'agents', hash, 'claude'), partial)
+  assert.throws(() => validateCertification(partial, 'agents', hash), /scope/)
+  assert.throws(() => validateCertification(partial, 'agents', hash, 'codex'), /scope/)
+  assert.throws(() => validateCertification(report('agents'), 'agents', hash, 'codex'), /scope/)
+})
+
 test('every Kit release profile requires its exact check inventory and candidate identity', () => {
   for (const profile of Object.keys(certificationChecks)) {
     assert.equal(validateCertification(report(profile), profile, hash).status, 'passed')

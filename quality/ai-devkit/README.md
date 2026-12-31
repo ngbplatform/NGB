@@ -181,10 +181,31 @@ successful pack, the following command seals the packages and prints the candida
 node quality/external-consumer/release.mjs certify-ai-kit
 ```
 
-The command checks pinned Codex/Claude versions, subscription authentication and
-saved checkpoints. It runs all 24 client/context/task combinations, reviews generated
-source, executes independent acceptance and verifies the resulting evidence. The
-report is `certification/ai-kit/agents.json` inside the printed directory.
+This command certifies all 24 client/context/task combinations. It checks pinned
+client versions and saved checkpoints, runs outstanding work, and verifies the
+generated source reviews and independent acceptance reports. The unified report
+is `certification/ai-kit/agents.json` inside the printed directory.
+
+To schedule the clients separately, run the first two commands in either order.
+Use the third command for the unified report.
+
+```sh
+node quality/external-consumer/release.mjs certify-ai-kit --client codex
+node quality/external-consumer/release.mjs certify-ai-kit --client claude
+node quality/external-consumer/release.mjs certify-ai-kit
+```
+
+Each selected client has 12 scenarios and a separate `agents-codex.json` or
+`agents-claude.json` report. A client run leaves `agents.json` untouched. The
+unified command rechecks all evidence. When all 24 scenarios are current, it
+requires the pinned binaries but makes no model calls or subscription login
+checks. If work is missing or stale, it runs those steps. The console shows
+the number of current scenarios and checkpoint directory for each client.
+
+A Claude-only run needs no Codex installation or login. A Codex-only run
+still uses Claude for independent source review. Only pending inference and
+review steps require the corresponding subscription login.
+
 On macOS arm64, the command runs the agent matrix under `caffeinate -i` to prevent
 idle system sleep while the attempt timers are running. The display can sleep,
 and macOS releases the assertion when the matrix process exits.
@@ -246,7 +267,7 @@ when the client exits unsuccessfully. An exhausted review budget is a failed
 evaluation, not a subscription quota error or a successful verdict.
 
 Durable state and immutable attempt directories live under
-`artifacts/ai-devkit/evaluation-runs/<candidate-manifest-sha256>/`. Each scenario has
+`artifacts/ai-devkit/evaluation-runs/<client>/<input-hash>/`. Each scenario has
 separate inference, review and acceptance checkpoints. Restarting `certify-ai-kit` reuses
 successful stages only after checking their hashes. Completed native receipts
 are recovered even if the parent stopped before checkpointing. Interrupted stages
@@ -260,8 +281,24 @@ and shell output cannot activate this path; no polling or repeated model calls
 occur within the failed invocation.
 Generated applications and trusted fixture inputs are saved with the checkpoint,
 so clearing temporary directories does not destroy completed inference results.
-An identical candidate sealed in a new directory shares these agent checkpoints.
-Changing candidate source, packages, profiles or evaluator inputs invalidates them.
+Each client has its own lock and a read-only package snapshot. The snapshot
+manifest binds the exact package inventory to that client's evaluation inputs.
+Verification reconstructs the expected snapshot hash from the current sealed
+candidate and checks it against the fixture and independent acceptance evidence.
+The complete inventory lives under `artifacts/ai-devkit/evaluation-runs/matrix/<hash>/evidence/`.
+
+Changing an evaluator profile, runner or the Claude upgrade launcher invalidates
+only the corresponding client's checkpoints. Changes to shared sources, SDK or
+UI packages, template, CLI, Kit content, matrix, fixtures, review or acceptance
+code invalidate both. A changed executable invalidates every client that uses it,
+including uses as the reviewer. A new directory or commit with identical inputs
+preserves completed steps. Earlier single-state checkpoints remain on disk and
+cannot establish the new per-client identities.
+
+After a client-specific fix, rerun that client without a candidate argument to
+seal the updated sources. Then run the unified command. An explicitly supplied
+candidate must still match the entire source tree. Repeating an unchanged
+failed evaluation remains blocked, including after resealing the same inputs.
 
 For a later independent scenario, run `node quality/ai-devkit/run-agent-evaluations.mjs <candidate> --scenario codex/root/customized-kit-upgrade` using the certification toolchain.
 The selector accepts one declared client, working directory and task. It uses the
@@ -270,8 +307,9 @@ scenario is reused for that candidate. Only the complete matrix exports release
 evidence.
 
 `verify-agents.mjs` remains a verification-only command. An explicitly supplied
-`NGB_AI_EVALUATION_EVIDENCE` selects a complete matching inventory instead of live
-inference in a local certification run. GitHub Actions does not run agent evaluations
+`NGB_AI_EVALUATION_EVIDENCE` selects a complete matching inventory for the unified
+command. Combining it with `--client` or `--scenario` is rejected.
+GitHub Actions does not run agent evaluations
 or import this evidence. Missing or stale evidence fails the early check;
 it never silently falls back to another matrix. An incomplete matrix cannot pass
 the agent gate. Diagnostic controls are not real-agent results.

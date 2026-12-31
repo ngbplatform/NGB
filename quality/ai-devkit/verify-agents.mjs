@@ -7,24 +7,27 @@ import { readBytes } from '../../packaging/templates/content/infrastructure/ngb/
 import { loadCandidate } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
 import { evaluationFamily, validateAgentEvaluations } from './evaluation-data.mjs'
 import { evaluationInputs } from './evaluation-inputs.mjs'
+import { agentArguments, evaluationManifest } from './agent-scope.mjs'
 import { requiresFrontendAcceptance } from './development-evidence.mjs'
 import { redactAgentOutput } from './agent-output.mjs'
 import { verifySourceReview } from './review-contracts.mjs'
 
-assert.ok([4, 5].includes(process.argv.length), 'Usage: node verify-agents.mjs <candidate> <new-evidence-directory> [saved-evaluation-directory]')
+const { positional, client } = agentArguments(process.argv.slice(2))
+assert.ok([2, 3].includes(positional.length),
+  'Usage: node verify-agents.mjs <candidate> <new-evidence-directory> [saved-evaluation-directory] [--client claude|codex]')
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const candidatePath = await realpath(resolve(process.argv[2]))
-const output = resolve(process.argv[3])
+const candidatePath = await realpath(resolve(positional[0]))
+const output = resolve(positional[1])
 await mkdir(output)
 const candidate = await loadCandidate(candidatePath)
 const manifestBytes = await readFile(join(candidatePath, 'release-manifest.json'))
-const { matrix, inputs } = await evaluationInputs(repository, candidate)
+const { matrix, inputs } = await evaluationInputs(repository, candidate, candidatePath, client)
 const report = { schemaVersion: 1, status: 'not-ready', artifactManifestSha256: digest(manifestBytes), inputs,
   profile: matrix.profile, expectedAttempts: matrix.clients.length * matrix.workingDirectories.length * matrix.tasks.length }
 try {
-  assert.ok(process.argv[4], 'Real Codex/Claude evaluations have not been supplied. No model is invoked by artifact packaging or this evidence verifier.')
+  assert.ok(positional[2], 'Real Codex/Claude evaluations have not been supplied. No model is invoked by artifact packaging or this evidence verifier.')
   assert.ok(Object.values(inputs.oracles).every(Boolean), 'Independent frozen agent-task oracles must be implemented before evaluating or accepting saved results.')
-  const saved = await realpath(resolve(process.argv[4]))
+  const saved = await realpath(resolve(positional[2]))
   const bytes = await readBytes(saved, 'evaluations.json', 8 * 1024 * 1024)
   assert.ok(bytes, 'Saved agent evaluation inventory is missing.')
   const evaluations = JSON.parse(bytes)
@@ -48,6 +51,7 @@ try {
   }
   for (const attempt of evaluations.attempts) {
     const family = evaluationFamily(attempt.task)
+    const manifestSha256 = digest(evaluationManifest(matrix, inputs, attempt.client))
     for (const artifact of [attempt.diff, attempt.transcript, attempt.acceptanceReport, attempt.fixtureManifest,
       attempt.configuration, attempt.profileSource, attempt.runnerSource, attempt.redactorSource]) {
       const data = await copyArtifact(artifact, artifact === attempt.transcript)
@@ -69,6 +73,7 @@ try {
       }
       if (artifact === attempt.fixtureManifest) {
         const fixture = JSON.parse(data)
+        assert.equal(fixture.inputs.artifactManifestSha256, manifestSha256, 'The attempt used different client inputs.')
         assert.equal(fixture.inputs.matrixSha256, inputs.matrixSha256)
         assert.equal(fixture.inputs.kitSha256, inputs.kitSha256)
         assert.deepEqual(fixture.inputs.artifactsSha256, inputs.artifactsSha256,
@@ -106,6 +111,7 @@ try {
           }
         }
         if (family !== 'discovery') {
+          assert.equal(acceptance.candidateSha256, manifestSha256, 'Acceptance used different client inputs.')
           assert.ok(acceptance.artifacts && Object.keys(acceptance.artifacts).length > 0,
             'Independent acceptance must retain its raw evidence.')
           const artifacts = {}
@@ -130,5 +136,6 @@ try {
   report.failure = error.message
   process.exitCode = 2
 }
-await writeFile(join(output, 'agents.json'), `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 })
+if (client) report.client = client
+await writeFile(join(output, client ? `agents-${client}.json` : 'agents.json'), `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 })
 console.log(`Real agent evaluations: ${report.status.toUpperCase()}. ${report.failure ?? ''}`)

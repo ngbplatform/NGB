@@ -57,6 +57,12 @@ else console.log(${JSON.stringify(client === 'codex' ? loggedIn ? 'Logged in usi
   await install('codex')
   await install('claude', { loggedIn: false })
   await assert.rejects(discoverAgentClients(root, matrix, profiles, source), /Sign in to Claude/)
+  const reviewer = { claude: { review: { clientVersion: '1.2.3' } } }
+  const reviewOnly = { ...matrix, clients: ['claude'] }
+  const cached = await discoverAgentClients(root, reviewOnly, reviewer, source, { authenticate: false })
+  assert.equal(cached.claude.version, '1.2.3')
+  assert.match(cached.claude.sha256, /^[a-f0-9]{64}$/)
+  await assert.rejects(discoverAgentClients(root, reviewOnly, reviewer, source), /Sign in to Claude/)
   await assert.rejects(discoverAgentClients(root, { ...matrix, platform: 'unsupported' }, profiles, source), /terminal environment/)
   source.NGB_AI_CODEX_BINARY = join(root, 'missing')
   await assert.rejects(discoverAgentClients(root, matrix, profiles, source), { code: 'ENOENT' })

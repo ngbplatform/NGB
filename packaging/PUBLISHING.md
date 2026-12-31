@@ -241,9 +241,10 @@ compatibility and integration scenarios. The final step verifies the candidate e
 
 Run AI Kit Certification separately with
 `node quality/external-consumer/release.mjs certify-ai-kit`.
-The command seals the current package build automatically.
-It checks Codex/Claude access and verifies all 24 scenarios, including source review
-and independent acceptance. See the [certification runbook](../quality/external-consumer/README.md#ai-kit-certification)
+The command seals the current package build automatically. You can run each
+client first with `--client codex` or `--client claude`. Only the command without
+the selector certifies all 24 scenarios. It reuses verified current results,
+including source review and independent acceptance. See the [certification runbook](../quality/external-consumer/README.md#ai-kit-certification)
 for the report and resume command.
 
 For a transient certification failure, retain that directory and rerun

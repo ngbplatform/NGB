@@ -15,7 +15,7 @@ test('application certification binds capabilities only after successful example
       await mkdir(dirname(join(root, path)), { recursive: true })
       await writeFile(join(root, path), text)
     }
-    for (const path of ['quality/ai-devkit/certify.mjs', 'quality/ai-devkit/certification-data.mjs',
+    for (const path of ['quality/ai-devkit/certify.mjs', 'quality/ai-devkit/certification-data.mjs', 'quality/ai-devkit/agent-scope.mjs',
       'quality/ai-devkit/agent-output.mjs', 'quality/external-consumer/checkpoints.mjs', 'quality/external-consumer/execution.mjs']) {
       await save(path, await readFile(join(repository, path)))
     }

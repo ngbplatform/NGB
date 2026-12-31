@@ -9,9 +9,10 @@ export const certificationChecks = {
   agents: ['evaluations'],
 }
 
-export function validateCertification(value, profile, artifactManifestSha256) {
+export function validateCertification(value, profile, artifactManifestSha256, client = null) {
   assert.ok(Object.hasOwn(certificationChecks, profile), 'Unknown Kit certification profile.')
   assert.ok(value && value.schemaVersion === 1 && value.profile === profile, 'Invalid Kit certification report.')
+  assert.equal(value.client ?? null, client, 'Kit certification client scope differs.')
   assert.match(artifactManifestSha256, /^[a-f0-9]{64}$/)
   assert.equal(value.artifactManifestSha256, artifactManifestSha256, 'Kit evidence belongs to another release candidate.')
   assert.equal(value.status, 'passed', 'Kit certification has unfinished or failed checks.')

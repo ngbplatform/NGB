@@ -13,14 +13,21 @@ import { atomicJson, checkpointRunner, lockRun } from './checkpoints.mjs'
 import { command } from './execution.mjs'
 import { prepareEnvironment, prepareToolchain, verifyHostEnvironment } from './environment.mjs'
 import { validateCertification } from '../ai-devkit/certification-data.mjs'
+import { agentArguments } from '../ai-devkit/agent-scope.mjs'
 import { readBytes } from '../../packaging/templates/content/infrastructure/ngb/kit-files.mjs'
-import { sourceFiles } from './source-files.mjs'
+import { sourceHashes } from './source-files.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const action = process.argv[2]
-const sealForAgents = action === 'certify-ai-kit' && process.argv[3] === undefined
+const agents = action === 'certify-ai-kit' ? agentArguments(process.argv.slice(3)) : null
+if (agents) {
+  assert.ok(agents.positional.length <= 1, 'Usage: certify-ai-kit [candidate-directory] [--client claude|codex]')
+  assert.ok(!agents.client || !process.env.NGB_AI_EVALUATION_EVIDENCE, 'Imported evidence requires the full agent matrix.')
+}
+const directory = agents ? agents.positional[0] : process.argv[3]
+const sealForAgents = agents && directory === undefined
 const defaultDirectory = sealForAgents ? `ai-kit-certification-${randomUUID()}` : 'release-candidate'
-const root = resolve(process.argv[3] ?? join(repository, 'artifacts', defaultDirectory))
+const root = resolve(directory ?? join(repository, 'artifacts', defaultDirectory))
 const matrix = JSON.parse(await readFile(new URL('./matrix.json', import.meta.url), 'utf8'))
 const inventory = JSON.parse(await readFile(join(repository, matrix.baselines), 'utf8'))
 validateMatrix(matrix)
@@ -37,10 +44,7 @@ const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
 const save = async (path, value) => writeFile(path, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' })
 
 async function sourceIdentity() {
-  const paths = sourceFiles(repository).filter(path => !derivedInputs.includes(path))
-  const files = []
-  for (const path of paths) files.push([path, digest(await readFile(join(repository, path)))])
-  return digest(JSON.stringify(files))
+  return digest(JSON.stringify(await sourceHashes(repository, derivedInputs)))
 }
 
 async function verify() {
@@ -57,9 +61,10 @@ async function verify() {
   return { manifest, sha256: digest(await readFile(manifestPath)) }
 }
 
-async function verifyKitReport(profile, candidateSha256) {
-  const path = join(root, `certification/ai-kit/${profile}.json`)
-  const report = validateCertification(await readJson(path), profile, candidateSha256)
+async function verifyKitReport(profile, candidateSha256, client = null) {
+  const name = client ? `${profile}-${client}` : profile
+  const path = join(root, `certification/ai-kit/${name}.json`)
+  const report = validateCertification(await readJson(path), profile, candidateSha256, client)
   for (const [file, hash] of Object.entries(report.files)) {
     assert.equal(digest(await readBytes(root, file, 16 * 1024 * 1024)), hash, `Kit child evidence changed: ${file}`)
   }
@@ -162,9 +167,13 @@ if (action === 'seal') {
   console.log(`AI Kit Certification candidate: ${root}`)
   const { node, env } = await prepareToolchain()
   const options = { cwd: repository, env, timeout: 24 * 60 * 60_000 }
-  await command(node, ['quality/ai-devkit/run-agent-evaluations.mjs', root, '--check'], options)
-  await command(node, ['quality/ai-devkit/certify.mjs', 'agents', root], options)
-  await verifyKitReport('agents', sealed.sha256)
+  await command(node, ['quality/ai-devkit/run-agent-evaluations.mjs', root, '--check', ...agents.options], options)
+  await command(node, ['quality/ai-devkit/certify.mjs', 'agents', root, ...agents.options], options)
+  await verifyKitReport('agents', sealed.sha256, agents.client)
+  if (agents.client) {
+    console.log(`AI Kit ${agents.client} passed. Run certify-ai-kit without --client to certify the full matrix.`)
+    process.exit(0)
+  }
 } else if (action === 'certify') {
   const unlock = await lockRun(join(repository, 'artifacts/certification-run.lock'))
   try {

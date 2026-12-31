@@ -13,7 +13,7 @@ const modules = 'packaging/templates/content/infrastructure/ngb'
 const measured = ['contracts', 'kit-contracts', 'kit-plan', 'upgrade-plan', 'project-data', 'resolved-data', 'evidence', 'archive', 'performance', 'resource-data', 'acceptance-outcomes', 'business-checks', 'operation-review']
   .map(name => `${modules}/${name}.mjs`)
 const authoringModules = ['ai-devkit/guidance.mjs', 'ai-devkit/capabilities.mjs',
-  'quality/ai-devkit/certification-data.mjs', 'quality/ai-devkit/evaluation-data.mjs',
+  'quality/ai-devkit/agent-scope.mjs', 'quality/ai-devkit/certification-data.mjs', 'quality/ai-devkit/evaluation-data.mjs',
   'quality/ai-devkit/contract-references.mjs',
   'quality/ai-devkit/example-execution.mjs',
   'quality/ai-devkit/review-contracts.mjs',

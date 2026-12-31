@@ -107,13 +107,17 @@ local NuGet/npm package build with one command.
 node quality/external-consumer/release.mjs certify-ai-kit
 ```
 
-The command seals the packages in a new directory under `artifacts/` and prints its
-path. To use a particular sealed candidate, pass its directory as the final argument.
-The runner prepares the pinned toolchain, checks subscription access, runs the
-scenarios, reviews the generated source and verifies independent acceptance.
-The report is `certification/ai-kit/agents.json` inside the printed directory. Repeat
-the same command to resume an interrupted evaluation with identical inputs. The
-runner verifies checkpoints and any supplied evidence before reuse.
+To run just one client's 12 scenarios, add `--client codex` or `--client claude`.
+The two client runs have separate checkpoints and reports. Codex still uses
+Claude for independent review. Finish with the command above to verify all 24
+scenarios and write `certification/ai-kit/agents.json`. It runs only outstanding
+work and makes no model calls when both sets of results are current.
+
+Each command seals the packages in a new directory under `artifacts/` and prints
+its path. To reuse an existing sealed candidate, pass its directory before or
+after the client option. After a source change, omit the directory to seal the
+new inputs. The runner checks source and package hashes, client versions,
+executables and saved evidence before reusing a result.
 See [agent execution and resume](../ai-devkit/README.md#real-agents-and-independent-acceptance).
 
 ## Resume after a failure

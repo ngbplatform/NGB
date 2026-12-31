@@ -116,6 +116,8 @@ async function releaseFixture(t, { kit = false } = {}) {
   }
   await save('quality/ai-devkit/certification-data.mjs',
     await readFile(join(repository, 'quality/ai-devkit/certification-data.mjs')))
+  await save('quality/ai-devkit/agent-scope.mjs',
+    await readFile(join(repository, 'quality/ai-devkit/agent-scope.mjs')))
   await symlink(join(repository, 'quality/node_modules'), join(root, 'quality/node_modules'))
   await save('.gitignore', 'artifacts/\nquality/node_modules\n')
   await save(matrix.sourceManifest, '{}')
@@ -330,20 +332,23 @@ const manifest = JSON.parse(manifestBytes)
 const matrix = JSON.parse(readFileSync('quality/external-consumer/matrix.json'))
 const artifactManifestSha256 = hash(manifestBytes)
 const checks = ${JSON.stringify(certificationChecks)}
+const client = args[2] === '--client' ? args[3] : null
 let name
 let outputs = []
 let report = { status: 'passed' }
 if (script === 'quality/upgrade-certification/verify-source.mjs') name = 'source-fixture'
 if (script === 'quality/ai-devkit/run-agent-evaluations.mjs') {
   assert.equal(args[1], '--check')
-  name = 'ai-kit-agent-access'
+  name = client ? 'ai-kit-agent-access-' + client : 'ai-kit-agent-access'
 }
 if (script === 'quality/ai-devkit/certify.mjs') {
-  name = 'ai-kit-' + args[0]
-  outputs = ['certification/ai-kit/' + args[0] + '.json']
+  const scope = client ? args[0] + '-' + client : args[0]
+  name = 'ai-kit-' + scope
+  outputs = ['certification/ai-kit/' + scope + '.json']
   report = { ...report, schemaVersion: 1, profile: args[0], artifactManifestSha256,
     checks: ['candidate.before', ...checks[args[0]], 'candidate.after'].map(id => ({ id, state: 'passed', exitCode: 0 })),
     files: { 'release-manifest.json': artifactManifestSha256 } }
+  if (client) report.client = client
 }
 if (script === 'quality/external-consumer/full-quality.mjs') {
   assert.ok(args.includes('--certification'))
@@ -397,7 +402,7 @@ if (name === 'quality-preflight') {
     cwd: root, encoding: 'utf8',
     env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`,
       NGB_TEST_PREPARED_NODE: join(root, 'bin/node'),
-      NGB_TEST_CALLS: calls, NGB_TEST_CANDIDATE: candidateArgs[0] ?? '', NGB_TEST_FAIL: fail },
+      NGB_TEST_CALLS: calls, NGB_TEST_CANDIDATE: action === 'certify-ai-kit' ? '' : candidateArgs[0] ?? '', NGB_TEST_FAIL: fail },
   })
   const readCalls = async () => (await readFile(calls, 'utf8')).trim().split('\n')
   return { root, candidate, calls, run, readCalls }
@@ -508,6 +513,26 @@ test('AI Kit Certification runs just the agents on a sealed candidate and propag
     }
     await assert.rejects(readFile(join(candidate, 'candidate-evidence.json')), { code: 'ENOENT' })
     await assert.rejects(readFile(join(candidate, 'run-state.json')), { code: 'ENOENT' })
+  }
+})
+
+test('AI Kit client selection reaches only the scoped preflight and checks with or without a sealed directory', async t => {
+  const { root, candidate, calls, run, readCalls } = await certificationOrderFixture(t)
+  for (const args of [['--client'], ['--client', 'unknown'], ['--client', 'claude', '--client', 'codex'],
+    ['--client', 'codex', candidate, 'extra'], ['--unexpected']]) {
+    assert.notEqual(run('none', 'certify-ai-kit', args).status, 0)
+  }
+  assert.ok(!(await readdir(join(root, 'artifacts'))).some(name => name.startsWith('ai-kit-certification-')))
+  for (const [client, args] of [['codex', [candidate, '--client', 'codex']], ['claude', ['--client', 'claude']],
+    ['claude', ['--client', 'claude', candidate]]]) {
+    await writeFile(calls, '')
+    const result = run('none', 'certify-ai-kit', args)
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(await readCalls(), [`ai-kit-agent-access-${client}`, `ai-kit-agents-${client}`])
+    const directory = result.stdout.match(/AI Kit Certification candidate: (.+)/)[1]
+    const reports = join(directory, 'certification/ai-kit')
+    assert.equal(JSON.parse(await readFile(join(reports, `agents-${client}.json`))).client, client)
+    await assert.rejects(readFile(join(reports, 'agents.json')), { code: 'ENOENT' })
   }
 })
 

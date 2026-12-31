@@ -1,4 +1,7 @@
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 export function sourceFiles(repository) {
   const list = options => execFileSync('git', ['ls-files', ...options, '-z'], {
@@ -12,4 +15,14 @@ export function sourceFiles(repository) {
   return [...new Set(paths)]
     .filter(path => !deleted.has(path) && path !== 'AGENTS.md' && !path.endsWith('.DS_Store'))
     .sort()
+}
+
+export async function sourceHashes(repository, derivedInputs) {
+  const files = []
+  for (const path of sourceFiles(repository)) {
+    if (derivedInputs.includes(path)) continue
+    const bytes = await readFile(join(repository, path))
+    files.push([path, createHash('sha256').update(bytes).digest('hex')])
+  }
+  return files
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
@@ -16,7 +16,7 @@ async function fixture(t) {
     await mkdir(dirname(join(root, path)), { recursive: true })
     await writeFile(join(root, path), value)
   }
-  for (const name of ['run-agent-evaluations.mjs', 'evaluation-state.mjs', 'evaluation-worker.mjs',
+  for (const name of ['run-agent-evaluations.mjs', 'evaluation-state.mjs', 'evaluation-worker.mjs', 'agent-scope.mjs', 'agent-runs.mjs',
     'review-contracts.mjs', 'agent-output.mjs', 'agent-availability.mjs', 'agent-evaluations.json', 'source-review-profile.json',
     ...['codex', 'claude'].flatMap(client => ['discovery', 'development', 'upgrade'].map(family => `${client}-${family}-profile.json`))]) {
     await write(`quality/ai-devkit/${name}`, await readFile(join(repository, 'quality/ai-devkit', name)))
@@ -33,7 +33,9 @@ async function fixture(t) {
   await write('packaging/templates/content/infrastructure/ngb/application.mjs', `
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-export async function loadCandidate(root) { return JSON.parse(await readFile(join(root, 'candidate.json'))) }
+export async function loadCandidate(root) {
+  return { files: {}, ...JSON.parse(await readFile(join(root, 'candidate.json'))) }
+}
 export async function applicationFiles(root) {
   const files = {}
   async function visit(path = '') {
@@ -49,8 +51,11 @@ export async function applicationFiles(root) {
 `)
   await write('quality/ai-devkit/evaluation-inputs.mjs', `
 import { readFile } from 'node:fs/promises'
-export async function evaluationInputs() {
-  return { matrix: JSON.parse(await readFile(new URL('./agent-evaluations.json', import.meta.url))), inputs: { testFixtureOnly: true } }
+import { agentScope } from './agent-scope.mjs'
+export async function evaluationInputs(repository, candidate, path, selected) {
+  const matrix = JSON.parse(await readFile(new URL('./agent-evaluations.json', import.meta.url)))
+  return agentScope(matrix, { testFixtureOnly: true, version: matrix.version, artifacts: [],
+    shared: candidate.shared, evaluators: { claude: candidate.claude ?? 'original', codex: candidate.codex ?? 'original' } }, selected)
 }
 `)
   await write('quality/ai-devkit/evaluation-data.mjs', `
@@ -63,9 +68,18 @@ export function validateAgentEvaluations(value, matrix) {
 `)
   await write('quality/ai-devkit/agent-clients.mjs', `
 import assert from 'node:assert/strict'
-export async function discoverAgentClients() {
-  assert.ok(!process.env.NGB_TEST_NO_AUTH, 'Subscription login unavailable')
-  return { codex: { executable: 'test-codex' }, claude: { executable: 'test-claude' } }
+export async function discoverAgentClients(repository, matrix, profiles) {
+  if (process.env.NGB_TEST_AUTH_HOME) {
+    assert.equal(process.env.HOME, process.env.NGB_TEST_AUTH_HOME, 'Subscription HOME must survive certification isolation')
+  }
+  assert.ok(!matrix.clients.includes(process.env.NGB_TEST_NO_BINARY), 'Client unavailable')
+  return Object.fromEntries(matrix.clients.map(client => [client, {
+    executable: 'test-' + client, version: Object.values(profiles[client])[0].clientVersion,
+    sha256: client === process.env.NGB_TEST_CHANGED_BINARY ? 'changed' : 'original',
+  }]))
+}
+export async function verifyAgentAccess(client) {
+  assert.ok(!['1', client].includes(process.env.NGB_TEST_NO_AUTH), 'Subscription login unavailable: ' + client)
 }
 `)
   const boundary = `
@@ -150,11 +164,13 @@ if (script.startsWith('prepare-')) {
       'trusted-preview-read-only', 'clean-locked-builds', 'installed-kit-integrity', 'source-fixture-unchanged']
       : [{ id: 'test-independent-oracle', state: 'passed' }] })
 } else if (script === 'verify-agents.mjs') {
-  await record('verify')
+  const client = args[3] === '--client' ? args[4] : null
+  await record('verify', client)
   const inventory = JSON.parse(await readFile(join(args[2], 'evaluations.json')))
-  assert.equal(inventory.attempts.length, 24)
+  assert.equal(inventory.attempts.length, client ? 12 : 24)
+  if (client) assert.ok(inventory.attempts.every(attempt => attempt.client === client))
   assert.ok(inventory.attempts.every(attempt => attempt.state === 'passed'))
-  await save(join(args[1], 'agents.json'), { status: 'passed', testFixtureOnly: true })
+  await save(join(args[1], client ? 'agents-' + client + '.json' : 'agents.json'), { status: 'passed', testFixtureOnly: true })
 } else assert.fail('Unexpected boundary: ' + script)
 `
   for (const name of ['prepare-development-fixture', 'prepare-upgrade-evaluation', 'review-agent-source',
@@ -166,7 +182,12 @@ if (script.startsWith('prepare-')) {
   await symlink(process.execPath, join(root, 'bin/node'))
   await write('candidate/candidate.json', JSON.stringify({ manifestSha256: 'unchanged-candidate' }))
   const calls = join(root, 'calls.jsonl')
-  const runRoot = join(root, 'artifacts/ai-devkit/evaluation-runs/unchanged-candidate')
+  const runRoot = async client => {
+    const directory = join(root, 'artifacts/ai-devkit/evaluation-runs', client)
+    const entries = await readdir(directory)
+    assert.equal(entries.length, 1)
+    return join(directory, entries[0])
+  }
   const run = (options = {}, output = 'verification', candidate = 'candidate') => spawnSync(process.execPath,
     ['quality/ai-devkit/run-agent-evaluations.mjs', candidate, ...[output].flat()], {
       cwd: root, encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024,
@@ -194,8 +215,8 @@ test('automatic matrix invokes both clients in both contexts and resumes across 
   const second = run({}, 'verification-resumed', 'new-candidate')
   assert.equal(second.status, 0, second.stderr)
   assert.equal((await events()).filter(row => row.phase === 'inference').length, 24)
-  assert.equal((await readJson(join(runRoot, 'evidence/evaluations.json'))).attempts.length, 24)
-  const saved = await readJson(join(runRoot, 'state.json'))
+  assert.equal((await readJson(join(await runRoot('matrix'), 'evidence/evaluations.json'))).attempts.length, 24)
+  const saved = await readJson(join(await runRoot('codex'), 'state.json'))
   const receipt = saved.steps['codex/root/new-catalog/inference'][0]
   const snapshot = join(receipt.value.snapshot, 'application/Generated.cs')
   await writeFile(snapshot, 'tampered')
@@ -203,6 +224,68 @@ test('automatic matrix invokes both clients in both contexts and resumes across 
   assert.notEqual(changed.status, 0)
   assert.match(changed.stderr, /evidence changed/)
   await assert.rejects(readFile(join(root, 'verification-tampered/agents.json')), { code: 'ENOENT' })
+})
+
+test('separate runs isolate failures and combine only current client checkpoints without further model access', async t => {
+  const { root, run, runRoot, events, write } = await fixture(t)
+  const codex = ['codex-only', '--client', 'codex']
+  const claude = ['claude-only', '--client', 'claude']
+  const failed = run({ NGB_TEST_FAIL: 'acceptance', NGB_TEST_NO_BINARY: 'codex' }, claude)
+  assert.notEqual(failed.status, 0)
+  assert.match(failed.stderr, /Independent check failed/)
+  const blocked = run({ NGB_TEST_NO_AUTH: 'claude' }, ['--check', '--client', 'codex'])
+  assert.notEqual(blocked.status, 0)
+  assert.match(blocked.stderr, /Subscription login unavailable: claude/)
+  const separate = run({}, codex)
+  assert.equal(separate.status, 0, separate.stderr)
+  const saved = await readJson(join(await runRoot('codex'), 'evidence/evaluations.json'))
+  assert.equal(saved.attempts.length, 12)
+  assert.deepEqual(Object.keys(saved.inputs.evaluators), ['codex'])
+  assert.ok(saved.attempts.every(attempt => attempt.client === 'codex'))
+  await assert.rejects(readFile(join(root, 'codex-only/agents.json')), { code: 'ENOENT' })
+  assert.notEqual(run({}, '--check').status, 0)
+  assert.notEqual(run({}, claude).status, 0)
+  await assert.rejects(readdir(join(root, 'artifacts/ai-devkit/evaluation-runs/matrix')), { code: 'ENOENT' })
+
+  await write('fixed/candidate.json', JSON.stringify({ manifestSha256: 'new-commit', claude: 'fixed' }))
+  const fixed = run({ NGB_TEST_NO_BINARY: 'codex' }, claude, 'fixed')
+  assert.equal(fixed.status, 0, fixed.stderr)
+  const before = await events()
+  const combined = run({ NGB_TEST_NO_AUTH: '1' }, 'combined', 'fixed')
+  assert.equal(combined.status, 0, combined.stderr)
+  assert.deepEqual((await events()).slice(before.length), [{ phase: 'verify', name: null }])
+  const inventory = await readJson(join(await runRoot('matrix'), 'evidence/evaluations.json'))
+  assert.equal(inventory.attempts.length, 24)
+  assert.deepEqual(inventory.attempts.filter(item => item.client === 'codex'), saved.attempts)
+  assert.equal(inventory.inputs.evaluators.claude, 'fixed')
+  assert.equal(before.filter(row => row.phase === 'inference' && row.name.startsWith('attempts/codex/')).length, 12)
+
+  for (const [binary, stale] of [['codex', ['codex']], ['claude', ['claude', 'codex']]]) {
+    const changed = run({ NGB_TEST_CHANGED_BINARY: binary }, '--check', 'fixed')
+    assert.equal(changed.status, 0, changed.stderr)
+    for (const client of ['claude', 'codex']) {
+      assert.ok(changed.stdout.includes(`Agent ${client}: ${stale.includes(client) ? 0 : 12}/12`), changed.stdout)
+    }
+  }
+  await write('shared/candidate.json', JSON.stringify({ shared: 'new SDK', claude: 'fixed' }))
+  const stale = run({}, '--check', 'shared')
+  assert.equal(stale.status, 0, stale.stderr)
+  assert.match(stale.stdout, /Agent claude: 0\/12/)
+  assert.match(stale.stdout, /Agent codex: 0\/12/)
+  assert.equal((await events()).length, before.length + 1)
+})
+
+test('invalid client selectors and partial imports stop before any agent work', async t => {
+  const { root, run } = await fixture(t)
+  for (const args of [['--client'], ['--client', 'other'], ['--client', 'codex', '--client', 'claude'],
+    ['--client', 'codex', 'extra'], ['--client=codex']]) {
+    assert.notEqual(run({}, ['--check', ...args]).status, 0)
+  }
+  assert.notEqual(run({}, ['--scenario', 'claude/root/new-catalog', '--client', 'codex']).status, 0)
+  const imported = run({ NGB_AI_EVALUATION_EVIDENCE: 'saved' }, ['--check', '--client', 'codex'])
+  assert.notEqual(imported.status, 0)
+  assert.match(imported.stderr, /full agent matrix/)
+  await assert.rejects(readFile(join(root, 'calls.jsonl')), { code: 'ENOENT' })
 })
 
 for (const phase of ['inference', 'inference-receipt', 'review', 'acceptance']) {
@@ -221,7 +304,7 @@ for (const phase of ['inference', 'inference-receipt', 'review', 'acceptance']) 
       assert.equal(after.filter(row => row.phase === 'review').length, 20)
       assert.equal(after.filter(row => row.phase === 'acceptance').length, 21)
     }
-    const state = await readJson(join(runRoot, 'state.json'))
+    const state = await readJson(join(await runRoot('claude'), 'state.json'))
     assert.ok(Object.values(state.steps).every(history => history.at(-1).status === 'passed'))
     assert.ok(Object.values(state.steps).some(history => history.length === 2) || phase === 'inference-receipt')
   })
@@ -259,7 +342,7 @@ test('targeted scenarios can proceed past another failure and never issue a matr
   assert.notEqual(run({}, report).status, 0)
   assert.notEqual(run().status, 0)
   assert.deepEqual(await events(), calls)
-  await assert.rejects(readFile(join(runRoot, 'evidence/evaluations.json')), { code: 'ENOENT' })
+  await assert.rejects(readFile(join(await runRoot('codex'), 'evidence/evaluations.json')), { code: 'ENOENT' })
   await assert.rejects(readFile(join(root, 'verification/agents.json')), { code: 'ENOENT' })
 })
 
@@ -443,7 +526,7 @@ test('a provider quota stop retains its attempt and resumes only on the next inv
   const stopped = run({ NGB_TEST_QUOTA: '1' })
   assert.notEqual(stopped.status, 0)
   assert.match(stopped.stderr, /Resume certify-ai-kit after access returns/)
-  const state = await readJson(join(runRoot, 'state.json'))
+  const state = await readJson(join(await runRoot('claude'), 'state.json'))
   const firstStep = 'claude/root/skill-discovery/inference'
   const history = state.steps[firstStep]
   assert.equal(history.length, 1)
@@ -453,7 +536,7 @@ test('a provider quota stop retains its attempt and resumes only on the next inv
   assert.equal(preflight.status, 0, preflight.stderr)
   const resumed = run()
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr)
-  const completed = await readJson(join(runRoot, 'state.json'))
+  const completed = await readJson(join(await runRoot('claude'), 'state.json'))
   assert.deepEqual(completed.steps[firstStep].map(row => row.status), ['waiting-for-access', 'passed'])
   assert.equal((await events()).filter(row => row.phase === 'inference').length, 25)
 })
@@ -469,19 +552,13 @@ test('the real Kit certification entry point invokes the matrix with subscriptio
 import assert from 'node:assert/strict'
 assert.equal(process.argv[2], 'verify')
 `)
-    await write('quality/ai-devkit/agent-clients.mjs', `
-import assert from 'node:assert/strict'
-export async function discoverAgentClients() {
-  assert.equal(process.env.HOME, process.env.NGB_TEST_AUTH_HOME, 'Subscription HOME must survive certification isolation')
-  return { codex: { executable: 'test-codex' }, claude: { executable: 'test-claude' } }
-}
-`)
     await write('candidate/release-manifest.json', JSON.stringify({ schemaVersion: 1, testFixtureOnly: true }))
-    const result = spawnSync(process.execPath, ['quality/ai-devkit/certify.mjs', 'agents', 'candidate'], {
+    const certify = (...args) => spawnSync(process.execPath, ['quality/ai-devkit/certify.mjs', 'agents', 'candidate', ...args], {
       cwd: root, encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024,
       env: { ...process.env, NGB_AI_EVALUATION_EVIDENCE: '', PATH: `${join(root, 'bin')}:${process.env.PATH}`,
         NGB_TEST_AUTH_HOME: process.env.HOME, NGB_TEST_CALLS: join(root, 'calls.jsonl'), NGB_TEST_FAIL: failure },
     })
+    const result = certify()
     assert.equal(result.status, failure ? 2 : 0, result.stdout + result.stderr)
     const report = await readJson(join(root, 'candidate/certification/ai-kit/agents.json'))
     assert.equal(report.status, failure ? 'not-ready' : 'passed')
@@ -489,5 +566,14 @@ export async function discoverAgentClients() {
     assert.equal(report.checks.find(check => check.id === 'evaluations').state, failure ? 'failed' : 'passed')
     assert.ok(Object.keys(report.files).some(path => path.endsWith('/evaluations.log')))
     if (failure) assert.match(result.stderr, /Details:/)
+    else {
+      const scoped = certify('--client', 'codex')
+      assert.equal(scoped.status, 0, scoped.stderr)
+      const partial = await readJson(join(root, 'candidate/certification/ai-kit/agents-codex.json'))
+      assert.equal(partial.client, 'codex')
+      assert.equal(partial.status, 'passed')
+      assert.ok(Object.keys(partial.files).some(path => path.endsWith('/agents-codex.json')))
+      assert.deepEqual(await readJson(join(root, 'candidate/certification/ai-kit/agents.json')), report)
+    }
   }
 })

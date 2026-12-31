@@ -10,17 +10,20 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { atomicJson, lockRun } from '../external-consumer/checkpoints.mjs'
 import { command } from '../external-consumer/execution.mjs'
 import { redactAgentOutput } from './agent-output.mjs'
+import { agentArguments } from './agent-scope.mjs'
 import { certificationChecks, validateCertification } from './certification-data.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const profile = process.argv[2]
-assert.ok(process.argv.length === 4 && Object.hasOwn(certificationChecks, profile),
-  'Usage: node quality/ai-devkit/certify.mjs artifacts|contracts|application|upgrade|agents <sealed-candidate>')
-const candidate = await realpath(resolve(process.argv[3]))
+const { positional, client, options } = agentArguments(process.argv.slice(3))
+assert.ok(positional.length === 1 && Object.hasOwn(certificationChecks, profile) && (!client || profile === 'agents'),
+  'Usage: node quality/ai-devkit/certify.mjs artifacts|contracts|application|upgrade|agents <sealed-candidate> [--client claude|codex]')
+const candidate = await realpath(resolve(positional[0]))
+const name = client ? `${profile}-${client}` : profile
 const manifestBytes = await readFile(join(candidate, 'release-manifest.json'))
-const relativeOutput = `certification/ai-kit/${profile}/${randomUUID()}`
+const relativeOutput = `certification/ai-kit/${name}/${randomUUID()}`
 const output = join(candidate, relativeOutput)
-const unlock = await lockRun(join(candidate, `ai-kit-${profile}.lock`))
+const unlock = await lockRun(join(candidate, `ai-kit-${name}.lock`))
 const home = await realpath(await mkdtemp(join(tmpdir(), 'ngb-kit-certification-')))
 const env = executionEnvironment(home)
 const abort = new AbortController()
@@ -29,6 +32,7 @@ process.once('SIGINT', cancel)
 process.once('SIGTERM', cancel)
 const result = { schemaVersion: 1, profile, status: 'not-ready', artifactManifestSha256: digest(manifestBytes),
   startedAt: new Date().toISOString(), checks: [], files: {} }
+if (client) result.client = client
 const run = async (id, args) => {
   let processResult
   if (profile === 'agents' && id === 'evaluations') {
@@ -56,7 +60,7 @@ const run = async (id, args) => {
   await writeFile(join(output, `${id}.log`), processResult.output, { mode: 0o600 })
   result.checks.push({ id, state: processResult.state, exitCode: processResult.exitCode,
     reason: processResult.reason, elapsedMs: processResult.elapsedMs })
-  console.log(`[${processResult.state}] ai-kit/${profile}/${id}`)
+  console.log(`[${processResult.state}] ai-kit/${name}/${id}`)
   if (processResult.state !== 'passed') console.error(`Details: ${join(output, `${id}.log`)}\n${processResult.reason ?? ''}`)
   return processResult.state === 'passed'
 }
@@ -83,7 +87,7 @@ try {
       await run('failure-recovery', ['--test', 'quality/ai-devkit/transaction.test.mjs',
         'quality/ai-devkit/upgrade-process.test.mjs', 'quality/ai-devkit/resources.test.mjs'])
     } else {
-      await run('evaluations', ['quality/ai-devkit/run-agent-evaluations.mjs', candidate, join(output, 'agents')])
+      await run('evaluations', ['quality/ai-devkit/run-agent-evaluations.mjs', candidate, join(output, 'agents'), ...options])
     }
   }
   await run('candidate.after', ['quality/external-consumer/release.mjs', 'verify', candidate])
@@ -101,10 +105,10 @@ try {
     }
     if (!result.failure && result.checks.every(check => check.state === 'passed')) {
       result.status = 'passed'
-      validateCertification(result, profile, digest(manifestBytes))
+      validateCertification(result, profile, digest(manifestBytes), client)
     }
     result.completedAt = new Date().toISOString()
-    await atomicJson(join(candidate, `certification/ai-kit/${profile}.json`), result)
+    await atomicJson(join(candidate, `certification/ai-kit/${name}.json`), result)
   } finally {
     process.removeListener('SIGINT', cancel)
     process.removeListener('SIGTERM', cancel)
@@ -116,4 +120,4 @@ try {
   }
 }
 if (result.status !== 'passed') process.exitCode = 2
-console.log(`AI Kit ${profile}: ${result.status.toUpperCase()}.`)
+console.log(`AI Kit ${name}: ${result.status.toUpperCase()}.`)
