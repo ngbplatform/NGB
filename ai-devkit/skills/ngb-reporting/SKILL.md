@@ -13,6 +13,10 @@ For paged composable reports, expand a group by passing its returned
 Execute every registered report through its endpoint with valid parameters;
 query-level aggregate tests alone do not exercise report definitions/rendering.
 
+Compare independently built dataset metadata by value. Direct record equality
+can compare collection references. For the JSON contract, use
+`JsonElement.DeepEquals` as in the [dataset contract tests]({{references}}/reporting.md#dataset-contract-tests).
+
 1. Read [reporting contracts]({{references}}/reporting.md). Select the supported
    definition/dataset/executor role and inspect its exact installed signature.
 2. Freeze expected rows, totals, grouping, filters and drilldown targets. Declare

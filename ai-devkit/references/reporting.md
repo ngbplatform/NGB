@@ -85,6 +85,22 @@ the successful administrator request. See [verification guidance](testing.md).
 verifies malformed-date HTTP 400 responses and parameter field paths. Parameterize negative HTTP cases or
 include the request identity in assertions so a failure identifies its input.
 
+## Dataset contract tests
+
+Check the dataset code, field codes and supported aggregations against the
+report requirements. Then compare the dataset embedded in the definition with
+the one returned by `IReportDatasetSource.GetDatasets()`.
+
+Each call can construct fresh lists. A direct `Assert.Equal` on two
+`ReportDatasetDto` records can fail even when their contents match. The same
+issue applies to individual fields and measures that contain lists of lookup
+targets, time grains or supported aggregations.
+
+For the JSON contract, serialize both DTOs with the same options using
+`JsonSerializer.SerializeToElement` and compare them with `JsonElement.DeepEquals`.
+This checks nested values and array order while ignoring object property order.
+See [InspectionCompositionContractTests](../examples/equipment-inspection/EquipmentInspection.Tests/InspectionCompositionContractTests.cs).
+
 ## Composable example
 
 The [equipment inspection example](../examples/equipment-inspection/README.md#inspection-summary)

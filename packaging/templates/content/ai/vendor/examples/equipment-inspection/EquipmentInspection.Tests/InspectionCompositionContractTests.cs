@@ -1,7 +1,9 @@
+using System.Text.Json;
 using EquipmentInspection.Definitions;
 using EquipmentInspection.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 using NGB.Communications.Delivery;
+using NGB.Contracts.Reporting;
 using NGB.Core.WorkCenter;
 using NGB.Definitions;
 using NGB.Definitions.Communications;
@@ -14,6 +16,28 @@ namespace EquipmentInspection.Tests;
 
 public sealed class InspectionCompositionContractTests
 {
+    [Fact]
+    public void Inspection_summary_exposes_the_registered_dataset_in_its_definition()
+    {
+        var source = new InspectionReportDefinitions();
+        var definition = Assert.Single(source.GetDefinitions());
+        var dataset = Assert.Single(source.GetDatasets());
+
+        Assert.Equal(InspectionReports.Summary, definition.ReportCode);
+        Assert.Equal(InspectionReports.Summary, dataset.DatasetCode);
+        Assert.Equal(["inspection_id", "inspection_display", "inspection_date", "equipment_id", "result"],
+            dataset.Fields!.Select(field => field.Code));
+        var measure = Assert.Single(dataset.Measures!);
+        Assert.Equal("inspection_count", measure.Code);
+        Assert.Equal([ReportAggregationKind.Count], measure.SupportedAggregations);
+
+        Assert.NotNull(definition.Dataset);
+        Assert.True(JsonElement.DeepEquals(
+            JsonSerializer.SerializeToElement(dataset),
+            JsonSerializer.SerializeToElement(definition.Dataset)),
+            "The report definition and registered dataset expose different metadata.");
+    }
+
     [Fact]
     public void Inspection_communications_preserve_review_and_require_explicit_email()
     {

@@ -41,8 +41,12 @@ Reconcile registered documents and roles with named, executed acceptance scenari
    For authenticated integration tests, check where the fixture provisions each
    username before linking roles or creating a client. The Equipment Inspection
    example exposes its seeded accounts in `TestIdentity.Users`.
-   Compare JSON response values, including action replays, with semantic equality;
-   serialized object property order is not an application contract.
+   Compare JSON responses, including action replays, by value. Object property
+   order can change during a round trip through storage.
+   C# records use each member's equality rules. For DTOs with nested collections,
+   check element values and contractual ordering. For JSON contracts, use
+   `JsonElement.DeepEquals` on both serialized elements as in the
+   [dataset contract tests](../../../ai/vendor/references/reporting.md#dataset-contract-tests).
    In browser bootstrap tests, call and await `startApplication` from
    `src/bootstrap.ts` per case; resetting Vitest modules does not reset native
    browser imports. See the working starter/example tests.
