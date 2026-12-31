@@ -5,8 +5,11 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using FluentAssertions;
+using MailKit;
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using MimeKit;
+using Moq;
 using NGB.Communications.Delivery;
 using NGB.Communications.Messages;
 using NGB.Communications.Smtp;
@@ -208,6 +211,93 @@ public sealed class SmtpTests
     private sealed class NonSeekableStream : MemoryStream
     {
         public override bool CanSeek => false;
+    }
+
+    [Fact]
+    public async Task Only_safe_diagnostics_can_be_persisted()
+    {
+        await using var sender = new SmtpEmailSender(new());
+
+        foreach (var code in new[]
+        {
+            SmtpReasonCodes.Unconfirmed, SmtpReasonCodes.Rejected, SmtpReasonCodes.Temporary,
+            SmtpReasonCodes.Connect, SmtpReasonCodes.AuthenticationTemporary, SmtpReasonCodes.Unavailable
+        })
+        {
+            sender.IsSafeCode(code).Should().BeTrue();
+        }
+
+        sender.IsSafeCode("server response").Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(530, AttemptOutcome.AuthenticationRequired)]
+    [InlineData(421, AttemptOutcome.ProviderUnavailable)]
+    [InlineData(null, AttemptOutcome.AuthenticationRequired)]
+    public async Task Setup_failures_distinguish_credentials_from_connectivity(int? reply, AttemptOutcome outcome)
+    {
+        var client = new Mock<SmtpClient>();
+        Exception error = reply.HasValue
+            ? new SmtpCommandException(SmtpErrorCode.UnexpectedStatusCode, (SmtpStatusCode)reply.Value, "connection")
+            : new ServiceNotAuthenticatedException("credentials");
+        client.Setup(x => x.ConnectAsync("smtp.test", 587, SecureSocketOptions.StartTls, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(error);
+        await using var sender = new SmtpEmailSender(new() { Host = "smtp.test" }, () => client.Object);
+
+        var result = await sender.PrepareAsync(default);
+
+        result!.Outcome.Should().Be(outcome);
+    }
+
+    [Fact]
+    public async Task A_disconnected_prepared_session_cannot_transmit()
+    {
+        var client = new Mock<SmtpClient>();
+        await using var sender = new SmtpEmailSender(new() { Anonymous = true }, () => client.Object);
+        (await sender.PrepareAsync(default)).Should().BeNull();
+
+        var result = await sender.SendAsync(Message(1), default);
+
+        result.Should().Be(new CommunicationAttempt(AttemptOutcome.ProviderUnavailable, SmtpReasonCodes.Connect));
+    }
+
+    [Theory]
+    [InlineData(true, false, AttemptOutcome.Accepted)]
+    [InlineData(false, false, AttemptOutcome.Unknown)]
+    [InlineData(false, true, AttemptOutcome.Unknown)]
+    public async Task Acknowledgement_depends_on_recipients_even_when_cleanup_fails(
+        bool accepted, bool rejected, AttemptOutcome outcome)
+    {
+        var client = new Mock<SmtpClient>();
+        var recipient = new MailboxAddress("Recipient", "user1@example.test");
+        client.SetupGet(x => x.IsConnected).Returns(true);
+        client.Setup(x => x.SendAsync(It.IsAny<ISendRequest>(), It.IsAny<CancellationToken>()))
+            .Callback<ISendRequest, CancellationToken>((request, _) => request.TransferProgress!.Report(1))
+            .ReturnsAsync(new SmtpSendResult(SmtpStatusCode.Ok, "ok", accepted ? [recipient] : [], rejected ? [recipient] : []));
+        client.Setup(x => x.DisconnectAsync(true, It.IsAny<CancellationToken>())).ThrowsAsync(new IOException());
+
+        var stream = new FailingCloseStream();
+        var message = Message(1);
+        var attachment = message.Attachments.Single() with { OpenReadAsync = _ => Task.FromResult<Stream>(stream) };
+        attachment.Length.Should().Be(stream.Length);
+        await using (var sender = new SmtpEmailSender(new() { Anonymous = true }, () => client.Object))
+        {
+            var result = await sender.SendAsync(message with { Attachments = [attachment] }, default);
+            result.Outcome.Should().Be(outcome);
+        }
+
+        stream.CanRead.Should().BeFalse();
+        client.Verify(x => x.DisconnectAsync(true, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private sealed class FailingCloseStream() : MemoryStream([1, 2, 3])
+    {
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing)
+                throw new IOException("Close failed.");
+        }
     }
 
     private static EmailMessage Message(int number)

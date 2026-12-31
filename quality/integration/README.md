@@ -16,6 +16,18 @@ NGB_RUN_VOLUME_TESTS=true dotnet test NGB.CRM.Api.IntegrationTests/NGB.CRM.Api.I
 
 The full backend coverage runner enables volume tests automatically.
 
+## Backend coverage project roles
+
+The runner evaluates each solution project with MSBuild in Release configuration.
+It runs projects with `IsTestProject=true` and uses a direct `Microsoft.NET.Test.Sdk`
+reference when that property is unset. Other projects with `NgbTestInfrastructure=true`
+appear in `testInfrastructureProjects` in the JSON summary. This directory sets
+the property for its helper processes through [Directory.Build.props](Directory.Build.props).
+
+All remaining projects contribute their compiled sources to the 100% coverage
+check. Coverlet and ReportGenerator use their evaluated assembly names. A file
+linked into a production project remains in scope even if it lives in this directory.
+
 ## Object storage and browser integration
 
 `MinioIntegrationFixture.cs` uses the generic Testcontainers builder with isolated credentials and the same bucket bootstrap as local Compose. Its default is the available third-party build `ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z`, pinned to multi-platform digest `sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9`. Rider and `dotnet test` need no image override. Set `NGB_TEST_MINIO_IMAGE` only when explicitly testing another available image; the fixture never builds MinIO from source or silently substitutes a release.

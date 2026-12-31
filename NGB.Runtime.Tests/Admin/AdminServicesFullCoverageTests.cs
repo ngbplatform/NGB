@@ -370,6 +370,35 @@ public sealed class AdminServicesFullCoverageTests
 
     private static NgbPermissionKey Key(string kind, string code, string action) => new(kind, code, action);
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Communications_menu_requires_history_access(bool allowed)
+    {
+        using var memory = new MemoryCache(new MemoryCacheOptions());
+        var groups = await new CommunicationMenuContributor().ContributeAsync(default);
+        var menu = new Mock<IMainMenuService>();
+        menu.Setup(x => x.GetMainMenuAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new MainMenuDto(groups));
+        var access = new Mock<INgbAccessChecker>();
+        access.Setup(x => x.GetSnapshotAsync(default))
+            .ReturnsAsync(Snapshot(permissions: allowed ? [NgbSystemPermissions.CommunicationsView] : []));
+        var service = new PermissionAwareAdminService(Service(menu.Object), access.Object, Cache(memory));
+
+        var result = await service.GetMainMenuAsync(default);
+
+        if (allowed)
+        {
+            var page = result.Groups.Should().ContainSingle().Which.Items.Should().ContainSingle().Which;
+            page.Label.Should().Be("Communications");
+            page.Route.Should().Be("/communications");
+            page.Icon.Should().Be("mail");
+        }
+        else
+        {
+            result.Groups.Should().BeEmpty();
+        }
+    }
+
     private static MainMenuDto MenuWithEveryKind()
     {
         var items = new List<MainMenuItemDto>

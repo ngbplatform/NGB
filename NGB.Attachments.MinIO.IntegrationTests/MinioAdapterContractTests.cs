@@ -1,9 +1,11 @@
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel.Args;
 using Minio.Exceptions;
 using Moq;
+using NGB.Communications.Storage;
 using NGB.Tools.Exceptions;
 using Xunit;
 
@@ -11,6 +13,70 @@ namespace NGB.Attachments.MinIO.IntegrationTests;
 
 public sealed class MinioAdapterContractTests
 {
+    [Fact]
+    public void Communications_without_an_endpoint_do_not_register_storage()
+    {
+        var services = new ServiceCollection();
+
+        services.AddNgbMinioCommunications(_ => { }, MinioCommunicationExtensions.DefaultBucket);
+
+        Assert.Empty(services);
+    }
+
+    [Fact]
+    public async Task Communication_storage_rejects_incomplete_reads_and_handles_failed_writes_and_deletes()
+    {
+        var client = new Mock<IMinioClient>();
+        client.Setup(x => x.PutObjectAsync(It.IsAny<PutObjectArgs>(), default))
+            .ThrowsAsync(new IOException("write failed"));
+        client.SetupSequence(x => x.RemoveObjectAsync(It.IsAny<RemoveObjectArgs>(), default))
+            .ThrowsAsync(new ObjectNotFoundException("missing"))
+            .ThrowsAsync(new IOException("delete failed"));
+
+        using var storage = CreateCommunicationStorage(client.Object);
+
+        await Assert.ThrowsAsync<AttachmentStorageUnavailableException>(() =>
+            storage.OpenReadAsync("missing-content", 1, default));
+        await Assert.ThrowsAsync<AttachmentStorageUnavailableException>(() =>
+            storage.WriteAsync("file", Stream.Null, 0, default));
+
+        client.Verify(x => x.GetObjectAsync(It.IsAny<GetObjectArgs>(), default), Times.Once);
+        client.Verify(x => x.PutObjectAsync(It.IsAny<PutObjectArgs>(), default), Times.Once);
+
+        await storage.DeleteAsync("missing", default);
+        await Assert.ThrowsAsync<AttachmentStorageUnavailableException>(() =>
+            storage.DeleteAsync("file", default));
+    }
+
+    [Fact]
+    public async Task Snapshot_reads_distinguish_corrupt_data_from_a_storage_outage()
+    {
+        var client = new Mock<IMinioClient>();
+        client.SetupSequence(x => x.GetObjectAsync(It.IsAny<GetObjectArgs>(), default))
+            .ThrowsAsync(new InvalidDataException("damaged response"))
+            .ThrowsAsync(new IOException("endpoint unavailable"));
+        using var storage = CreateCommunicationStorage(client.Object);
+
+        await Assert.ThrowsAsync<InvalidCommunicationSnapshotException>(() =>
+            storage.OpenReadAsync("damaged", 1, default));
+        var unavailable = await Assert.ThrowsAsync<AttachmentStorageUnavailableException>(() =>
+            storage.OpenReadAsync("unavailable", 1, default));
+
+        Assert.Null(unavailable.InnerException);
+    }
+
+    private static MinioCommunicationStorage CreateCommunicationStorage(IMinioClient client)
+    {
+        // The adapter owns its SDK client. Replace it only on this test instance to simulate SDK failures.
+        var storage = new MinioCommunicationStorage(Valid(), "attachments");
+        var field = typeof(MinioCommunicationStorage).GetField("_client", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var original = (IMinioClient)field.GetValue(storage)!;
+        field.SetValue(storage, client);
+        original.Dispose();
+
+        return storage;
+    }
+
     private static MinioAttachmentOptions Valid() => new()
     {
         InternalEndpoint = "https://internal.test", PublicEndpoint = "https://public.test", AccessKey = "app",

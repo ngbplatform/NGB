@@ -1,5 +1,7 @@
 using FluentAssertions;
 using Moq;
+using NGB.Application.Abstractions.Services;
+using NGB.Contracts.BusinessObjects;
 using NGB.Core.Documents;
 using NGB.Metadata.Base;
 using NGB.Metadata.Documents.Hybrid;
@@ -7,9 +9,11 @@ using NGB.Metadata.Documents.Storage;
 using NGB.Persistence.Documents;
 using NGB.Persistence.Documents.Universal;
 using NGB.Persistence.UnitOfWork;
+using NGB.Runtime.BusinessObjects;
 using NGB.Runtime.Documents;
 using NGB.Runtime.Documents.Derivations;
 using NGB.Runtime.Documents.Posting;
+using NGB.Runtime.Security;
 using NGB.Runtime.Ui;
 using NGB.Tools.Exceptions;
 using Xunit;
@@ -139,10 +143,46 @@ public sealed class DocumentServiceLookupFullCoverageTests
         registry.Verify(x => x.TryGet(TypeCode), Times.Exactly(2));
     }
 
-    private static DocumentService CreateSut(IDocumentTypeRegistry registry, IDocumentReader reader)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Document_references_do_not_disclose_missing_or_mismatched_records(bool forUpdate)
+    {
+        var id = Guid.NewGuid();
+        var repository = new Mock<IDocumentRepository>(MockBehavior.Strict);
+        if (forUpdate)
+        {
+            repository.Setup(x => x.GetForUpdateAsync(id, default)).ReturnsAsync(new DocumentRecord
+            {
+                Id = id,
+                TypeCode = "other",
+                DateUtc = DateTime.UnixEpoch,
+                Status = DocumentStatus.Posted
+            });
+        }
+        else
+        {
+            repository.Setup(x => x.GetAsync(id, default)).ReturnsAsync((DocumentRecord?)null);
+        }
+
+        var service = CreateSut(new DocumentTypeRegistry([Metadata(TypeCode)]), Mock.Of<IDocumentReader>(), repository.Object);
+        var resolver = new BusinessObjectResolver(Mock.Of<ICatalogService>(), service,
+            Mock.Of<IGeneralJournalEntryUiService>(), Mock.Of<INgbAccessChecker>());
+        var target = new BusinessObjectRef(BusinessObjectKind.Document, TypeCode, id);
+
+        var read = () => resolver.ResolveDocumentAsync(target, forUpdate, default);
+
+        var error = await read.Should().ThrowAsync<BusinessObjectException>();
+        error.Which.Kind.Should().Be(NgbErrorKind.NotFound);
+    }
+
+    private static DocumentService CreateSut(
+        IDocumentTypeRegistry registry,
+        IDocumentReader reader,
+        IDocumentRepository? repository = null)
         => new(
             Mock.Of<IUnitOfWork>(),
-            Mock.Of<IDocumentRepository>(),
+            repository ?? Mock.Of<IDocumentRepository>(),
             Mock.Of<IDocumentDraftService>(),
             registry,
             reader,

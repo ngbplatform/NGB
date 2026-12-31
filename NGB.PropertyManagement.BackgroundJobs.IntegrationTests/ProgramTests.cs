@@ -44,12 +44,16 @@ public sealed class ProgramTests(PostgreSqlFixture fixture)
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Communications_host_respects_the_feature_flag_and_sender_boundary(bool enabled)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task Communications_host_respects_the_feature_flag_and_sender_boundary(bool enabled, bool useDefaults)
     {
         await DatabaseBootstrapper.InitializeAsync(fixture.ConnectionString, default);
         var configuration = CommunicationHostAssertions.Configuration(enabled, fixture.ConnectionString);
+        if (useDefaults)
+            configuration["Communications__Bucket"] = null;
+
         using var environment = new EnvironmentVariableScope(configuration);
         await CommunicationHostAssertions.VerifyAsync<Program>(enabled, jobs: true);
     }

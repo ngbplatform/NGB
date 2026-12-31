@@ -43,6 +43,12 @@ public sealed class BusinessObjectResolverTests
             Times.Once);
         if (kind == BusinessObjectKind.GeneralJournalEntry)
             journals.Verify(x => x.GetByIdAsync(target.Id, default), Times.Once);
+
+        if (kind == BusinessObjectKind.Document)
+        {
+            (await resolver.ResolveDocumentAsync(target, false, default)).Should().BeNull();
+            documents.Verify(x => x.GetByIdAsync(code, target.Id, default), Times.Exactly(2));
+        }
     }
 
     [Theory]

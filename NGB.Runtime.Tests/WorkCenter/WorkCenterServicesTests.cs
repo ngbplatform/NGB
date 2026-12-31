@@ -27,7 +27,7 @@ using WorkCenterTaskStatus = NGB.Core.WorkCenter.WorkCenterTaskStatus;
 namespace NGB.Runtime.Tests.WorkCenter;
 
 [Collection(Observability.TelemetrySerialCollection.Name)]
-public sealed class WorkCenterServicesTests
+public sealed partial class WorkCenterServicesTests
 {
     private static readonly DateTime Now = new(2026, 7, 26, 18, 0, 0, DateTimeKind.Utc);
 

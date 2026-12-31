@@ -1,12 +1,80 @@
 import assert from 'node:assert/strict'
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 import {
   classifyCoverageExclusion,
+  classifyCoverageProject,
   evaluateCoverage,
   mergeCoverage,
   parseCobertura,
+  prepareCoverage,
 } from './verify-backend-full-coverage.mjs'
+
+test('explicit project metadata takes precedence over the test SDK fallback', () => {
+  const role = (properties, packages = []) => classifyCoverageProject({
+    Properties: properties,
+    Items: { PackageReference: packages.map(name => ({ Identity: name })) },
+  })
+  const sdk = ['Microsoft.NET.Test.Sdk']
+
+  assert.equal(role({}, sdk), 'test')
+  assert.equal(role({ IsTestProject: 'false' }, sdk), 'production')
+  assert.equal(role({ IsTestProject: 'false', NgbTestInfrastructure: 'true' }, sdk), 'test-infrastructure')
+  assert.equal(role({ IsTestProject: 'True', NgbTestInfrastructure: 'true' }), 'test')
+  assert.equal(role({ OutputType: 'Exe', IsPackable: 'false' }), 'production')
+  assert.equal(role({}, ['Other.Test.Sdk']), 'production')
+})
+
+test('the runner and coverage inventory use evaluated project roles and assembly names', async t => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'ngb-coverage-')))
+  t.after(() => rm(root, { recursive: true, force: true }))
+
+  const solution = join(root, 'Sample.slnx')
+  await mkdir(join(root, 'quality/integration'), { recursive: true })
+  await writeFile(join(root, 'Directory.Build.props'), '<Project />')
+  await copyFile(join(import.meta.dirname, '../integration/Directory.Build.props'),
+    join(root, 'quality/integration/Directory.Build.props'))
+
+  const product = 'src/Product.Tests/Product.Tests.csproj'
+  const helper = 'quality/integration/Fixture/Fixture.csproj'
+  const suite = 'quality/integration/Checks/Checks.csproj'
+  const projects = [product, helper, suite].map(path => `<Project Path="${path}" />`)
+  await writeFile(solution, `<Solution>${projects.join('')}</Solution>`)
+  const shared = 'quality/integration/Fixture/Shared.cs'
+  await project(product, '<AssemblyName>Example.Host</AssemblyName>',
+    `<ItemGroup><Compile Include="../../${shared}" /></ItemGroup>`)
+  await project(helper)
+  await project(suite, '<IsTestProject>true</IsTestProject>')
+  await writeFile(join(root, shared), 'public class Shared { public int Count => 1; }')
+
+  const inventory = await prepareCoverage(root, solution, root)
+  assert.deepEqual(inventory.productionProjects, [product])
+  assert.deepEqual(inventory.testInfrastructureProjects, [helper])
+  assert.deepEqual(inventory.testProjects, [suite])
+  assert.deepEqual(inventory.files, [shared, 'src/Product.Tests/Program.cs'])
+  assert.equal(await readFile(join(root, 'test-projects.txt'), 'utf8'), `${suite}\n`)
+  assert.equal(await readFile(join(root, 'assembly-filters.txt'), 'utf8'), '+Example.Host\n')
+  const settings = await readFile(join(root, 'backend.runsettings'), 'utf8')
+  assert.match(settings, /<Include>\[Example\.Host\]\*<\/Include>/)
+  assert.doesNotMatch(settings, /<Exclude>/)
+
+  async function project(path, properties = '', items = '') {
+    const directory = dirname(path)
+    await mkdir(join(root, directory), { recursive: true })
+    await writeFile(join(root, directory, 'Program.cs'), 'System.Console.WriteLine("Hello");')
+    await writeFile(join(root, path), `<Project Sdk="Microsoft.NET.Sdk">
+      <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>Exe</OutputType>
+        ${properties}
+      </PropertyGroup>
+      ${items}
+    </Project>`)
+  }
+})
 
 test('empty discovery cannot pass and combined reports do not invent disjoint branch hits', () => {
   const thresholds = { lines: 100, branches: 100, methods: 100 }

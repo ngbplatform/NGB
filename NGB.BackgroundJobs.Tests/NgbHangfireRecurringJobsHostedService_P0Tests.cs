@@ -3,6 +3,7 @@ using Hangfire;
 using Hangfire.Common;
 using Microsoft.Extensions.Logging.Abstractions;
 using NGB.BackgroundJobs.Catalog;
+using NGB.BackgroundJobs.Communications;
 using NGB.BackgroundJobs.Contracts;
 using NGB.BackgroundJobs.Infrastructure;
 
@@ -57,6 +58,35 @@ public sealed class NgbHangfireRecurringJobsHostedService_P0Tests
 
         manager.Added.Should().ContainSingle(x => x.JobId == jobId);
         manager.Added[0].TimeZone.Should().Be(TimeZoneInfo.Utc);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task StartAsync_RespectsCommunicationMaintenanceConfiguration(bool enabled)
+    {
+        var manager = new RecordingRecurringJobManager();
+        var service = new PlatformHangfireRecurringJobsHostedService(
+            manager,
+            new DictionaryScheduleProvider(new Dictionary<string, JobSchedule>()),
+            BackgroundJobCatalog.FromJobIds(PlatformJobCatalog.All),
+            NullLogger<PlatformHangfireRecurringJobsHostedService>.Instance,
+            new CommunicationMaintenanceOptions { Enabled = enabled });
+
+        await service.StartAsync(default);
+        await service.StopAsync(default);
+
+        if (enabled)
+        {
+            manager.Added.Should().ContainSingle().Which.Should().Be(
+                new AddCall(CommunicationMaintenance.JobId, Cron.Hourly(), TimeZoneInfo.Utc));
+            manager.Removed.Should().NotContain(CommunicationMaintenance.JobId);
+        }
+        else
+        {
+            manager.Added.Should().BeEmpty();
+            manager.Removed.Should().Contain(CommunicationMaintenance.JobId);
+        }
     }
 
     private sealed record AddCall(string JobId, string Cron, TimeZoneInfo TimeZone);

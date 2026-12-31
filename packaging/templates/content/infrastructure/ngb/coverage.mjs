@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,7 +20,7 @@ export async function main() {
 
   const [xml, discovery] = await Promise.all([
     readFile(report, 'utf8'),
-    discoverProductionFiles(repositoryRoot, solution),
+    discoverCoverageProjects(repositoryRoot, solution),
   ])
 
   const reportFiles = parseCobertura(xml, repositoryRoot)
@@ -47,6 +46,7 @@ export async function main() {
     solution: normalizePath(relative(repositoryRoot, solution)),
     report: normalizePath(relative(repositoryRoot, report)),
     testProjects: discovery.testProjects,
+    testInfrastructureProjects: discovery.testInfrastructureProjects,
     productionProjects: discovery.productionProjects,
     thresholds: options.thresholds,
     ...evaluation,
@@ -89,7 +89,15 @@ function readOption(args, name) {
   return value
 }
 
-function discoverProductionFiles(repositoryRoot, solution) {
+export function classifyCoverageProject({ Properties, Items }) {
+  const isTest = Properties.IsTestProject?.trim().toLowerCase()
+  const hasTestSdk = Items.PackageReference.some(item => item.Identity.toLowerCase() === 'microsoft.net.test.sdk')
+  if (isTest === 'true' || (!isTest && hasTestSdk)) return 'test'
+  if (Properties.NgbTestInfrastructure?.trim().toLowerCase() === 'true') return 'test-infrastructure'
+  return 'production'
+}
+
+export function discoverCoverageProjects(repositoryRoot, solution) {
   const output = execFileSync('dotnet', ['sln', solution, 'list'], {
     cwd: repositoryRoot,
     encoding: 'utf8',
@@ -98,48 +106,52 @@ function discoverProductionFiles(repositoryRoot, solution) {
   const projects = output
     .split(/\r?\n/u)
     .map((line) => normalizePath(line.trim()))
-    .filter((line) => line.endsWith('.csproj'))
+    .filter((line) => /\.csproj$/iu.test(line))
     .map((project) => normalizePath(relative(repositoryRoot, resolve(dirname(solution), project))))
 
   if (projects.length === 0) throw new Error(`No C# projects were found in ${solution}.`)
 
   const testProjects = []
+  const testInfrastructureProjects = []
   const productionProjects = []
-  for (const project of projects) {
-    const projectXml = readFileSync(resolve(repositoryRoot, project), 'utf8')
-    if (isTestProject(project, projectXml)) testProjects.push(project)
-    else productionProjects.push(project)
-  }
-
-  if (testProjects.length === 0) throw new Error('No backend test projects were discovered.')
-  if (productionProjects.length === 0) throw new Error('No backend production projects were discovered.')
-
+  const productionAssemblies = []
   const files = new Set()
-  for (const project of productionProjects) {
-    const itemsJson = execFileSync(
+  for (const project of projects) {
+    const metadata = JSON.parse(execFileSync(
       'dotnet',
-      ['msbuild', resolve(repositoryRoot, project), '-nologo', '-property:Configuration=Release', '-getItem:Compile'],
+      ['msbuild', resolve(repositoryRoot, project), '-nologo', '-property:Configuration=Release',
+        '-getProperty:IsTestProject,NgbTestInfrastructure,AssemblyName', '-getItem:PackageReference,Compile'],
       { cwd: repositoryRoot, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 },
-    )
-    const items = JSON.parse(itemsJson).Items?.Compile ?? []
-    for (const item of items) {
+    ))
+    const role = classifyCoverageProject(metadata)
+    if (role === 'test') {
+      testProjects.push(project)
+      continue
+    }
+    if (role === 'test-infrastructure') {
+      testInfrastructureProjects.push(project)
+      continue
+    }
+
+    productionProjects.push(project)
+    productionAssemblies.push(metadata.Properties.AssemblyName)
+    for (const item of metadata.Items.Compile) {
       const fullPath = item.FullPath || resolve(dirname(resolve(repositoryRoot, project)), item.Identity)
       const repositoryPath = normalizePath(relative(repositoryRoot, fullPath))
       if (!repositoryPath.startsWith('../') && !isGeneratedBuildPath(repositoryPath)) files.add(repositoryPath)
     }
   }
 
+  if (testProjects.length === 0) throw new Error('No backend test projects were discovered.')
+  if (productionProjects.length === 0) throw new Error('No backend production projects were discovered.')
+
   return {
     files: [...files].sort(),
     productionProjects: productionProjects.sort(),
+    productionAssemblies: productionAssemblies.sort(),
+    testInfrastructureProjects: testInfrastructureProjects.sort(),
     testProjects: testProjects.sort(),
   }
-}
-
-function isTestProject(project, xml) {
-  return /Tests\.csproj$/iu.test(project)
-    || /<IsTestProject>\s*true\s*<\/IsTestProject>/iu.test(xml)
-    || /Microsoft\.NET\.Test\.Sdk/iu.test(xml)
 }
 
 export function classifyCoverageExclusion(file, source) {
@@ -546,6 +558,7 @@ function finalizeMetrics(metrics) {
 function printResult(result, output, repositoryRoot) {
   console.log('Backend full coverage gate')
   console.log(`  Test projects:       ${result.testProjects.length}`)
+  console.log(`  Test infrastructure: ${result.testInfrastructureProjects.length}`)
   console.log(`  Production projects: ${result.productionProjects.length}`)
   console.log(`  Source files:        ${result.sourceFiles.discovered}`)
   console.log(`  Required files:      ${result.sourceFiles.required}`)

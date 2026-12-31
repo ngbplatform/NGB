@@ -27,6 +27,52 @@ namespace NGB.Runtime.Tests.Communications;
 public sealed class WorkCenterDeliveryChannelTests
 {
     [Fact]
+    public void Native_email_rejects_a_custom_resolver_and_no_definitions_need_no_resolvers()
+    {
+        var providers = new CommunicationProviders([]);
+        new WorkCenterDeliveryChannels(providers, []).Validate(null);
+        Assert.Throws<NgbConfigurationViolationException>(() =>
+            new WorkCenterDeliveryChannels(providers, [new Resolver(NotificationDeliveryChannel.Email)]));
+    }
+
+    [Fact]
+    public async Task Projection_discards_missing_and_unrelated_contacts_before_enqueue()
+    {
+        const NotificationDeliveryChannel channel = NotificationDeliveryChannel.Sms;
+        var providers = new CommunicationProviders([new(channel, "sms", "sender")]);
+        var user = new PlatformUser(Guid.NewGuid(), "user", null, "Name", true, DateTime.UtcNow, DateTime.UtcNow);
+        var resolver = new Mock<ICommunicationDestinationResolver>();
+        resolver.SetupGet(x => x.Channel).Returns(channel);
+        resolver.Setup(x => x.ResolveAsync(It.IsAny<IReadOnlyList<Guid>>(), default))
+            .ReturnsAsync([new(user.UserId, "blank", " "), new(Guid.NewGuid(), "other", "+12025550101")]);
+        var definition = new Definitions(channel).GetDefinitions().Single() with
+        {
+            ExternalChannels = new Dictionary<NotificationDeliveryChannel, NotificationChannelMode>
+            {
+                [channel] = NotificationChannelMode.Mandatory
+            }
+        };
+        var request = new CreateNotificationRequest(definition.Code,
+            new WorkCenterSourceReference("document", "invoice", Guid.NewGuid(), "Invoice", null),
+            "Invoice", null, null, [user.UserId], null, "event", null, null);
+        var settings = new Mock<IDeliveryPreferenceRepository>();
+        settings.SetupSequence(x => x.SelectAuthorizedAsync(It.IsAny<IReadOnlyList<Guid>>(), It.IsAny<NgbPermissionKey>(),
+                It.IsAny<IReadOnlyCollection<string>>(), default))
+            .ReturnsAsync(new HashSet<Guid>()).ReturnsAsync(new HashSet<Guid> { user.UserId });
+        var queue = new Mock<ICommunicationQueue>(MockBehavior.Strict);
+        var service = new ExternalNotificationService(settings.Object, Options.Create(new NgbAdministratorOptions()),
+            new WorkCenterDeliveryChannels(providers, [resolver.Object]), queue.Object);
+
+        await service.ProjectAsync(new Definitions(NotificationDeliveryChannel.Push).GetDefinitions().Single(), request, [user], default);
+        await service.ProjectAsync(definition, request, [], default);
+        await service.ProjectAsync(definition, request, [user], default);
+        await service.ProjectAsync(definition, request, [user], default);
+
+        resolver.Verify(x => x.ResolveAsync(It.IsAny<IReadOnlyList<Guid>>(), default), Times.Once);
+        queue.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task Missing_resolver_stops_api_startup_before_other_hosted_services_start()
     {
         var worker = new Mock<IHostedService>();

@@ -2,6 +2,7 @@ using System.Diagnostics.Metrics;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Moq;
 using NGB.BackgroundJobs.Communications;
 using NGB.BackgroundJobs.Tests.Observability;
 using NGB.Communications.Configuration;
@@ -212,6 +213,54 @@ public sealed class CommunicationHealthTests
         {
             await health.StopAsync(default);
         }
+    }
+
+    [Fact]
+    public async Task Next_tick_recovers_from_a_failed_initial_sample()
+    {
+        var clock = new SamplingClock();
+        var providers = new CommunicationProviders([Sender]);
+        using var settings = new CommunicationWorkerSettings(new() { [Email] = new() }, providers, clock);
+        var firstRead = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reader = new Mock<ICommunicationHealthReader>();
+        reader.SetupSequence(x => x.ReadAsync(providers.Active, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                firstRead.TrySetResult();
+                return Task.FromException<IReadOnlyList<DeliveryHealth>>(new IOException());
+            })
+            .ReturnsAsync([Empty]);
+        await using var services = new ServiceCollection().AddSingleton(reader.Object).BuildServiceProvider();
+        using var health = new CommunicationHealth(services.GetRequiredService<IServiceScopeFactory>(), providers, settings, clock);
+
+        await health.StartAsync(default);
+        try
+        {
+            await firstRead.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            health.Evaluate().Description.Should().Be("Waiting for initial delivery sample.");
+
+            clock.Tick();
+            await WaitForSampleAsync(health);
+
+            health.Evaluate().Description.Should().Be("Delivery running.");
+        }
+        finally
+        {
+            await health.StopAsync(default);
+        }
+    }
+
+    private sealed class SamplingClock : TimeProvider
+    {
+        private Action? _tick;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            _tick = () => callback(state);
+            return Mock.Of<ITimer>();
+        }
+
+        public void Tick() => _tick!();
     }
 
     private static async Task WaitForSampleAsync(CommunicationHealth health)

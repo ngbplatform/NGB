@@ -102,11 +102,15 @@ public sealed class TradeApiProgramFullCoverageTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Communications_host_respects_the_feature_flag_and_sender_boundary(bool enabled)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task Communications_host_respects_the_feature_flag_and_sender_boundary(bool enabled, bool useDefaults)
     {
         var configuration = CommunicationHostAssertions.Configuration(enabled);
+        if (useDefaults)
+            configuration["Communications__Bucket"] = null;
+
         using var environment = new EnvironmentVariableScope(configuration);
         await CommunicationHostAssertions.VerifyAsync<Program>(enabled, jobs: false);
     }

@@ -19,7 +19,7 @@ using NGB.Tools.Exceptions;
 
 namespace NGB.BackgroundJobs.Tests.Communications;
 
-public sealed class DeliveryTests
+public sealed partial class DeliveryTests
 {
     private static readonly DeliveryResult Success = new(DeliveryStatus.Accepted, "accepted", null, true, false)
     {
@@ -182,6 +182,7 @@ public sealed class DeliveryTests
 
     [Theory]
     [InlineData("sms_queued", "sms_queued")]
+    [InlineData("sms-v1.queued", "sms-v1.queued")]
     [InlineData("unlisted", "accepted")]
     [InlineData("a@example.org", "accepted")]
     [InlineData("throw", "accepted")]

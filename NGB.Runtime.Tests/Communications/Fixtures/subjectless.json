@@ -1,0 +1,4 @@
+{
+  "code": "case.abc",
+  "message": "Hello {{Recipient.Name}}"
+}

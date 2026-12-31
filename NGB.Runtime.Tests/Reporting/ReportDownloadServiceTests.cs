@@ -18,6 +18,17 @@ namespace NGB.Runtime.Tests.Reporting;
 [Collection(Observability.TelemetrySerialCollection.Name)]
 public sealed class ReportDownloadServiceTests
 {
+    [Fact]
+    public async Task External_download_requires_an_explicit_projection_before_reading()
+    {
+        var session = Session();
+        var service = Create(new Source(1), session.Object);
+
+        await Assert.ThrowsAsync<ArgumentNullException>("project",
+            () => service.PrepareExternalAsync("test", new(), null!, default));
+        session.VerifyNoOtherCalls();
+    }
+
     [Theory]
     [InlineData(false, "standard")]
     [InlineData(true, "custom")]

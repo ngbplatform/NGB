@@ -1,4 +1,6 @@
+using System.IO.Compression;
 using System.Text.Json;
+using System.Xml.Linq;
 using Moq;
 using NGB.Application.Abstractions.Services;
 using NGB.Contracts.Common;
@@ -8,6 +10,7 @@ using NGB.Core.Security;
 using NGB.Definitions;
 using NGB.Metadata.Base;
 using NGB.Runtime.Output;
+using NGB.Runtime.Reporting;
 using NGB.Runtime.Security;
 using NGB.Tools.Exceptions;
 using Xunit;
@@ -16,6 +19,41 @@ namespace NGB.Runtime.Tests.Output;
 
 public sealed class DocumentPrintServiceTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Workbook_preserves_the_document_number_and_part_totals(bool injectExporter)
+    {
+        var payload = new RecordPayload(Parts: new Dictionary<string, RecordPartPayload>
+        {
+            ["lines"] = new([Fields(("item", "Notebook"), ("qty", 3)), Fields(("item", "Marker"), ("qty", 8))])
+        });
+        var document = new DocumentDto(Guid.NewGuid(), "Northwind", payload, DocumentStatus.Posted, false, "SO-10");
+        var service = Create(document, exporter: injectExporter ? new ReportXlsxExportService() : null);
+        using var output = new MemoryStream();
+
+        await service.WriteAsync("order", document.Id, output, default);
+
+        using var book = new ZipArchive(output);
+        using var stream = book.GetEntry("xl/worksheets/sheet1.xml")!.Open();
+        var sheet = XElement.Load(stream);
+        var rows = sheet.Descendants(WorkbookFixture.Sheet + "row").ToArray();
+        Assert.Contains("SO-10", rows.First().Value);
+        Assert.Contains(rows, row => row.Value.Contains("Notebook"));
+        Assert.Equal("11", rows.Last().Descendants(WorkbookFixture.Sheet + "v").Single().Value);
+    }
+
+    [Fact]
+    public async Task Workbook_without_a_print_template_fails_before_writing()
+    {
+        var document = new DocumentDto(Guid.NewGuid(), "Order", new(), DocumentStatus.Draft, false);
+        using var output = new MemoryStream();
+        var service = Create(document, withTemplate: false);
+
+        await Assert.ThrowsAsync<NgbArgumentInvalidException>(() => service.WriteAsync("order", document.Id, output, default));
+        Assert.Equal(0, output.Length);
+    }
+
     [Theory]
     [InlineData("Order for Northwind", "SO-10", "Order for Northwind")]
     [InlineData(null, "SO-10", "SO-10")]
@@ -122,7 +160,8 @@ public sealed class DocumentPrintServiceTests
     private static IReadOnlyDictionary<string, JsonElement> Fields(params (string Key, object? Value)[] values)
         => values.ToDictionary(item => item.Key, item => JsonSerializer.SerializeToElement(item.Value));
 
-    private static DocumentPrintService Create(DocumentDto document, bool withTemplate = true)
+    private static DocumentPrintService Create(DocumentDto document, bool withTemplate = true,
+        ReportXlsxExportService? exporter = null)
     {
         var definitions = new DefinitionsBuilder();
         definitions.AddDocument("order", builder => builder.Metadata(new("order", [
@@ -135,6 +174,6 @@ public sealed class DocumentPrintServiceTests
 
         var documents = new Mock<IDocumentService>(MockBehavior.Strict);
         documents.Setup(x => x.GetByIdAsync("order", document.Id, default)).ReturnsAsync(document);
-        return new(documents.Object, Mock.Of<INgbAccessChecker>(), new(definitions.Build()));
+        return new(documents.Object, Mock.Of<INgbAccessChecker>(), new(definitions.Build()), exporter);
     }
 }

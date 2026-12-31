@@ -30,10 +30,11 @@ using Xunit;
 
 namespace NGB.Runtime.Tests.Communications;
 
-public sealed class CommunicationAccessTests
+public sealed partial class CommunicationAccessTests
 {
     private static readonly BusinessObjectRef Catalog = new(BusinessObjectKind.CatalogItem, "example.party", Guid.NewGuid());
     private static readonly BusinessObjectRef Order = new(BusinessObjectKind.Document, "example.order", Guid.NewGuid());
+    private static readonly PrepareCommunicationDto Request = new(Order, "case.abc", new(2026, 1, 1), new(2026, 1, 31));
 
     private readonly Mock<INgbAccessChecker> _access = new(MockBehavior.Strict);
     private readonly Mock<INgbFeatureService> _features = new(MockBehavior.Strict);
@@ -314,7 +315,9 @@ public sealed class CommunicationAccessTests
         documents.Setup(x => x.GetAll()).Returns([
             new(Order.TypeCode, [], new("Sales Order")),
             new(unused.TypeCode, [], new("Unused")),
-            new("example.secret", [], new("Restricted"))
+            new("example.secret", [], new("Restricted")),
+            new("example.none", [], null),
+            new("example.code", [], new("example.code"))
         ]);
         var catalogs = new Mock<ICatalogTypeRegistry>(MockBehavior.Strict);
         catalogs.Setup(x => x.All()).Returns([new(Catalog.TypeCode, "Partner", [], new("parties", "name"), new(1, "hash"))]);

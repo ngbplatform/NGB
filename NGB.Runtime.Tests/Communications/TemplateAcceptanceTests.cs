@@ -2,11 +2,14 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using NGB.Communications.Delivery;
 using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Communications;
 using NGB.Definitions.Communications;
 using NGB.Runtime.Communications;
+using NGB.Runtime.DependencyInjection;
 using NGB.Tools.Exceptions;
 using Xunit;
 
@@ -19,7 +22,27 @@ public sealed class TemplateAcceptanceTests
             NotificationDeliveryChannel.Email, typeof(TemplateAcceptanceTests), resource);
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Startup_requires_one_scenario_and_at_most_one_workbook(bool duplicateWorkbook)
+    {
+        var definition = Definition("valid.json");
+        var services = new ServiceCollection();
+        services.AddSingleton(new CommunicationTemplates([definition]));
+        if (duplicateWorkbook)
+        {
+            services.AddSingleton(Mock.Of<ICommunicationScenario>(x => x.Code == definition.Code));
+            services.AddSingleton(Mock.Of<ICommunicationWorkbook>(x => x.Code == definition.Code));
+            services.AddSingleton(Mock.Of<ICommunicationWorkbook>(x => x.Code == definition.Code));
+        }
+
+        using var provider = services.BuildServiceProvider();
+        Assert.Throws<NgbConfigurationViolationException>(() => provider.ValidateCommunicationDefinitions());
+    }
+
+    [Theory]
     [InlineData("missing.json")]
+    [InlineData("null.json")]
     [InlineData("missing.json ")]
     [InlineData("wrong.json")]
     [InlineData("break.json")]
@@ -33,6 +56,13 @@ public sealed class TemplateAcceptanceTests
     {
         var create = () => new CommunicationTemplates([Definition(path)]);
         create.Should().Throw<NgbConfigurationViolationException>();
+    }
+
+    [Fact]
+    public void Text_messages_without_a_subject_use_an_empty_subject()
+    {
+        var text = Definition("subjectless.json") with { Channel = NotificationDeliveryChannel.Sms };
+        new CommunicationTemplates([text]).Get(text.Code).Subject.Should().BeEmpty();
     }
 
     [Fact]
@@ -52,6 +82,8 @@ public sealed class TemplateAcceptanceTests
             valid with { PrintDocument = true, ReportCode = "sample.report" },
             valid with { Kind = (BusinessObjectKind)1000 },
             valid with { TypeCode = " " },
+            valid with { Code = new string('x', 1024) },
+            Definition(new string('x', 1024)),
             valid with { Code = "../other" }
         })
         {
