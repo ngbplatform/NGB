@@ -8,6 +8,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NGB.Application.Abstractions.Services;
 using NGB.Attachments;
 using NGB.Communications.Delivery;
@@ -15,13 +16,17 @@ using NGB.Communications.Providers;
 using NGB.Communications.Storage;
 using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Communications;
+using NGB.Core.Security;
+using NGB.Definitions.Communications;
 using NGB.Persistence.AuditLog;
 using NGB.Persistence.Communications;
 using NGB.Persistence.Outbox;
 using NGB.Persistence.Security;
 using NGB.Persistence.UnitOfWork;
 using NGB.PropertyManagement.Api.IntegrationTests.Infrastructure;
+using NGB.Runtime.Communications;
 using NGB.Runtime.UnitOfWork;
+using NGB.Testing.Communications;
 using Xunit;
 using static NGB.PropertyManagement.Api.IntegrationTests.Communications.CommunicationLeaseSeed;
 
@@ -35,6 +40,50 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
 
     public Task InitializeAsync() => fixture.ResetDatabaseAsync();
     public Task DisposeAsync() => Task.CompletedTask;
+
+    [Fact]
+    public async Task Removing_scenarios_keeps_history_only_for_records_with_visible_deliveries()
+    {
+        await using var factory = CreateFactory();
+        await using var host = WithStorage(factory, new SnapshotStorage());
+        using var sender = CreateClient(factory, host);
+        var target = new BusinessObjectRef(BusinessObjectKind.Document, PropertyManagementCodes.Lease,
+            await SeedLeaseAsync(factory));
+        var other = target with { Id = await SeedLeaseAsync(factory, "102") };
+
+        await using var retired = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<CommunicationDefinition>();
+            services.RemoveAll<ICommunicationScenario>();
+            services.RemoveAll<ICommunicationWorkbook>();
+        }));
+        using var reader = CreateClient(factory, retired);
+
+        (await CapabilitiesAsync(sender, target)).CanViewHistory.Should().BeTrue();
+        (await CapabilitiesAsync(reader, target)).CanViewHistory.Should().BeFalse();
+
+        var statement = await QueueStatementAsync(sender, target);
+        var capabilities = await CapabilitiesAsync(reader, target);
+        capabilities.Scenarios.Should().BeEmpty();
+        capabilities.CanViewHistory.Should().BeTrue();
+        (await CapabilitiesAsync(reader, other)).CanViewHistory.Should().BeFalse();
+
+        var page = await PostAsync<CommunicationHistoryDto>(reader, "history/search", new HistorySearchDto(target));
+        page.Items.Should().ContainSingle().Which.Id.Should().Be(statement.Queued.DeliveryIds.Single());
+
+        using var viewer = CreateClient(factory, retired);
+        using var identity = factory.CreateAuthenticatedClient(user: PmKeycloakTestUsers.Viewer);
+        viewer.DefaultRequestHeaders.Authorization = identity.DefaultRequestHeaders.Authorization;
+        var subject = new JwtSecurityTokenHandler().ReadJwtToken(viewer.DefaultRequestHeaders.Authorization!.Parameter).Subject;
+        await using var scope = retired.Services.CreateAsyncScope();
+        var role = new CommunicationTestRole(scope.ServiceProvider, subject);
+        var permissions = OperatorPermissions(target);
+
+        await role.GrantAsync(permissions);
+        (await CapabilitiesAsync(viewer, target)).CanViewHistory.Should().BeFalse();
+        await role.GrantAsync([.. permissions, NgbSystemPermissions.CommunicationsViewAll]);
+        (await CapabilitiesAsync(viewer, target)).CanViewHistory.Should().BeTrue();
+    }
 
     [Fact]
     public async Task Preview_send_history_and_resend_use_the_confirmed_snapshot()
@@ -343,9 +392,8 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
         using var test = CreateClient(factory, host);
         var id = await SeedLeaseAsync(factory);
         var target = new BusinessObjectRef(BusinessObjectKind.Document, PropertyManagementCodes.Lease, id);
-        var url = $"{Root}/capabilities?kind={target.Kind}&typeCode={target.TypeCode}&objectId={id}";
-        var capabilities = await test.GetFromJsonAsync<CommunicationCapabilitiesDto>(url, Json);
-        capabilities!.CanViewHistory.Should().BeTrue();
+        var capabilities = await CapabilitiesAsync(test, target);
+        capabilities.CanViewHistory.Should().BeTrue();
         capabilities.Scenarios.Should().OnlyContain(x => x.Channel == "Email" && x.AllowsAttachments && !x.CustomRecipient);
         capabilities.Scenarios.Should().BeEquivalentTo(new[]
         {
@@ -509,6 +557,12 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
         conflict.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
         return (recipient.RecipientId!.Value, preview, confirmation, bytes);
+    }
+
+    private static async Task<CommunicationCapabilitiesDto> CapabilitiesAsync(HttpClient client, BusinessObjectRef target)
+    {
+        var url = $"{Root}/capabilities?kind={target.Kind}&typeCode={target.TypeCode}&objectId={target.Id}";
+        return (await client.GetFromJsonAsync<CommunicationCapabilitiesDto>(url, Json))!;
     }
 
     private static async Task<T> PostAsync<T>(HttpClient test, string path, object request)

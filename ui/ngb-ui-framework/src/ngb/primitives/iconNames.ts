@@ -2,6 +2,7 @@ export const NGB_ICON_NAMES = [
   'paperclip',
   'sticky-note',
   'mail',
+  'send',
   'arrow-left',
   'arrow-right',
   'plus',

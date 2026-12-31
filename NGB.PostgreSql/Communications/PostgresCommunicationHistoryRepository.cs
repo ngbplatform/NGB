@@ -11,6 +11,18 @@ namespace NGB.PostgreSql.Communications;
 
 internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : ICommunicationHistoryRepository
 {
+    private const string Visibility = """
+        (
+            (o.source_kind = 3 AND @ViewSystem)
+            OR (o.source_kind IN (1, 4) AND (@ViewAll OR d.recipient_id = @UserId))
+            OR (o.source_kind = 2 AND (@ViewAll OR o.actor_key = @ActorKey)
+                AND ((o.object_kind = 1 AND (@AllTypes OR o.object_type_code = ANY(@Catalogs))
+                      AND EXISTS (SELECT 1 FROM catalogs c WHERE c.id = o.object_id AND c.catalog_code = o.object_type_code))
+                  OR (o.object_kind IN (2, 3) AND (@AllTypes OR o.object_type_code = ANY(@Documents))
+                      AND EXISTS (SELECT 1 FROM documents h WHERE h.id = o.object_id AND h.type_code = o.object_type_code))))
+        )
+        """;
+
     private const string Files = """
         SELECT a.id, a.attachment_id AS "AttachmentId", a.snapshot_id AS "SnapshotId",
                a.storage_key AS "StorageKey", a.file_name AS "FileName", a.content_type AS "ContentType",
@@ -54,15 +66,7 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
             FROM platform_communication_deliveries d
             {messageJoin}
             JOIN platform_communication_operations o ON o.id = m.operation_id
-            WHERE (
-                (o.source_kind = 3 AND @ViewSystem)
-                OR (o.source_kind IN (1, 4) AND (@ViewAll OR d.recipient_id = @UserId))
-                OR (o.source_kind = 2 AND (@ViewAll OR o.actor_key = @ActorKey)
-                    AND ((o.object_kind = 1 AND (@AllTypes OR o.object_type_code = ANY(@Catalogs))
-                          AND EXISTS (SELECT 1 FROM catalogs c WHERE c.id = o.object_id AND c.catalog_code = o.object_type_code))
-                      OR (o.object_kind IN (2, 3) AND (@AllTypes OR o.object_type_code = ANY(@Documents))
-                          AND EXISTS (SELECT 1 FROM documents h WHERE h.id = o.object_id AND h.type_code = o.object_type_code))))
-            )
+            WHERE {Visibility}
               AND (@DeliveryId::uuid IS NULL OR d.id = @DeliveryId)
               AND (@AfterId::uuid IS NULL OR (d.created_at_utc, d.id) {compare} (@AfterUtc, @AfterId))
               AND (@FromUtc::timestamptz IS NULL OR d.created_at_utc >= @FromUtc)
@@ -118,6 +122,44 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
                 uow.Transaction,
                 cancellationToken: ct)))
             .AsList();
+    }
+
+    public async Task<bool> HasVisibleHistoryAsync(HistoryScope scope, BusinessObjectRef target, CancellationToken ct)
+    {
+        const string sql = $"""
+            SELECT EXISTS (
+                SELECT 1
+                FROM platform_communication_operations o
+                JOIN platform_communications m ON m.operation_id = o.id
+                JOIN platform_communication_deliveries d ON d.communication_id = m.id
+                WHERE o.object_kind = @Kind
+                  AND o.object_type_code = @TypeCode
+                  AND o.object_id = @ObjectId
+                  AND {Visibility}
+            );
+            """;
+
+        var args = new
+        {
+            scope.ViewSystem,
+            scope.ViewAll,
+            scope.UserId,
+            scope.ActorKey,
+            scope.AllTypes,
+            scope.Catalogs,
+            scope.Documents,
+            Kind = (short)target.Kind,
+            target.TypeCode,
+            ObjectId = target.Id
+        };
+
+        await uow.EnsureConnectionOpenAsync(ct);
+
+        return await uow.Connection.ExecuteScalarAsync<bool>(new CommandDefinition(
+            sql,
+            args,
+            uow.Transaction,
+            cancellationToken: ct));
     }
 
     public async Task<IReadOnlyList<CommunicationBinding>> FilesAsync(Guid message, bool lockRows, CancellationToken ct)

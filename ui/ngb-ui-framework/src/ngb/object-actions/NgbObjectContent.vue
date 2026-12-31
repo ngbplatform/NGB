@@ -88,11 +88,11 @@ const actionGroups = computed<DocumentHeaderActionGroup[]>(() => {
       key: 'communications.' + channel,
       title: 'Send ' + label + (props.dirty ? ' (save changes first)' : ''),
       disabled: props.dirty === true,
-      icon: 'mail',
+      icon: 'send',
     })
   }
   if (communications.value?.canViewHistory) {
-    actions.push({ key: 'communications.history', title: 'Communications History', icon: 'history' })
+    actions.push({ key: 'communications.history', title: 'Communications', icon: 'mail' })
   }
   if (actions.length) groups.push({ key: 'communications', label: 'Communications', items: actions })
   if (items.length) groups.push({ key: 'attachments-and-notes', label: 'Attachments & Notes', items })

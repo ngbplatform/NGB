@@ -103,6 +103,9 @@ public interface ICommunicationHistoryRepository
     Task<IReadOnlyList<HistoryRecord>> ReadAsync(DeliveryHistoryQuery query, CancellationToken ct)
         => SearchAsync(HistoryQuery.FromQuery(query), ct);
 
+    async Task<bool> HasVisibleHistoryAsync(HistoryScope scope, BusinessObjectRef target, CancellationToken ct)
+        => (await ReadAsync(new DeliveryHistoryQuery(scope, Target: target), ct)).Count > 0;
+
     Task<IReadOnlyList<HistoryRecord>> SearchAsync(HistoryQuery query, CancellationToken ct);
     Task<IReadOnlyList<CommunicationBinding>> FilesAsync(Guid message, bool lockRows, CancellationToken ct);
     Task<StoredCommunicationFile?> FileAsync(Guid id, bool lockRow, CancellationToken ct);

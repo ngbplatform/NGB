@@ -22,6 +22,7 @@ using NGB.Persistence.Catalogs;
 using NGB.Persistence.Communications;
 using NGB.Persistence.Documents;
 using NGB.Persistence.UnitOfWork;
+using NGB.Runtime.AuditLog;
 using NGB.Runtime.Communications;
 using NGB.Runtime.Security;
 using NGB.Tools.Exceptions;
@@ -106,6 +107,73 @@ public sealed class CommunicationAccessTests
         _objects.VerifyNoOtherCalls();
         var noGlobalPermission = () => CommunicationAccess.Scope(User(order));
         noGlobalPermission.Should().Throw<NgbPermissionDeniedException>();
+    }
+
+    [Theory]
+    [InlineData(BusinessObjectKind.Document)]
+    [InlineData(BusinessObjectKind.CatalogItem)]
+    public async Task A_registered_type_offers_history_to_a_reader_even_without_send_permission(BusinessObjectKind kind)
+    {
+        var target = kind == BusinessObjectKind.Document ? Order : Catalog;
+        var reader = User(NgbSystemPermissions.CommunicationsView,
+            CommunicationAccess.Key(target, NgbPermissionActions.View),
+            CommunicationAccess.Key(target, NgbPermissionActions.ViewCommunications));
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        _objects.Setup(x => x.ResolveAsync(target, default)).ReturnsAsync(new ResolvedBusinessObject(target, null));
+        var service = CreateService(reader, repository.Object, target);
+
+        var result = await service.CapabilitiesAsync(target, default);
+
+        result.CanViewHistory.Should().BeTrue();
+        result.Scenarios.Should().BeEmpty();
+        _objects.Verify(x => x.ResolveAsync(target, default), Times.Once);
+        repository.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task An_unregistered_type_requires_visible_history_for_the_exact_record(bool sameCode, bool visible)
+    {
+        var target = sameCode ? Catalog with { TypeCode = Order.TypeCode } : Order with { TypeCode = "example.other" };
+        var reader = User(NgbSystemPermissions.CommunicationsView,
+            CommunicationAccess.Key(target, NgbPermissionActions.View),
+            CommunicationAccess.Key(target, NgbPermissionActions.ViewCommunications),
+            CommunicationAccess.Key(target, NgbPermissionActions.SendCommunication));
+        _objects.Setup(x => x.ResolveAsync(target, default)).ReturnsAsync(new ResolvedBusinessObject(target, null));
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        repository.Setup(x => x.HasVisibleHistoryAsync(
+                It.Is<HistoryScope>(scope => scope.ActorKey == CommunicationAccess.Actor(reader)
+                    && scope.UserId == reader.UserId && !scope.ViewAll && !scope.AllTypes), target, default))
+            .ReturnsAsync(visible);
+        var service = CreateService(reader, repository.Object, Order);
+
+        var result = await service.CapabilitiesAsync(target, default);
+
+        result.CanViewHistory.Should().Be(visible);
+        result.Scenarios.Should().BeEmpty();
+        repository.VerifyAll();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Missing_either_history_permission_prevents_the_delivery_lookup(bool global)
+    {
+        var reader = User(CommunicationAccess.Key(Catalog, NgbPermissionActions.View),
+            global ? NgbSystemPermissions.CommunicationsView
+                : CommunicationAccess.Key(Catalog, NgbPermissionActions.ViewCommunications));
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        var service = CreateService(reader, repository.Object, Order);
+
+        var result = await service.CapabilitiesAsync(Catalog, default);
+
+        result.CanViewHistory.Should().BeFalse();
+        result.Scenarios.Should().BeEmpty();
+        repository.VerifyNoOtherCalls();
+        _objects.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -303,6 +371,32 @@ public sealed class CommunicationAccessTests
     public void Only_known_terminal_deliveries_can_be_considered_for_resend(DeliveryStatus status, bool terminal)
     {
         status.IsTerminal().Should().Be(terminal);
+    }
+
+    private CommunicationService CreateService(
+        PermissionSnapshot actor,
+        ICommunicationHistoryRepository records,
+        BusinessObjectRef registered)
+    {
+        _features.Setup(x => x.RequireAsync(NgbFeatures.Communications, default)).Returns(Task.CompletedTask);
+        _access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(actor);
+        var access = Create();
+        var templates = new CommunicationTemplates([
+            new CommunicationDefinition("case.abc", "Case", registered.Kind, registered.TypeCode,
+                NotificationDeliveryChannel.Email, typeof(CommunicationAccessTests), "valid.json")
+        ]);
+        var providers = new CommunicationProviders([]);
+        var preparation = new CommunicationPreparation(access, templates, providers, []);
+        var history = new CommunicationHistory(access, records, providers, templates, new CommunicationHistoryOptions());
+        var operations = Mock.Of<ICommunicationRepository>();
+        var uow = Mock.Of<IUnitOfWork>();
+        var limits = new DeliveryOptions();
+        var queue = new CommunicationQueue(uow, operations, Mock.Of<ICommunicationOutbox>(), providers, TimeProvider.System);
+        var files = new CommunicationFiles(access, preparation, history, templates, records,
+            Mock.Of<IAttachmentRepository>(), uow, [], limits, TimeProvider.System);
+
+        return new CommunicationService(access, templates, providers, preparation, queue, history, files, records,
+            operations, uow, Mock.Of<IAuditLogService>(), limits, []);
     }
 
     private CommunicationAccess Create()

@@ -1284,6 +1284,11 @@ test('disables communication actions for unsaved journal edits without refetchin
 
   await view.getByPlaceholder('Explain the journal entry').fill('Edited memo')
   await view.getByRole('button', { name: 'More actions' }).click()
-  await expect.element(page.getByRole('menuitem', { name: 'Send Email (save changes first)' })).toBeDisabled()
+  const send = page.getByRole('menuitem', { name: 'Send Email (save changes first)' })
+  const history = page.getByRole('menuitem', { name: /Communications$/ })
+  await expect.element(send).toBeDisabled()
+  await expect.element(history).toBeEnabled()
+  await expect.element(send.getByTestId('icon-send')).toBeVisible()
+  await expect.element(history.getByTestId('icon-mail')).toBeVisible()
   expect(httpGet).toHaveBeenCalledOnce()
 })

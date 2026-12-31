@@ -185,7 +185,7 @@ export function useCommunicationHistory() {
       pending.clear()
       Object.assign(filters, emptyFilters)
     }
-    if (!allowed) failure.value = 'Communications History is unavailable for this account.'
+    if (!allowed) failure.value = 'The Communications page is unavailable for this account.'
     else if (target.value === undefined) failure.value = 'Invalid communications history object filter.'
     else void load()
   })

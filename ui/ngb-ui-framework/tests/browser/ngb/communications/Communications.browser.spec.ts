@@ -179,7 +179,7 @@ test('keeps edits separate and invalidates the preview after changing the recipi
     confirmation: 'second',
     request: { recipients: [{ address: reviewer.address }] },
   })
-  await button('Communications History').click()
+  await button('Communications').click()
   expect(navigate).toHaveBeenCalledWith('/communications?kind=Document&typeCode=example.quote&id=quote')
   await button('Done').click()
   expect(close).toHaveBeenCalledOnce()

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import NgbDrawer from '../components/NgbDrawer.vue'
 import NgbButton from '../primitives/NgbButton.vue'
+import NgbIcon from '../primitives/NgbIcon.vue'
 import NgbSelect from '../primitives/NgbSelect.vue'
 import { historyPath } from './navigation'
 import NgbCommunicationDateField from './NgbCommunicationDateField.vue'
@@ -44,7 +45,10 @@ function selectFile(event: Event) {
       <div v-if="receipt" role="status" class="space-y-4">
         <p class="text-lg font-semibold">Queued for sending</p>
         <p>{{ receipt.deliveryIds.length }} individual messages queued.</p>
-        <NgbButton v-if="capabilities.canViewHistory" @click="emit('navigate', historyPath(target))">Communications History</NgbButton>
+        <NgbButton v-if="capabilities.canViewHistory" @click="emit('navigate', historyPath(target))">
+          <NgbIcon name="mail" :size="16" />
+          Communications
+        </NgbButton>
       </div>
       <template v-else-if="preview && current">
         <NgbSelect

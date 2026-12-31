@@ -246,6 +246,6 @@
     "references/contracts/NGB.Platform.Runtime.Hosting.json": "f8fde1e4f493483b38bb765e42d73d3bc847ce9205db9472ed509e32cc1bb5e6",
     "references/contracts/NGB.Platform.Tools.json": "6467a18e97c322b53e5f6c430866e20da717123c68e8ebc119238415c39146e4",
     "references/contracts/NGB.Platform.Watchdog.json": "f3e46b42edae5a11f53ba25a61a370e6dbffb67eba138d60c44c99d3d869d326",
-    "references/contracts/ui.json": "4104669e06710fdbf852195dbf75e5c33d79527bd05325741f6f506468e5e04d"
+    "references/contracts/ui.json": "d6e6e0ae80c536db268617e33a93d05db01e1daca584d5e90674e65684c5506d"
   }
 }

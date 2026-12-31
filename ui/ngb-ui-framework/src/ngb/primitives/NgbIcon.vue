@@ -23,6 +23,10 @@
       <path d="m3 6 9 7 9-7" />
     </template>
 
+    <template v-else-if="name === 'send'">
+      <path d="M22 2 9 15m13-13-7 20-6-7-7-6Z" />
+    </template>
+
     <!-- Paperclip -->
     <template v-else-if="name === 'paperclip'">
       <path d="m21 11-9 9a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.9-2.9l8.5-8.5" />

@@ -64,6 +64,23 @@ public sealed class DeliveryHistoryQueryTests
     }
 
     [Fact]
+    public async Task Existing_repositories_check_visibility_with_the_same_scope_and_object_filter()
+    {
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        using var cancellation = new CancellationTokenSource();
+        var token = cancellation.Token;
+        var target = new BusinessObjectRef(BusinessObjectKind.CatalogItem, "partner", Guid.NewGuid());
+        var query = new DeliveryHistoryQuery(Scope, Target: target);
+        repository.Setup(x => x.HasVisibleHistoryAsync(Scope, target, token)).CallBase();
+        repository.Setup(x => x.ReadAsync(query, token)).CallBase();
+        repository.Setup(x => x.SearchAsync(It.Is<HistoryQuery>(q => q.ToQuery() == query), token))
+            .ReturnsAsync(Array.Empty<HistoryRecord>());
+
+        (await repository.Object.HasVisibleHistoryAsync(Scope, target, token)).Should().BeFalse();
+        repository.VerifyAll();
+    }
+
+    [Fact]
     public void Legacy_repository_uses_the_parsed_filters_and_seek_values()
     {
         var filters = new HistorySearchDto(Cursor: "opaque", Ascending: true, Channel: "Email", Status: "Failed",

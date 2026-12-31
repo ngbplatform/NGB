@@ -43,9 +43,17 @@ internal sealed class CommunicationService(
         var definitions = templates.Definitions
             .Where(x => x.TypeCode == target.TypeCode && x.Kind == target.Kind)
             .ToArray();
-        var canSend = definitions.Length > 0 && actor.Has(CommunicationAccess.Key(target, NgbPermissionActions.SendCommunication));
+        var canSend = definitions.Length > 0
+            && actor.Has(CommunicationAccess.Key(target, NgbPermissionActions.SendCommunication));
+
         if (historyAllowed && !canSend)
+        {
             await access.RequireHistoryObjectAsync(target, actor, ct);
+
+            // A retired scenario can still have deliveries visible to this reader.
+            if (definitions.Length == 0)
+                historyAllowed = await records.HasVisibleHistoryAsync(CommunicationAccess.Scope(actor), target, ct);
+        }
 
         if (canSend && await access.VersionAsync(target, false, ct) is not null)
         {
