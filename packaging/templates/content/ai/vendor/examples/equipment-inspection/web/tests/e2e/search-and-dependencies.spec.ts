@@ -381,6 +381,8 @@ test('global search finds an existing number and catalog name and opens the exac
   await expect(palette.getByText(data.document.number, { exact: true })).toBeVisible()
   await page.keyboard.press('Enter')
   await proof.outcome('number-or-code', checks => checks.url(`${data.origin}/documents/example.inspection/${data.document.id}`))
+  // The previous input can still hold focus during the exit transition and consume the next shortcut.
+  await expect(palette).toHaveCount(0)
   palette = await search(page, data.name)
   await expect(palette.getByText(data.name, { exact: true })).toBeVisible()
   await page.keyboard.press('Enter')

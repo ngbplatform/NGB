@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "08f11cb19e5b4766a1795d36715d9174b70c8323b4c781adf2e21b47b537a205",
+  "payloadSha256": "0018f3ab40e0db4ed986e26337cf2505eb9b99e0749d80dcdd387a7f31d2976f",
   "capabilitySha256": "b69c623fbfe87ede3f7fc1703c4eb21df7781b1d96cf1f9b970f4b4985a6a759",
   "files": [
     {
@@ -1478,7 +1478,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/search-and-dependencies.spec.ts",
       "role": "file",
-      "sha256": "6ee2bae503dd497ac934b6052b468957c5972817a859216d14e194b4841586d0"
+      "sha256": "fab9bed88f607203e7bda7c02b548c83b96a8e4291993eea293b47c4264316ed"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/setup.mjs",
