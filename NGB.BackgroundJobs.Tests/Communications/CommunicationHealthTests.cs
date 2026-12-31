@@ -250,14 +250,65 @@ public sealed class CommunicationHealthTests
         }
     }
 
+    [Fact]
+    public async Task Sampling_starts_immediately_coalesces_ticks_and_releases_the_timer_on_shutdown()
+    {
+        var clock = new SamplingClock();
+        var providers = new CommunicationProviders([Sender]);
+        using var settings = new CommunicationWorkerSettings(new() { [Email] = new() }, providers, clock);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var first = new TaskCompletionSource<IReadOnlyList<DeliveryHealth>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var second = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reader = new Mock<ICommunicationHealthReader>();
+        reader.SetupSequence(x => x.ReadAsync(providers.Active, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                started.TrySetResult();
+                return first.Task;
+            })
+            .Returns(() =>
+            {
+                second.TrySetResult();
+                return Task.FromResult<IReadOnlyList<DeliveryHealth>>([Empty]);
+            });
+        await using var services = new ServiceCollection().AddSingleton(reader.Object).BuildServiceProvider();
+        using var health = new CommunicationHealth(services.GetRequiredService<IServiceScopeFactory>(), providers, settings, clock);
+
+        await health.StartAsync(default);
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            clock.Schedule.Should().Be((TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30)));
+            clock.Tick();
+            clock.Tick();
+            second.Task.IsCompleted.Should().BeFalse();
+
+            first.SetResult([Empty]);
+            await second.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        finally
+        {
+            first.TrySetResult([Empty]);
+            await health.StopAsync(default).WaitAsync(TimeSpan.FromSeconds(5));
+        }
+
+        health.ExecuteTask!.IsCanceled.Should().BeTrue();
+        clock.Timer.Verify(x => x.Dispose(), Times.Once);
+        reader.Verify(x => x.ReadAsync(providers.Active, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
     private sealed class SamplingClock : TimeProvider
     {
         private Action? _tick;
 
+        public Mock<ITimer> Timer { get; } = new();
+        public (TimeSpan DueTime, TimeSpan Period) Schedule { get; private set; }
+
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
+            Schedule = (dueTime, period);
             _tick = () => callback(state);
-            return Mock.Of<ITimer>();
+            return Timer.Object;
         }
 
         public void Tick() => _tick!();

@@ -196,6 +196,9 @@ internal sealed class CommunicationWorker(
         using var deadline = new CancellationTokenSource(FinalizeTimeout, clock);
         for (var attempt = 0; attempt < MaxFinalizeAttempts; attempt++)
         {
+            if (attempt > 0)
+                await Task.Delay(InitialFinalizeDelay * (1 << (attempt - 1)), clock, deadline.Token);
+
             try
             {
                 using var finalize = CommunicationDiagnostics.Activities.StartActivity(DiagnosticOperations.CommunicationFinalize);
@@ -208,15 +211,12 @@ internal sealed class CommunicationWorker(
             }
             catch
             {
-                if (attempt == MaxFinalizeAttempts - 1 || deadline.IsCancellationRequested)
-                {
-                    logger.LogError("Communication result persistence failed for {Channel} {EventId}", channel, claim.EventId);
-                    return;
-                }
-
-                await Task.Delay(InitialFinalizeDelay * (1 << attempt), clock, deadline.Token);
+                if (deadline.IsCancellationRequested)
+                    break;
             }
         }
+
+        logger.LogError("Communication result persistence failed for {Channel} {EventId}", channel, claim.EventId);
     }
 
     private async Task<T> InTransactionAsync<T>(

@@ -30,7 +30,8 @@ internal sealed class CommunicationHealth(
         _meter.CreateObservableGauge(DiagnosticInstruments.CommunicationsOldest, Age, DiagnosticInstruments.Seconds);
         using var timer = new PeriodicTimer(SampleInterval, clock);
 
-        do
+        // Only this method can dispose the timer, so cancellation ends the loop.
+        while (true)
         {
             try
             {
@@ -43,7 +44,9 @@ internal sealed class CommunicationHealth(
             {
                 // Keep the last good sample. Staleness drives health without leaking SQL diagnostics.
             }
-        } while (await timer.WaitForNextTickAsync(stoppingToken));
+
+            await timer.WaitForNextTickAsync(stoppingToken);
+        }
     }
 
     public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)

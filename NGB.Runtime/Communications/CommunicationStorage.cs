@@ -41,16 +41,18 @@ internal sealed class CommunicationStorage(
 
             ct.ThrowIfCancellationRequested();
 
-            if (error is FileNotFoundException)
-                throw new CommunicationSnapshotNotFoundException();
+            Exception? mapped = error switch
+            {
+                FileNotFoundException => new CommunicationSnapshotNotFoundException(),
+                InvalidDataException or EndOfStreamException => new InvalidCommunicationSnapshotException(),
+                IOException => new AttachmentStorageUnavailableException(),
+                _ => null
+            };
 
-            if (error is InvalidDataException or EndOfStreamException)
-                throw new InvalidCommunicationSnapshotException();
+            if (mapped is null)
+                throw;
 
-            if (error is IOException)
-                throw new AttachmentStorageUnavailableException();
-
-            throw;
+            throw mapped;
         }
     }
 
