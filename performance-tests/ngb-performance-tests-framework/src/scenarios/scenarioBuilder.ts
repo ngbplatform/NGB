@@ -1,9 +1,11 @@
 import { group } from 'k6';
+import execution from 'k6/execution';
 
 import { KeycloakPasswordGrantAuth } from '../auth/keycloakPasswordGrantAuth.ts';
 import { SeededAccessTokenProvider } from '../auth/seededAccessTokenProvider.ts';
 import { readNgbPerfEnv } from '../core/env.ts';
 import { NgbHttpClient } from '../core/httpClient.ts';
+import { iterationActiveVus } from '../core/metrics.ts';
 import { AdminClient } from '../ngb/adminClient.ts';
 import { AccountingClient } from '../ngb/accountingClient.ts';
 import { AuditClient } from '../ngb/auditClient.ts';
@@ -25,6 +27,11 @@ export function setupNgbAccessToken(): NgbAuthSetupData {
 }
 
 export function getNgbScenarioContext(setupData?: NgbAuthSetupData): NgbScenarioContext {
+  // Short iterations can finish between k6's periodic samples of active VUs.
+  if (__VU > 0) {
+    iterationActiveVus.add(execution.instance.vusActive);
+  }
+
   cachedScenarioContext ??= createNgbScenarioContext(setupData);
   return cachedScenarioContext;
 }

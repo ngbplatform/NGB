@@ -21,6 +21,11 @@ interface K6Metric {
   readonly thresholds?: Record<string, { readonly ok?: boolean }>;
 }
 
+interface VuPeaks {
+  readonly active: number | null;
+  readonly allocated: number | null;
+}
+
 interface K6Group {
   readonly name?: string;
   readonly path?: string;
@@ -85,8 +90,9 @@ const sensitiveSummaryKeys = new Set([
 export function defaultHandleSummary(data: unknown): SummaryOutput {
   const env = readNgbPerfEnv();
   const summary = asK6SummaryData(data);
-  const text = buildTextSummary(summary);
-  const markdown = buildMarkdownSummary(summary);
+  const vuPeaks = observedVuPeaks(summary.metrics ?? {});
+  const text = buildTextSummary(summary, vuPeaks);
+  const markdown = buildMarkdownSummary(summary, vuPeaks);
   const output: SummaryOutput = {
     stdout: text,
   };
@@ -95,6 +101,7 @@ export function defaultHandleSummary(data: unknown): SummaryOutput {
     output[env.summaryExportPath] = JSON.stringify({
       ...sanitizeSummaryData(data) as Record<string, unknown>,
       runConfiguration: JSON.parse(runConfigurationJson),
+      vuPeaks,
     }, null, 2);
     output[deriveMarkdownPath(env.summaryExportPath)] = markdown;
   }
@@ -153,7 +160,19 @@ function asK6SummaryData(data: unknown): K6SummaryData {
   return typeof data === 'object' && data !== null ? data as K6SummaryData : {};
 }
 
-function buildTextSummary(data: K6SummaryData): string {
+function observedVuPeaks(metrics: Record<string, K6Metric>): VuPeaks {
+  const periodic = metrics.vus?.values?.max;
+  const atEntry = metrics.ngb_iteration_active_vus?.values?.max;
+  const active = periodic === undefined ? atEntry : Math.max(periodic, atEntry ?? 0);
+  const missedIterations = active === 0 && metricValue(metrics, 'iterations', 'count') > 0;
+
+  return {
+    active: missedIterations ? null : active ?? null,
+    allocated: metrics.vus_max?.values?.max ?? null,
+  };
+}
+
+function buildTextSummary(data: K6SummaryData, vuPeaks: VuPeaks): string {
   const metrics = data.metrics ?? {};
   const runDurationSeconds = (data.state?.testRunDurationMs ?? 0) / 1000;
   const completedIterations = metricValue(metrics, 'iterations', 'count');
@@ -173,7 +192,7 @@ function buildTextSummary(data: K6SummaryData): string {
     `  iterations: completed=${formatInteger(completedIterations)} dropped=${formatInteger(droppedIterations)} scheduled=${formatInteger(scheduledIterations)} completion=${formatPercent(ratio(completedIterations, scheduledIterations))}`,
     `  throughput: iterations=${formatRate(metricValue(metrics, 'iterations', 'rate'))}/s http=${formatRate(metricValue(metrics, 'http_reqs', 'rate'))}/s business_ops=${formatRate(metricValue(metrics, 'ngb_business_operation_count', 'rate'))}/s`,
     `  volume: http_reqs=${formatInteger(metricValue(metrics, 'http_reqs', 'count'))} business_ops=${formatInteger(metricValue(metrics, 'ngb_business_operation_count', 'count'))} data_received=${formatBytes(metricValue(metrics, 'data_received', 'count'))} data_sent=${formatBytes(metricValue(metrics, 'data_sent', 'count'))}`,
-    `  VUs: peak_active=${formatInteger(metricValue(metrics, 'vus', 'max'))} peak_allocated=${formatInteger(metricValue(metrics, 'vus_max', 'max'))}`,
+    `  VUs: peak_active=${formatInteger(vuPeaks.active)} peak_allocated=${formatInteger(vuPeaks.allocated)}`,
     '',
     'Reliability',
     `  HTTP failures: rate=${httpFailures.rate} failed=${httpFailures.count}`,
@@ -213,7 +232,7 @@ function buildTextSummary(data: K6SummaryData): string {
   return `${lines.join('\n')}\n`;
 }
 
-function buildMarkdownSummary(data: K6SummaryData): string {
+function buildMarkdownSummary(data: K6SummaryData, vuPeaks: VuPeaks): string {
   const metrics = data.metrics ?? {};
   const runDurationSeconds = (data.state?.testRunDurationMs ?? 0) / 1000;
   const completedIterations = metricValue(metrics, 'iterations', 'count');
@@ -239,8 +258,8 @@ function buildMarkdownSummary(data: K6SummaryData): string {
     `| Business ops/sec | ${formatRate(metricValue(metrics, 'ngb_business_operation_count', 'rate'))} |`,
     `| HTTP requests | ${formatInteger(metricValue(metrics, 'http_reqs', 'count'))} |`,
     `| Business operations | ${formatInteger(metricValue(metrics, 'ngb_business_operation_count', 'count'))} |`,
-    `| Peak active VUs | ${formatInteger(metricValue(metrics, 'vus', 'max'))} |`,
-    `| Peak allocated VUs | ${formatInteger(metricValue(metrics, 'vus_max', 'max'))} |`,
+    `| Peak active VUs | ${formatInteger(vuPeaks.active)} |`,
+    `| Peak allocated VUs | ${formatInteger(vuPeaks.allocated)} |`,
     '',
     '## Reliability',
     '',
@@ -664,8 +683,8 @@ function formatDuration(seconds: number): string {
   return minutes > 0 ? `${minutes}m ${remainingSeconds.toFixed(1)}s` : `${remainingSeconds.toFixed(1)}s`;
 }
 
-function formatInteger(value: number): string {
-  if (!Number.isFinite(value)) {
+function formatInteger(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) {
     return 'n/a';
   }
 

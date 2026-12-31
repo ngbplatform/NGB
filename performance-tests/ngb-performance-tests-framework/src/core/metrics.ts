@@ -1,5 +1,6 @@
-import { Counter, Rate, Trend } from 'k6/metrics';
+import { Counter, Gauge, Rate, Trend } from 'k6/metrics';
 
+export const iterationActiveVus = new Gauge('ngb_iteration_active_vus');
 export const businessOperationDuration = new Trend('ngb_business_operation_duration', true);
 export const businessOperationFailed = new Rate('ngb_business_operation_failed');
 export const businessOperationCount = new Counter('ngb_business_operation_count');

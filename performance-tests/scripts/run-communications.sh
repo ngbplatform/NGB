@@ -66,9 +66,18 @@ const names = Object.keys(dependencies).filter(name => /^(NGB[.]|Npgsql|Testcont
 console.log(JSON.stringify(names.sort(), null, 2));
 NODE
 
+cleanup_communications_temp() {
+  # The host and its workers have exited. Only remove their empty startup lock.
+  local lock="$temp/ngb-testcontainers-docker-startup.lock"
+  if [[ -f "$lock" && ! -L "$lock" && ! -s "$lock" ]]; then
+    rm -f -- "$lock" || echo "Could not remove $lock" >&2
+  fi
+  rmdir "$temp" 2>/dev/null || echo "Temporary files remain in $temp" >&2
+}
+
 # Use a short private path even when the checkout path exceeds the Unix socket limit.
 temp="$(mktemp -d /tmp/ngb-comm-XXXXXX)"
-trap 'rmdir "$temp" 2>/dev/null || echo "Temporary files remain in $temp" >&2' EXIT
+trap cleanup_communications_temp EXIT
 export TMPDIR="$temp" NGB_COMMUNICATIONS_TEMP="$temp"
 dotnet "$host/bin/Release/net10.0/CommunicationsHost.dll" "$profile" "$output" "$workspace" \
   2>&1 | tee "$output/host.log"

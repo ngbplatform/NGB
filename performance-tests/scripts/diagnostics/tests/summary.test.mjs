@@ -20,6 +20,48 @@ afterEach(() => {
   delete globalThis.__ENV;
 });
 
+test('short iterations contribute active VUs without counting the reserved pool', () => {
+  const metrics = {
+    iterations: { values: { count: 5 } },
+    vus: { values: { max: 0 } },
+    vus_max: { values: { max: 12 } },
+    ngb_iteration_active_vus: { values: { max: 1 } },
+  };
+  const output = defaultHandleSummary({ metrics });
+  const json = JSON.parse(output['summary.json']);
+
+  assert.ok(output.stdout.includes('VUs: peak_active=1 peak_allocated=12'));
+  assert.ok(output['summary.md'].includes('| Peak active VUs | 1 |'));
+  assert.ok(output['summary.md'].includes('| Peak allocated VUs | 12 |'));
+  assert.deepEqual(json.vuPeaks, { active: 1, allocated: 12 });
+  assert.deepEqual(json.metrics, metrics);
+});
+
+test('the highest observed VU count wins even if one sampling source is absent', () => {
+  const periodic = { vus: { values: { max: 4 } } };
+  const atEntry = { ngb_iteration_active_vus: { values: { max: 3 } } };
+
+  for (const metrics of [periodic, { ...periodic, ...atEntry }]) {
+    const output = defaultHandleSummary({ metrics });
+    assert.ok(output.stdout.includes('VUs: peak_active=4 peak_allocated=n/a'));
+  }
+  assert.ok(defaultHandleSummary({ metrics: atEntry }).stdout.includes('VUs: peak_active=3 '));
+});
+
+test('an old summary with completed iterations and no observed active VUs reports an unknown peak', () => {
+  const output = defaultHandleSummary({
+    metrics: {
+      iterations: { values: { count: 7201 } },
+      vus: { values: { max: 0 } },
+      vus_max: { values: { max: 12 } },
+    },
+  });
+
+  assert.ok(output.stdout.includes('VUs: peak_active=n/a peak_allocated=12'));
+  assert.ok(output['summary.md'].includes('| Peak active VUs | n/a |'));
+  assert.deepEqual(JSON.parse(output['summary.json']).vuPeaks, { active: null, allocated: 12 });
+});
+
 test('missing or empty operation samples do not imply zero failures', () => {
   const output = defaultHandleSummary({
     metrics: {
