@@ -64,8 +64,15 @@ function selectFile(event: Event) {
         </p>
         <h3 v-if="scenario?.subjectLabel && current.subject" class="text-lg font-semibold">{{ current.subject }}</h3>
         <NgbMessagePreview :html="current.html" :text="current.message" />
-        <button v-for="file in preview.files" :key="file.id" type="button" class="block text-ngb-blue underline"
-          @click="download(file)">{{ file.name }} · {{ file.size.toLocaleString() }} bytes</button>
+        <button
+          v-for="file in preview.files"
+          :key="file.id"
+          type="button"
+          class="block max-w-full break-words text-left text-[color:var(--ngb-logo)] underline ngb-focus"
+          @click="download(file)"
+        >
+          {{ file.name }} · {{ file.size.toLocaleString() }} bytes
+        </button>
       </template>
       <fieldset v-else :disabled="busy" class="space-y-4">
         <NgbSelect

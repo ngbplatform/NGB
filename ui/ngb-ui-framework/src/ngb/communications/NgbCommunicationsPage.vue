@@ -91,7 +91,11 @@ function sort(ascending: boolean) {
           <div v-if="target" class="flex flex-wrap items-center gap-3">
             <NgbBadge>{{ labels.record(target) }}</NgbBadge>
             <span v-if="page.targetDisplay" class="min-w-0 font-medium [overflow-wrap:anywhere]">{{ page.targetDisplay }}</span>
-            <button type="button" class="text-xs font-medium text-ngb-blue hover:underline ngb-focus" @click="router.replace('/communications')">
+            <button
+              type="button"
+              class="text-xs font-medium text-[color:var(--ngb-logo)] hover:underline ngb-focus"
+              @click="router.replace('/communications')"
+            >
               Clear record filter
             </button>
           </div>
@@ -182,10 +186,19 @@ function sort(ascending: boolean) {
           <p v-if="delivery.item.sender">From {{ delivery.item.sender }}</p>
           <p v-if="delivery.item.recipient || delivery.item.address">To {{ delivery.item.recipient }} {{ delivery.item.address }}</p>
           <p v-if="delivery.completedAtUtc">Completed {{ new Date(delivery.completedAtUtc).toLocaleString() }}</p>
-          <button v-if="delivery.resendOf" class="text-ngb-blue underline" @click="view(delivery.resendOf)">Original communication</button>
+          <button v-if="delivery.resendOf" class="text-[color:var(--ngb-logo)] underline ngb-focus" @click="view(delivery.resendOf)">
+            Original communication
+          </button>
           <NgbMessagePreview :html="delivery.html" :text="delivery.text" />
-          <button v-for="file in delivery.files" :key="file.id" type="button" class="block text-ngb-blue underline"
-            @click="act(file)">{{ file.name }} · {{ file.size.toLocaleString() }} bytes</button>
+          <button
+            v-for="file in delivery.files"
+            :key="file.id"
+            type="button"
+            class="block max-w-full break-words text-left text-[color:var(--ngb-logo)] underline ngb-focus"
+            @click="act(file)"
+          >
+            {{ file.name }} · {{ file.size.toLocaleString() }} bytes
+          </button>
           <p v-if="receipt" role="status">A new copy was queued.</p>
           <div v-else-if="preview" class="space-y-3 rounded-[var(--ngb-radius)] border border-ngb-border p-4">
             <p v-if="uncertain && !busy" class="text-ngb-danger">The previous request was not confirmed. Retry with the same request ID or check history.</p>

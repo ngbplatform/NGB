@@ -122,6 +122,40 @@ test('confirms an isolated preview and reuses the intent after a lost HTTP respo
   })
 })
 
+test('keeps the isolated email and attachment readable when the open drawer changes theme', async () => {
+  const html = '<!doctype html><html><body><main>Hello Test recipient,<br>Payment reminder</main></body></html>'
+  const file = { id: 'file', name: 'Statement.pdf', size: 500, generated: false }
+  gateway.post.mockResolvedValueOnce({ recipients: [recipient], version: 'v1' })
+    .mockResolvedValueOnce({ confirmation: 'confirmed', recipients: [{ ...recipient, html }], files: [file] })
+
+  const root = document.documentElement
+  const wasDark = root.classList.contains('dark')
+  root.classList.add('dark')
+  try {
+    await render(NgbCommunicationComposer, { props: { target, capabilities, uploadAllowed: false } })
+    await prepare()
+    await button('Preview').click()
+    const attachment = page.getByRole('button', { name: /Statement.pdf/ })
+    await expect.element(attachment).toBeVisible()
+    const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Message preview"]')!
+
+    for (const dark of [true, false, true]) {
+      root.classList.toggle('dark', dark)
+      await vi.waitFor(() => {
+        const style = getComputedStyle(frame)
+        expect(style.colorScheme).toBe(dark ? 'dark' : 'light')
+        expect(style.color).toBe(getComputedStyle(document.body).color)
+        expect(style.backgroundColor).toBe(dark ? getComputedStyle(document.body).backgroundColor : 'rgb(255, 255, 255)')
+        expect(frame.srcdoc).toContain(`color:${style.color};background:${style.backgroundColor}`)
+        expect(frame.srcdoc).toContain(html)
+        expect(getComputedStyle(attachment.element()).color).toBe(dark ? 'rgb(147, 197, 253)' : 'rgb(11, 60, 93)')
+      })
+    }
+  } finally {
+    root.classList.toggle('dark', wasDark)
+  }
+})
+
 test('loads one page of files at a time and applies the total size across both sources', async () => {
   gateway.post.mockResolvedValueOnce({ recipients: [recipient], version: 'v1' })
     .mockResolvedValueOnce({ id: 'generated', name: 'Quote.xlsx', size: 1024, generated: true })
