@@ -1,8 +1,13 @@
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.DependencyInjection;
 using NGB.Communications.Providers;
 using NGB.Performance.Communications;
+using NGB.Persistence.AuditLog;
+using NGB.Persistence.Security;
+using NGB.Persistence.UnitOfWork;
 using NGB.PropertyManagement.Api.IntegrationTests.Communications;
 using NGB.PropertyManagement.Api.IntegrationTests.Infrastructure;
+using NGB.Runtime.UnitOfWork;
 using NGB.Testing.Minio;
 
 if (args.Length != 3 || args[0] is not ("load" or "stress" or "soak" or "delivery" or "upgrade"))
@@ -56,6 +61,7 @@ try
     }
     else
     {
+        await SeedLoadUserAsync(factory.Services, client, ct);
         var mixed = new MixedRun(directory, workspace, profile, fixture, factory, storage);
         await mixed.ExecuteAsync(provider, lease, ct);
     }
@@ -65,4 +71,27 @@ try
 finally
 {
     await fixture.DisposeAsync();
+}
+
+static async Task SeedLoadUserAsync(IServiceProvider services, HttpClient client, CancellationToken ct)
+{
+    // The first audited send would otherwise create the user during concurrent permission checks.
+    var token = client.DefaultRequestHeaders.Authorization!.Parameter;
+    var identity = new JwtSecurityTokenHandler().ReadJwtToken(token);
+    var email = identity.Claims.FirstOrDefault(x => x.Type == JwtRegisteredClaimNames.Email)?.Value;
+    var name = identity.Claims.FirstOrDefault(x => x.Type == JwtRegisteredClaimNames.Name)?.Value;
+
+    await using var scope = services.CreateAsyncScope();
+    var users = scope.ServiceProvider.GetRequiredService<IPlatformUserRepository>();
+    var versions = scope.ServiceProvider.GetRequiredService<IUserAccessVersionRepository>();
+    var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+    await uow.ExecuteInUowTransactionAsync(async innerCt =>
+    {
+        var user = await users.GetByAuthSubjectAsync(identity.Subject, innerCt);
+        if (user is { IsActive: false })
+            throw new InvalidOperationException("The load test user is inactive.");
+
+        var userId = user?.UserId ?? await users.UpsertAsync(identity.Subject, email, name, true, innerCt);
+        await versions.GetOrCreateAsync(userId, innerCt);
+    }, ct);
 }

@@ -1,9 +1,11 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Communications;
+using NGB.Persistence.AuditLog;
 using NGB.Persistence.Communications;
 using NGB.Persistence.Outbox;
 using NGB.Persistence.UnitOfWork;
@@ -15,6 +17,62 @@ namespace NGB.PropertyManagement.Api.IntegrationTests.Communications;
 
 public sealed partial class BusinessCommunicationTests
 {
+    [Fact]
+    public async Task First_concurrent_sends_recheck_the_bootstrap_admin_after_user_creation()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        var ct = timeout.Token;
+        var storage = new SnapshotStorage();
+        await using var factory = CreateFactory();
+        await using var host = WithStorage(factory, storage);
+        using var client = CreateClient(factory, host);
+        var subject = new JwtSecurityTokenHandler().ReadJwtToken(client.DefaultRequestHeaders.Authorization!.Parameter).Subject;
+        var target = new BusinessObjectRef(BusinessObjectKind.Document, PropertyManagementCodes.Lease,
+            await SeedLeaseAsync(factory));
+        var statement = await PrepareStatementAsync(client, target);
+        var draft = await PrepareReminderAsync(client, target, []);
+        var preview = await PostAsync<CommunicationPreviewDto>(client, "preview", draft);
+        var reminder = new ConfirmCommunicationDto(draft, preview.Confirmation, Guid.NewGuid());
+
+        await using var scope = host.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<IPlatformUserRepository>();
+        var outbox = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
+        (await users.GetByAuthSubjectAsync(subject, ct)).Should().BeNull();
+
+        // Let the reminder create the user between the statement's two permission checks.
+        var reading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        storage.BeforeRead = () =>
+        {
+            reading.TrySetResult();
+            return resume.Task.WaitAsync(ct);
+        };
+
+        var sending = client.PostAsJsonAsync($"{Root}/send", statement.Confirmation, Json, ct);
+        try
+        {
+            await reading.Task.WaitAsync(ct);
+            using var accepted = await client.PostAsJsonAsync($"{Root}/send", reminder, Json, ct);
+            accepted.StatusCode.Should().Be(HttpStatusCode.Accepted);
+            var user = await users.GetByAuthSubjectAsync(subject, ct);
+            user.Should().NotBeNull();
+            user!.IsActive.Should().BeTrue();
+        }
+        finally
+        {
+            resume.TrySetResult();
+        }
+
+        using var blocked = await sending;
+        blocked.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await outbox.GetHealthAsync("communications.email", ct)).PendingCount.Should().Be(1);
+
+        var queued = await PostAsync<CommunicationQueuedDto>(client, "send", statement.Confirmation);
+        queued.DeliveryIds.Should().ContainSingle();
+        (await PostAsync<CommunicationQueuedDto>(client, "send", statement.Confirmation)).Should().BeEquivalentTo(queued);
+        (await outbox.GetHealthAsync("communications.email", ct)).PendingCount.Should().Be(2);
+    }
+
     [Theory]
     [InlineData(false, HttpStatusCode.Conflict)]
     [InlineData(true, HttpStatusCode.NotFound)]

@@ -162,6 +162,8 @@ function buildTextSummary(data: K6SummaryData): string {
   const checksPasses = metricValue(metrics, 'checks', 'passes');
   const checksFails = metricValue(metrics, 'checks', 'fails');
   const checksTotal = checksPasses + checksFails;
+  const httpFailures = formatFailures(metrics.http_req_failed);
+  const businessFailures = formatFailures(metrics.ngb_business_operation_failed);
 
   const lines = [
     '',
@@ -174,8 +176,8 @@ function buildTextSummary(data: K6SummaryData): string {
     `  VUs: peak_active=${formatInteger(metricValue(metrics, 'vus', 'max'))} peak_allocated=${formatInteger(metricValue(metrics, 'vus_max', 'max'))}`,
     '',
     'Reliability',
-    `  HTTP failures: rate=${formatPercent(metricValue(metrics, 'http_req_failed', 'rate'))} failed=${formatInteger(metricValue(metrics, 'http_req_failed', 'passes'))}`,
-    `  business failures: rate=${formatPercent(metricValue(metrics, 'ngb_business_operation_failed', 'rate'))} failed=${formatInteger(metricValue(metrics, 'ngb_business_operation_failed', 'passes'))}`,
+    `  HTTP failures: rate=${httpFailures.rate} failed=${httpFailures.count}`,
+    `  business failures: rate=${businessFailures.rate} failed=${businessFailures.count}`,
     `  checks: rate=${formatPercent(metricValue(metrics, 'checks', 'rate'))} passed=${formatInteger(checksPasses)} failed=${formatInteger(checksFails)} total=${formatInteger(checksTotal)}`,
     `  dropped iterations: ${formatInteger(droppedIterations)}${droppedIterations > 0 ? ' (load generator could not start every scheduled iteration)' : ''}`,
     '',
@@ -217,6 +219,8 @@ function buildMarkdownSummary(data: K6SummaryData): string {
   const completedIterations = metricValue(metrics, 'iterations', 'count');
   const droppedIterations = metricValue(metrics, 'dropped_iterations', 'count');
   const scheduledIterations = completedIterations + droppedIterations;
+  const httpFailures = formatFailures(metrics.http_req_failed);
+  const businessFailures = formatFailures(metrics.ngb_business_operation_failed);
 
   return [
     '# NGB k6 Performance Summary',
@@ -242,10 +246,10 @@ function buildMarkdownSummary(data: K6SummaryData): string {
     '',
     '| Metric | Value |',
     '| --- | ---: |',
-    `| HTTP failure rate | ${formatPercent(metricValue(metrics, 'http_req_failed', 'rate'))} |`,
-    `| HTTP failed requests | ${formatInteger(metricValue(metrics, 'http_req_failed', 'passes'))} |`,
-    `| Business failure rate | ${formatPercent(metricValue(metrics, 'ngb_business_operation_failed', 'rate'))} |`,
-    `| Business failed operations | ${formatInteger(metricValue(metrics, 'ngb_business_operation_failed', 'passes'))} |`,
+    `| HTTP failure rate | ${httpFailures.rate} |`,
+    `| HTTP failed requests | ${httpFailures.count} |`,
+    `| Business failure rate | ${businessFailures.rate} |`,
+    `| Business failed operations | ${businessFailures.count} |`,
     `| Check pass rate | ${formatPercent(metricValue(metrics, 'checks', 'rate'))} |`,
     `| Check failures | ${formatInteger(metricValue(metrics, 'checks', 'fails'))} |`,
     '',
@@ -355,8 +359,8 @@ function operationBreakdownLines(metrics: Record<string, K6Metric>): string[] {
     .slice(0, 25)
     .map((row) => {
       const values = metrics[row.metricName]?.values ?? {};
-      const httpFailed = findMatchingTaggedMetric(metrics, 'http_req_failed', row.tags);
-      return `  ${row.label}: fail_rate=${formatPercent(rateValue(httpFailed))} failed=${formatInteger(rateCount(httpFailed))} p95=${formatMs(values['p(95)'])} p99=${formatMs(values['p(99)'])} max=${formatMs(values.max)}`;
+      const failures = formatFailures(findMatchingTaggedMetric(metrics, 'http_req_failed', row.tags));
+      return `  ${row.label}: fail_rate=${failures.rate} failed=${failures.count} p95=${formatMs(values['p(95)'])} p99=${formatMs(values['p(99)'])} max=${formatMs(values.max)}`;
     });
 }
 
@@ -549,8 +553,8 @@ function markdownOperationBreakdownTable(metrics: Record<string, K6Metric>): str
     '| --- | ---: | ---: | ---: | ---: | ---: |',
     ...rows.map((row) => {
       const values = metrics[row.metricName]?.values ?? {};
-      const httpFailed = findMatchingTaggedMetric(metrics, 'http_req_failed', row.tags);
-      return `| ${escapeMarkdownCell(row.label)} | ${formatInteger(rateCount(httpFailed))} | ${formatPercent(rateValue(httpFailed))} | ${formatMs(values['p(95)'])} | ${formatMs(values['p(99)'])} | ${formatMs(values.max)} |`;
+      const failures = formatFailures(findMatchingTaggedMetric(metrics, 'http_req_failed', row.tags));
+      return `| ${escapeMarkdownCell(row.label)} | ${failures.count} | ${failures.rate} | ${formatMs(values['p(95)'])} | ${formatMs(values['p(99)'])} | ${formatMs(values.max)} |`;
     }),
   ].join('\n');
 }
@@ -623,6 +627,14 @@ function trendHasSamples(metric: K6Metric | undefined): boolean {
 
 function rateHasSamples(metric: K6Metric | undefined): boolean {
   return rateTotal(metric) > 0;
+}
+
+function formatFailures(metric: K6Metric | undefined): { rate: string; count: string } {
+  const values = rateHasSamples(metric) ? metric?.values : undefined;
+  return {
+    rate: values?.rate === undefined ? 'n/a' : formatPercent(values.rate),
+    count: values?.passes === undefined ? 'n/a' : formatInteger(values.passes),
+  };
 }
 
 function rateValue(metric: K6Metric | undefined): number {

@@ -18,6 +18,18 @@ const statements = new Counter('communications_statements');
 const root = '/api/communications';
 const common = { timeUnit: '1s', preAllocatedVUs: 12, maxVUs: 48, gracefulStop: '45s' };
 
+// Request both tagged metrics so the operation breakdown can report measured failures.
+const latencyByOperation = {
+  'communications.prepare': ['p(95)<1000', 'p(99)<2500'],
+  'communications.preview': ['p(95)<1500', 'p(99)<3000'],
+  'communications.send': ['p(95)<1500', 'p(99)<3000'],
+  'communications.generate': ['p(95)<3000', 'p(99)<6000'],
+  'communications.download': [],
+  'communications.replay': [],
+  'communications.history': ['p(95)<1000', 'p(99)<2000'],
+  'platform.work_center.summary': ['p(95)<1000', 'p(99)<2000'],
+};
+
 export const options = withSummaryTrendStats({
   scenarios: {
     communications: profile === 'stress' ? {
@@ -44,12 +56,10 @@ export const options = withSummaryTrendStats({
     dropped_iterations: ['count==0'],
     communications_queued: ['count>0'],
     communications_statements: ['count>0'],
-    'http_req_duration{operation:communications.prepare}': ['p(95)<1000', 'p(99)<2500'],
-    'http_req_duration{operation:communications.preview}': ['p(95)<1500', 'p(99)<3000'],
-    'http_req_duration{operation:communications.send}': ['p(95)<1500', 'p(99)<3000'],
-    'http_req_duration{operation:communications.generate}': ['p(95)<3000', 'p(99)<6000'],
-    'http_req_duration{operation:communications.history}': ['p(95)<1000', 'p(99)<2000'],
-    'http_req_duration{operation:platform.work_center.summary}': ['p(95)<1000', 'p(99)<2000'],
+    ...Object.fromEntries(Object.entries(latencyByOperation).flatMap(([operation, limits]) => [
+      [`http_req_duration{operation:${operation}}`, limits],
+      [`http_req_failed{operation:${operation}}`, ['rate==0']],
+    ])),
   },
   maxRedirects: 0,
 });
