@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Communications",
   "version": "3.7.0",
-  "packageSha256": "4d259c32bb2c72cc1711bc92d12d582bc3d100cfb133478b42e7f67235a1291d",
+  "packageSha256": "40794774a1816e2612bdb5fd3ae450b46ca5bbf69976770f553074e9b415802e",
   "assembly": {
     "name": "NGB.Communications",
     "version": "3.0.0.0",
-    "sha256": "0cae0f39d60acac7b99850975fcda78688282250d34ac267aca601bec62ffd33"
+    "sha256": "d7e0696ea16e1ee91f5011634341d735e6e2996f4cf9455e170f889ec957ebc1"
   },
   "contractSha256": "b91900609638dc9460b73cbfc96fa4ff81bbcf7c586a90a16ba8f8f208a23e24",
   "types": [

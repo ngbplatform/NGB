@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "3.7.0",
-  "surfaceSha256": "fb31a994d63c8311ae2e03b27f2d9f0c45abd7173080620140d601726563e56b",
+  "surfaceSha256": "b74938c61ae6cdca0d6b3fc0175e5819e28f09d5658372ec1c85cb97d8c4b10d",
   "capabilities": [
     {
       "id": "accounting.account-card",
@@ -98,7 +98,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "189e97386ded3b4e9f03acfddaf7b86bb80cc22107d44326b0683e403189cbf1",
+          "sha256": "f8e49ed7250c6629f9a062514ea627eaf92ca9538646ae418144091794b9f698",
           "members": [
             "GetChartOfAccountsPageAsync",
             "GetChartOfAccountsMetadataAsync",
@@ -171,7 +171,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "189e97386ded3b4e9f03acfddaf7b86bb80cc22107d44326b0683e403189cbf1",
+          "sha256": "f8e49ed7250c6629f9a062514ea627eaf92ca9538646ae418144091794b9f698",
           "members": [
             "GetChartOfAccountsMetadataAsync",
             "CreateChartOfAccountAsync",
@@ -238,7 +238,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "189e97386ded3b4e9f03acfddaf7b86bb80cc22107d44326b0683e403189cbf1",
+          "sha256": "f8e49ed7250c6629f9a062514ea627eaf92ca9538646ae418144091794b9f698",
           "members": [
             "GetChartOfAccountsPageAsync",
             "CreateChartOfAccountAsync"
@@ -483,7 +483,7 @@
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Accounts.IChartOfAccountsAdminService",
-          "sha256": "12fbd80acaf2f5312b9795833b9bf40b0848ab474200d4a9a99afb3c1a3a3ac4",
+          "sha256": "25188512a68eae31f1901e8d7cb4d82c21ca3dc7d2eb348138a1437c88d73d56",
           "members": [
             "GetAsync",
             "GetByIdAsync"
@@ -2667,7 +2667,7 @@
       "contracts": [
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-          "sha256": "189e97386ded3b4e9f03acfddaf7b86bb80cc22107d44326b0683e403189cbf1",
+          "sha256": "f8e49ed7250c6629f9a062514ea627eaf92ca9538646ae418144091794b9f698",
           "members": [
             "GetMainMenuAsync"
           ]
@@ -13115,12 +13115,12 @@
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Communications.ICommunicationScenario",
           "members": [],
-          "sha256": "b4f6cc5f3f6bec5565e4e170ee7e10d71fc4a5d3d6895b881ed50e006882c160"
+          "sha256": "0c6c0ae7beeeaaa5e2fccdd6496de7bfe11cc65c8baacd3766fc8cee9dc8e08f"
         },
         {
           "id": "NGB.Platform.Runtime:NGB.Runtime.Communications.ICommunicationWorkbook",
           "members": [],
-          "sha256": "56fc9c49c50fb8b881c687fc08ae72e7e661cf3da0bb7c60cd46a599b55cb786"
+          "sha256": "38a4486fdfdc98ff3c48e80ce35e2cd67b931ec4ca5bd46e90ea3b841a815562"
         },
         {
           "id": "NGB.Platform.Definitions:NGB.Definitions.Communications.CommunicationDefinition",
@@ -27019,7 +27019,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.ChartOfAccountsAdminService",
-      "sha256": "ebba594d17be931af59dba81454bd12b20dc385c0c1637432d5034c62a989005",
+      "sha256": "2a7493d81c6f613b4d3fd15bb16e97b88266cc83a9ff3ac34d10209c47239586",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IChartOfAccountsAdminService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27028,7 +27028,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.ChartOfAccountsManagementService",
-      "sha256": "8db6a95493724ff991498bef41a3e2c6fd84819747896e5b30ef1627ddc31007",
+      "sha256": "bf416630ec87df196930ba177f6adcfe0e3b7a345bd0075326be3e903c4bfe84",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IChartOfAccountsManagementService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27056,7 +27056,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.CreateAccountRequest",
-      "sha256": "f7c0f774874ae60574d9056b0926ecb0c377a720b8fe2b071a434bfea447077e",
+      "sha256": "c68440a04d0a92750346b8786bf38132d55fa975d018c1c02088184c24a3e4fd",
       "kind": "data-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -27104,7 +27104,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.IChartOfAccountsAdminService",
-      "sha256": "12fbd80acaf2f5312b9795833b9bf40b0848ab474200d4a9a99afb3c1a3a3ac4",
+      "sha256": "25188512a68eae31f1901e8d7cb4d82c21ca3dc7d2eb348138a1437c88d73d56",
       "kind": "supporting-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -27122,7 +27122,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Accounts.UpdateAccountRequest",
-      "sha256": "5a3429fa0f02c9628464fceb121e2653a485808cd7d5c2f3bf3c82278430c6e9",
+      "sha256": "0b769176d63a6cb3aed2e512327cc75f27e244b45baac34c6179e7af1df4d0c8",
       "kind": "data-contract",
       "reason": "Public contract consumed by the independent equipment-service workflow for account configuration, dimensioned posting, immutable journal reads or trial-balance reconciliation. Broader accounting workflows require separate acceptance.",
       "capabilities": [
@@ -27131,7 +27131,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AccountingAdminMainMenuContributor",
-      "sha256": "a960a830585d231420a5c53c986279958cbe02b7dacec6da5b7f638949365761",
+      "sha256": "4cc5136865a40c03c9ecbb052637122ca45f37a89dfd3aa484fd185f3165a450",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IMainMenuContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27140,7 +27140,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AccountingDocumentsMainMenuContributor",
-      "sha256": "c8e13fc2616670975b3a71a80acc90c53509ecc77d3e80135afe681045ca8025",
+      "sha256": "3013baad9f9f779f5ad19a8edd6c9d90e53e80d6971d4d10ea2c474e9e9ab61d",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IMainMenuContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27149,7 +27149,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AccountingReportsMainMenuContributor",
-      "sha256": "c684b6be0792a14ec5dba06526999b19a27e38734458f00d3b8a48079658e354",
+      "sha256": "fc042d0a398f6f1b25a85d24604074d9f628207134a536faa8d56555412eb6c2",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IMainMenuContributor. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27158,7 +27158,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.AdminService",
-      "sha256": "19e0f5f5a96378670cd733a4cd0c694e6ae3c3dc780a8a80177d15d1f47b712b",
+      "sha256": "d99ad07d283f6578890fedbe0375e072fba88c64717a900754014b30c74eb2bc",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IAdminService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27169,7 +27169,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.IMainMenuService",
-      "sha256": "61d80a7d2664918175b465e692a638ff2204b84de84c76e068a7ab6af7b1d298",
+      "sha256": "c0ff9a98ff027224820d82834845ae17dd1395911ab1e55b2e504eb61685c43c",
       "kind": "supporting-contract",
       "reason": "Composes registered menu contributions. The standard permission-aware facade owns filtering before delivery; menu visibility itself is not backend operation authorization.",
       "capabilities": [
@@ -27179,7 +27179,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Admin.PermissionAwareAdminService",
-      "sha256": "189e97386ded3b4e9f03acfddaf7b86bb80cc22107d44326b0683e403189cbf1",
+      "sha256": "f8e49ed7250c6629f9a062514ea627eaf92ca9538646ae418144091794b9f698",
       "kind": "extension",
       "reason": "Public admin composition boundary; interactive hosts inject the permission-aware implementation. Account workflows map here; server menu composition remains separately tracked.",
       "capabilities": [
@@ -27199,7 +27199,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.AuditLogQueryService",
-      "sha256": "6f1805d5f291141d6e8864672b253a1e356171dd21266ca2ee3496072908dfdd",
+      "sha256": "64a62f01168cf0784a38e6a6be170654fc704aba70b8cca7973756340e3dfe33",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for IAuditLogQueryService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27208,7 +27208,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.AuditLogWriteRequest",
-      "sha256": "0f6a398eeaca230203a6bf5f57c5be9eef884fadbc014b75cdc43f0dae38d0c1",
+      "sha256": "26b94304b8824d93d356f3f2c9dfdbe1cd6edb625dfa2e94733407acc125637a",
       "kind": "data-contract",
       "reason": "Trusted transactional audit input and stable stored action vocabulary. Keep lifecycle codes and correlation identity consistent, preserve before/after values, and do not place credentials in changes or metadata. These contracts do not grant permission to query an entity audit.",
       "capabilities": [
@@ -27217,7 +27217,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.IAuditLogService",
-      "sha256": "0f444c1c228cb0d0a94c95be9703f040149718042a87eb07cdcb75356d75e2fa",
+      "sha256": "b05b484f245ee03d8b03a7118b95a047a5ddca3e2d955b897a3f79b76cb044aa",
       "kind": "supporting-contract",
       "reason": "Trusted single/batch audit sink with entity, action, changes and correlation identity. Keep credentials out of payloads and retain the owning business transaction; this writer does not grant access to audit queries.",
       "capabilities": [
@@ -27227,7 +27227,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.AuditLog.PermissionAwareAuditLogQueryService",
-      "sha256": "37fa85f62e1f0663f6cb643832e8aa93c0682b025f64262efbef49478309f149",
+      "sha256": "a647fb805a3e6c3ba7dc410b447308c8a9090c59ad53561af341738344df0997",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntimeAuthorization for IAuditLogQueryService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27245,7 +27245,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.CatalogService",
-      "sha256": "690c21c05ea3d568df74daf9030e3bb287a886978688326cbf58cc01a85386d0",
+      "sha256": "952920976b5c65a5d49b17c2b3de29896abf152af76b54275b5d1efb139ea0a3",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntime for ICatalogService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27259,7 +27259,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.CatalogWriteEngine",
-      "sha256": "44737ccaaa891bed5db787896bce76b51129ae34a519b3172068c4f3c2e95c03",
+      "sha256": "021ab1a87713b36a926b21d970257ea71f73f966ca77b732cb8abc6e6fc8a869",
       "kind": "implementation-visible",
       "reason": "Trusted runtime typed-storage dispatch inside the owning UnitOfWork. The in-memory resolver indexes registered storage handlers; it does not mean catalog business data is stored in RAM. Do not bypass catalog validation and authorized services with the write engine.",
       "capabilities": [
@@ -27286,7 +27286,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Catalogs.PermissionAwareCatalogService",
-      "sha256": "634606f3c275a4da6353b0c9b9ba205a0ddd2b2ca18ec20cd905841545d3db56",
+      "sha256": "3ef3aa4fd395780a17e42db1d3c708f40584804f2159f327d73737a8e4c8b06d",
       "kind": "implementation-visible",
       "reason": "Standard sealed runtime implementation composed by AddNgbRuntimeAuthorization for ICatalogService. Application workflows use the public abstraction, definitions and contributors; this concrete default is not a separate subclass/customization contract.",
       "capabilities": [
@@ -27347,7 +27347,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Communications.CommunicationCommand",
-      "sha256": "b58b62789cde3216c64fa4b2af6cfda680b2e8565370bb6d6ab9023426d5eadb",
+      "sha256": "68211b3ee18337a608241550ff85e792fa07da3641493bb66f5d66ce3a02fc42",
       "kind": "supporting-contract",
       "reason": "Outbound delivery contract for explicitly registered channels and authorized business scenarios.",
       "capabilities": [
@@ -27390,14 +27390,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Communications.CommunicationQueue",
-      "sha256": "58241e4256e45044be2e951e7134f624c68f13da22a9ba0fc4805e6dd9b4a4f3",
+      "sha256": "94d32bbbce99f2fb2532f76e5b6a254454043793d2b53a51cad9115ae9808b0d",
       "kind": "implementation-visible",
       "reason": "Platform delivery infrastructure owned by the existing worker and adapters.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Communications.CommunicationTarget",
-      "sha256": "642c71ead6001ccc1611d52431aa73952a40b7dec71ce585b6b4e25ea777c83c",
+      "sha256": "30b76d2de30b7295ad9104f73894b32a8ee3a7c97dfe03b249ed27fbb624e669",
       "kind": "supporting-contract",
       "reason": "Outbound delivery contract for explicitly registered channels and authorized business scenarios.",
       "capabilities": [
@@ -27406,14 +27406,14 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Communications.DeliveryPolicy",
-      "sha256": "4bdc2a0f93aae1d58d873fca1a8151f3c6af31bdea1ef5c46923eb0e0949cc0b",
+      "sha256": "91c6f9f585eaf78d009c0b39adb2a8caf83c18655198050387f54961916af3c4",
       "kind": "implementation-visible",
       "reason": "Platform delivery infrastructure owned by the existing worker and adapters.",
       "capabilities": []
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Communications.ICommunicationScenario",
-      "sha256": "b4f6cc5f3f6bec5565e4e170ee7e10d71fc4a5d3d6895b881ed50e006882c160",
+      "sha256": "0c6c0ae7beeeaaa5e2fccdd6496de7bfe11cc65c8baacd3766fc8cee9dc8e08f",
       "kind": "extension",
       "reason": "Outbound delivery contract for explicitly registered channels and authorized business scenarios.",
       "capabilities": [
@@ -27422,7 +27422,7 @@
     },
     {
       "contract": "NGB.Platform.Runtime:NGB.Runtime.Communications.ICommunicationWorkbook",
-      "sha256": "56fc9c49c50fb8b881c687fc08ae72e7e661cf3da0bb7c60cd46a599b55cb786",
+      "sha256": "38a4486fdfdc98ff3c48e80ce35e2cd67b931ec4ca5bd46e90ea3b841a815562",
       "kind": "extension",
       "reason": "Outbound delivery contract for explicitly registered channels and authorized business scenarios.",
       "capabilities": [

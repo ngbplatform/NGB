@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Attachments.MinIO",
   "version": "3.7.0",
-  "packageSha256": "47c0cbab8c8e2c52905f6f8ab77551ad58f19bf41fbd6fb305ebb865b8263509",
+  "packageSha256": "bcad8fa1a071fcfb2cc5d73450dd5c6c35cafc6d6a113a9c6401fc82b2daead6",
   "assembly": {
     "name": "NGB.Attachments.MinIO",
     "version": "3.0.0.0",
-    "sha256": "afea819ffb638146f2011462b92013b9e347b1f4d709388b0cbc4291e2e7039e"
+    "sha256": "802ffa06078a33e92953b95d307366637576575c31ce711280cd772efa8fc728"
   },
   "contractSha256": "ba54e7cf5a1c6ce75d53a9786ddf9e05b37bc2a150c527482b7de7d9d84b288c",
   "types": [

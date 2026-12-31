@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Accounting",
   "version": "3.7.0",
-  "packageSha256": "e81ab17924a7a292e5d78d39ed249f31c8f09890eaf48a2033ad23e0c19a031f",
+  "packageSha256": "798214c24b836da0f5c1f9f8e5a06cba47fe5f928efb0b4a62f0952467f6c9db",
   "assembly": {
     "name": "NGB.Accounting",
     "version": "3.0.0.0",
-    "sha256": "c3d3cff57897de9f4fa62814f24862781dbb1a7c9fee6b0c41c354f80fb7a61c"
+    "sha256": "6a21f9d47c2b6adc3b9e4e773c8e6990c5b83c96d150152f2eb872e13cc1319f"
   },
   "contractSha256": "35f7483cef23d8f7162dca9b010870f01a6973b77b8ca98d3b2706c7c005581c",
   "types": [

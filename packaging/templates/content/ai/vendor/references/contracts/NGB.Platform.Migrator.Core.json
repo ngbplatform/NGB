@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Migrator.Core",
   "version": "3.7.0",
-  "packageSha256": "74af96077f114fec79d42daf99156d7f273f0619234f485b4ecde25d9874ee16",
+  "packageSha256": "8bbc662de0ab25312f79ab4004d866ca1afdb0f5f5953b2f04a409a6d8a6e6af",
   "assembly": {
     "name": "NGB.Migrator.Core",
     "version": "3.0.0.0",
-    "sha256": "f5ca197a6aeee31789b878eb478a8eb91c47fb876e8edeccbd201b8054990908"
+    "sha256": "1c54ada6abec2acbc64e25f08a791a5e100de70b4d65c06cbc8af7654b513c48"
   },
   "contractSha256": "9e3e68a06fc50b539d76ada27c4db686a0eef512d9512d9ad6d9a43146921efe",
   "types": [

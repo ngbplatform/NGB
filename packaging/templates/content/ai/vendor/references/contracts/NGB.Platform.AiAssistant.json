@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant",
   "version": "3.7.0",
-  "packageSha256": "7b8d5487fac33ea1461bdf8936d8d0f60a7f4cfbc5654d71ce205dd62374cd7f",
+  "packageSha256": "b9fe44cb356785b743a2dbeb19425115b28f8f55321e81eb3467496918858a8b",
   "assembly": {
     "name": "NGB.AiAssistant",
     "version": "3.0.0.0",
-    "sha256": "a3992c39edbea3ea5b27274452c31974419937f25c8f0099ec75901cb446f1c7"
+    "sha256": "9270738e833c746364f8f996b7537132adb61196552456dc188c2554d611949e"
   },
   "contractSha256": "be1042cdc1548a56fd6cf65b67bb97bc1aeaf943273a85f1433138386fe4bca4",
   "types": [

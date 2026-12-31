@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Notes",
   "version": "3.7.0",
-  "packageSha256": "52c027b208f4d8c45b77e89603c6bee1e1c59f44b8affd13b55610b5d7283795",
+  "packageSha256": "c34b6aeb94367e4cea149e9b8393f34c002b9325d3959a9de77487d07a1dac33",
   "assembly": {
     "name": "NGB.Notes",
     "version": "3.0.0.0",
-    "sha256": "49514131b0696536121c481b61bb813a9499d98ef238c9a02c0ea95e6e6ba99b"
+    "sha256": "75f7bd4bd477ce28f5dd5939194baa92b3e655411c8bcc275c725accf4ee812f"
   },
   "contractSha256": "44507d8f15b8ed6d57f832515e26df8bdadd6c0fd695d869f531cb5e25248ce2",
   "types": [

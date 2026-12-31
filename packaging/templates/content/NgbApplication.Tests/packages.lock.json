@@ -31,7 +31,7 @@
         "type": "Direct",
         "requested": "[3.7.0, 3.7.0]",
         "resolved": "3.7.0",
-        "contentHash": "pWTyqRvpZkStjCS1+2KrVJE8nrM2aEGQTSyXjGhdz5d72xdjO3j/zivcaQ3oxA3bfmkfduqn2GVIgMm5CGeqBw==",
+        "contentHash": "r8djRoI7D7IWCoji/CcFK8aYLCsBC/36yIBdhcXCxY8QToxS886RDjJcucPj+OHuhMqWPDAPc4ZaopJKZ5Lu2g==",
         "dependencies": {
           "NGB.Platform.Communications": "3.7.0",
           "NGB.Platform.Contracts": "3.7.0",
@@ -42,7 +42,7 @@
         "type": "Direct",
         "requested": "[3.7.0, 3.7.0]",
         "resolved": "3.7.0",
-        "contentHash": "T8EQYtyPaHRg3eWPq2hSmtXDZ+MgeLFuK5DLx6xN6UB51egr6faiO08Yt7gwTkOP8wvZREmEVoaRSryg5O3XkQ==",
+        "contentHash": "R+EvzpcBqGsL5LZYz5Z1pKpIzyfD14f+AV1SCbtTBXWJ/wywaL+dEE5POiajsLP5TAU1z37P0VLGmAZML2S3rQ==",
         "dependencies": {
           "NGB.Platform.Tools": "3.7.0"
         }
@@ -51,7 +51,7 @@
         "type": "Direct",
         "requested": "[3.7.0, 3.7.0]",
         "resolved": "3.7.0",
-        "contentHash": "pm40pHq8hRStDZATn7QcRoKfUmudLhLI98GaxhQ5tnVzN3nbS3f/PzZTFCWQxHJbX0lshSE/W9JIilB+P6CwNA==",
+        "contentHash": "2jWuMNz0jFBxYVkLvmgfvIptFQ3saOg5sMXatYwESCMWMqH0Cwt9uk6rjqHXqrsAc1mMsOPg5UiGi9IIJCC6Qw==",
         "dependencies": {
           "NGB.Platform.Tools": "3.7.0"
         }
@@ -60,7 +60,7 @@
         "type": "Direct",
         "requested": "[3.7.0, 3.7.0]",
         "resolved": "3.7.0",
-        "contentHash": "5+5AGTnaySEuls/ohmyfAIs1ClMZ9JT4m0w3uaO0kuTo+kHHsKNptfEvxv4ZDhi5Grey3ai0SN7vXLbL71GV2g==",
+        "contentHash": "fi/agm9POD0DrLp3vYnhx1Fg4CKY9z6dxNGZ8z3gtsBluBynvn6OZ23BHxCueVAR1V8kSpJGMZLV6Nz0aTggxA==",
         "dependencies": {
           "NGB.Platform.Accounting": "3.7.0",
           "NGB.Platform.Attachments": "3.7.0",
@@ -78,7 +78,7 @@
         "type": "Direct",
         "requested": "[3.7.0, 3.7.0]",
         "resolved": "3.7.0",
-        "contentHash": "voep2+AVu0cGviGdASh1c2uZ4Nii02LAOnHrlzIW1at1tAdE6oWbv3cs7qUZY95Q01dNZUIEzf+VRd34BvAiuQ==",
+        "contentHash": "Qj2YH5vmlYR+ME3XM8Xe8nTqm/tz8xiobO6u0CshkazdyTpnJXEcHJlS/rfplFPwmMA5lBUI0uaWMkDzot4UVw==",
         "dependencies": {
           "Microsoft.Extensions.Caching.Memory": "10.0.16",
           "Microsoft.Extensions.Configuration": "10.0.16",
@@ -267,7 +267,7 @@
       "NGB.Platform.Accounting": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "H/H+1wvg3FlDTauk/RcmJFI++U0aT4RSEG9iwIdLj5R9rdtY9ueCHGgysUkOwORLDtnVk9pKWjuhgunk69BRrA==",
+        "contentHash": "aHtSug6EmivFT8wZ8eT0myuK8IFSeTYazr7rLLaqBr4CxFYYllhiMY0hPTTPeMb6O3lguXddhRP9NkLORSyHdg==",
         "dependencies": {
           "NGB.Platform.Core": "3.7.0",
           "NGB.Platform.Tools": "3.7.0"
@@ -276,7 +276,7 @@
       "NGB.Platform.Attachments": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "fHf8Mam0KzU4VlceGbGmGDpR5icBsWGtppMFJDgclqIcZQ9+oA0skUR/L5y21pcrDRzEyVB9SRRA2wjINualNw==",
+        "contentHash": "vOOE1veiaPHwlBtXwCELgGZ/2XygJTZYuBZemNqABBZ7kZdI7lHqugaSyn4OGrbqHbHtiUkMtJtFo17bjvVYfg==",
         "dependencies": {
           "NGB.Platform.Contracts": "3.7.0",
           "NGB.Platform.Tools": "3.7.0"
@@ -285,7 +285,7 @@
       "NGB.Platform.Communications": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "DlGPvB5SGlHFKFK5VrndlKgTlGEVojdVeazJ7rPI0U+rpzY/xg9blldxkRORifeMqK/R2871gu9p+kIj0/EGIA==",
+        "contentHash": "Q3oO1ppknhky9gILN3gwTxH/yTQpRepFFl4o/Xncfk6cEjKdS0TgPUS4ZJ9ubPd3dhLv3mNxPsSIEmc2GVpsLg==",
         "dependencies": {
           "NGB.Platform.Tools": "3.7.0"
         }
@@ -293,7 +293,7 @@
       "NGB.Platform.Definitions": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "qf787KuHijNc0vs7fZIlvZuhOlU4Qmq/I29pOtYz2hI7P7T+c8ptFpYjfkGTStB9gpjNCsY81Q9QHMHT0IafCw==",
+        "contentHash": "/A2o+A1+Tb0yh4TEbL2YFfDHkvtSvjTbY6SofOZLdwyyRdOoWu8gzpa3X7unWbXfMSe1kNOzVdxLldbCyzfwvA==",
         "dependencies": {
           "NGB.Platform.Accounting": "3.7.0",
           "NGB.Platform.Communications": "3.7.0",
@@ -308,7 +308,7 @@
       "NGB.Platform.Metadata": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "re3Lg5eJu0rvu0X3C0bK6Fiq9TbXl6H0tJFmuiAPi8z16lwwW87dB9YdzRT4Jls/jOD/H2lJqcoxPOtJ8lvD9A==",
+        "contentHash": "VuiDhEcu+xm7KGKJQEU1KCX2uRK9d3AoVKgRd4MQS3aPUN9skDNB61aq8GNNFKz9KNnXxa00UwSnOuIVB3ChBA==",
         "dependencies": {
           "NGB.Platform.Core": "3.7.0",
           "NGB.Platform.Tools": "3.7.0"
@@ -317,7 +317,7 @@
       "NGB.Platform.Notes": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "7RwFQaqzhV+YaYkMlOrlv8JXthA0XzP3/fyaezmUyzWCl+RNPNGLWLPdFcWmgVg1LWhuqcIbf3slFM6lzPrB8g==",
+        "contentHash": "MJCzk4H2siZ1yKdf+2OpHQw7B0qB7LzPwEK0kkvI8NJlNGEPaFwaF/wzOclPtQHFdGzXDug0PbmnKVtJihSHLw==",
         "dependencies": {
           "NGB.Platform.Contracts": "3.7.0",
           "NGB.Platform.Tools": "3.7.0"
@@ -326,7 +326,7 @@
       "NGB.Platform.OperationalRegisters": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "0oAesZJ3hCRTxcSMqm7AmW6ymzdUhy+OGIYxCitT1lXZjkJ2F5cJqxqjHK+ezRy6rIDF922N+TmG9cqOTunx6w==",
+        "contentHash": "E3g/f+SDXtAOyNbH8xf4E4r7sTVANcdUiZ+QLRbBuIPtjPjLOUw7j2N4YeB6Q3qGIWjk8BbZKvSYTUF7Cs93Ow==",
         "dependencies": {
           "NGB.Platform.Core": "3.7.0",
           "NGB.Platform.Tools": "3.7.0"
@@ -335,7 +335,7 @@
       "NGB.Platform.ReferenceRegisters": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "s48F9dBQwW2HtiSOzBy0ZlKVnCQmwcIOGbBUOGqZmBHlE47xL1Oioll1+rLnue9k3mkWiEN6wrih7TcZ9R+oww==",
+        "contentHash": "L5ych9/BuBBYA2IexA5k7euf+tAj95SqrDi83hXs6zlByLMpFH4w/i/BNY/JHmq4wQejWSTG1owrfiB5Hm1dmg==",
         "dependencies": {
           "NGB.Platform.Core": "3.7.0",
           "NGB.Platform.Metadata": "3.7.0",
@@ -345,7 +345,7 @@
       "NGB.Platform.Tools": {
         "type": "Transitive",
         "resolved": "3.7.0",
-        "contentHash": "KL/pQlHMMMngtkg5FchiJdJHvNJHka6HInsdbKd/vPgyekVjL5T9Qb16g/FceD8q5YkYNRd6BDEnO4/FxAdPbg==",
+        "contentHash": "pxAZcnCkJJNSFEtczR8Z5BNFkYc/2pZvOCqqDUlAmRISwSqFtIuRKczStTOjU7dd5unjRPReggdiQQz71an4QA==",
         "dependencies": {
           "FastEnum": "2.1.0"
         }

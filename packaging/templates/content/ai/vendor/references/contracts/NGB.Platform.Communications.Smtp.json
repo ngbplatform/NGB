@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Communications.Smtp",
   "version": "3.7.0",
-  "packageSha256": "5fcbd169ff1ecef2af6fa9238d42777e248cd865ae8951050b56ce484adc3197",
+  "packageSha256": "1ef2c96760426570bcf0393d312372c651a964c465b864bf77490ff0d4e717c0",
   "assembly": {
     "name": "NGB.Communications.Smtp",
     "version": "3.0.0.0",
-    "sha256": "8e3e26be96329590fb6015e6714e958631f5c0cd78969c6aa4adb63ccf0f7c2e"
+    "sha256": "1020c9b12bbc746a3d16cda75f47759922fea4c881ddab1bc8cd0de46bb76012"
   },
   "contractSha256": "0032cdd96322bcb5561db2a3d3b8117b148c13aa8e1c4a168a32aeed72712beb",
   "types": [

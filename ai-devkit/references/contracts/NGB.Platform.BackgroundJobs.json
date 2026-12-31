@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.BackgroundJobs",
   "version": "3.7.0",
-  "packageSha256": "6a87e994acc20d967d257e9c1cf60cbd03b470f4d13c651978652e41b4563f54",
+  "packageSha256": "2471e9997db6c0bf98293a886354bc382e07f0492463f267a292a827bd260af8",
   "assembly": {
     "name": "NGB.BackgroundJobs",
     "version": "3.0.0.0",
-    "sha256": "39762512fdae8e9d05922f94357f8dd1fcc7cdedc33452b6776608e2bf7fa54b"
+    "sha256": "fa0a2c6407ff1f9d9067d8ca4b829cef99e6d6e9b78713f6c080d9a6a6e09c38"
   },
   "contractSha256": "6ffc10ebd9774161c413a3cf088e4000df72a9f777ee0229c3b12f85efc95e72",
   "types": [

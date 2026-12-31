@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.BackgroundJobs.PostgreSql",
   "version": "3.7.0",
-  "packageSha256": "4e3fd66e52a8990f40e7b644d86c2a1108a78dba6fa11b7d63712a7cf9d304b3",
+  "packageSha256": "f0a4a64b00e7c60c0c54a5a0d760505d038b289a59331d99c0832b8383b341b4",
   "assembly": {
     "name": "NGB.BackgroundJobs.PostgreSql",
     "version": "3.0.0.0",
-    "sha256": "4967e01d03fbb7a7bd46f18d583ccd53ff458b8f080befc1439b071b17cdc81c"
+    "sha256": "7ce4d71729aa839438a438552f89ecde9df3f5887509169abb268ff6d3978534"
   },
   "contractSha256": "e535b16ae6c4bee4c5453d80d3d50fe3b97efb12763ec04e846bd6c0131ed270",
   "types": [

@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.AiAssistant.Anthropic",
   "version": "3.7.0",
-  "packageSha256": "2210f6554e11bcd43d33e0b676ff5148fe3c504cd7b4341eb03ba5a7c1550851",
+  "packageSha256": "20ca82c061c1582960ab14d1ab303bfc56a897b600871d9c550fde08c07b863e",
   "assembly": {
     "name": "NGB.AiAssistant.Anthropic",
     "version": "3.0.0.0",
-    "sha256": "9fd8bd110cb012b6c9d90ab5e74c86c17765d62e0fc5eb4b4a32e6d92747de8a"
+    "sha256": "8e58c7b74b7448606ca537a35b4d9402f0161147be7e1617c8871dbbd1d0c282"
   },
   "contractSha256": "3dafc7b8117bc4fb23e12f0a234d03ed8ac10714bd7debb822658b76c7e8db11",
   "types": [
