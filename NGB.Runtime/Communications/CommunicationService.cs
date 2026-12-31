@@ -63,7 +63,8 @@ internal sealed class CommunicationService(
                 if (provider is null)
                     continue;
 
-                var custom = definition.AllowCustomRecipient
+                var channel = templates.Get(definition.Code).Channel;
+                var custom = !channel.PrivateDestination && definition.AllowCustomRecipient
                     && actor.Has(CommunicationAccess.Key(target, NgbPermissionActions.SendCommunicationToCustomRecipient));
                 var workbook = provider.AllowsAttachments && storage is not null && generators.Any(x => x.Code == definition.Code)
                     && CommunicationAccess.CanReadFiles(actor, target, definition);
@@ -79,7 +80,9 @@ internal sealed class CommunicationService(
                     workbook,
                     definition.RequiresPeriod)
                 {
-                    ChannelLabel = definition.Channel.ToDisplay(),
+                    ChannelLabel = provider.ChannelLabel ?? definition.Channel.ToDisplay(),
+                    SubjectLabel = channel.SubjectLabel,
+                    AddressInputType = channel.AddressInputType,
                     AllowsAttachments = provider.AllowsAttachments,
                     GeneratedFileRequired = definition.ReportCode is not null
                 });
@@ -110,7 +113,19 @@ internal sealed class CommunicationService(
         var actor = await access.CurrentAsync(ct);
         var prepared = await BuildAsync(actor, request, original, null, ct);
 
-        return (prepared.Preview, prepared.Files);
+        var preview = prepared.Preview;
+        if (prepared.Context.Template.Channel.PrivateDestination)
+        {
+            // The confirmation binds the resolved destinations. Only names go to the browser.
+            preview = preview with
+            {
+                Recipients = preview.Recipients.Select(x => x with { Address = string.Empty }).ToArray(),
+                PreviousAddress = null,
+                PreviousSender = null
+            };
+        }
+
+        return (preview, prepared.Files);
     }
 
     public async Task<(CommunicationQueuedDto? Receipt, PendingSend? Pending)> PrepareSendAsync(

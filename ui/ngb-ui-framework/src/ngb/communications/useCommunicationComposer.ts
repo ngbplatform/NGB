@@ -11,7 +11,6 @@ import type { CommunicationCapabilities, CommunicationFile, Draft, Prepared, Pre
 export type ComposerOptions = {
   target: BusinessObjectRef
   capabilities: CommunicationCapabilities
-  channel: string
   uploadAllowed: boolean
   pending?: PendingCommands
 }
@@ -22,7 +21,12 @@ export function useCommunicationComposer(options: ComposerOptions, attachmentsCh
   // A host can recreate its target prop on every render. The editor remounts
   // this composer when the actual object identity changes.
   const target = { ...options.target }
-  const scenarios = computed(() => options.capabilities.scenarios.filter(item => item.channel === options.channel))
+  const channels = computed(() => {
+    const labels = new Map(options.capabilities.scenarios.map(item => [item.channel, item.channelLabel ?? item.channel]))
+    return Array.from(labels, ([value, label]) => ({ value, label }))
+  })
+  const channel = ref(channels.value[0]?.value ?? '')
+  const scenarios = computed(() => options.capabilities.scenarios.filter(item => item.channel === channel.value))
   const code = ref(scenarios.value[0]?.code ?? '')
   const scenario = computed(() => scenarios.value.find(item => item.code === code.value))
   const from = ref('')
@@ -46,8 +50,7 @@ export function useCommunicationComposer(options: ComposerOptions, attachmentsCh
   const controller = new AbortController()
   const signal = controller.signal
   const transfer = useAttachmentUpload()
-  const canAttach = computed(() => options.channel === 'Email' && options.capabilities.canAttach
-    && scenario.value?.allowsAttachments !== false)
+  const canAttach = computed(() => options.capabilities.canAttach && scenario.value?.allowsAttachments === true)
   const parameters = computed(() => ({
     target,
     definition: code.value,
@@ -77,7 +80,14 @@ export function useCommunicationComposer(options: ComposerOptions, attachmentsCh
   const canPreview = computed(() => !!request.value?.recipients.length && !overLimit.value
     && (!scenario.value?.generatedFileRequired || !!generated.value))
 
-  watch([code, from, to], () => {
+  watch(channel, () => {
+    code.value = scenarios.value[0]?.code ?? ''
+    from.value = ''
+    to.value = ''
+    transfer.completionId.value = null
+  }, { flush: 'sync' })
+
+  watch([channel, code, from, to], () => {
     prepared.value = null
     generated.value = null
     drafts.value = []
@@ -180,7 +190,7 @@ export function useCommunicationComposer(options: ComposerOptions, attachmentsCh
   onBeforeUnmount(() => controller.abort())
 
   return {
-    scenarios, code, scenario, from, to, prepared, drafts, attachments, fileCursor, selectedFiles,
+    channels, channel, scenarios, code, scenario, from, to, prepared, drafts, attachments, fileCursor, selectedFiles,
     generated, preview, receipt, selected, busy, error, current, canPrepare, canPreview, uncertain,
     canAttach, count, size, overLimit, fileError, filesLoading, loadFiles, manual, upload,
     completionId: transfer.completionId,

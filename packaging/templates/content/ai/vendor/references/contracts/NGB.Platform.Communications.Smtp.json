@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Communications.Smtp",
   "version": "3.7.0",
-  "packageSha256": "5a904bf715e0f26a9527b7d97b4f5a97310a9d0e000086f8a3a024ca9369be84",
+  "packageSha256": "5fcbd169ff1ecef2af6fa9238d42777e248cd865ae8951050b56ce484adc3197",
   "assembly": {
     "name": "NGB.Communications.Smtp",
     "version": "3.0.0.0",
-    "sha256": "d97556df2cae8f4232e959501a8f7274018213f1d044e3805cfbe12931ad2403"
+    "sha256": "8e3e26be96329590fb6015e6714e958631f5c0cd78969c6aa4adb63ccf0f7c2e"
   },
-  "contractSha256": "574abf7714c117a10abbe0ad65b1da362e42c8a3c1257193cb016ea74de88f58",
+  "contractSha256": "0032cdd96322bcb5561db2a3d3b8117b148c13aa8e1c4a168a32aeed72712beb",
   "types": [
     {
       "name": "NGB.Communications.Smtp.Configuration.SmtpOptions",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "139a754d54a24a291a0989782515deffccb0e92c4a91c82de01a648703b88529",
+      "contractSha256": "153a8121ea9814e4f7843b4ee44362acfd8862d3ab310b436c1fde5390abec1e",
       "methods": [
         ".ctor",
         "get_Anonymous",
@@ -40,7 +40,7 @@
     {
       "name": "NGB.Communications.Smtp.Configuration.SmtpSecurity",
       "attributes": "Public, Sealed",
-      "contractSha256": "6b07dde4e402132d79d1b0c8b030a89a74d6bfff7317b04e23ce93994c6da19e",
+      "contractSha256": "08feef7e145da4c44ece182304728e95dec281565749b85d4bc345a6f6cd0056",
       "methods": [],
       "fields": [
         "SslOnConnect",
@@ -51,7 +51,7 @@
     {
       "name": "NGB.Communications.Smtp.DependencyInjection.SmtpRegistration",
       "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
-      "contractSha256": "a3b93d0fa31381f7d009c4b3dd0505c308aca3215dc0c9b49fab89ef8bad25e0",
+      "contractSha256": "d9b953ee3945f8967945431d5201f83c5618fad5367a4b8db03f09395762120a",
       "methods": [
         "AddNgbSmtp"
       ],

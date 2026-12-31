@@ -12,6 +12,8 @@ public sealed record ScenarioDto(
     bool RequiresPeriod)
 {
     public string? ChannelLabel { get; init; }
+    public string? SubjectLabel { get; init; }
+    public string? AddressInputType { get; init; }
     public bool AllowsAttachments { get; init; }
     public bool GeneratedFileRequired { get; init; }
 }

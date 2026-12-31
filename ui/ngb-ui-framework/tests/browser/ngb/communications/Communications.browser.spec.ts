@@ -33,6 +33,9 @@ const target = { kind: 'Document' as const, typeCode: 'example.quote', id: 'quot
 const capabilities: CommunicationCapabilities = {
   scenarios: [{
     channel: 'Email',
+    addressInputType: 'email',
+    subjectLabel: 'Subject',
+    allowsAttachments: true,
     code: 'proposal',
     label: 'Proposal',
     requiresPeriod: false,
@@ -77,7 +80,7 @@ beforeEach(() => {
 test('opens the current scenario in the platform listbox and keeps the drawer open on Escape', async () => {
   const close = vi.fn()
   await render(NgbCommunicationComposer, {
-    props: { target, capabilities, channel: 'Email', uploadAllowed: false, onClose: close },
+    props: { target, capabilities, uploadAllowed: false, onClose: close },
   })
 
   const scenario = button('Scenario')
@@ -99,7 +102,7 @@ test('confirms an isolated preview and reuses the intent after a lost HTTP respo
     .mockResolvedValueOnce({ confirmation: 'confirmed', recipients: [{ ...recipient, html: '<p>Original</p>' }], files: [] })
     .mockRejectedValueOnce(new Error('Response lost'))
     .mockResolvedValueOnce({ deliveryIds: ['queued'] })
-  await render(NgbCommunicationComposer, { props: { target, capabilities, channel: 'Email', uploadAllowed: false } })
+  await render(NgbCommunicationComposer, { props: { target, capabilities, uploadAllowed: false } })
   await prepare()
   await vi.waitFor(() => expect(gateway.attachments).toHaveBeenCalledTimes(1))
   await button('Preview').click()
@@ -126,7 +129,7 @@ test('loads one page of files at a time and applies the total size across both s
     items: [{ id: 'file', fileName: 'Details.txt', sizeBytes: 1 }],
     nextCursor: 'next',
   })
-  await render(NgbCommunicationComposer, { props: { target, capabilities, channel: 'Email', uploadAllowed: false } })
+  await render(NgbCommunicationComposer, { props: { target, capabilities, uploadAllowed: false } })
   await prepare()
   await vi.waitFor(() => expect(gateway.attachments).toHaveBeenCalledTimes(1))
   await expect.element(button('Show more attachments')).toBeVisible()
@@ -152,7 +155,7 @@ test('keeps edits separate and invalidates the preview after changing the recipi
   const navigate = vi.fn()
   const close = vi.fn()
   await render(NgbCommunicationComposer, {
-    props: { target, capabilities, channel: 'Email', uploadAllowed: false, onNavigate: navigate, onClose: close },
+    props: { target, capabilities, uploadAllowed: false, onNavigate: navigate, onClose: close },
   })
   await prepare()
   await button('Add recipient').click()
@@ -197,7 +200,7 @@ test('requires a valid period and a new workbook after a date change', async ({ 
   gateway.post.mockResolvedValueOnce({ recipients: [recipient, { ...recipient, name: 'Unavailable', valid: false }] })
     .mockResolvedValueOnce({ id: 'statement', name: 'Statement.xlsx', size: 1, generated: true })
     .mockResolvedValueOnce({ recipients: [recipient] })
-  await render(NgbCommunicationComposer, { props: { target, capabilities: options, channel: 'Email', uploadAllowed: false } })
+  await render(NgbCommunicationComposer, { props: { target, capabilities: options, uploadAllowed: false } })
   await waitForDrawer()
   await expect.element(button('Prepare')).toBeDisabled()
   await button('From').click()
@@ -237,7 +240,7 @@ test('checks the remaining upload budget before storing and selecting the attach
   gateway.post.mockResolvedValueOnce({ recipients: [recipient] })
   gateway.requestUpload.mockResolvedValue({ attachmentId: 'new' })
   gateway.complete.mockResolvedValue({ id: 'new', fileName: 'Terms.txt', sizeBytes: 5 })
-  await render(NgbCommunicationComposer, { props: { target, capabilities, channel: 'Email', uploadAllowed: true } })
+  await render(NgbCommunicationComposer, { props: { target, capabilities, uploadAllowed: true } })
   await prepare()
   await expect.element(button('Upload and Attach')).toBeVisible()
   const input = document.querySelector('input[type="file"]') as HTMLInputElement
@@ -270,7 +273,6 @@ test('changing scenarios clears unsent messages and uses the new scenario and su
     props: {
       target,
       capabilities: { ...capabilities, scenarios: [...capabilities.scenarios, alternate], canAttach: false },
-      channel: 'Email',
       uploadAllowed: false,
     },
   })
@@ -295,15 +297,77 @@ test('changing scenarios clears unsent messages and uses the new scenario and su
   })
 })
 
+test('switching channels filters scenarios and discards the old draft and files', async () => {
+  const alert = {
+    ...capabilities.scenarios[0]!,
+    code: 'alert',
+    label: 'Alert',
+    channel: 'custom.delivery',
+    channelLabel: 'Team chat',
+    allowsAttachments: false,
+    generatedFile: false,
+    subjectLabel: 'Title',
+    customRecipient: false,
+  }
+  const alternate = { ...alert, code: 'reminder', label: 'Reminder' }
+  const options = { ...capabilities, scenarios: [...capabilities.scenarios, alert, alternate] }
+  const linked = { ...recipient, address: null, subject: 'New title' }
+  gateway.post.mockResolvedValueOnce({ recipients: [recipient], version: 'first' })
+    .mockResolvedValueOnce({ id: 'workbook', name: 'Report.xlsx', size: 1, generated: true })
+    .mockResolvedValueOnce({ recipients: [linked], version: 'second' })
+    .mockResolvedValueOnce({ confirmation: 'checked', recipients: [linked], files: [] })
+  gateway.attachments.mockResolvedValueOnce({
+    items: [{ id: 'file', fileName: 'Details.txt', sizeBytes: 1 }],
+    nextCursor: null,
+  })
+  await render(NgbCommunicationComposer, { props: { target, capabilities: options, uploadAllowed: true } })
+  await prepare()
+  await page.getByRole('textbox', { name: 'Subject' }).fill('Private draft')
+  await page.getByRole('checkbox', { name: /Details.txt/ }).click()
+  await button('Generate XLSX').click()
+  await expect.element(button('Regenerate XLSX')).toBeVisible()
+  await button('Channel').click()
+  await expect.element(page.getByRole('option', { name: 'Team chat' })).toBeVisible()
+  expect(page.getByRole('option').elements()).toHaveLength(2)
+  await page.getByRole('option', { name: 'Team chat' }).click()
+  await expect.element(button('Scenario')).toHaveTextContent('Alert')
+  await expect.element(button('Generate XLSX')).not.toBeInTheDocument()
+  await expect.element(page.getByRole('textbox', { name: 'Subject' })).not.toBeInTheDocument()
+  await button('Scenario').click()
+  await expect.element(page.getByRole('option', { name: 'Proposal' })).not.toBeInTheDocument()
+  await page.getByRole('option', { name: 'Reminder' }).click()
+  await prepare()
+  await expect.element(page.getByRole('textbox', { name: 'Title' })).toHaveValue('New title')
+  await expect.element(button('Upload and Attach')).not.toBeInTheDocument()
+  await button('Preview').click()
+  await expect.element(button('Confirm and queue')).toBeVisible()
+  expect(gateway.attachments).toHaveBeenCalledOnce()
+  expect(gateway.post.mock.calls[3]?.[1]).toMatchObject({
+    version: 'second',
+    scenario: { definition: 'reminder', from: null, to: null },
+    recipients: [{ subject: 'New title', address: null }],
+    attachments: [],
+    generatedFileId: null,
+  })
+})
+
 test('manual SMS requires a selected recipient and never reads email attachments', async () => {
-  const scenario = { ...capabilities.scenarios[0]!, channel: 'Sms', channelLabel: 'SMS', generatedFile: false }
+  const scenario = {
+    ...capabilities.scenarios[0]!,
+    channel: 'Sms',
+    channelLabel: 'SMS',
+    addressInputType: 'tel',
+    subjectLabel: null,
+    allowsAttachments: false,
+    generatedFile: false,
+  }
   const manual = { ...recipient, recipientId: null, name: '', address: '', subject: '' }
   gateway.post.mockResolvedValueOnce({ recipients: [], manual, version: 'sms' })
     .mockResolvedValueOnce({ recipients: [manual], files: [], confirmation: 'checked' })
   await render(NgbCommunicationComposer, {
-    props: { target, capabilities: { ...capabilities, scenarios: [scenario] }, channel: 'Sms', uploadAllowed: true },
+    props: { target, capabilities: { ...capabilities, scenarios: [scenario] }, uploadAllowed: true },
   })
-  await expect.element(page.getByText('Send SMS', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Send Message', { exact: true })).toBeVisible()
   await prepare()
   await expect.element(page.getByText('No linked recipient available.')).toBeVisible()
   await expect.element(button('Preview')).toBeDisabled()
@@ -321,7 +385,7 @@ test('coalesces rapid prepare actions and ignores a late error after unmount', a
   const pending = Promise.withResolvers<never>()
   gateway.post.mockReturnValueOnce(pending.promise)
   const view = await render(NgbCommunicationComposer, {
-    props: { target, capabilities, channel: 'Email', uploadAllowed: false },
+    props: { target, capabilities, uploadAllowed: false },
   })
   await expect.element(button('Prepare')).toBeEnabled()
   const prepareButton = button('Prepare').element() as HTMLButtonElement
@@ -338,7 +402,9 @@ test('coalesces rapid prepare actions and ignores a late error after unmount', a
 })
 
 test('disables prepare when the selected channel has no eligible scenario', async () => {
-  await render(NgbCommunicationComposer, { props: { target, capabilities, channel: 'Sms', uploadAllowed: false } })
+  await render(NgbCommunicationComposer, {
+    props: { target, capabilities: { ...capabilities, scenarios: [] }, uploadAllowed: false },
+  })
 
   await expect.element(button('Scenario')).toBeDisabled()
   await expect.element(button('Prepare')).toBeDisabled()
@@ -355,7 +421,6 @@ test('rejects stale recipient and confirmation clicks during scenario and previe
     props: {
       target,
       capabilities: { ...capabilities, scenarios: [...capabilities.scenarios, second] },
-      channel: 'Email',
       uploadAllowed: false,
     },
   })
@@ -386,7 +451,7 @@ test('dismisses the date picker without closing the drawer or preparing a messag
   const scenario = { ...capabilities.scenarios[0]!, requiresPeriod: true }
   const options = { ...capabilities, scenarios: [scenario] }
   await render(NgbCommunicationComposer, {
-    props: { target, capabilities: options, channel: 'Email', uploadAllowed: false, onClose: close },
+    props: { target, capabilities: options, uploadAllowed: false, onClose: close },
   })
   await waitForDrawer()
   await button('From').click()
@@ -402,7 +467,7 @@ test('allows a period without a workbook on a server without the new flags', asy
   const scenario = { ...capabilities.scenarios[0]!, requiresPeriod: true, generatedFile: false }
   const options = { ...capabilities, scenarios: [scenario], canAttach: false }
   gateway.post.mockResolvedValueOnce({ version: 'v1', recipients: [recipient] })
-  await render(NgbCommunicationComposer, { props: { target, capabilities: options, channel: 'Email', uploadAllowed: false } })
+  await render(NgbCommunicationComposer, { props: { target, capabilities: options, uploadAllowed: false } })
   await waitForDrawer()
   await button('From').click()
   await expect.element(button('Today')).toBeVisible()
@@ -419,7 +484,7 @@ test('reuses the request ID after a lost reply and an unchanged edit', async () 
   gateway.post.mockResolvedValueOnce({ recipients: [recipient], version: 'v1' })
     .mockResolvedValueOnce(preview).mockRejectedValueOnce(new Error('Reply lost'))
     .mockResolvedValueOnce(preview).mockResolvedValueOnce({ deliveryIds: ['new'] })
-  await render(NgbCommunicationComposer, { props: { target, capabilities, channel: 'Email', uploadAllowed: false } })
+  await render(NgbCommunicationComposer, { props: { target, capabilities, uploadAllowed: false } })
   await prepare()
   await button('Preview').click()
   await button('Confirm and queue').click()
@@ -439,7 +504,7 @@ test('requires a mandatory workbook even when the scenario has no dates', async 
   gateway.post.mockResolvedValueOnce({ version: 'v1', recipients: [recipient] })
     .mockResolvedValueOnce({ id: 'report', name: 'Report.xlsx', size: 10, generated: true })
   await render(NgbCommunicationComposer, {
-    props: { target, capabilities: { ...capabilities, scenarios: [scenario] }, channel: 'Email', uploadAllowed: false },
+    props: { target, capabilities: { ...capabilities, scenarios: [scenario] }, uploadAllowed: false },
   })
   await prepare()
   await expect.element(button('Preview')).toBeDisabled()
@@ -451,7 +516,7 @@ test('honors a provider that does not accept attachments even with object permis
   const scenario = { ...capabilities.scenarios[0]!, generatedFile: false, allowsAttachments: false }
   gateway.post.mockResolvedValueOnce({ version: 'v1', recipients: [recipient] })
   await render(NgbCommunicationComposer, {
-    props: { target, capabilities: { ...capabilities, scenarios: [scenario] }, channel: 'Email', uploadAllowed: true },
+    props: { target, capabilities: { ...capabilities, scenarios: [scenario] }, uploadAllowed: true },
   })
   await prepare()
   await expect.element(button('Preview')).toBeEnabled()
@@ -463,7 +528,7 @@ test('keeps the draft usable while the optional file list is pending or unavaila
   const pending = Promise.withResolvers<never>()
   gateway.attachments.mockReturnValueOnce(pending.promise)
   gateway.post.mockResolvedValueOnce({ version: 'v1', recipients: [recipient] })
-  await render(NgbCommunicationComposer, { props: { target, capabilities, channel: 'Email', uploadAllowed: false } })
+  await render(NgbCommunicationComposer, { props: { target, capabilities, uploadAllowed: false } })
   await prepare()
   await expect.element(button('Preview')).toBeEnabled()
   pending.reject(new Error('Files offline'))
@@ -482,7 +547,7 @@ test('retries only verification and notifies the owner after a confirmed attachm
   gateway.complete.mockRejectedValueOnce(new Error('Lost reply'))
     .mockResolvedValueOnce({ id: 'pending', fileName: 'Note.txt', sizeBytes: 4 })
   await render(NgbCommunicationComposer, {
-    props: { target, capabilities, channel: 'Email', uploadAllowed: true, onAttachmentsChanged: changed },
+    props: { target, capabilities, uploadAllowed: true, onAttachmentsChanged: changed },
   })
   await prepare()
   await expect.element(button('Upload and Attach')).toBeEnabled()

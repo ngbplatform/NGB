@@ -1,4 +1,5 @@
 using NGB.Communications.Delivery;
+using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Communications;
 using NGB.Contracts.Metadata;
 using NGB.Metadata.Catalogs.Storage;
@@ -10,13 +11,16 @@ namespace NGB.Runtime.Communications;
 
 internal sealed class CommunicationHistoryOptions(
     IDocumentTypeRegistry? documents = null,
-    ICatalogTypeRegistry? catalogs = null)
+    ICatalogTypeRegistry? catalogs = null,
+    CommunicationProviders? providers = null)
 {
-    private static readonly IReadOnlyList<MetadataOptionDto> Channels 
-        = Options(Enum.GetValues<NotificationDeliveryChannel>().Where(channel => channel != NotificationDeliveryChannel.InApp));
-
     private static readonly IReadOnlyList<MetadataOptionDto> Statuses = Options(Enum.GetValues<DeliveryStatus>());
     private static readonly IReadOnlyList<MetadataOptionDto> Sources = Options(Enum.GetValues<CommunicationSource>());
+
+    private readonly MetadataOptionDto[] _channels = Enum.GetValues<NotificationDeliveryChannel>()
+        .Where(channel => ExternalChannelAttribute.For(channel) is not null)
+        .Select(channel => new MetadataOptionDto(channel.ToCode(), providers?.Find(channel)?.ChannelLabel ?? channel.ToDisplay()))
+        .ToArray();
 
     private readonly MetadataOptionDto[] _documents = (documents?.GetAll() ?? [])
         .Where(x => IsLabel(x.Presentation?.DisplayName, x.TypeCode))
@@ -28,15 +32,40 @@ internal sealed class CommunicationHistoryOptions(
         .Select(x => new MetadataOptionDto(x.CatalogCode, x.DisplayName))
         .ToArray();
 
-    public CommunicationHistoryOptionsDto For(HistoryScope scope)
+    public async Task<CommunicationHistoryOptionsDto> ForAsync(
+        HistoryScope scope,
+        CommunicationTemplates templates,
+        ICommunicationHistoryRepository repository,
+        CancellationToken ct)
     {
-        var recordTypes = VisibleTypes(_documents, scope.Documents, scope.AllTypes)
-            .Concat(VisibleTypes(_catalogs, scope.Catalogs, scope.AllTypes))
+        var visible = VisibleTypes(_documents, scope.Documents, scope.AllTypes)
+            .Select(option => (Catalog: false, Option: option))
+            .Concat(VisibleTypes(_catalogs, scope.Catalogs, scope.AllTypes)
+                .Select(option => (Catalog: true, Option: option)))
+            .ToArray();
+        var supported = templates.Definitions
+            .Select(x => (x.Kind == BusinessObjectKind.CatalogItem, x.TypeCode))
+            .ToHashSet();
+        var candidates = visible
+            .Where(x => !supported.Contains((x.Catalog, x.Option.Value)))
+            .Select(x => x.Option.Value)
+            .Distinct()
+            .ToArray();
+
+        if (candidates.Length > 0)
+        {
+            var historical = await repository.VisibleHistoryTypesAsync(scope, candidates, ct);
+            supported.UnionWith(historical.Select(x => (x.Kind == BusinessObjectKind.CatalogItem, x.TypeCode)));
+        }
+
+        var recordTypes = visible
+            .Where(x => supported.Contains((x.Catalog, x.Option.Value)))
+            .Select(x => x.Option)
             .DistinctBy(x => x.Value)
             .OrderBy(x => x.Label, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        return new CommunicationHistoryOptionsDto(Channels, Statuses, Sources, recordTypes);
+        return new CommunicationHistoryOptionsDto(_channels, Statuses, Sources, recordTypes);
     }
 
     private static IEnumerable<MetadataOptionDto> VisibleTypes(

@@ -2,6 +2,7 @@
 
 Target NGB 3.7.0. Inspect the [provider contracts](contracts/NGB.Platform.Communications.json),
 [SMTP adapter](contracts/NGB.Platform.Communications.Smtp.json),
+[message and history DTOs](contracts/NGB.Platform.Contracts.json),
 [services](contracts/NGB.Platform.Application.Abstractions.json) and
 [runtime](contracts/NGB.Platform.Runtime.json).
 
@@ -34,9 +35,11 @@ of arbitrary Email fields are outside this feature.
 ## Business scenarios
 
 Register CommunicationDefinition with a stable code, object kind, type code,
-channel and resource owner. Embed a JSON resource with code, subject, message
-and htmlResource. Use a reviewed shell with one {{Message}} slot. Register a
-scoped ICommunicationScenario with the same code. Project only recipient-safe
+channel and resource owner. Embed a JSON resource with code and message.
+Check ExternalChannelAttribute.For on the definition's channel. Supply subject
+when RequiresSubject is true. Include htmlResource only when RequiresHtml is
+true and use a reviewed shell with one {{Message}} slot. Register a scoped
+ICommunicationScenario with the same code. Project only recipient-safe
 values. Resolve the relationship under current permissions and lock the contact
 on confirmation. Use ICommunicationWorkbook with IDocumentWorkbookService for
 a posted document or IExternalReportDownloadService for a filtered report.
@@ -49,6 +52,27 @@ and view_communications on the source. Additional scopes are view_all and
 view_system. Manual resend requires resend, fresh source and recipient checks,
 a preview and explicit confirmation. Warn about possible duplicate receipt
 after Unknown. The saved body and committed files remain immutable.
+
+## Record actions and history
+
+Use CommunicationCapabilitiesDto.Scenarios for the saved record. Offer one
+Send Message action when scenarios are available. Select the only channel
+automatically or offer the distinct channels and filter scenarios by the
+selected channel. CommunicationProvider.ChannelLabel can override the displayed
+name. Keep Channel as the identifier. Discard drafts and previews on a switch.
+
+Read SubjectLabel, AddressInputType, CustomRecipient and AllowsAttachments
+from ScenarioDto. A private destination stays on the server through preview,
+confirmation, history and resend. Resolve it from the authorized relationship.
+Keep interactive limits in CommunicationRequestLimits separate from the
+queue limits in CommunicationMessageLimits.
+
+Use CanViewHistory for the Communications action. Use
+CommunicationHistoryDto.Options.RecordTypes for the Record type filter.
+The server includes accessible types with registered scenarios before the
+first send and preserves types with visible history after scenario removal.
+The current results page can omit eligible types. Use the returned option
+labels for display and values for queries.
 
 ## Compatibility and operations
 

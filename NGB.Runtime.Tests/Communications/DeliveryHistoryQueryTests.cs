@@ -81,6 +81,49 @@ public sealed class DeliveryHistoryQueryTests
     }
 
     [Fact]
+    public async Task Existing_repositories_find_visible_types_across_pages_with_the_same_scope()
+    {
+        var repository = new Mock<ICommunicationHistoryRepository>(MockBehavior.Strict);
+        using var cancellation = new CancellationTokenSource();
+        var token = cancellation.Token;
+        string[] codes = ["order"];
+        var first = new DeliveryHistoryQuery(Scope, TypeCode: codes[0]);
+        var page = Enumerable.Range(0, CommunicationRequestLimits.HistoryPageSize + 1)
+            .Select(i => Row(i, BusinessObjectKind.Document))
+            .ToArray();
+        var next = first with { AfterUtc = page[^1].CreatedAtUtc, AfterId = page[^1].Id };
+
+        repository.Setup(x => x.VisibleHistoryTypesAsync(Scope, codes, token)).CallBase();
+        repository.Setup(x => x.ReadAsync(first, token)).ReturnsAsync(page);
+        repository.Setup(x => x.ReadAsync(next, token)).ReturnsAsync([Row(page.Length, BusinessObjectKind.CatalogItem)]);
+
+        var types = await repository.Object.VisibleHistoryTypesAsync(Scope, codes, token);
+
+        types.Should().BeEquivalentTo(new[]
+        {
+            new HistoryRecordType(BusinessObjectKind.Document, codes[0]),
+            new HistoryRecordType(BusinessObjectKind.CatalogItem, codes[0])
+        });
+        repository.VerifyAll();
+
+        HistoryRecord Row(int index, BusinessObjectKind kind) => new()
+        {
+            Id = Guid.NewGuid(),
+            CreatedAtUtc = DateTime.UnixEpoch.AddMinutes(-index),
+            ObjectId = Guid.NewGuid(),
+            ObjectKind = (short)kind,
+            TypeCode = codes[0],
+            Address = "",
+            Subject = "",
+            Sender = "",
+            Definition = "",
+            Template = "",
+            TemplateVersion = "",
+            Provider = ""
+        };
+    }
+
+    [Fact]
     public void Legacy_repository_uses_the_parsed_filters_and_seek_values()
     {
         var filters = new HistorySearchDto(Cursor: "opaque", Ascending: true, Channel: "Email", Status: "Failed",

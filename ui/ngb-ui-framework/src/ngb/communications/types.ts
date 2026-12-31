@@ -6,6 +6,8 @@ export type CommunicationScenario = {
   label: string
   channel: string
   channelLabel?: string | null
+  subjectLabel?: string | null
+  addressInputType?: string | null
   customRecipient: boolean
   generatedFile: boolean
   generatedFileRequired?: boolean

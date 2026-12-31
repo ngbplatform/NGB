@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using NGB.Communications.Delivery;
 
 namespace NGB.Communications.Providers;
@@ -9,4 +10,8 @@ public sealed record CommunicationProvider(
     string SenderKey,
     string? FromName = null,
     string? ReplyTo = null,
-    bool AllowsAttachments = false);
+    bool AllowsAttachments = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ChannelLabel { get; init; }
+}

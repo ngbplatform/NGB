@@ -18,11 +18,11 @@ export function useObjectCommunications(props: ObjectContext) {
   const access = useAccessStore()
   const features = useFeatureStore()
   const communications = ref<CommunicationCapabilities | null>(null)
-  const composing = ref<string | null>(null)
+  const composing = ref(false)
   const pending = createPendingCommands()
 
   watch(() => props.dirty, dirty => {
-    if (dirty) composing.value = null
+    if (dirty) composing.value = false
   })
 
   const context = [
@@ -43,7 +43,7 @@ export function useObjectCommunications(props: ObjectContext) {
     () => props.revision,
     () => props.objectBusy,
   ], async (_, __, cleanup) => {
-    composing.value = null
+    composing.value = false
     communications.value = null
     if (props.objectBusy || !features.isEnabled(NGB_FEATURES.communications) || !access.isActive) return
     const kind = props.target.kind === 'CatalogItem' ? 'catalog' : 'document'

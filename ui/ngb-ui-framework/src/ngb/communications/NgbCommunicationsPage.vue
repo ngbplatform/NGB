@@ -21,7 +21,7 @@ const {
   delivery, detailError, busy, preview, receipt, uncertain, view, act, close,
 } = useCommunicationHistory()
 
-const options = computed(() => page.value.options ?? legacyHistoryOptions)
+const options = computed(() => page.value.options ?? legacyHistoryOptions(page.value.items, filters.channel))
 const labels = computed(() => historyLabels(options.value))
 const orderOptions = [
   { value: false, label: 'Newest first' },
@@ -180,7 +180,7 @@ function sort(ascending: boolean) {
             <p v-if="delivery.reason">Reason: {{ delivery.reason }}</p>
           </details>
           <p v-if="delivery.item.sender">From {{ delivery.item.sender }}</p>
-          <p v-if="delivery.item.address">To {{ delivery.item.recipient }} {{ delivery.item.address }}</p>
+          <p v-if="delivery.item.recipient || delivery.item.address">To {{ delivery.item.recipient }} {{ delivery.item.address }}</p>
           <p v-if="delivery.completedAtUtc">Completed {{ new Date(delivery.completedAtUtc).toLocaleString() }}</p>
           <button v-if="delivery.resendOf" class="text-ngb-blue underline" @click="view(delivery.resendOf)">Original communication</button>
           <NgbMessagePreview :html="delivery.html" :text="delivery.text" />
@@ -189,8 +189,8 @@ function sort(ascending: boolean) {
           <p v-if="receipt" role="status">A new copy was queued.</p>
           <div v-else-if="preview" class="space-y-3 rounded-[var(--ngb-radius)] border border-ngb-border p-4">
             <p v-if="uncertain && !busy" class="text-ngb-danger">The previous request was not confirmed. Retry with the same request ID or check history.</p>
-            <p>Send the original message and files to {{ preview.recipients[0]?.address }}?</p>
-            <p v-if="preview.previousAddress !== preview.recipients[0]?.address" class="text-ngb-danger">The recipient address has changed.</p>
+            <p>Send the original message and files to {{ preview.recipients[0]?.address || preview.recipients[0]?.name || 'the linked recipient' }}?</p>
+            <p v-if="preview.previousAddress && preview.previousAddress !== preview.recipients[0]?.address" class="text-ngb-danger">The recipient address has changed.</p>
             <NgbButton :loading="busy" variant="primary" @click="act('confirm')">Confirm resend</NgbButton>
           </div>
           <NgbButton v-else-if="delivery.canResend" :loading="busy" @click="act('preview')">Resend</NgbButton>

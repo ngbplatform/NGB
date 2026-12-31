@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.BackgroundJobs",
   "version": "3.7.0",
-  "packageSha256": "d8ad7c1a6dcbab8ef9b3fbe4e024c830acc81b2b0a66fb30ba10da763e84aa5b",
+  "packageSha256": "6a87e994acc20d967d257e9c1cf60cbd03b470f4d13c651978652e41b4563f54",
   "assembly": {
     "name": "NGB.BackgroundJobs",
     "version": "3.0.0.0",
-    "sha256": "03afec6d9e5463f782373a511f256054f53975240714ab36e29bbb141529a444"
+    "sha256": "39762512fdae8e9d05922f94357f8dd1fcc7cdedc33452b6776608e2bf7fa54b"
   },
-  "contractSha256": "4a29d5337c2b1053f1bbc7660fb3d2058b6de0b96d51479841e687110fb06b03",
+  "contractSha256": "6ffc10ebd9774161c413a3cf088e4000df72a9f777ee0229c3b12f85efc95e72",
   "types": [
     {
       "name": "NGB.BackgroundJobs.Catalog.BackgroundJobCatalog",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f67691c8c3950fa3f55c9de3a5bc01957e19bce0961d0e7fe086b33a35386a8c",
+      "contractSha256": "6288e4fe461360ba318e2c16b17b738d86e15aba970c8022aae22077c62dc381",
       "methods": [
         ".ctor",
         "get_All"
@@ -60,7 +60,7 @@
     {
       "name": "NGB.BackgroundJobs.Communications.CommunicationMaintenance",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f6a0c764a1f22a1309c3bda8244b1e47bdeeb0e33cf4955a8b7fe5b9072b7c6c",
+      "contractSha256": "ef93e1521d81a7bd5957a2d82f3ad761c8ac5064dec62a4577e3935e056bf13e",
       "methods": [
         ".ctor",
         "RunAsync"
@@ -484,7 +484,7 @@
     {
       "name": "NGB.BackgroundJobs.Infrastructure.PlatformHangfireRecurringJobsHostedService",
       "attributes": "Public, Sealed, BeforeFieldInit",
-      "contractSha256": "f3fec00b68fd311b0eb2092aa2327264ea9df9bba151fa15db7bc3c51deb4170",
+      "contractSha256": "b34b93510f3b0abad57fcfa09da35df09b82796e45dd8558b9efa5b52c53445f",
       "methods": [
         ".ctor",
         "StartAsync",

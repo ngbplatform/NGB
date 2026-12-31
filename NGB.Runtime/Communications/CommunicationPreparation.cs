@@ -1,5 +1,4 @@
 using System.Text;
-using NGB.Communications.Delivery;
 using NGB.Communications.Destinations;
 using NGB.Communications.Messages;
 using NGB.Communications.Providers;
@@ -65,7 +64,7 @@ internal sealed class CommunicationPreparation(
             throw Invalid();
         }
 
-        var manual = definition.AllowCustomRecipient
+        var manual = !template.Channel.PrivateDestination && definition.AllowCustomRecipient
             && actor.Has(CommunicationAccess.Key(target, NgbPermissionActions.SendCommunicationToCustomRecipient));
 
         var binding = CommunicationQueue.Digest(new
@@ -101,10 +100,10 @@ internal sealed class CommunicationPreparation(
             return new CommunicationDraftDto(
                 id,
                 name,
-                address,
+                template.Channel.PrivateDestination ? null : address,
                 template.Render(template.Subject, context.Data, name, request),
                 template.Render(template.Message, context.Data, name, request),
-                ValidAddress(context.Provider.Channel, address));
+                template.Channel.IsValidAddress(address));
         }
     }
 
@@ -131,7 +130,7 @@ internal sealed class CommunicationPreparation(
 
             if (!CommunicationAddress.IsHeader(edit.Subject)
                 || string.IsNullOrWhiteSpace(edit.Message)
-                || (context.Provider.Channel == NotificationDeliveryChannel.Email && string.IsNullOrWhiteSpace(edit.Subject))
+                || (context.Template.Channel.RequiresSubject && string.IsNullOrWhiteSpace(edit.Subject))
                 || Encoding.UTF8.GetByteCount(edit.Subject) > CommunicationMessageLimits.MaxSubjectBytes
                 || Encoding.UTF8.GetByteCount(edit.Message) > CommunicationRequestLimits.MaxEditedMessageBytes
                 || edit.Message.Contains('\0'))
@@ -170,23 +169,18 @@ internal sealed class CommunicationPreparation(
             name = candidate.Name;
             address = candidate.Address;
         }
-        else if (!context.Manual)
+        else if (!context.Manual || context.Template.Channel.PrivateDestination)
         {
             throw new NgbPermissionDeniedException(CommunicationAccess.Key(
                 new BusinessObjectRef(context.Template.Definition.Kind, context.Template.Definition.TypeCode, Guid.Empty),
                 NgbPermissionActions.SendCommunicationToCustomRecipient));
         }
 
-        if (!ValidAddress(context.Provider.Channel, address) || !CommunicationAddress.IsDisplayName(name))
+        if (!context.Template.Channel.IsValidAddress(address) || !CommunicationAddress.IsDisplayName(name))
             throw Invalid();
 
         return (name, address!);
     }
-
-    private static bool ValidAddress(NotificationDeliveryChannel channel, string? address)
-        => channel == NotificationDeliveryChannel.Email
-            ? CommunicationAddress.IsMailbox(address)
-            : CommunicationAddress.IsSmsNumber(address);
 
     private static NgbArgumentInvalidException Invalid()
         => new("communication", "Invalid scenario, contact or content.");

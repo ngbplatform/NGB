@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "package": "NGB.Platform.Tools",
   "version": "3.7.0",
-  "packageSha256": "15f4243f4900528d07220ccb78357ea7a609a7d537550c2490aa8402d0ae1fc9",
+  "packageSha256": "42d8c8ca156499a69c5b971c1a071bc0cbe3c76109faed3b1832607858275bce",
   "assembly": {
     "name": "NGB.Tools",
     "version": "3.0.0.0",
-    "sha256": "4951c3c873427751d05d27092e7c20118ed9ed515087e26df9019fd96a898add"
+    "sha256": "f3012082d8c170953586b883972270a5d3c99cbb1aca196fc7ad4f681d21ed3d"
   },
   "contractSha256": "27b8b36b10a246a00b64d86417c043a87ca267a22ae80145f4c9ce4ed109bdb7",
   "types": [

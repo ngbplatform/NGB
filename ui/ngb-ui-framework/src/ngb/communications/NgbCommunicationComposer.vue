@@ -13,7 +13,7 @@ const props = defineProps<ComposerOptions>()
 const emit = defineEmits<{ close: []; navigate: [path: string]; attachmentsChanged: [] }>()
 const fileInput = ref<HTMLInputElement>()
 const {
-  scenarios, code, scenario, from, to, prepared, drafts, attachments, fileCursor, selectedFiles,
+  channels, channel, scenarios, code, scenario, from, to, prepared, drafts, attachments, fileCursor, selectedFiles,
   generated, preview, receipt, selected, busy, error, current, canPrepare, canPreview, uncertain,
   canAttach, count, size, overLimit, fileError, filesLoading, loadFiles, manual, upload, completionId,
   prepare, generate, review, send, download,
@@ -38,7 +38,7 @@ function selectFile(event: Event) {
 </script>
 
 <template>
-  <NgbDrawer :open="true" :title="'Send ' + (scenario?.channelLabel ?? channel)" panel-class="max-w-[660px]" @update:open="emit('close')">
+  <NgbDrawer :open="true" title="Send Message" panel-class="max-w-[660px]" @update:open="emit('close')">
     <div class="space-y-4 p-5 text-sm text-ngb-text">
       <p v-if="error" role="alert" class="text-ngb-danger">{{ error }}</p>
       <p v-if="uncertain && !busy" class="text-ngb-danger">The previous request was not confirmed. Retry with the same request ID or check history.</p>
@@ -57,13 +57,24 @@ function selectFile(event: Event) {
           label="Recipient"
           :options="recipientOptions"
         />
-        <p class="text-ngb-muted">To {{ current.name }} &lt;{{ current.address }}&gt;</p>
-        <h3 class="text-lg font-semibold">{{ current.subject }}</h3>
+        <p class="text-ngb-muted">
+          To {{ current.name || current.address || 'Linked recipient' }}
+          <span v-if="current.name && current.address">&lt;{{ current.address }}&gt;</span>
+          <span v-if="channels.length > 1"> · {{ scenario?.channelLabel ?? channel }}</span>
+        </p>
+        <h3 v-if="scenario?.subjectLabel && current.subject" class="text-lg font-semibold">{{ current.subject }}</h3>
         <NgbMessagePreview :html="current.html" :text="current.message" />
         <button v-for="file in preview.files" :key="file.id" type="button" class="block text-ngb-blue underline"
           @click="download(file)">{{ file.name }} · {{ file.size.toLocaleString() }} bytes</button>
       </template>
       <fieldset v-else :disabled="busy" class="space-y-4">
+        <NgbSelect
+          v-if="channels.length > 1"
+          v-model="channel"
+          label="Channel"
+          :options="channels"
+          :disabled="busy"
+        />
         <NgbSelect
           v-model="code"
           label="Scenario"
@@ -78,21 +89,25 @@ function selectFile(event: Event) {
           <div v-for="(row, index) in drafts" :key="index" class="space-y-3 rounded-[var(--ngb-radius)] border border-ngb-border p-4">
             <label class="flex gap-2 font-medium">
               <input v-model="row.selected" type="checkbox" :disabled="!!row.recipientId && !row.valid" />
-              {{ row.recipientId ? row.name : 'Custom recipient' }}
+              {{ row.recipientId ? row.name || 'Linked recipient' : 'Custom recipient' }}
             </label>
-            <p v-if="row.recipientId" :class="row.valid ? 'text-ngb-muted' : 'text-ngb-danger'">{{ row.valid ? row.address : 'No valid contact address' }}</p>
-            <template v-else>
+            <p v-if="row.recipientId && (!row.valid || row.address)" :class="row.valid ? 'text-ngb-muted' : 'text-ngb-danger'">
+              {{ row.valid ? row.address : 'No valid contact address' }}
+            </p>
+            <template v-if="!row.recipientId">
               <label class="block">Name<input v-model="row.name" class="field" maxlength="256" /></label>
-              <label class="block">Address<input v-model="row.address" class="field" :type="channel === 'Email' ? 'email' : 'tel'" /></label>
+              <label class="block">Address<input v-model="row.address" class="field" :type="scenario?.addressInputType ?? 'text'" /></label>
             </template>
             <template v-if="row.selected">
-              <label v-if="channel === 'Email'" class="block">Subject<input v-model="row.subject" class="field" /></label>
+              <label v-if="scenario?.subjectLabel" class="block">
+                {{ scenario.subjectLabel }}<input v-model="row.subject" class="field" />
+              </label>
               <label class="block">Message<textarea v-model="row.message" class="field" rows="6" /></label>
             </template>
           </div>
           <p v-if="!drafts.length" class="text-ngb-muted">No linked recipient available.</p>
           <NgbButton v-if="prepared.manual" @click="manual">Add recipient</NgbButton>
-          <div v-if="channel === 'Email' && (scenario?.generatedFile || canAttach)" class="space-y-3">
+          <div v-if="scenario?.generatedFile || canAttach" class="space-y-3">
             <p class="font-semibold">Attachments · {{ count }} / {{ capabilities.maxAttachments }}</p>
             <p :class="overLimit ? 'text-ngb-danger' : 'text-ngb-muted'">{{ (capabilities.maxBytes - size).toLocaleString() }} bytes remaining</p>
             <p v-if="canAttach && fileError" role="alert" class="text-ngb-danger">{{ fileError }}</p>

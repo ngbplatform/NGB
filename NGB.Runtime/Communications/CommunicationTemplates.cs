@@ -29,7 +29,7 @@ internal sealed partial class CommunicationTemplates
                 || !ValidCode(definition.Code)
                 || !ValidCode(definition.TypeCode)
                 || !Enum.IsDefined(definition.Kind)
-                || definition.Channel is not (NotificationDeliveryChannel.Email or NotificationDeliveryChannel.Sms)
+                || ExternalChannelAttribute.For(definition.Channel) is not { } channel
                 || definition is { PrintDocument: true, ReportCode: not null })
             {
                 throw Invalid();
@@ -43,7 +43,8 @@ internal sealed partial class CommunicationTemplates
 
             if (resource.Code != definition.Code
                 || string.IsNullOrWhiteSpace(resource.Message)
-                || !CommunicationAddress.IsHeader(resource.Subject))
+                || !CommunicationAddress.IsHeader(resource.Subject)
+                || (channel.RequiresSubject && string.IsNullOrWhiteSpace(resource.Subject)))
             {
                 throw Invalid();
             }
@@ -52,14 +53,10 @@ internal sealed partial class CommunicationTemplates
                 ? null
                 : Read(definition, resource.HtmlResource);
 
-            if (definition.Channel == NotificationDeliveryChannel.Email)
+            if (channel.RequiresHtml)
             {
-                if (string.IsNullOrWhiteSpace(resource.Subject)
-                    || html is null
-                    || !ShellPattern().IsMatch(html))
-                {
+                if (html is null || !ShellPattern().IsMatch(html))
                     throw Invalid();
-                }
             }
             else if (html is not null)
             {
@@ -135,6 +132,8 @@ internal sealed partial class CommunicationTemplates
         string? Shell,
         string Version)
     {
+        public ExternalChannelAttribute Channel => ExternalChannelAttribute.For(Definition.Channel)!;
+
         public string Render(string text, ScenarioData data, string? name, PrepareCommunicationDto request)
             => Placeholder().Replace(text, match => match.Groups[1].Value switch
             {

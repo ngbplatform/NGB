@@ -61,6 +61,8 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
 
         (await CapabilitiesAsync(sender, target)).CanViewHistory.Should().BeTrue();
         (await CapabilitiesAsync(reader, target)).CanViewHistory.Should().BeFalse();
+        (await RecordTypesAsync(sender)).Should().Equal(target.TypeCode);
+        (await RecordTypesAsync(reader)).Should().BeEmpty();
 
         var statement = await QueueStatementAsync(sender, target);
         var capabilities = await CapabilitiesAsync(reader, target);
@@ -81,8 +83,18 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
 
         await role.GrantAsync(permissions);
         (await CapabilitiesAsync(viewer, target)).CanViewHistory.Should().BeFalse();
+        (await RecordTypesAsync(viewer)).Should().BeEmpty();
         await role.GrantAsync([.. permissions, NgbSystemPermissions.CommunicationsViewAll]);
         (await CapabilitiesAsync(viewer, target)).CanViewHistory.Should().BeTrue();
+        (await RecordTypesAsync(viewer)).Should().Equal(target.TypeCode);
+
+        static async Task<string[]> RecordTypesAsync(HttpClient client)
+        {
+            var search = new HistorySearchDto(Search: "no matching subject");
+            var page = await PostAsync<CommunicationHistoryDto>(client, "history/search", search);
+            page.Items.Should().BeEmpty();
+            return page.Options!.RecordTypes.Select(x => x.Value).ToArray();
+        }
     }
 
     [Fact]
@@ -394,7 +406,8 @@ public sealed partial class BusinessCommunicationTests(PmIntegrationFixture fixt
         var target = new BusinessObjectRef(BusinessObjectKind.Document, PropertyManagementCodes.Lease, id);
         var capabilities = await CapabilitiesAsync(test, target);
         capabilities.CanViewHistory.Should().BeTrue();
-        capabilities.Scenarios.Should().OnlyContain(x => x.Channel == "Email" && x.AllowsAttachments && !x.CustomRecipient);
+        capabilities.Scenarios.Should().OnlyContain(x => x.Channel == "Email" && x.AllowsAttachments && !x.CustomRecipient
+            && x.AddressInputType == "email" && x.SubjectLabel == "Subject");
         capabilities.Scenarios.Should().BeEquivalentTo(new[]
         {
             new { Code = "pm.tenant_statement", RequiresPeriod = true, GeneratedFile = true, GeneratedFileRequired = true },

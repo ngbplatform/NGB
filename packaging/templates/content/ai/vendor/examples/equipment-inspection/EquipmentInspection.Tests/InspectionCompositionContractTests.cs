@@ -1,8 +1,10 @@
 using EquipmentInspection.Definitions;
 using EquipmentInspection.Runtime;
+using Microsoft.Extensions.DependencyInjection;
 using NGB.Communications.Delivery;
 using NGB.Core.WorkCenter;
 using NGB.Definitions;
+using NGB.Definitions.Communications;
 using NGB.Definitions.Documents.Relationships;
 using NGB.Definitions.WorkCenter;
 using NGB.Tools.Exceptions;
@@ -25,6 +27,28 @@ public sealed class InspectionCompositionContractTests
         Assert.Contains("Inspection.Output.Document.xlsx", resources);
         Assert.Contains("EquipmentInspection.Runtime.Inspection.email.json", resources);
         Assert.Contains("EquipmentInspection.Runtime.Inspection.email.html", resources);
+    }
+
+    [Fact]
+    public void Inspection_report_uses_an_external_channel_with_a_subject_and_workbook_support()
+    {
+        var services = new ServiceCollection();
+        InspectionCommunications.Register(services);
+        var registration = Assert.Single(services, item => item.ServiceType == typeof(CommunicationDefinition));
+        var definition = Assert.IsType<CommunicationDefinition>(registration.ImplementationInstance);
+        Assert.Equal(EquipmentDefinitions.InspectionCode, definition.TypeCode);
+        Assert.Equal(InspectionCommunications.Code, definition.Code);
+        Assert.True(definition.PrintDocument);
+
+        var channel = ExternalChannelAttribute.For(definition.Channel);
+        Assert.NotNull(channel);
+        Assert.True(channel.SupportsAttachments);
+        Assert.True(channel.RequiresSubject);
+        Assert.True(channel.RequiresHtml);
+        Assert.False(channel.PrivateDestination);
+        Assert.True(definition.AllowCustomRecipient);
+        Assert.True(channel.IsValidAddress("inspector@example.test"));
+        Assert.False(channel.IsValidAddress("invalid"));
     }
 
     [Fact]

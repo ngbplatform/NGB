@@ -60,7 +60,7 @@ internal sealed class NotificationQueue(CommunicationQueue queue) : ICommunicati
                 }
             );
 
-        var html = request.Channel == NotificationDeliveryChannel.Email
+        var html = ExternalChannelAttribute.For(request.Channel)?.RequiresHtml == true
             ? $"<p>{CommunicationTemplates.EncodeMessage(request.Text)}</p>"
             : null;
 

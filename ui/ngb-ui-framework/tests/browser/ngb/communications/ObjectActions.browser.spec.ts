@@ -48,6 +48,8 @@ const target: BusinessObjectRef = { kind: 'Document', typeCode: 'example.quote',
 const options: CommunicationCapabilities = {
   scenarios: [{
     channel: 'Email',
+    allowsAttachments: true,
+    subjectLabel: 'Subject',
     code: 'proposal',
     label: 'Proposal',
     requiresPeriod: false,
@@ -96,6 +98,28 @@ beforeEach(() => {
   profile.hasPermission.mockReset().mockReturnValue(false)
 })
 
+test('offers one send action for all channels and hides the picker for a single channel', async () => {
+  const scenario = options.scenarios[0]!
+  profile.get.mockResolvedValueOnce({
+    ...options,
+    scenarios: [scenario, { ...scenario, code: 'alert', channel: 'Custom', channelLabel: 'Team chat' }],
+  })
+  const { child, record } = mountHeader()
+
+  await expect.element(button('Send Message')).toBeEnabled()
+  const group = child.value?.actionGroups.find(item => item.key === 'communications')
+  expect(group?.items.map(item => item.key)).toEqual(['communications.send', 'communications.history'])
+  await button('Send Message').click()
+  await expect.element(button('Channel')).toBeVisible()
+  await button('Close').click()
+
+  record.value = { ...target, id: 'single' }
+  await vi.waitFor(() => expect(profile.get).toHaveBeenCalledTimes(2))
+  await button('Send Message').click()
+  await expect.element(button('Scenario')).toBeVisible()
+  await expect.element(button('Channel')).not.toBeInTheDocument()
+})
+
 test('hides the whole group when a different record has no scenarios or visible history', async () => {
   const { child, record, navigate } = mountHeader()
   await expect.element(button('Communications')).toBeEnabled()
@@ -104,7 +128,7 @@ test('hides the whole group when a different record has no scenarios or visible 
 
   await vi.waitFor(() => expect(profile.get).toHaveBeenCalledTimes(2))
   await expect.element(button('Communications')).not.toBeInTheDocument()
-  await expect.element(button('Send Email')).not.toBeInTheDocument()
+  await expect.element(button('Send Message')).not.toBeInTheDocument()
   expect(child.value?.actionGroups.some(group => group.key === 'communications')).toBe(false)
   child.value?.handleAction('communications.history')
   expect(navigate).not.toHaveBeenCalled()
@@ -133,7 +157,7 @@ test('hides stale channels on object changes and limits a reader to the authoriz
   pending.resolve(options)
   await button('Communications').click()
   expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/\/communications\?.*id=second$/))
-  await expect.element(button('Send Email')).not.toBeInTheDocument()
+  await expect.element(button('Send Message')).not.toBeInTheDocument()
   record.value = { ...record.value, id: 'third' }
   await vi.waitFor(() => expect(profile.get).toHaveBeenCalledTimes(3))
   await expect.element(button('Communications')).not.toBeInTheDocument()
@@ -146,15 +170,15 @@ test('closes a real composer when the record becomes dirty and disables sending 
   profile.current.isBootstrapAdmin = false
   profile.hasPermission.mockImplementation((code: string) => code === 'document.example.quote.send_communication')
   const { dirty, child } = mountHeader()
-  await button('Send Email').click()
+  await button('Send Message').click()
   await expect.element(button('Prepare')).toBeVisible()
   dirty.value = true
-  await expect.element(button('Send Email (save changes first)')).toBeDisabled()
+  await expect.element(button('Send Message (save changes first)')).toBeDisabled()
   await expect.element(button('Prepare')).not.toBeInTheDocument()
-  child.value?.handleAction('communications.Email')
+  child.value?.handleAction('communications.send')
   await expect.element(button('Prepare')).not.toBeInTheDocument()
   dirty.value = false
-  await expect.element(button('Send Email')).toBeEnabled()
+  await expect.element(button('Send Message')).toBeEnabled()
   expect(profile.get).toHaveBeenCalledOnce()
   await expect.element(button('Prepare')).not.toBeInTheDocument()
 })
@@ -173,19 +197,19 @@ test('ignores unavailable history and closes the composer before opening the sav
     .mockResolvedValueOnce({ recipients: [contact], files: [], confirmation: 'confirmed' })
     .mockResolvedValueOnce({ deliveryIds: ['copy'] })
   const { record, child, navigate } = mountHeader()
-  await expect.element(button('Send Email')).toBeEnabled()
-  child.value?.handleAction('communications.Sms')
+  await expect.element(button('Send Message')).toBeEnabled()
+  child.value?.handleAction('communications.unsupported')
   await nextTick()
   await expect.element(button('Prepare')).not.toBeInTheDocument()
   child.value?.handleAction('communications.history')
   expect(navigate).not.toHaveBeenCalled()
-  await button('Send Email').click()
+  await button('Send Message').click()
   await expect.element(button('Prepare')).toBeVisible()
   await button('Close').click()
   await expect.element(button('Prepare')).not.toBeInTheDocument()
   record.value = { ...target, id: 'second' }
   await expect.element(button('Communications')).toBeEnabled()
-  await button('Send Email').click()
+  await button('Send Message').click()
   await expect.element(button('Prepare')).toBeEnabled()
   const panel = page.getByTestId('drawer-panel')
   await vi.waitFor(() => expect(panel.element().getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth))
@@ -199,16 +223,16 @@ test('ignores unavailable history and closes the composer before opening the sav
 
 test('refreshes capabilities once after a save and revision change for the same object', async () => {
   const { saving, revision } = mountHeader()
-  await expect.element(button('Send Email')).toBeEnabled()
+  await expect.element(button('Send Message')).toBeEnabled()
   saving.value = true
-  await expect.element(button('Send Email')).not.toBeInTheDocument()
+  await expect.element(button('Send Message')).not.toBeInTheDocument()
   revision.value++
   await nextTick()
   expect(profile.get).toHaveBeenCalledOnce()
   profile.get.mockResolvedValueOnce({ ...options, scenarios: [] })
   saving.value = false
   await expect.element(button('Communications')).toBeEnabled()
-  await expect.element(button('Send Email')).not.toBeInTheDocument()
+  await expect.element(button('Send Message')).not.toBeInTheDocument()
   expect(profile.get).toHaveBeenCalledTimes(2)
 })
 
@@ -218,7 +242,7 @@ test('refreshes the object badge after an upload from the composer', async () =>
   profile.get.mockResolvedValueOnce({ ...options, canAttach: true })
   profile.post.mockResolvedValueOnce({ version: 'v1', recipients: [] })
   const { child } = mountHeader()
-  await button('Send Email').click()
+  await button('Send Message').click()
   await expect.element(button('Prepare')).toBeEnabled()
   const panel = page.getByTestId('drawer-panel')
   await vi.waitFor(() => expect(panel.element().getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth))

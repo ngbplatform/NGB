@@ -6,15 +6,20 @@ import type { HistoryItem, HistoryOptions } from './types'
 function fallbackOptions(values: string[]): FieldOption[] {
   return values.map(value => ({
     value,
-    label: value === 'Sms' ? 'SMS' : value.replace(/([a-z])([A-Z])/g, '$1 $2'),
+    label: value.replace(/([a-z])([A-Z])/g, '$1 $2'),
   }))
 }
 
-export const legacyHistoryOptions: HistoryOptions = {
-  channels: fallbackOptions(['Email', 'Sms', 'Push', 'Messenger']),
-  statuses: fallbackOptions(['Queued', 'Processing', 'RetryScheduled', 'Accepted', 'Failed', 'Unknown']),
-  sources: fallbackOptions(['BusinessObject', 'WorkCenter', 'PlatformJob', 'Task']),
-  recordTypes: [],
+export function legacyHistoryOptions(items: HistoryItem[], selectedChannel: string): HistoryOptions {
+  const channels = new Set(items.map(item => item.channel))
+  if (selectedChannel) channels.add(selectedChannel)
+
+  return {
+    channels: fallbackOptions([...channels]),
+    statuses: fallbackOptions(['Queued', 'Processing', 'RetryScheduled', 'Accepted', 'Failed', 'Unknown']),
+    sources: fallbackOptions(['BusinessObject', 'WorkCenter', 'PlatformJob', 'Task']),
+    recordTypes: [],
+  }
 }
 
 function labels(options: FieldOption[]) {

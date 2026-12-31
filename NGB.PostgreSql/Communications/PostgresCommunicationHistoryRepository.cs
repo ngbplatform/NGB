@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Dapper;
+using NGB.Communications.Delivery;
 using NGB.Contracts.BusinessObjects;
 using NGB.Contracts.Communications;
 using NGB.Persistence.Communications;
@@ -11,6 +12,11 @@ namespace NGB.PostgreSql.Communications;
 
 internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : ICommunicationHistoryRepository
 {
+    private static readonly short[] PublicDestinations = Enum.GetValues<NotificationDeliveryChannel>()
+        .Where(channel => ExternalChannelAttribute.For(channel)?.PrivateDestination == false)
+        .Select(channel => (short)channel)
+        .ToArray();
+
     private const string Visibility = """
         (
             (o.source_kind = 3 AND @ViewSystem)
@@ -79,10 +85,10 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
               AND (@ObjectId::uuid IS NULL OR o.object_id = @ObjectId)
               AND (@Provider::text IS NULL OR d.provider_code = @Provider)
               AND (@Template::text IS NULL OR m.template_code = @Template)
-              AND (@Sender::text IS NULL OR (m.channel IN (2, 3) AND m.sender_key = @Sender))
+              AND (@Sender::text IS NULL OR (m.channel = ANY(@PublicDestinations) AND m.sender_key = @Sender))
               AND (@Search::text IS NULL OR strpos(lower(m.subject), lower(@Search)) > 0
                    OR strpos(lower(d.recipient_name), lower(@Search)) > 0
-                   OR (m.channel IN (2, 3) AND strpos(lower(d.address), lower(@Search)) > 0))
+                   OR (m.channel = ANY(@PublicDestinations) AND strpos(lower(d.address), lower(@Search)) > 0))
               AND (@HasFiles::boolean IS NULL OR @HasFiles = EXISTS (
                   SELECT 1 FROM platform_communication_attachments a WHERE a.communication_id = m.id))
             ORDER BY d.created_at_utc {direction}, d.id {direction}
@@ -98,6 +104,7 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
             query.Scope.AllTypes,
             query.Scope.Catalogs,
             query.Scope.Documents,
+            PublicDestinations,
             query.DeliveryId,
             query.AfterUtc,
             query.AfterId,
@@ -160,6 +167,52 @@ internal sealed class PostgresCommunicationHistoryRepository(IUnitOfWork uow) : 
             args,
             uow.Transaction,
             cancellationToken: ct));
+    }
+
+    public async Task<IReadOnlyCollection<HistoryRecordType>> VisibleHistoryTypesAsync(
+        HistoryScope scope,
+        string[] typeCodes,
+        CancellationToken ct)
+    {
+        // Probe the object index once per candidate and stop at its first visible delivery.
+        const string sql = $"""
+            SELECT k.kind, t.code
+            FROM unnest(@Kinds) AS k(kind)
+            CROSS JOIN unnest(@TypeCodes) AS t(code)
+            WHERE EXISTS (
+                SELECT 1
+                FROM platform_communication_operations o
+                JOIN platform_communications m ON m.operation_id = o.id
+                JOIN platform_communication_deliveries d ON d.communication_id = m.id
+                WHERE o.object_kind = k.kind
+                  AND o.object_type_code = t.code
+                  AND o.object_id IS NOT NULL
+                  AND {Visibility}
+            );
+            """;
+
+        var args = new
+        {
+            scope.ViewSystem,
+            scope.ViewAll,
+            scope.UserId,
+            scope.ActorKey,
+            scope.AllTypes,
+            scope.Catalogs,
+            scope.Documents,
+            Kinds = Enum.GetValues<BusinessObjectKind>().Select(kind => (short)kind).ToArray(),
+            TypeCodes = typeCodes
+        };
+
+        await uow.EnsureConnectionOpenAsync(ct);
+
+        var rows = await uow.Connection.QueryAsync<(short Kind, string Code)>(new CommandDefinition(
+            sql,
+            args,
+            uow.Transaction,
+            cancellationToken: ct));
+
+        return rows.Select(x => new HistoryRecordType((BusinessObjectKind)x.Kind, x.Code)).ToArray();
     }
 
     public async Task<IReadOnlyList<CommunicationBinding>> FilesAsync(Guid message, bool lockRows, CancellationToken ct)

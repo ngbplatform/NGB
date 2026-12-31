@@ -1,5 +1,6 @@
 using NGB.Communications.Delivery;
 using NGB.Contracts.BusinessObjects;
+using NGB.Contracts.Communications;
 
 namespace NGB.Persistence.Communications;
 
@@ -11,6 +12,8 @@ public sealed record HistoryScope(
     bool AllTypes,
     string[] Documents,
     string[] Catalogs);
+
+public sealed record HistoryRecordType(BusinessObjectKind Kind, string TypeCode);
 
 public sealed record DeliveryHistoryQuery(
     HistoryScope Scope,
@@ -105,6 +108,38 @@ public interface ICommunicationHistoryRepository
 
     async Task<bool> HasVisibleHistoryAsync(HistoryScope scope, BusinessObjectRef target, CancellationToken ct)
         => (await ReadAsync(new DeliveryHistoryQuery(scope, Target: target), ct)).Count > 0;
+
+    async Task<IReadOnlyCollection<HistoryRecordType>> VisibleHistoryTypesAsync(
+        HistoryScope scope,
+        string[] typeCodes,
+        CancellationToken ct)
+    {
+        // Existing stores can use the same scoped, paginated search as the history page.
+        var result = new HashSet<HistoryRecordType>();
+
+        foreach (var code in typeCodes)
+        {
+            var query = new DeliveryHistoryQuery(scope, TypeCode: code);
+
+            while (true)
+            {
+                var rows = await ReadAsync(query, ct);
+                foreach (var row in rows)
+                {
+                    if (row.Target is { } target && target.TypeCode == code)
+                        result.Add(new HistoryRecordType(target.Kind, code));
+                }
+
+                if (rows.Count <= CommunicationRequestLimits.HistoryPageSize)
+                    break;
+
+                var last = rows[^1];
+                query = query with { AfterUtc = last.CreatedAtUtc, AfterId = last.Id };
+            }
+        }
+
+        return result;
+    }
 
     Task<IReadOnlyList<HistoryRecord>> SearchAsync(HistoryQuery query, CancellationToken ct);
     Task<IReadOnlyList<CommunicationBinding>> FilesAsync(Guid message, bool lockRows, CancellationToken ct);

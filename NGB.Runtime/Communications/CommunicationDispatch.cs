@@ -41,7 +41,7 @@ public sealed class CommunicationDispatch(IServiceProvider services, DeliveryPol
                 false);
         }
 
-        if (claim.Files.Count > 0 && channel != NotificationDeliveryChannel.Email)
+        if (claim.Files.Count > 0 && ExternalChannelAttribute.For(channel)?.SupportsAttachments != true)
         {
             return new(
                 DeliveryStatus.Failed,
@@ -209,12 +209,7 @@ public sealed class CommunicationDispatch(IServiceProvider services, DeliveryPol
         return false;
     }
 
-    public static Type SenderType(NotificationDeliveryChannel channel) => channel switch
-    {
-        NotificationDeliveryChannel.Email => typeof(IEmailSender),
-        NotificationDeliveryChannel.Sms => typeof(ISmsSender),
-        NotificationDeliveryChannel.Push => typeof(IPushNotificationSender),
-        NotificationDeliveryChannel.Messenger => typeof(IMessengerSender),
-        _ => throw new NgbArgumentOutOfRangeException(nameof(channel), channel, "An external delivery channel is required.")
-    };
+    public static Type SenderType(NotificationDeliveryChannel channel)
+        => ExternalChannelAttribute.For(channel)?.SenderType
+            ?? throw new NgbArgumentOutOfRangeException(nameof(channel), channel, "An external delivery channel is required.");
 }

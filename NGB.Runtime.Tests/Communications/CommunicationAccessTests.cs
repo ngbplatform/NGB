@@ -297,9 +297,12 @@ public sealed class CommunicationAccessTests
     }
 
     [Fact]
-    public async Task Empty_history_includes_display_names_only_for_visible_record_types_and_keeps_filter_codes()
+    public async Task Empty_history_includes_visible_registered_and_historical_types_independently_of_search_filters()
     {
+        var unused = Order with { TypeCode = "example.unused" };
         var actor = User(NgbSystemPermissions.CommunicationsView,
+            CommunicationAccess.Key(unused, NgbPermissionActions.View),
+            CommunicationAccess.Key(unused, NgbPermissionActions.ViewCommunications),
             CommunicationAccess.Key(Order, NgbPermissionActions.View),
             CommunicationAccess.Key(Order, NgbPermissionActions.ViewCommunications),
             CommunicationAccess.Key(Catalog, NgbPermissionActions.View),
@@ -310,6 +313,7 @@ public sealed class CommunicationAccessTests
         var documents = new Mock<IDocumentTypeRegistry>(MockBehavior.Strict);
         documents.Setup(x => x.GetAll()).Returns([
             new(Order.TypeCode, [], new("Sales Order")),
+            new(unused.TypeCode, [], new("Unused")),
             new("example.secret", [], new("Restricted"))
         ]);
         var catalogs = new Mock<ICatalogTypeRegistry>(MockBehavior.Strict);
@@ -318,8 +322,17 @@ public sealed class CommunicationAccessTests
         repository.Setup(x => x.ReadAsync(It.Is<DeliveryHistoryQuery>(q =>
                 q.Status == DeliveryStatus.RetryScheduled && q.Source == CommunicationSource.BusinessObject), default))
             .ReturnsAsync(Array.Empty<HistoryRecord>());
+        repository.Setup(x => x.VisibleHistoryTypesAsync(
+                It.Is<HistoryScope>(s => s.UserId == actor.UserId && !s.ViewAll),
+                It.Is<string[]>(codes => codes.Length == 2 && codes.Contains(Catalog.TypeCode) && codes.Contains(unused.TypeCode)),
+                default))
+            .ReturnsAsync([new HistoryRecordType(Catalog.Kind, Catalog.TypeCode)]);
+        var templates = new CommunicationTemplates([
+            new CommunicationDefinition("case.abc", "Case", Order.Kind, Order.TypeCode,
+                NotificationDeliveryChannel.Email, typeof(CommunicationAccessTests), "valid.json")
+        ]);
         var history = new CommunicationHistory(
-            Create(), repository.Object, new CommunicationProviders([]), new CommunicationTemplates([]),
+            Create(), repository.Object, new CommunicationProviders([]), templates,
             new CommunicationHistoryOptions(documents.Object, catalogs.Object));
 
         var result = await history.SearchAsync(
@@ -373,20 +386,73 @@ public sealed class CommunicationAccessTests
         status.IsTerminal().Should().Be(terminal);
     }
 
+    [Theory]
+    [InlineData(NotificationDeliveryChannel.Push, "Title")]
+    [InlineData(NotificationDeliveryChannel.Messenger, null)]
+    public async Task Private_channels_use_linked_destinations_without_exposing_them_in_the_composer(
+        NotificationDeliveryChannel channel,
+        string? title)
+    {
+        var actor = User(CommunicationAccess.Key(Order, NgbPermissionActions.View),
+            CommunicationAccess.Key(Order, NgbPermissionActions.SendCommunication),
+            CommunicationAccess.Key(Order, NgbPermissionActions.SendCommunicationToCustomRecipient));
+        _objects.Setup(x => x.ResolveAsync(Order, default)).ReturnsAsync(new ResolvedBusinessObject(Order, null));
+        _documents.Setup(x => x.GetAsync(Order.Id, default)).ReturnsAsync(new DocumentRecord
+        {
+            Id = Order.Id,
+            TypeCode = Order.TypeCode,
+            DateUtc = DateTime.UnixEpoch,
+            Status = DocumentStatus.Posted,
+            Version = 1
+        });
+        var provider = new CommunicationProvider(channel, "example", "sender") { ChannelLabel = "Team alerts" };
+        var request = new PrepareCommunicationDto(Order, "case.abc", new(2026, 1, 1), new(2026, 1, 31));
+        var recipient = new BusinessRecipient(Guid.NewGuid(), "Operator", "private-destination");
+        var scenario = new Mock<ICommunicationScenario>(MockBehavior.Strict);
+        scenario.SetupGet(x => x.Code).Returns(request.Definition);
+        scenario.Setup(x => x.ResolveAsync(request, false, default)).ReturnsAsync(
+            new ScenarioData("Order", [recipient], "30", "USD", AsOf: request.To));
+        var service = CreateService(actor, Mock.Of<ICommunicationHistoryRepository>(), Order, provider, scenario.Object);
+
+        var option = (await service.CapabilitiesAsync(Order, default)).Scenarios.Should().ContainSingle().Which;
+        option.ChannelLabel.Should().Be(provider.ChannelLabel);
+        option.SubjectLabel.Should().Be(title);
+        option.AddressInputType.Should().BeNull();
+        option.CustomRecipient.Should().BeFalse();
+        option.AllowsAttachments.Should().BeFalse();
+
+        var prepared = await service.PrepareAsync(request, default);
+        prepared.Manual.Should().BeNull();
+        var draft = prepared.Recipients.Should().ContainSingle().Which;
+        draft.Valid.Should().BeTrue();
+        draft.Address.Should().BeNull();
+        var edit = new RecipientEditDto(recipient.Id, draft.Name, "forged", draft.Subject, draft.Message);
+        var preview = new PreviewCommunicationDto(request, prepared.Version, [edit], []);
+
+        var result = await service.PreviewAsync(preview, null, default);
+        result.Preview.Recipients.Should().ContainSingle().Which.Address.Should().BeEmpty();
+        var manual = preview with { Recipients = [edit with { RecipientId = null }] };
+        var unauthorized = () => service.PreviewAsync(manual, null, default);
+        await unauthorized.Should().ThrowAsync<NgbPermissionDeniedException>();
+    }
+
     private CommunicationService CreateService(
         PermissionSnapshot actor,
         ICommunicationHistoryRepository records,
-        BusinessObjectRef registered)
+        BusinessObjectRef registered,
+        CommunicationProvider? provider = null,
+        ICommunicationScenario? scenario = null)
     {
         _features.Setup(x => x.RequireAsync(NgbFeatures.Communications, default)).Returns(Task.CompletedTask);
         _access.Setup(x => x.GetSnapshotAsync(default)).ReturnsAsync(actor);
         var access = Create();
         var templates = new CommunicationTemplates([
             new CommunicationDefinition("case.abc", "Case", registered.Kind, registered.TypeCode,
-                NotificationDeliveryChannel.Email, typeof(CommunicationAccessTests), "valid.json")
+                provider?.Channel ?? NotificationDeliveryChannel.Email, typeof(CommunicationAccessTests),
+                provider is null ? "valid.json" : "nohtml.json", AllowCustomRecipient: true)
         ]);
-        var providers = new CommunicationProviders([]);
-        var preparation = new CommunicationPreparation(access, templates, providers, []);
+        var providers = new CommunicationProviders(provider is null ? [] : [provider]);
+        var preparation = new CommunicationPreparation(access, templates, providers, scenario is null ? [] : [scenario]);
         var history = new CommunicationHistory(access, records, providers, templates, new CommunicationHistoryOptions());
         var operations = Mock.Of<ICommunicationRepository>();
         var uow = Mock.Of<IUnitOfWork>();

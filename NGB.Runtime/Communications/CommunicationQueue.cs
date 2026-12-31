@@ -65,20 +65,20 @@ public sealed class CommunicationProviders(IEnumerable<CommunicationProvider> pr
 
         foreach (var provider in providers)
         {
-            if (!Enum.IsDefined(provider.Channel)
-                || provider.Channel == NotificationDeliveryChannel.InApp
+            if (ExternalChannelAttribute.For(provider.Channel) is not { } channel
                 || string.IsNullOrWhiteSpace(provider.Code)
                 || provider.Code.Length > MaxProviderCodeLength
                 || !provider.Code.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_')
                 || string.IsNullOrWhiteSpace(provider.SenderKey)
                 || provider.SenderKey.Length > CommunicationMessageLimits.MaxSenderKeyLength
                 || !CommunicationAddress.IsHeader(provider.SenderKey)
+                || (provider.ChannelLabel is not null && !CommunicationAddress.IsDisplayName(provider.ChannelLabel))
                 || !result.TryAdd(provider.Channel, provider))
             {
                 throw new NgbConfigurationViolationException("Invalid or duplicate communication provider.");
             }
 
-            if (provider.AllowsAttachments && provider.Channel != NotificationDeliveryChannel.Email)
+            if (provider.AllowsAttachments && !channel.SupportsAttachments)
                 throw new NgbConfigurationViolationException($"The {provider.Channel} message contract does not support attachments.");
         }
 
@@ -102,7 +102,6 @@ public sealed class CommunicationQueue(
     TimeProvider clock)
 {
     private const int MaxRequestKeyLength = 200;
-    private const int MaxDestinationLength = 2048;
     private const int SnapshotBatchSize = 100;
     private const int OutboxBatchSize = 500;
 
@@ -156,6 +155,7 @@ public sealed class CommunicationQueue(
                 return existing;
             }
 
+            var channel = ExternalChannelAttribute.For(command.Channel)!;
             var snapshots = new Dictionary<CommunicationContent, CommunicationSnapshot>();
             var targets = new HashSet<string>(StringComparer.Ordinal);
             var deliveries = new List<DeliveryRequest>(command.Targets.Count);
@@ -163,11 +163,8 @@ public sealed class CommunicationQueue(
             foreach (var target in command.Targets)
             {
                 if (!CommunicationAddress.IsDisplayName(target.Name)
-                    || string.IsNullOrWhiteSpace(target.Address)
-                    || target.Address.Length > MaxDestinationLength
-                    || !CommunicationAddress.IsHeader(target.Address)
-                    || string.IsNullOrWhiteSpace(target.Key)
-                    || (command.Channel == NotificationDeliveryChannel.Email && !CommunicationAddress.IsMailbox(target.Address)))
+                    || !channel.IsValidAddress(target.Address)
+                    || string.IsNullOrWhiteSpace(target.Key))
                 {
                     throw new NgbArgumentInvalidException(nameof(command.Targets), "Invalid destination.");
                 }
@@ -179,7 +176,7 @@ public sealed class CommunicationQueue(
                 var content = target.Content;
                 if (!snapshots.TryGetValue(content, out var message))
                 {
-                    ValidateContent(content, command.Channel);
+                    ValidateContent(content, channel);
 
                     message = new CommunicationSnapshot(
                         Guid.CreateVersion7(),
@@ -263,15 +260,15 @@ public sealed class CommunicationQueue(
                 .ToArray());
         }, ct);
 
-    private static void ValidateContent(CommunicationContent content, NotificationDeliveryChannel channel)
+    private static void ValidateContent(CommunicationContent content, ExternalChannelAttribute channel)
     {
         if (string.IsNullOrWhiteSpace(content.Text)
             || !CommunicationAddress.IsHeader(content.Subject)
             || Encoding.UTF8.GetByteCount(content.Subject) > CommunicationMessageLimits.MaxSubjectBytes
             || Encoding.UTF8.GetByteCount(content.Text) > CommunicationMessageLimits.MaxTextBytes
             || Encoding.UTF8.GetByteCount(content.Html ?? "") > CommunicationMessageLimits.MaxHtmlBytes
-            || (channel == NotificationDeliveryChannel.Email
-                && (string.IsNullOrWhiteSpace(content.Subject) || string.IsNullOrWhiteSpace(content.Html)))
+            || (channel.RequiresSubject && string.IsNullOrWhiteSpace(content.Subject))
+            || (channel.RequiresHtml && string.IsNullOrWhiteSpace(content.Html))
             || JsonSerializer.SerializeToUtf8Bytes(content.Metadata).Length > CommunicationMessageLimits.MaxMetadataBytes)
         {
             throw new NgbArgumentInvalidException(nameof(content), "Invalid communication content.");

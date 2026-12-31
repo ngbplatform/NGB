@@ -71,7 +71,7 @@ internal sealed class CommunicationHistory(
 
         return new CommunicationHistoryDto(items, next)
         {
-            Options = options.For(scope),
+            Options = await options.ForAsync(scope, templates, repository, ct),
             TargetDisplay = display
         };
     }
@@ -136,15 +136,15 @@ internal sealed class CommunicationHistory(
 
     private static HistoryItemDto Item(HistoryRecord row)
     {
-        var privateDestination = row.Channel is (short)NotificationDeliveryChannel.Push
-            or (short)NotificationDeliveryChannel.Messenger;
-        
+        var channel = (NotificationDeliveryChannel)row.Channel;
+        var privateDestination = ExternalChannelAttribute.For(channel)?.PrivateDestination != false;
+
         return new HistoryItemDto(
             row.Id,
             row.CreatedAtUtc,
             ((CommunicationSource)row.Source).ToString(),
             row.Target,
-            ((NotificationDeliveryChannel)row.Channel).ToString(),
+            channel.ToString(),
             ((DeliveryStatus)row.Status).ToString(),
             row.Recipient,
             privateDestination

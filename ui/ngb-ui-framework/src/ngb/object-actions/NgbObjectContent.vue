@@ -82,11 +82,10 @@ const actionGroups = computed<DocumentHeaderActionGroup[]>(() => {
     ] })
   }
   const actions: DocumentHeaderActionGroup['items'] = []
-  const channels = new Map(communications.value?.scenarios.map(item => [item.channel, item.channelLabel ?? item.channel]))
-  for (const [channel, label] of channels) {
+  if (communications.value?.scenarios.length) {
     actions.push({
-      key: 'communications.' + channel,
-      title: 'Send ' + label + (props.dirty ? ' (save changes first)' : ''),
+      key: 'communications.send',
+      title: 'Send Message' + (props.dirty ? ' (save changes first)' : ''),
       disabled: props.dirty === true,
       icon: 'send',
     })
@@ -104,12 +103,9 @@ function handleAction(action: string): boolean {
     case 'communications.history':
       if (communications.value?.canViewHistory) emit('navigate', historyPath(props.target))
       return true
-    case 'communications.Email':
-    case 'communications.Sms': {
-      const channel = action.split('.')[1]
-      if (!props.dirty && communications.value?.scenarios.some(item => item.channel === channel)) composing.value = channel
+    case 'communications.send':
+      if (!props.dirty && communications.value?.scenarios.length) composing.value = true
       return true
-    }
     case 'where-used':
       usageOpen.value = canViewUsage.value === true
       return true
@@ -172,13 +168,12 @@ function size(bytes: number): string {
   <Composer
     v-if="composing && communications && !dirty"
     :target="target"
-    :channel="composing"
     :capabilities="communications"
     :upload-allowed="allowed('attachments', 'create')"
     :pending="pending"
     @attachments-changed="state.attachmentsChanged()"
-    @close="composing = null"
-    @navigate="(path) => { composing = null; emit('navigate', path) }"
+    @close="composing = false"
+    @navigate="(path) => { composing = false; emit('navigate', path) }"
   />
   <NgbReferenceUsageSidebar
     v-if="usageOpen && canViewUsage"

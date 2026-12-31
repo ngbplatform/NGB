@@ -125,6 +125,7 @@ public sealed class QuoteCommunicationTests(CrmPostgresFixture fixture) : IAsync
         var page = await history.SearchAsync(new HistorySearchDto(target), default);
         reads.Documents.Should().Be(3);
         page.Items.Should().HaveCount(2).And.OnlyContain(x => x.Status == "Accepted" && x.Attempts == 1);
+        page.Options!.RecordTypes.Should().ContainSingle().Which.Value.Should().Be(target.TypeCode);
         var after = await documents.GetByIdAsync(CrmCodes.Quote, quote.Quote, default);
         JsonSerializer.Serialize(after).Should().Be(JsonSerializer.Serialize(before));
     }
