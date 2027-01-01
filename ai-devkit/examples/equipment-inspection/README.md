@@ -149,6 +149,14 @@ The browser administrator has an active application user record for personal
 Work Center data; the HTTP suite separately verifies unlinked trusted
 administrators and linked application administrators without manual grants.
 
+Use [signIn](web/tests/e2e/browser.ts) with an explicit username for each
+browser context. Pass its `headers` to direct `page.request` calls against
+the returned `origin`. The [API identity test](web/tests/e2e/inspection.spec.ts)
+checks anonymous, limited and administrator access to the same roles endpoint.
+The helper returns the parsed `access` data. The attachment test also reads
+catalog capabilities before navigation and verifies the saved record and
+disabled Save button in the reader's editor.
+
 The [first sign-in test](web/tests/e2e/search-and-dependencies.spec.ts) provisions
 a user through the public API with both given and family names. It signs in
 from a fresh browser context and checks the user ID and Keycloak subject against

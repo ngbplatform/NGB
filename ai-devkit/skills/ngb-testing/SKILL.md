@@ -47,6 +47,13 @@ Reconcile registered documents and roles with named, executed acceptance scenari
    When creating a [browser test identity]({{references}}/testing.md#test-identities)
    through the user API, include `firstName` and `lastName` for the first Keycloak
    sign-in. Verify the new subject in a separate browser context.
+   For [Playwright API calls]({{references}}/testing.md#authenticated-playwright-requests),
+   reuse `signIn(page, username)` from the example's `web/tests/e2e/browser.ts`.
+   Pass its `headers` to every protected `page.request` call, including test setup.
+   A browser login alone does not add the bearer header to these calls.
+   The helper returns parsed `access`. Read metadata with an authenticated
+   `page.request.get` and parse the JSON before navigating to the editor.
+   A URL-only response wait can match a request from the previous page.
    Compare JSON responses, including action replays, by value. Object property
    order can change during a round trip through storage.
    C# records use each member's equality rules. For DTOs with nested collections,

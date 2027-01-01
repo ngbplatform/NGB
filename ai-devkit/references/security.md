@@ -39,6 +39,11 @@ role, `IsBootstrapAdmin` is `false` and `Permissions` includes the registered
 capabilities. To verify a capability for both identities, call the protected
 operation and assert its result. Use a limited identity to verify refusal.
 
+For [direct Playwright API calls](testing.md#authenticated-playwright-requests),
+pass the signed-in actor's authorization header explicitly. A 401 indicates an
+authentication problem. To prove a missing permission on a protected operation,
+verify the limited caller's identity and assert 403.
+
 ## User and role administration
 
 Expose the existing `SecurityControllerBase` from an authorized application

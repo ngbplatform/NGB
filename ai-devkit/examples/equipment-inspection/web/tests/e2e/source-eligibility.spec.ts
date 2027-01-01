@@ -1,24 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { expect, type Page } from '@playwright/test'
-import { test } from './browser'
+import { expect } from '@playwright/test'
+import { signIn, test } from './browser'
 import { acceptanceProbe } from './acceptance'
 import { completeInspectionPayload } from './inspection-post'
 
-async function signIn(page: Page, username: string) {
-  const origin = process.env.NGB_EXAMPLE_ORIGIN!
-  const access = page.waitForRequest(request => request.url() === `${origin}/api/security/me/access`)
-  await page.goto(origin)
-  await page.locator('input[name="username"]').fill(username)
-  await page.locator('input[name="password"]').fill(process.env.NGB_EXAMPLE_PASSWORD!)
-  await page.locator('button[type="submit"], input[type="submit"]').first().click()
-  await expect(page.getByTestId('site-shell')).toBeVisible({ timeout: 30000 })
-  return (await (await access).allHeaders()).authorization
-}
-
 test('a secondary command preserves unsaved input and executes after an explicit save', async ({ page }, info) => {
   const probe = await acceptanceProbe(page, info)
-  const headers = { Authorization: await signIn(page, 'administrator') }
-  const origin = process.env.NGB_EXAMPLE_ORIGIN!
+  const { origin, headers } = await signIn(page, 'administrator')
   const equipment = await page.request.post(origin + '/api/catalogs/example.equipment', {
     headers, data: { fields: { display: 'Deferred inspection bench' } },
   })
@@ -80,9 +68,7 @@ test('a secondary command preserves unsaved input and executes after an explicit
 
 test('server eligibility excludes draft and consumed sources before real lookup selection', async ({ page }, info) => {
   const proof = await acceptanceProbe(page, info)
-  const authorization = await signIn(page, 'administrator')
-  const origin = process.env.NGB_EXAMPLE_ORIGIN!
-  const headers = { Authorization: authorization }
+  const { origin, headers } = await signIn(page, 'administrator')
   const send = async (path: string, data: unknown) => {
     const response = await page.request.post(`${origin}${path}`, { headers: { ...headers, 'Idempotency-Key': randomUUID() }, data })
     expect(response.ok(), await response.text()).toBe(true)

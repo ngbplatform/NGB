@@ -130,10 +130,10 @@ arbitrary query strings to imports.
 
 Give browser-created lookup records distinct names for each repeated scenario.
 For a view-only editor, wait for the saved field value and assert that Save is
-disabled. When checking API metadata during sign-in, register the response wait
-before the triggering action and read the body before the next full-page
-navigation. Chromium may discard the previous page's response body after
-`page.goto()`. Pair a wait for an editor GET with the navigation that triggers it.
+disabled. Check [API metadata](#authenticated-playwright-requests) separately
+from the UI when the landing page and editor load the same endpoint. When a
+test must observe the browser's own request, register the wait before the
+triggering action and consume the body before leaving that page.
 Keep exact-match selectors and assert both the displayed numeric value and the
 saved API payload. If input is intermittent, retain the failing report and record
 the affected field's input events; a successful repetition alone does not identify
@@ -197,6 +197,48 @@ their permissions. If that request never arrives, inspect the login page.
 Keycloak can pause at **Update Account Information** until required profile
 fields are filled. The [first sign-in test](../examples/equipment-inspection/web/tests/e2e/search-and-dependencies.spec.ts)
 exercises this flow with a user created without any roles.
+
+## Authenticated Playwright requests
+
+The application adds its bearer token to API requests. Playwright's
+`page.request` shares the browser context's cookies, but it does not run the
+application's HTTP client. A visible shell alone cannot authenticate a direct
+API call.
+
+Use the [shared signIn helper](../examples/equipment-inspection/web/tests/e2e/browser.ts)
+from each actor's own browser context. It reads `GET /api/security/me/access`
+during login and returns `{ origin, headers, access }`. The `access` value is
+the parsed `CurrentAccessDto`. Pass the actor's headers on every protected
+request, including setup, access checks, writes and readback.
+
+For a user with view-only access, wait for the saved value before checking
+whether Save is disabled. This avoids passing while the editor is still loading.
+
+```ts
+const { origin, headers, access } = await signIn(reader, username)
+const metadata = await reader.request.get(`${origin}/api/catalogs/${catalogType}/metadata`, { headers })
+expect(metadata.status()).toBe(200)
+const { capabilities } = await metadata.json()
+expect(access.isBootstrapAdmin).toBe(false)
+expect(capabilities).toMatchObject({ canEdit: false })
+
+await reader.goto(`${origin}/catalogs/${catalogType}/${recordId}`)
+await expect(reader.getByRole('textbox', { name: fieldLabel, exact: true })).toHaveValue(savedValue)
+await expect(reader.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
+```
+
+The landing page can still be loading the same metadata when the test opens
+the editor. A URL-only `waitForResponse` can match the earlier request, and
+Chromium can discard its body during `goto`. For a read-only user with view
+access, the [attachment test](../examples/equipment-inspection/web/tests/e2e/inspection.spec.ts)
+reads the API result before navigation and checks the actual editor separately.
+
+Keep these headers local to that actor and the test API origin. Never log
+them, attach them to reports or set them globally on the browser context.
+For a permission denial, assert the exact status. The
+[two-context test](../examples/equipment-inspection/web/tests/e2e/inspection.spec.ts)
+checks the same endpoint without credentials (401), with a signed-in reader
+(403) and with the administrator (200).
 
 ## Communications
 

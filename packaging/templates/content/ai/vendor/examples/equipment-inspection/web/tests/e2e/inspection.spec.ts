@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { test as base } from './browser'
-import type { ReportExecutionRequestDto } from '@ngbplatform/ui/contracts'
+import { signIn, test as base } from './browser'
+import type { CatalogTypeMetadataDto, ReportExecutionRequestDto } from '@ngbplatform/ui/contracts'
 import { acceptanceProbe } from './acceptance'
 import { inspectionPostTextFields } from './inspection-post'
 
@@ -40,18 +40,6 @@ const test = base.extend<{ diagnostics: void }>({
     await info.attach('numeric-input-events', { body: JSON.stringify(numericInputEvents), contentType: 'application/json' })
   }, { auto: true }],
 })
-
-async function signIn(page: Page, username: string): Promise<void> {
-  const origin = process.env.NGB_EXAMPLE_ORIGIN
-  const password = process.env.NGB_EXAMPLE_PASSWORD
-  expect(origin).toBeTruthy()
-  expect(password).toBeTruthy()
-  await page.goto(origin!)
-  await page.locator('input[name="username"]').fill(username)
-  await page.locator('input[name="password"]').fill(password!)
-  await page.locator('button[type="submit"], input[type="submit"]').first().click()
-  await expect(page.getByTestId('site-shell')).toBeVisible({ timeout: 30000 })
-}
 
 function field(page: Page, key: string) {
   return page.locator(`[data-validation-key="${key}"]`).locator('input, textarea').first()
@@ -162,8 +150,14 @@ test('shared attachments upload and download real bytes while a reader cannot re
   const readerContext = await browser.newContext()
   try {
     const reader = await readerContext.newPage()
-    await signIn(reader, 'imitator')
+    const { origin, headers, access } = await signIn(reader, 'imitator')
+    const metadata = await reader.request.get(`${origin}/api/catalogs/example.equipment/metadata`, { headers })
+    expect(metadata.status()).toBe(200)
+    const { capabilities }: CatalogTypeMetadataDto = await metadata.json()
+
     await reader.goto(path)
+    expect(access.isBootstrapAdmin).toBe(false)
+    expect(capabilities).toMatchObject({ canEdit: false })
     await expect(field(reader, 'display')).toHaveValue('Equipment with inspection attachment')
     await expect(reader.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
     await reader.getByRole('button', { name: 'More actions', exact: true }).click()
@@ -424,6 +418,26 @@ test('administrator creates equipment, saves an incomplete Draft, completes and 
   const source = graph.nodes.find((node: { entityId: string }) => node.entityId === draft.id)
   await page.getByRole('button', { name: source.title, exact: true }).click()
   await expect.poll(() => new URL(page.url()).pathname).toBe(`/documents/example.inspection/${draft.id}`)
+})
+
+test('direct API requests use the identity of each signed-in browser context', async ({ page, browser }) => {
+  const admin = await signIn(page, 'administrator')
+  const roles = `${admin.origin}/api/security/roles`
+  const anonymous = await page.request.get(roles)
+  expect(anonymous.status()).toBe(401)
+
+  const context = await browser.newContext()
+  try {
+    const reader = await context.newPage()
+    const limited = await signIn(reader, 'imitator')
+    const denied = await reader.request.get(roles, { headers: limited.headers })
+    expect(denied.status()).toBe(403)
+
+    const allowed = await page.request.get(roles, { headers: admin.headers })
+    expect(allowed.status()).toBe(200)
+  } finally {
+    await context.close()
+  }
 })
 
 test('ordinary actor receives a real API denial and cannot edit through a direct document URL', async ({ page }) => {

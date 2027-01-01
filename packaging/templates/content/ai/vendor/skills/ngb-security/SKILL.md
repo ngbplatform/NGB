@@ -24,6 +24,11 @@ Kit responsibility, not a required addition to the business specification. Follo
    For [browser test users](../../references/testing.md#test-identities) created
    through `POST /api/security/users`, supply nonempty `firstName` and `lastName`.
    A `displayName` alone can leave sign-in waiting for Keycloak profile completion.
+   Use a separate context per actor and that actor's `signIn` headers for
+   [direct API requests](../../references/testing.md#authenticated-playwright-requests).
+   Distinguish unauthenticated requests (401) from missing permissions (403).
+   Check the returned `access` data and fetch capability metadata with the
+   same actor's headers before `page.goto`. Verify the editor controls separately.
 5. Run `node infrastructure/ngb.mjs test --profile integration` and
    `node infrastructure/ngb.mjs test --profile e2e` against disposable identity/storage.
 

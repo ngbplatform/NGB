@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "e1982612e82b5797108a56873e52dbd1cfb4ba1c493281e93ea32dfb98dfca17",
+  "payloadSha256": "6d3a575ac2cfe83879f25d291d973172a9991fb96b68a3c84da173f138556793",
   "capabilitySha256": "b69c623fbfe87ede3f7fc1703c4eb21df7781b1d96cf1f9b970f4b4985a6a759",
   "files": [
     {
@@ -88,12 +88,12 @@
     {
       "path": ".agents/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "23ecf3c24daa72dbab7d020cf5d7cd0a00481b862d04e0ca0982a314d9456d9d"
+      "sha256": "0a45541fe6c77c2f058150a91c4324c77b97a04eb4ba5c5305528246a4ec41c8"
     },
     {
       "path": ".agents/skills/ngb-testing/SKILL.md",
       "role": "file",
-      "sha256": "178064f73043bb94c8bd6ab9c27be449a6fa269ff9e21a3479eac6f64697e04a"
+      "sha256": "727a834673b460be12d262f01f9643518bfdd0b6d8607e9d8fe5fc5b24900901"
     },
     {
       "path": ".agents/skills/ngb-work-center/SKILL.md",
@@ -173,12 +173,12 @@
     {
       "path": ".claude/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "23ecf3c24daa72dbab7d020cf5d7cd0a00481b862d04e0ca0982a314d9456d9d"
+      "sha256": "0a45541fe6c77c2f058150a91c4324c77b97a04eb4ba5c5305528246a4ec41c8"
     },
     {
       "path": ".claude/skills/ngb-testing/SKILL.md",
       "role": "file",
-      "sha256": "178064f73043bb94c8bd6ab9c27be449a6fa269ff9e21a3479eac6f64697e04a"
+      "sha256": "727a834673b460be12d262f01f9643518bfdd0b6d8607e9d8fe5fc5b24900901"
     },
     {
       "path": ".claude/skills/ngb-work-center/SKILL.md",
@@ -1318,7 +1318,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/README.md",
       "role": "file",
-      "sha256": "be18a9b36dde7eb9cc739a23fa501de3b7b93887ff39bc15c18e7cf901e3ddf5"
+      "sha256": "284e26c0e0a4fa04252097848ce7afe701eb7c4271f36a929a49581d4f36abb7"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/TemporalFixtures/work-calendar.sql",
@@ -1453,7 +1453,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/browser.ts",
       "role": "file",
-      "sha256": "4db3bdc852eaf837867612e1278aa7d505996f5fe8a1ff3172ae3fbf71162ad0"
+      "sha256": "a9c0cedaf7aa7ec915f13e10a80f186f9f8e348762a60c718d45ce3efbf08156"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/fixtures/quoted-service.html",
@@ -1473,12 +1473,12 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/inspection.spec.ts",
       "role": "file",
-      "sha256": "26f79b1058205ed089976f3962ef369412ce1c229b98f642f5d8f4ec93563799"
+      "sha256": "cb8547ef4e9ef31f12d256f0a8274803c6e046473462634bf7a25e9ea184de2a"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/search-and-dependencies.spec.ts",
       "role": "file",
-      "sha256": "c81c550ece9da98fd0ce16aa48ed20fbaa1f78780613ef951173c2c317489610"
+      "sha256": "7f52365152b892da6250a031c17e46eca93aa9812b1e6848bc3c1e9adc1dc07d"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/setup.mjs",
@@ -1488,7 +1488,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/e2e/source-eligibility.spec.ts",
       "role": "file",
-      "sha256": "50f9404c5e337b30d9be74f74c1d5ad975cbe4b115e88bbfce841ce535e63608"
+      "sha256": "4137805d2b76430ad79040fac5b59721b2d52a2106f9116aaabc017d7f25e771"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/tests/unit/bootstrap.spec.ts",
@@ -1868,7 +1868,7 @@
     {
       "path": "ai/vendor/references/security.md",
       "role": "file",
-      "sha256": "c34b1ee339d35445aa13a2624e7c801d1ad860ff81a4a76517cadad8f3209d2a"
+      "sha256": "de824e5aa91ad3f27ef3766e37329fa874e79579f76aa19eda77015bc48a30e5"
     },
     {
       "path": "ai/vendor/references/server-acceptance.md",
@@ -1878,7 +1878,7 @@
     {
       "path": "ai/vendor/references/testing.md",
       "role": "file",
-      "sha256": "c260be171ca9c9b788508b3d1092930e05e61396768bc4681675f945eda42c4e"
+      "sha256": "d3689682ecd8785a22e0d1aace3c6e3e959276106162bdee0e2751f2d2eab7ee"
     },
     {
       "path": "ai/vendor/references/upgrades.md",
@@ -1963,12 +1963,12 @@
     {
       "path": "ai/vendor/skills/ngb-security/SKILL.md",
       "role": "file",
-      "sha256": "45887effedd72bc4f485e47042ea9c09939b82f4a094003924b01b203497384e"
+      "sha256": "c7927641f8f3b7d099f1b67eca10d4c63c1ae224b4c68c728edefb7bf12d9ce1"
     },
     {
       "path": "ai/vendor/skills/ngb-testing/SKILL.md",
       "role": "file",
-      "sha256": "d92fcc9ce46345166f5e1349dceb2fc256c42f6e1e40798c58f18475c097363f"
+      "sha256": "007d7a5d6c4721055dd6ad6b04fcef8728a0d47b787df2b7c6bd9c2a05d181b0"
     },
     {
       "path": "ai/vendor/skills/ngb-work-center/SKILL.md",

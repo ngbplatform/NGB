@@ -1,24 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { expect, type Page } from '@playwright/test'
-import { test } from './browser'
+import { signIn, test } from './browser'
 import { acceptanceProbe } from './acceptance'
 import { completeInspectionPayload } from './inspection-post'
 
 test.use({ timezoneId: 'America/New_York' })
 
-async function signIn(page: Page, username = 'administrator') {
-  const origin = process.env.NGB_EXAMPLE_ORIGIN!
-  const access = page.waitForRequest(request => request.url() === `${origin}/api/security/me/access`)
-  await page.goto(origin)
-  await page.locator('input[name="username"]').fill(username)
-  await page.locator('input[name="password"]').fill(process.env.NGB_EXAMPLE_PASSWORD!)
-  await page.locator('button[type="submit"], input[type="submit"]').first().click()
-  await expect(page.getByTestId('site-shell')).toBeVisible({ timeout: 30000 })
-  return { origin, headers: { Authorization: (await (await access).allHeaders()).authorization } }
-}
-
 async function seed(page: Page) {
-  const session = await signIn(page)
+  const session = await signIn(page, 'administrator')
   const send = async (path: string, data: unknown) => {
     const response = await page.request.post(`${session.origin}${path}`, {
       headers: { ...session.headers, 'Idempotency-Key': randomUUID() }, data,
@@ -49,7 +38,7 @@ async function search(page: Page, value: string) {
 }
 
 test('a catalog drawer shows the selected record name and runs its standard actions', async ({ page, context }) => {
-  const { origin, headers } = await signIn(page)
+  const { origin, headers } = await signIn(page, 'administrator')
   const path = '/catalogs/example.equipment'
   const name = `Workshop bench ${randomUUID()}`
   const created = await page.request.post(`${origin}/api${path}`, {
@@ -109,7 +98,7 @@ for (const mode of ['page', 'drawer'] as const) {
 
 test('a failed quote retries with the same inputs and persists its calculated amount on reopening', async ({ page }, info) => {
   const proof = await acceptanceProbe(page, info)
-  const { origin, headers } = await signIn(page)
+  const { origin, headers } = await signIn(page, 'administrator')
   const type = 'example.equipment-service'
   const endpoint = origin + '/api/documents/' + type
   const create = async (display: string, amount: number) => {
@@ -405,7 +394,7 @@ test('global search finds an existing number and catalog name and opens the exac
 })
 
 test('first sign-in identifies a newly provisioned user without a profile prompt', async ({ page, browser }) => {
-  const { origin, headers } = await signIn(page)
+  const { origin, headers } = await signIn(page, 'administrator')
   const email = `reviewer-${randomUUID()}@example.test`
   const created = await page.request.post(`${origin}/api/security/users`, {
     headers,
@@ -428,12 +417,8 @@ test('first sign-in identifies a newly provisioned user without a profile prompt
   const context = await browser.newContext()
   try {
     const reviewer = await context.newPage()
-    const [response] = await Promise.all([
-      reviewer.waitForResponse(value => value.url() === `${origin}/api/security/me/access`),
-      signIn(reviewer, email),
-    ])
-    expect(response.status()).toBe(200)
-    expect(await response.json()).toMatchObject({
+    const { access } = await signIn(reviewer, email)
+    expect(access).toMatchObject({
       userId: user.userId,
       authSubject: user.authSubject,
       isAuthenticated: true,
@@ -472,7 +457,7 @@ test('global search does not disclose documents to a catalog-only reader', async
 
 test('the report header and composer show the same short business description', async ({ page }, info) => {
   const proof = await acceptanceProbe(page, info)
-  await signIn(page)
+  await signIn(page, 'administrator')
   await page.getByRole('button', { name: 'Inspection summary', exact: true }).click()
   const description = 'Posted inspections by result within the inclusive UTC date range.'
   await proof.outcome('short-description', async checks => {
@@ -644,11 +629,11 @@ test('dashboard shows actionable results on desktop and mobile and opens the mat
 
 test('dashboard defaults use the server reporting day across client time zones', async ({ page, browser }, info) => {
   const proof = await acceptanceProbe(page, info)
-  const { origin } = await signIn(page)
+  const { origin } = await signIn(page, 'administrator')
   const other = await browser.newContext({ timezoneId: 'Pacific/Kiritimati' })
   try {
     const east = await other.newPage()
-    await signIn(east)
+    await signIn(east, 'administrator')
     const instant = new Date().toISOString().slice(0, 10) + 'T16:00:00Z'
     for (const client of [page, east]) await client.clock.setFixedTime(new Date(instant))
     const loaded = page.waitForResponse(response => new URL(response.url()).pathname === '/api/inspection-dashboard')
