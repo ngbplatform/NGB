@@ -87,7 +87,9 @@ that a denied replay does not prevent an authorized caller from receiving it.
 Earlier 3.4.0 candidate failures remain recorded in the historical reports.
 
 `PostgresHeadDocumentTypeStorage` supports a simple head table keyed by
-`document_id`. More complex typed storage implements the public persistence
+`document_id`. For text placeholders, use [named DraftString arguments](persistence.md#draftstring-parameters).
+Give each column a distinct lowercase SQL `parameterName` and pass draft text
+as `prefix`. More complex typed storage implements the public persistence
 contract. Migrations and storage belong in the provider project. The independent
 equipment/inspection example verifies the minimal contract; its test report must
 identify separately which unit, HTTP, persistence and browser outcomes ran.

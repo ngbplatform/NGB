@@ -105,6 +105,33 @@ scoped connection ownership using a deliberately unreachable test connection.
 It performs no database I/O. Migration and real transactional behavior have their
 own independent acceptance cases.
 
+## DraftString parameters
+
+`PostgresHeadCatalogTypeStorage.Column.DraftString` and
+`PostgresHeadDocumentTypeStorage.Column.DraftString` have the same signature.
+Use named arguments to distinguish the SQL binding from the generated value.
+
+| Argument | Meaning |
+| --- | --- |
+| `columnName` | Physical column in the head table. |
+| `parameterName` | SQL parameter without `@`. Use a distinct name per column matching `^[a-z_][a-z0-9_]*$`. The physical column name is usually a good choice. |
+| `prefix` | Text prepended to the row ID, default `"DRAFT-"`. Uppercase letters and punctuation are allowed here if the column accepts them. |
+| `guidFormat` | GUID format, default `"N"` (32 hexadecimal digits). |
+
+```csharp
+var label = PostgresHeadCatalogTypeStorage.Column.DraftString(
+    columnName: "display", parameterName: "display", prefix: "Item-");
+var reference = PostgresHeadDocumentTypeStorage.Column.DraftString(
+    columnName: "reference", parameterName: "draft_reference", prefix: "REF-", guidFormat: "N");
+```
+
+The storage constructor checks parameter syntax when the provider is resolved.
+A build alone cannot catch a display label passed as the second string argument.
+Use separate bindings even when two columns share a prefix. Check that each
+generated value fits the column length and constraints. The
+[provider composition tests](../examples/equipment-inspection/EquipmentInspection.IntegrationTests/PostgresCompositionTests.cs)
+exercise both constructors with a closed connection.
+
 ## Typed schema validation and posted-document guards
 
 Application migrations run after the platform pack, so the platform's initial

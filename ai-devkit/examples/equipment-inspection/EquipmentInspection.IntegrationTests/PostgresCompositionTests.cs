@@ -3,7 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NGB.Persistence.UnitOfWork;
+using NGB.PostgreSql.Catalogs;
 using NGB.PostgreSql.DependencyInjection;
+using NGB.PostgreSql.Documents;
 using NGB.Tools.Exceptions;
 using Xunit;
 
@@ -46,6 +48,58 @@ public sealed class PostgresCompositionTests
         Assert.Equal(120, options.AdvisoryLockWaitTimeoutSeconds);
         Assert.Equal(5, options.OperationalRegisterPublicationTimeoutSeconds);
         Assert.False(options.EnableDetailedErrors);
+    }
+
+    [Fact]
+    public async Task DraftString_keeps_SQL_parameters_separate_from_draft_values()
+    {
+        await using var provider = CreatePostgresProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var display = PostgresHeadCatalogTypeStorage.Column.DraftString(
+            columnName: "display", parameterName: "display", prefix: "Item-");
+        var sku = PostgresHeadCatalogTypeStorage.Column.DraftString(
+            columnName: "sku", parameterName: "draft_sku");
+        var reference = PostgresHeadDocumentTypeStorage.Column.DraftString(
+            columnName: "reference", parameterName: "draft_reference", prefix: "REF-", guidFormat: "D");
+
+        var catalog = new PostgresHeadCatalogTypeStorage(unitOfWork, "example.item", "cat_example_item", [display, sku]);
+        var document = new PostgresHeadDocumentTypeStorage(unitOfWork, "example.order", "doc_example_order", [reference]);
+
+        var id = Guid.NewGuid();
+        Assert.Equal("example.item", catalog.CatalogCode);
+        Assert.Equal("display", display.ParameterName);
+        Assert.Equal($"Item-{id:N}", display.ValueFactory(id));
+        Assert.Equal("sku", sku.ColumnName);
+        Assert.Equal("draft_sku", sku.ParameterName);
+        Assert.Equal($"DRAFT-{id:N}", sku.ValueFactory(id));
+        Assert.Equal("example.order", document.TypeCode);
+        Assert.Equal("reference", reference.ColumnName);
+        Assert.Equal("draft_reference", reference.ParameterName);
+        Assert.Equal($"REF-{id:D}", reference.ValueFactory(id));
+        Assert.Equal(ConnectionState.Closed, unitOfWork.Connection.State);
+    }
+
+    [Theory]
+    [InlineData("Display")]
+    [InlineData("bad-name")]
+    [InlineData("1code")]
+    [InlineData("@display")]
+    public async Task DraftString_invalid_parameter_names_fail_during_storage_construction(string parameterName)
+    {
+        await using var provider = CreatePostgresProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var display = PostgresHeadCatalogTypeStorage.Column.DraftString(
+            columnName: "display", parameterName: parameterName);
+        var reference = PostgresHeadDocumentTypeStorage.Column.DraftString(
+            columnName: "reference", parameterName: parameterName);
+
+        Assert.Throws<NgbConfigurationViolationException>(() =>
+            new PostgresHeadCatalogTypeStorage(unitOfWork, "example.item", "cat_example_item", [display]));
+        Assert.Throws<NgbConfigurationViolationException>(() =>
+            new PostgresHeadDocumentTypeStorage(unitOfWork, "example.order", "doc_example_order", [reference]));
+        Assert.Equal(ConnectionState.Closed, unitOfWork.Connection.State);
     }
 
     [Theory]
@@ -104,6 +158,14 @@ public sealed class PostgresCompositionTests
         var services = new ServiceCollection();
         Assert.Throws<NgbArgumentRequiredException>(() => services.AddNgbPostgres(" "));
         Assert.Throws<NgbArgumentRequiredException>(() => services.AddPostgres(null!));
+    }
+
+    private static ServiceProvider CreatePostgresProvider()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddNgbPostgres(ConnectionString);
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
 
     private sealed class ApplicationClock : TimeProvider

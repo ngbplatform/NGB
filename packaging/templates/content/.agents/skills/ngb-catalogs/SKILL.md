@@ -13,6 +13,9 @@ Start with the installed SDK version, existing definitions and provider registra
    tables, [register `ICatalogTypeStorage`](../../../ai/vendor/references/catalogs.md#required-storage-registration)
    for its catalog code in DI, even for HTTP-only CRUD. Check the provider
    registration alongside the metadata before submitting changes.
+   Use [named DraftString arguments](../../../ai/vendor/references/persistence.md#draftstring-parameters).
+   For each column, set a distinct SQL `parameterName` matching `^[a-z_][a-z0-9_]*$`.
+   Put draft text in `prefix`. Check these bindings even when only a build is available.
    Map `ColumnType.String` to PostgreSQL `text`, including bounded fields; use a
    `CHECK` for the database length limit. `varchar(n)` fails SDK schema validation.
    Validate the migrated schema before CRUD tests. In the Equipment Inspection

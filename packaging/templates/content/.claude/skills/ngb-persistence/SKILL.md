@@ -12,6 +12,9 @@ database/schema mutations or unrelated changes to existing business calculations
    stable seed identities and parameterized, bounded SQL. Use the installed type
    mapping: `ColumnType.String` requires PostgreSQL `text`, with a `CHECK` for a
    database length limit; `varchar(n)` fails SDK schema validation.
+   For catalog and document heads, use [named DraftString arguments](../../../ai/vendor/references/persistence.md#draftstring-parameters).
+   Give each column a distinct lowercase SQL `parameterName` and use `prefix`
+   for the generated text.
 3. Test empty initialization, actual previous-version data, repeated execution,
    failure sequencing and rollback behavior on disposable PostgreSQL.
    Run schema validation after migrations and Setup, before testing data operations.

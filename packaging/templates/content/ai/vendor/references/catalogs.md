@@ -35,9 +35,17 @@ For a simple PostgreSQL head, follow the
 Add a separate `AddScoped<ICatalogTypeStorage>` factory for each catalog.
 Construct `PostgresHeadCatalogTypeStorage` with the application's scoped
 `IUnitOfWork`, the catalog code, physical head table and columns.
+Use [named DraftString arguments](persistence.md#draftstring-parameters).
+The second argument, `parameterName`, is a SQL binding. Give each column a
+distinct name matching `^[a-z_][a-z0-9_]*$`. Pass any draft text as `prefix`.
+
+```csharp
+var display = PostgresHeadCatalogTypeStorage.Column.DraftString(
+    columnName: "display", parameterName: "display", prefix: "Item-");
+```
+
 Choose draft values that satisfy required fields, length limits and uniqueness
-constraints. Use `PostgresHeadCatalogTypeStorage.Column.DraftString` only where
-its prefix and formatted GUID fit. Keep SQL in the provider project and model
+constraints, including the formatted GUID. Keep SQL in the provider project and model
 tables, keys, indexes and relationships in an immutable application migration.
 Keep Definitions and Runtime independent of PostgreSQL. Reuse the application
 transaction so typed writes and audit remain atomic.
