@@ -94,6 +94,8 @@ Claim uses optimistic concurrency and returns a conflict if another user claimed
 
 ### Preferences
 
+The In-App routes remain available independently of Communications.
+
 - `GET /api/me/notification-preferences`
 - `PUT /api/me/notification-preferences`
 
@@ -102,12 +104,18 @@ The update body contains a `preferences` array with definition `code`, `channel`
 `GET` returns only definitions applicable to the current user's active roles. Every returned
 definition includes its explicit `kind` (`Task` or `Notification`), concrete display name,
 category, description, effective state, default state, and mutability flags. Task and notification
-preferences are independent. Creating a task never creates an assignment notification.
+preferences are independent. An explicit `CreationNotificationCode` can trigger a separate
+notification when the task is first created.
 
 `PUT` rejects a definition that is not applicable to the current user's roles. Delivery repeats
 the same role check, so a stale client or direct API call cannot subscribe a user to another role's
 notifications. The sample CRM response contains three entries under `CRM Tasks` and two under
-`CRM Notifications` for `crm.sales_rep`; users without that role receive none of those entries.
+`CRM Notifications` for `crm.sales_rep`. Users without that role receive none of those entries.
+
+With Communications enabled, `GET` and `PUT /api/me/delivery-preferences` support
+versioned updates per definition and channel. CRM adds two optional email settings
+when the email provider is available. See the
+[delivery preference contract](/reference/communications#delivery-preferences).
 
 ### Realtime
 

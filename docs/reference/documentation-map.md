@@ -45,6 +45,9 @@ This page is the complete navigation hub for the NGB Platform documentation site
 | I want a reading path through the platform and its architecture | [Reading Path](/start-here/reading-path) |
 | I need local startup instructions | [Run Locally](/start-here/run-locally) |
 | I need to trace a document action in Grafana | [Find a Document Action](/guides/observability#find-a-document-action) |
+| I need to send a message or diagnose a queue | [Send and Operate Communications](/guides/communications) |
+| I need to understand retries and uncertain delivery | [Communications recovery](/architecture/communications#recovery) |
+| I need the outbound API, SMTP settings or retention limits | [Communications API and Configuration](/reference/communications) |
 | I need to create or upgrade an independent application | [External Applications and Upgrades](/architecture/external-app-upgrades) |
 | I need to validate, test or certify my generated application | [AI Kit Application Verification](/guides/ai-development-kit-verification) |
 | I need to add application definitions, runtime behavior or PostgreSQL storage | [Extend an External Application](/guides/extend-external-application) |
@@ -107,6 +110,7 @@ Use Start Here before deep-diving into individual modules.
 - [Documents](/architecture/documents)
 - [Document Flow](/architecture/document-flow)
 - [Document Actions](/architecture/document-actions)
+- [Communications](/architecture/communications)
 - [Accounting Effects](/architecture/accounting-effects)
 - [Reporting: Canonical and Composable](/architecture/reporting)
 - [Report Browsing and Direct Downloads](/architecture/report-execution-results)
@@ -250,6 +254,7 @@ Use Platform when you need responsibility boundaries, verified anchors, executio
 - [Add a Canonical Report](/guides/add-canonical-report-workflow)
 - [Add a Composable Report](/guides/add-composable-report-workflow)
 - [Document Actions and Work Center](/guides/document-actions-and-work-center)
+- [Send and Operate Communications](/guides/communications)
 - [Output Templates and Reference Explorer](/guides/output-templates-and-where-used)
 - [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0)
 - [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0)
@@ -281,6 +286,7 @@ Use Guides when you are changing code, extending a vertical, or using the docs a
 - [Migrator CLI](/reference/migrator-cli)
 - [Platform API Surface](/reference/platform-api-surface)
 - [Document Actions and Work Center API](/reference/document-actions-work-center-api)
+- [Communications API and Configuration](/reference/communications)
 - [Layering Rules](/reference/layering-rules)
 - [Database Naming Quick Reference](/reference/database-naming)
 - [Database Naming and DDL Patterns](/reference/database-naming-and-ddl-patterns)

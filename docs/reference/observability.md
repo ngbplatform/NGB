@@ -5,9 +5,10 @@ and [Getting Started](../guides/observability.md) for a request walkthrough.
 
 ## Contracts
 
-NGB.Operations and NGB.Platform.DocumentActionsWorkCenter are activity
-sources. Built-in meters include NGB.Platform, NGB.Reporting, NGB.Mcp,
-NGB.AiAssistant, NGB.AiAssistant.Model, NGB.BackgroundJobs, NGB.Operations and
+NGB.Operations, NGB.Platform.DocumentActionsWorkCenter and NGB.Communications
+are activity sources. Built-in meters include NGB.Platform, NGB.Reporting,
+NGB.Communications, NGB.Mcp, NGB.AiAssistant, NGB.AiAssistant.Model,
+NGB.BackgroundJobs, NGB.Operations and
 NGB.Application. The optional host also subscribes to runtime, inbound and
 outbound HTTP and Npgsql instrumentation. Keep one stable service name per role.
 The built-in provider also uses `NGB.OTLP` for [export diagnostics](#export-diagnostics).
@@ -37,6 +38,17 @@ suffix. For example, `ngb.document_action.results` appears as
 | ngb.work_center.tasks_open, ngb.work_center.tasks_overdue | count | Shared task gauges |
 | ngb.work_center.policy_duration, ngb.work_center.query_duration | ms | Work Center policy execution and query times |
 | ngb.work_center.notifications_created | count | Notification creation calls by registered code and severity |
+| ngb.communications.enqueued | count | Deliveries queued by channel, source and operation (send or resend) |
+| ngb.communications.skipped | count | Work Center recipients skipped for a missing contact |
+| ngb.communications.queue | count | Shared delivery depth by channel and state (ready, deferred, processing, blocked or stale) |
+| ngb.communications.oldest | s | Time since the oldest ready delivery became due, by channel |
+| ngb.communications.provider | state | Gauge value 1 for the local provider's current state by channel |
+| ngb.communications.active | count | Dispatch attempts in progress on this worker |
+| ngb.communications.duration | s | Duration of a dispatch attempt by channel |
+| ngb.communications.outcomes | count | Saved attempt results by channel and delivery status |
+| ngb.communications.stage.duration | s | Preview, workbook, enqueue, attachment, provider and maintenance stage timings |
+| ngb.communications.workbook.size | bytes | Size of each generated workbook |
+| ngb.communications.cleanup | count | Maintenance results by outcome (pruned, removed or failed) |
 | ngb.transaction.effects | count | Accounting entries and turnovers, operational and reference register write operations after PostgreSQL commit |
 | ngb.report.execution.duration | s | Interactive page calls by registered report.code, purpose (main or totals) and outcome |
 | ngb.job.duration, ngb.job.queue.age | s | Runner duration by outcome and wait since the latest enqueue |
@@ -103,6 +115,26 @@ Concurrent health checks and metrics refreshes share a single active read.
 The caller that starts it owns the scope. Cancelling a waiter leaves the
 read running. If the owner is cancelled, an active waiter can retry with its
 own deadline. Health checks never substitute a previous snapshot for a failed read.
+
+## Communications
+
+The [NGB Communications dashboard](/guides/communications#diagnose-a-queue)
+shows both database and worker measurements. Use the maximum queue depth
+per channel and state across workers sharing a database. Adding those samples
+would count the same deliveries more than once. Inspect provider state on
+each worker separately (`closed`, `open`, `half_open` or `authentication_required`).
+
+Jobs samples the queue every 30 seconds and keeps the last successful sample
+on a read failure. Before the first sample the queue gauges can read zero.
+Check **Communications Delivery** alongside the gauges. A sample older than
+two minutes is unhealthy. A closed provider circuit with overdue ready work
+is unhealthy after 30 minutes plus the time needed to start the ready backlog
+at the configured local rate. Unlimited workers receive no extra allowance.
+
+Trace `communications.dispatch` for a worker attempt and `communications.finalize`
+for the result write. A retry can produce multiple outcomes for one delivery.
+Use [delivery history](/reference/communications#search-history) to confirm its
+latest status.
 
 ## Locks, failures and cancellation
 

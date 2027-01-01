@@ -14,6 +14,12 @@ docker compose --env-file .env.pm -f docker-compose.pm.yml up -d ngb.pm.api
 
 When running from an IDE, supply `FeatureManagement__Attachments` and `FeatureManagement__Notes` as process environment variables, or use the equivalent .NET configuration keys. ASP.NET Core does not automatically read Compose `.env` files. Reload the browser after all API replicas use the new configuration.
 
+For [Communications](/guides/communications#configure-and-deploy), set
+`FeatureManagement__Communications` in both API and Jobs. Compose uses
+`FEATURE_COMMUNICATIONS` for those hosts and the MinIO initializer. Run the
+initializer and recreate both hosts when enabling delivery. Existing In-App
+preferences remain available with the feature disabled.
+
 MCP uses the same mechanism: `FeatureManagement:Mcp` (`FeatureManagement__Mcp` in process environment variables), mapped from `FEATURE_MCP` in Compose. It defaults to false. The four local `.env` files enable it explicitly; generated application templates keep it disabled until configured. When disabled, `AddNgbMcp` registers no MCP server infrastructure and `MapNgbMcp` maps neither the endpoint nor its OAuth metadata. The feature remains visible in `/api/features` as `Mcp`, in the `Integrations` group. The former `Mcp:Enabled` key is rejected; there is only one enable switch. See [MCP setup](/guides/mcp-server) for its public API address, existing-user authentication and local HTTP option.
 
 All registered features default to `false`. Unknown feature codes, incorrect casing, nonboolean values and nested filter/variant configuration fail startup with an actionable configuration error. This prevents a typo from silently changing the intended deployment state.
@@ -22,6 +28,7 @@ All registered features default to `false`. Unknown feature codes, incorrect cas
 {
   "FeatureManagement": {
     "Attachments": false,
+    "Communications": false,
     "Notes": true,
     "Mcp": false,
     "AiAssistant": false
@@ -36,6 +43,7 @@ Equivalent environment keys:
 
 ```text
 FeatureManagement__Attachments=false
+FeatureManagement__Communications=false
 FeatureManagement__Notes=true
 FeatureManagement__Mcp=false
 FeatureManagement__AiAssistant=false
@@ -43,6 +51,9 @@ Attachments__UploadExpirationEnabled=false
 ```
 
 The four local Compose stacks map these keys from `FEATURE_ATTACHMENTS`, `FEATURE_NOTES` and `ATTACHMENTS_UPLOAD_EXPIRATION_ENABLED` in their respective `.env` files. Those local environments explicitly enable both features and pending upload expiration. API defaults remain off when these values are absent. These flags control API capabilities, not Compose services: the provided full stacks still start MinIO and require its initialization to succeed even when Attachments is disabled.
+
+The following table covers Attachments and Notes. Communications can register
+private MinIO storage independently for generated workbooks.
 
 | Configuration | User operations | Storage and upload expiration |
 | --- | --- | --- |
@@ -64,7 +75,7 @@ Assistant. When Assistant is disabled, its provider callback and HTTP endpoints
 are not registered, and its shared UI button is hidden. It adds no permissions
 or persistent conversation storage.
 
-Use the storage callback so MinIO is registered and validated only when Attachments is enabled:
+Use the storage callback to register the attachment provider when Attachments is enabled.
 
 ```csharp
 builder.Services.AddNgbAttachmentsNotesApi(builder.Configuration, services =>
@@ -112,6 +123,12 @@ For the Notes-only configuration above, the response includes:
     "code": "Attachments",
     "displayName": "Attachments",
     "group": "Attachments & Notes",
+    "enabled": false
+  },
+  {
+    "code": "Communications",
+    "displayName": "Communications",
+    "group": "Integrations",
     "enabled": false
   },
   {

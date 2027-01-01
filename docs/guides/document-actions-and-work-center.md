@@ -54,8 +54,8 @@ Policies must be idempotent because the outbox is at-least-once. Do not call ext
 ## Define task and notification preferences
 
 Register a concrete `Task` preference definition for every task code and a separate `Notification`
-preference definition for every informational business event. A task must never create an
-assignment notification that merely repeats the task title. Decide:
+preference definition for every informational business event. Choose the following settings
+for each definition.
 
 - default severity and retention;
 - default enabled state;
@@ -70,6 +70,11 @@ enabled recipient remains. For informational notifications, create one shared no
 pass distinct recipient user IDs; the runtime batch-loads `Notification` preferences and
 bulk-inserts deliveries. The runtime rejects attempts to use a task definition to create a
 notification, or a notification definition to create a task.
+
+For an explicit alert on initial task creation, set `CreationNotificationCode`
+on the task to the code of a registered notification. Leave it unset for a
+silent assignment. Configure `ExternalChannels` on the notification. Reopening
+an existing task does not send the creation alert again.
 
 Definitions with `ApplicableRoleCodes` are omitted from the Preferences page for other users, and
 the task and notification services enforce the same role restriction.
@@ -86,13 +91,17 @@ Snoozing removes a task from **Needs Attention** until its `snoozedUntil` time, 
 
 ### CRM
 
-CRM registers five preferences, all enabled by default and visible only to `crm.sales_rep`:
+CRM registers five In-App preferences, enabled by default for `crm.sales_rep`.
 
 - task `Qualify lead`: posting/reposting Lead Intake creates a role task due in two days; unposting cancels it;
 - task `Convert qualified lead`: posting/reposting a Qualified Lead Qualification completes the qualification task and creates a conversion task due in three days; posting/reposting Lead Conversion completes it;
 - task `Complete CRM activity`: posting/reposting Activity Log with `Due At` and without `Completed At` creates a role task; completing the activity completes the task and unposting cancels it;
 - informational notification `Lead qualified`: emitted when a Lead Qualification is posted/reposted as Qualified;
 - informational notification `Opportunity won`: emitted when an Opportunity Update is posted/reposted with status Won.
+
+With [Communications](/guides/communications#work-center-preferences) and the
+email provider enabled, both informational notifications also offer email.
+Each email preference starts disabled and can be enabled separately.
 
 Lead Intake exposes Create Qualification. Qualification exposes Create Conversion. Conversion creates Account, Contact, and Opportunity using the registered derivation chain. Result responses include the created document and the shared editor navigates to it.
 

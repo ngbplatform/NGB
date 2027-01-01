@@ -81,5 +81,9 @@ The verified configuration layout implies a stable pattern for new jobs:
 
 ## Outbound communications
 
-The communications.maintenance job processes bounded retention and temporary file batches when enabled.
-See [Communications](/reference/communications).
+With Communications enabled, `communications.maintenance` runs hourly by
+default. It prunes eligible history and cleans up temporary or released files
+in separate bounded batches. Setting `Communications:RetentionDays` to zero
+stops history pruning while file cleanup continues. Delivery workers poll
+independently. See [retention and cleanup](/reference/communications#retention-and-cleanup)
+and [job notifications](/reference/communications#job-notifications).

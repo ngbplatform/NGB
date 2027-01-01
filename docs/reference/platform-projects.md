@@ -23,6 +23,7 @@ This page is the project catalog for the reusable platform.
 ## Execution core
 
 - `NGB.Runtime` — orchestration center for documents, reporting, derivations, graph/effects, and validation.
+- `NGB.Communications` — [outbound delivery](/architecture/communications) contracts, provider registration, messages and destinations. Publishes as `NGB.Platform.Communications`.
 - `NGB.Mcp` — transport-neutral read-tool registry, typed contracts and adapters over existing authorized reads. Publishes as `NGB.Platform.Mcp`.
 - `NGB.AiAssistant` — bounded conversation runner, evidence handling and provider-neutral assistant contracts. Publishes as `NGB.Platform.AiAssistant`.
 
@@ -34,6 +35,7 @@ This page is the project catalog for the reusable platform.
 
 ## Providers and hosts
 
+- `NGB.Communications.Smtp` — TLS-only email adapter for Jobs and provider registration for the API. Publishes as `NGB.Platform.Communications.Smtp`.
 - `NGB.PostgreSql` — PostgreSQL provider implementations and migration assets.
 - `NGB.PostgreSql.AspNetCore` — PostgreSQL-specific ASP.NET Core exception mapping and health checks.
 - `NGB.Hosting.AspNetCore` — provider-neutral ASP.NET Core authentication, branding, health, CORS, and error handling.

@@ -57,6 +57,7 @@ For the migrator CLI, command-line flags are primary and selected environment va
 | Demo bootstrap | `PM_DEMO_SEED_ENABLED`, `PM_DEMO_DATASET`, `PM_DEMO_SEED_FROM`, `PM_DEMO_SEED_TO` | Local demo seeding behavior for PM |
 | Keycloak | `KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_PM_API_CLIENT_ID`, `KEYCLOAK_PM_WEB_CLIENT_ID` | Realm, client ids, admin bootstrap, and public URLs |
 | Content features | `FEATURE_ATTACHMENTS`, `FEATURE_NOTES`, `ATTACHMENTS_UPLOAD_EXPIRATION_ENABLED` | API feature availability and database-only expiration of pending uploads |
+| Communications | `FEATURE_COMMUNICATIONS`, `MINIO_COMMUNICATIONS_BUCKET`, `COMMUNICATIONS_*` | [Outbound delivery, SMTP, job alerts and retention](/reference/communications#environment-defaults) |
 | MCP | `FEATURE_MCP`, `MCP_ALLOW_LOCALHOST_HTTP`, optional `PM_API_PUBLIC_URL` | MCP availability, local HTTP opt-in and the shared public API base URL |
 | MinIO | `MINIO_IMAGE_REPOSITORY`, `MINIO_IMAGE_TAG`, `MINIO_IMAGE_DIGEST`, `MINIO_BUCKET`, `MINIO_INTERNAL_ENDPOINT`, `MINIO_PUBLIC_ENDPOINT`, `MINIO_CORS_ORIGINS` | Local storage image, bucket, service/browser endpoints and permitted browser origins |
 | Supporting tools | `PGADMIN_HTTP_HOST_PORT`, `PGADMIN_DEFAULT_EMAIL` | Optional local support tools |
@@ -111,6 +112,7 @@ The same keys are used by all four API hosts. Environment-variable equivalents u
 |---|---|---|
 | `FeatureManagement:Attachments` | `FEATURE_ATTACHMENTS` | Enable attachment operations; defaults to `false` |
 | `FeatureManagement:Notes` | `FEATURE_NOTES` | Enable notes independently of storage; defaults to `false` |
+| `FeatureManagement:Communications` | `FEATURE_COMMUNICATIONS` | Enable outbound communications in API and Jobs. Defaults to `false`. |
 | `FeatureManagement:Mcp` | `FEATURE_MCP` | Enable the MCP endpoint and OAuth metadata at API startup; defaults to `false` |
 | `FeatureManagement:AiAssistant` | `FEATURE_AI_ASSISTANT` | Enable the shared assistant panel and API; defaults to `false` and requires MCP |
 | `Mcp:AllowLocalhostHttp` | `MCP_ALLOW_LOCALHOST_HTTP` | Permit HTTP for loopback and reserved `*.localhost` hosts during local development; defaults to `false` |
@@ -131,7 +133,7 @@ MCP uses the existing API JWT bearer scheme (`Mcp:AuthenticationScheme`, default
 
 Feature state is fixed at API startup. After changing `.env`, recreate the API container with `docker compose ... up -d`; restarting an existing container does not replace its environment. Reload the browser after updating all replicas. Administrator permissions do not override a disabled feature.
 
-Upload expiration runs inside the API host, not Hangfire. It changes database metadata and writes AuditLog events; it never deletes MinIO objects. MinIO configuration is required only when the Attachments feature is enabled, although the provided full Compose stacks still start storage.
+Upload expiration runs inside the API host. It changes database metadata and writes AuditLog events without deleting MinIO objects. Attachments requires storage. Communications can independently use the same MinIO connection with a separate private bucket. The provided full Compose stacks start storage even when both features are disabled.
 
 See [Feature Flags](/architecture/feature-flags) for rollout and registration, and [Attachments & Notes configuration](/architecture/attachments-and-notes#configuration) for all limits, lifetimes, storage requirements and production configuration.
 
@@ -281,5 +283,7 @@ The shared migrator runner supports both command-line flags and environment-vari
 
 ## Outbound communications
 
-The deployment feature is off by default. Supply SMTP credentials to Jobs only.
-See [Communications](/reference/communications).
+When enabling delivery, run the MinIO initializer and recreate both API and Jobs
+with matching settings. Supply SMTP credentials to Jobs only. See the
+[deployment steps](/guides/communications#configure-and-deploy) and
+[configuration defaults](/reference/communications#environment-defaults).

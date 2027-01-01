@@ -38,7 +38,9 @@ are history only, so the clients do not render the More or Take action controls 
 
 Task policies implement `IWorkCenterEventPolicy`. Property Management creates an Apply receivable payment task when a posted payment has unapplied credit. CRM creates Qualify lead, Convert qualified lead, and Complete CRM activity tasks from document action events. Policies complete or cancel matching tasks by deduplication key when the business condition is resolved.
 
-Task preferences control task participation only. Candidate users are resolved from the direct assignment or active role membership, filtered by their concrete task preference, and snapshotted in `platform_task_recipients`. If every candidate disables a task type, no task is created. With mixed preferences, one shared role task is created for the enabled recipients only. Creating or reopening a task never emits an assignment notification. Reprocessing an already-active task is idempotent.
+Task preferences control task participation only. Candidate users are resolved from the direct assignment or active role membership, filtered by their concrete task preference, and snapshotted in `platform_task_recipients`. If every candidate disables a task type, no task is created. With mixed preferences, one shared role task is created for the enabled recipients only.
+
+By default task creation is silent. A task definition can link a separate notification definition through `CreationNotificationCode`. Only a newly inserted active task triggers that notification. Its recipient snapshot supplies the candidates, and the notification's own role and channel rules apply. Reopening or reprocessing the same task does not trigger it again.
 
 ## Notifications and preferences
 
@@ -46,7 +48,7 @@ Task preferences control task participation only. Candidate users are resolved f
 
 Creation first removes recipients who do not hold an applicable active role, then resolves preferences for the remaining users in one query and inserts deliveries in one bulk operation. Mandatory definitions override user preferences. Per-user read and dismiss timestamps do not mutate the shared notification record.
 
-The Preferences page reads only definitions applicable to the current user's active roles and submits a batch update to `/api/me/notification-preferences`. Default enablement is declared independently by each definition through `DefaultEnabled`; all optional definitions registered by the current sample verticals are enabled by default. A user without `crm.sales_rep`, for example, neither sees nor can update the CRM task/notification checkboxes.
+The Preferences page shows definitions applicable to the current user's active roles. A user without `crm.sales_rep`, for example, cannot see or update the CRM task or notification settings. `DefaultEnabled` controls In-App participation. Each external channel has its own default or mandatory mode.
 
 The sample verticals currently register:
 
@@ -132,5 +134,13 @@ See [Observability & Diagnostics](../architecture/observability.md) for host set
 
 ## Outbound communications
 
-Opt in per notification definition. Legacy settings only affect In-App delivery.
-See [Communications](/architecture/communications).
+Declare `ExternalChannels` on notification definitions. CRM offers opt-in
+email for **Lead qualified** and **Opportunity won** when the email provider
+is available. Users can choose email independently of In-App delivery.
+
+The standard UI uses versioned `/api/me/delivery-preferences` when Communications
+is enabled. A custom gateway needs both `getDeliveryPreferences` and
+`updateDeliveryPreferences`. If either is absent or `deliveryPreferencesEnabled`
+returns false, the UI uses the In-App `/api/me/notification-preferences` contract.
+See [delivery preferences](/reference/communications#delivery-preferences)
+and the [outbound delivery model](/architecture/communications).

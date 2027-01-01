@@ -63,6 +63,10 @@ Interactive lifecycle and derivation actions go through `IDocumentActionQuerySer
 trusted seeders, migrators, and background workflows. See
 [Document Actions and Work Center API](/reference/document-actions-work-center-api).
 
+The [Communications API](/reference/communications) exposes record capabilities,
+message preparation, preview, queueing, delivery history and authorized resend.
+Work Center also exposes versioned [delivery preferences](/reference/communications#delivery-preferences).
+
 ## Print previews and incoming references
 
 | Request | Application service | Required grants |

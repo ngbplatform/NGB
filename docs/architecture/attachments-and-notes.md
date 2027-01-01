@@ -44,7 +44,7 @@ builder.Services.AddNgbAttachmentsNotesApi(builder.Configuration, services =>
     services.AddNgbMinioAttachments(builder.Configuration.GetSection("Attachments:MinIO").Bind));
 ```
 
-The host registers the platform runtime, PostgreSQL, audit and actor services. Storage is registered and validated only when Attachments is enabled. `AttachmentUploadExpirationService` uses only database metadata and the standard AuditLog; it has no object-storage or Outbox dependency. Its worker runs inside the API host, independently of Hangfire. It runs immediately, then waits 30 seconds between cycles, using scoped services and cancellation. Multiple replicas coordinate through PostgreSQL row locks with `SKIP LOCKED`. Enable `Attachments:UploadExpirationEnabled` to continue expiring abandoned uploads while the Attachments feature is disabled; this requires no MinIO configuration.
+The host registers the platform runtime, PostgreSQL, audit and actor services. The attachment storage callback runs only when Attachments is enabled. `AttachmentUploadExpirationService` uses only database metadata and the standard AuditLog. Its worker runs inside the API host, independently of Hangfire. It runs immediately, then waits 30 seconds between cycles, using scoped services and cancellation. Multiple replicas coordinate through PostgreSQL row locks with `SKIP LOCKED`. Enable `Attachments:UploadExpirationEnabled` to continue expiring abandoned uploads while the Attachments feature is disabled. Expiration has no MinIO or Outbox dependency.
 
 ## API and lifecycle
 
@@ -102,7 +102,7 @@ Back up both PostgreSQL (including audit records) and MinIO. Restoring the datab
 
 ## Configuration
 
-Use environment variables or a secret manager for credentials. MinIO settings are required only when Attachments is enabled. Notes and pending upload expiration require no storage configuration. Examples below are configuration keys, not production defaults for secrets.
+Use environment variables or a secret manager for credentials. Attachments requires storage. Notes and pending upload expiration require no storage configuration. [Outbound communications](#outbound-communications) can use the MinIO connection independently. The examples below show configuration keys.
 
 | Key | Default / requirement |
 | --- | --- |
@@ -217,9 +217,14 @@ General browser assertions live in `ui/tests/e2e/support/contentScenarios.ts` an
 
 Run the complete frontend gate on Linux with the standard browser binaries installed by the locked Playwright package. An official Playwright container must match that package version. The repository uses the standard Firefox executable. A partial local browser run is not a successful full gate.
 
-Development API credentials come only from the vertical `.env` files through Compose. Starting an API directly from an IDE with Attachments enabled requires the equivalent `Attachments__MinIO__AccessKey` and `Attachments__MinIO__SecretKey` environment variables (or .NET User Secrets); ASP.NET Core does not load Compose `.env` files automatically. Missing credentials then fail options validation at startup. With Attachments disabled, no MinIO settings are required, including when Notes or upload expiration is enabled.
+Compose reads development credentials from the vertical `.env` files. Starting an API directly from an IDE with Attachments enabled requires the equivalent `Attachments__MinIO__AccessKey` and `Attachments__MinIO__SecretKey` environment variables or .NET User Secrets. ASP.NET Core does not load Compose `.env` files automatically. Missing credentials then fail options validation at startup.
 
 ## Outbound communications
 
-Sealed attachments can be referenced by queued messages. Generated workbooks live in separate private storage.
-See [Communications](/architecture/communications).
+Queued messages can reference sealed source attachments. Communications
+cleanup preserves the originals. Generated workbooks use a separate private
+`Communications:Bucket`. The sample API and Jobs reuse `Attachments:MinIO`
+connection settings even when the Attachments feature is off. Without an
+internal endpoint, `AddNgbMinioCommunications` skips storage registration
+and workbook generation is unavailable. See the
+[deployment guide](/guides/communications#configure-and-deploy).
