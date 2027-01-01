@@ -63,8 +63,8 @@ This page is the complete navigation hub for the NGB Platform documentation site
 | I need to enable attachments and notes or configure their storage | [Attachments & Notes](/architecture/attachments-and-notes) |
 | I need to connect an MCP client as the current application user | [MCP Server](/guides/mcp-server) |
 | I need to enable AI Assistant, configure its provider or diagnose a chat failure | [AI Assistant](/guides/ai-assistant) |
-| I am upgrading from 2.0.0 to 3.0.0 | [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0) |
-| I am upgrading from 1.3.1 to 2.0.0 | [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0) |
+| I need to migrate host composition, packages or reporting clients | [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0) |
+| I need to migrate Document Actions and Work Center | [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0) |
 | I need the Document Actions or Work Center HTTP contract | [Document Actions and Work Center API](/reference/document-actions-work-center-api) |
 | I need implementation guidance | [Developer Workflows](/guides/developer-workflows) |
 | I need configuration keys and environment variables | [Configuration Reference](/reference/configuration-reference) |
@@ -256,8 +256,8 @@ Use Platform when you need responsibility boundaries, verified anchors, executio
 - [Document Actions and Work Center](/guides/document-actions-and-work-center)
 - [Send and Operate Communications](/guides/communications)
 - [Output Templates and Reference Explorer](/guides/output-templates-and-where-used)
-- [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0)
-- [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0)
+- [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0) — Host composition, packages and reporting clients
+- [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0) — Document Actions and Work Center
 
 ### Scenario guides
 

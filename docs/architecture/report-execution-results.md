@@ -21,11 +21,11 @@ Composable reports page the next row-group level. `childrenPath` on a group row 
 
 `ReportRowSelectionLimits` defines the shared pivot key budget: at most `PagingLimits.MaxPageSize` keys, with at most `ReportLayoutLimits.MaxTotalFilterValues` scalar values across those keys. Runtime reduces page size before querying when keys are wide; the PostgreSQL provider validates the same contract. Key width follows the layout limits, rather than a separate smaller field cap. PostgreSQL-specific guards remain in the provider: a 1 MiB application budget for generated SQL text and the protocol ceiling for bind parameters. Continuation predicates factor shared prefixes so their SQL text grows linearly with key width and handle null keys without untyped null parameters.
 
-Canonical PM receivables/occupancy and Trade sales/purchases pages reserve room for synthetic opening and grand-total rows with `CanonicalReportExecutionHelper.ResolvePageDataLimit` before querying their data reader. With a 500-row visible cap and one enabled total, at most 499 data rows are read per page; disabling totals permits 500. Offsets and continuations count data rows only. The sheet builder keeps enforcing the visible cap, and `ReportQueryService` exposes the grand total only on the final page. Materialized execution retains its overflow probe instead of silently truncating data; full downloads use their streaming path.
+Canonical reports can reserve room for synthetic opening and grand-total rows with `CanonicalReportExecutionHelper.ResolvePageDataLimit` before querying their data reader. Examples include the receivables and occupancy reports in Property Management and the sales and purchases reports in Trade. With a 500-row visible cap and one enabled total, at most 499 data rows are read per page; disabling totals permits 500. Offsets and continuations count data rows only. The sheet builder keeps enforcing the visible cap, and `ReportQueryService` exposes the grand total only on the final page. Materialized execution retains its overflow probe instead of silently truncating data; full downloads use their streaming path.
 
 Accounting summaries return bounded section aggregates and keyset pages of the selected section's accounts. Journals, Account Card, General Ledger, operational queues and vertical canonical reports use their specialized page readers. Accounting Consistency selects anomalous account/dimension keys in SQL and enriches each page in batches.
 
-Account Card and General Ledger browse bounded raw candidate keys before document-level normalization and aggregate expansion. Full-document reversal/group semantics are preserved even across dates and dimensions. At most four candidate batches are attempted before one set-based fallback for dense cancellations; filtering cannot create an unbounded loop of database round trips. Each new page recomputes its current prefix balance. Maintenance Queue applies limits to disjoint date/request/work-order ranges before display joins; this also avoids poor tuple-range estimates on heavily repeated dates. Occupancy selects building keys before computing occupancy, and computes the global total only when needed.
+Account Card and General Ledger browse bounded batches of raw keys before document-level normalization and aggregate expansion. Full-document reversal/group semantics are preserved even across dates and dimensions. At most four batches are attempted before one set-based fallback for dense cancellations; filtering cannot create an unbounded loop of database round trips. Each new page recomputes its current prefix balance. Maintenance Queue applies limits to disjoint date/request/work-order ranges before display joins; this also avoids poor tuple-range estimates on heavily repeated dates. Occupancy selects building keys before computing occupancy, and computes the global total only when needed.
 
 Ledger Analysis can preaggregate by account before labels only when its requested grain, filters and additive measures permit it; finer layouts retain the original dataset. A complete first page of disjoint SUM groups supplies its own total. Partial pages, pivots and non-additive measures use source-level totals. Cash Flow aggregates by semantic role in SQL; unclassified observations retain an exact count with at most 50 diagnostic examples. Fiscal-year closing transfers do not cancel the requested period's profit-and-loss movements.
 
@@ -77,14 +77,14 @@ The native-download adapter currently removes its iframe after 310 seconds, matc
 
 ## Deployment
 
-Deploy API and UI packages from the same release and run the committed platform/vertical migration packs.
-The current repository does not contain a stored-report-results cleanup migration or report-run
-tables/endpoints. Upgrading from the `v2.0.0` release uses the migration history already in the packs;
-do not reset that history. Clients that used nonzero offsets or disabled paging must switch to
-continuation cursors and the download endpoint as described in the
-[3.0 migration guide](../guides/migrating-to-3.0.md).
+Deploy matching API and UI packages. Run the platform and application migration
+packs and preserve the existing migration history. Reports use direct execution
+and downloads without stored result tables or cleanup jobs. For clients that
+use nonzero offsets or disable paging, follow the
+[reporting client migration steps for 2.0.0 → 3.0.0](../guides/migrating-to-3.0.md#update-reporting-hosts-and-http-clients).
 
-CRM consumes the platform through NuGet and npm packages. Validate platform changes against freshly packed packages while preserving that consumer boundary.
+For applications that consume the platform through NuGet and npm, verify both
+packages together. CRM is the repository example of this integration.
 
 ## Regression coverage and performance validation
 

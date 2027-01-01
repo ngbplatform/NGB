@@ -51,8 +51,8 @@ over those reads. It requires both the MCP and AI Assistant feature flags.
 ## Migration guides
 
 - [Supported application upgrades](/architecture/external-app-upgrades#compatibility-and-supported-transitions)
-- [Migration from 2.0.0 to 3.0.0](/guides/migrating-to-3.0)
-- [Migration from 1.3.1 to 2.0.0](/guides/migrating-to-2.0)
+- [Migration 2.0.0 → 3.0.0](/guides/migrating-to-3.0) — Host composition, packages and reporting clients
+- [Migration 1.3.1 → 2.0.0](/guides/migrating-to-2.0) — Document Actions and Work Center
 
 ## Short-form architecture and ecosystem guides
 

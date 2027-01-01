@@ -1,7 +1,10 @@
 # Register Document Actions and Work Center Policies
 
-This guide shows how the four sample verticals register document actions and Work Center policies.
-If your editor still reads action flags from document effects, follow the [migration guide](./migrating-to-2.0.md) first.
+Register actions on the server, expose them through the shared editor and
+react to committed events with Work Center policies. Your application owns
+the action rules and the tasks or notifications each event produces.
+If your editor still reads action flags from document effects, follow the
+[migration guide for 1.3.1 → 2.0.0](./migrating-to-2.0.md) first.
 
 <YouTubeVideo video-id="2l_7sQvYfJs" title="Document Actions + Work Center" />
 
@@ -34,14 +37,13 @@ Property Management's `ReceivablesApplyAvailabilitySource` and `PayablesApplyAva
 
 ## Add semantic navigation
 
-Use a stable target code plus parameters. The backend may resolve payload tokens such as `{documentId}`, `{documentType}`, `{createdDocumentId}`, and `{field:lease_id}`.
+Define a stable target code and parameters, then register the corresponding
+resolver in the application UI. The backend can resolve tokens such as
+`{documentId}`, `{documentType}` and `{createdDocumentId}`. The UI skips
+navigation for unknown target codes.
 
-The PM UI registers semantic resolvers for:
-
-- `pm.receivables.apply`;
-- `pm.payables.apply`.
-
-Unknown target codes return no navigation rather than guessing a route.
+For example, Property Management uses `{field:lease_id}` in navigation
+parameters and registers `pm.receivables.apply` and `pm.payables.apply`.
 
 ## Add a task policy
 
@@ -136,15 +138,7 @@ set `NGB_COVERAGE_BASE_REF` explicitly as shown.
 
 For performance coverage, use the k6 workspace under `performance-tests`. PM lifecycle flows call `editor-state`, not the removed derivation-action endpoint. Run the documented smoke profile before baseline/load profiles and retain the generated summary artifacts.
 
-## Upgrade notes from 1.3.1
+## Upgrading existing editors
 
-- Replace action booleans from document effects with `editor-state.actions`.
-- Replace separate derivation-action loading with the same action list.
-- Execute lifecycle and derivation commands through `/actions/{actionCode}` with expected version and idempotency key.
-- Remove app-level `resolveDocumentActions`.
-- Treat Work Center SignalR events as invalidations and reload through HTTP.
-- Run the 2.0 vertical migrator before deploying any 2.0 API/background host. It applies the
-  `platform` dependency, including `V2026_07_26_0100`, before its vertical pack; CRM also applies
-  `V2026_07_31_1600`. Do not execute embedded migration SQL manually.
-- Deploy the API, background hosts, and web applications together; mixed 1.3.1/2.0 action clients are not supported.
-- See [Migrating from 1.3.1 to 2.0.0](./migrating-to-2.0.md) for contract-by-contract replacements and rollout sequencing.
+See [Migrating from 1.3.1 to 2.0.0](./migrating-to-2.0.md) for changes to
+editor state, action execution, database migrations and host deployment order.

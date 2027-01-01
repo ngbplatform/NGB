@@ -12,7 +12,8 @@
 # Platform documentation
 
 - Write public guides and reference pages for developers and operators of any NGB application. Explain the platform contract, defaults, and extension points first. Put application-specific registrations, paths, ports, and workflows in clearly labelled examples.
-- Describe released behavior in the present tense. Keep NGB release numbers in migration instructions, where readers need the source and target versions. Use descriptive links to those instructions from other pages.
+- Describe released behavior in the present tense. Omit NGB release numbers from general guides, architecture and API documentation.
+- Show both source and target versions in migration, upgrade and compatibility instructions for a specific transition. Include both versions in navigation labels and links to that transition, even on general pages. Keep the detailed steps in the migration guide.
 - Keep pre-release terminology and internal packaging stages out of user documentation. Preserve exact API names, configuration keys, and commands. Keep release history in the changelog.
 
 # MCP and AI Assistant architecture
