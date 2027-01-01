@@ -108,104 +108,47 @@ Use `alex.carter@demo.ngbplatform.com` and the password `DemoAdmin!2026`.
 
 ## Core capabilities
 
-### Business documents and catalogs
-
-Define catalogs, document fields, line items, and actions in .NET. The shared UI
-uses the metadata to render lists, editors, and lookups. Application code
-supplies validation and posting rules. For example, a draft can be incomplete
-while posting requires a valid customer and invoice lines.
-
-[Document actions](docs/architecture/document-actions.md) control which operations
-are available on each record. The [Work Center](docs/architecture/work-center.md)
-collects tasks and notifications for the signed-in user and their roles.
-
-### Accounting and registers
-
-| Business question | NGB capability |
+| Capability | What you can do |
 | --- | --- |
-| How many units were in each warehouse at month-end? | [Operational registers](docs/architecture/operational-registers.md) calculate balances and turnovers from movements. |
-| Which price applied on the invoice date? | [Reference registers](docs/architecture/reference-registers.md) resolve values effective at a point in time. |
-| Which entries did this document produce? | [Accounting](docs/architecture/accounting-effects.md) links ledger entries to their source documents when the application uses financial posting. |
+| [Application SDK](docs/guides/extend-external-application.md) | Build your own modules with NuGet and npm packages. Use the [AI Development Kit](docs/guides/ai-development-kit.md) for examples and verification. |
+| [Catalogs and documents](docs/architecture/definitions-and-metadata.md) | Define fields, line items, and lookups in .NET. The shared Vue UI uses that metadata to render lists and editors. |
+| [Document actions](docs/architecture/document-actions.md) | Set separate rules for saving drafts and posting documents. [Reverse entries](docs/architecture/append-only-and-storno.md) without losing the originals. |
+| [Accounting](docs/architecture/accounting-effects.md) and registers | Trace ledger entries to their source. Use [operational registers](docs/architecture/operational-registers.md) for balances and [reference registers](docs/architecture/reference-registers.md) for values effective on a given date. |
+| [Reports](docs/architecture/reporting.md) and [output templates](docs/guides/output-templates-and-where-used.md) | Filter, group, and drill into results. Design XLSX layouts for document printing and report downloads. |
+| [Document Flow](docs/architecture/document-flow.md) and [Reference Explorer](docs/guides/output-templates-and-where-used.md#find-direct-references) | Follow a transaction across documents or find records that refer directly to a selected item. |
+| [Attachments and Notes](docs/architecture/attachments-and-notes.md) | Keep files and comments with a record and control access through record and content permissions. |
+| [Work Center](docs/architecture/work-center.md) | Assign tasks to users or roles and deliver in-app notifications when business events occur. |
+| [Communications](docs/guides/communications.md) | Preview and queue messages, track delivery, and resend from history. Use the built-in SMTP adapter or [add a channel](docs/guides/communications.md#add-a-channel). |
+| [Security](docs/platform/security-and-permissions.md) and [Audit Log](docs/platform/audit-log.md) | Sign in with Keycloak, control access by role, and see who changed a record and when. |
+| [Background jobs](docs/platform/background-jobs.md) and [observability](docs/guides/observability.md) | Schedule work, check service health with [Watchdog](docs/platform/watchdog.md), and correlate metrics, traces, and logs. |
+| [MCP Server](docs/guides/mcp-server.md) and [AI Assistant](docs/guides/ai-assistant.md) | Give AI clients and the in-app assistant read-only access to records and reports within the user's permissions. |
 
-### Reporting and output templates
-
-Users can filter, group, and drill into [reports](docs/architecture/reporting.md).
-A module can register an XLSX workbook to format a document's **Print** preview
-or a report's **Download**. Report exports follow the user's selected columns
-and grouping. Types without a template use the standard layout.
-
-Trade includes [five document templates and three report templates](docs/guides/output-templates-and-where-used.md#included-trade-workbooks).
-The [Output Templates guide](docs/guides/output-templates-and-where-used.md)
-shows how to define repeating rows, totals, and formatting in Excel.
-
-### Document Flow and Reference Explorer
-
-Use [Document Flow](docs/architecture/document-flow.md) to follow the chain of
-documents behind a transaction, such as a charge, payment, and settlement.
-
-Use **More actions → Related views → Where used** to find records that directly
-reference a saved catalog item, document, or general journal entry. For example,
-open a warehouse to see which transfers refer to it. Search and group totals
-include only records the user can read. [Reference Explorer](docs/guides/output-templates-and-where-used.md#find-direct-references)
-has its own `view_where_used` permission.
-
-### Attachments and Notes
-
-[Attachments and Notes](docs/architecture/attachments-and-notes.md) let users
-add files and comments to saved records. Access follows the parent record.
-PostgreSQL stores notes and file metadata, and the MinIO adapter stores file
-contents in a private bucket. The parent audit history records changes.
-
-### Security and permissions
-
-Keycloak provides sign-in. NGB roles control what users can see and do.
-The API enforces permissions, and the UI uses them to show available menus,
-actions, and reports. Active administrators receive all registered permissions.
-[Security and permissions](docs/platform/security-and-permissions.md) explains
-role assignment, administrator access, and feature flags.
-
-### MCP Server and AI Assistant
-
-The optional [MCP Server](docs/guides/mcp-server.md) exposes read-only tools
-through the application API. Clients can inspect metadata, records, reports,
-document effects, and audit history. The `ngb_where_used` tool returns the same
-visible references as the UI for the current user.
-
-The [AI Assistant](docs/guides/ai-assistant.md) uses those tools inside the web
-application. It requires both MCP and the assistant feature to be enabled.
-The API host selects the model provider and holds its credentials. Available
-adapters include Ollama, OpenAI-compatible Chat Completions, Anthropic, and
-Amazon Bedrock.
-
-### Observability and diagnostics
-
-Correlate metrics, traces, and logs to follow a request from the API to its SQL queries.
+Use [feature flags](docs/architecture/feature-flags.md) to enable optional
+features for a deployment. Roles determine who can use them.
 
 ## Architecture
 
-The Trade API host combines the shared platform with Trade's business rules
-and storage adapters. `NGB.Runtime` coordinates validation and posting. It
-accesses storage through interfaces defined in `NGB.Persistence` and
-implemented by `NGB.PostgreSql`.
+Your application defines what happens when a user posts a document. For
+example, your posting handler determines which accounts to debit and credit.
+NGB commits the ledger entries and the document's new status in the same
+database transaction.
 
-Each arrow below points from a project to a direct dependency. The diagram
-shows selected references from the Trade API.
-
-```mermaid
-flowchart TB
-    Host["NGB.Trade.Api"] --> Api["NGB.Api"]
-    Host --> Rules["NGB.Trade.Runtime"]
-    Host --> Storage["NGB.Trade.PostgreSql"]
-    Api --> Runtime["NGB.Runtime"]
-    Rules --> Runtime
-    Storage --> Provider["NGB.PostgreSql"]
-    Runtime --> Persistence["NGB.Persistence"]
-    Provider --> Persistence
-```
+- **Application modules** define catalogs, documents, validation rules, and
+  posting handlers. You register these modules in the [hosts](docs/start-here/host-composition.md)
+  that run them.
+- **Web UI and API** share record metadata. The Vue UI displays available
+  actions, and the ASP.NET Core API enforces permissions.
+- **Runtime** services in `NGB.Runtime` coordinate validation, run posting
+  handlers, and record the outcome in the audit log.
+- **Persistence** interfaces in `NGB.Persistence` define how the runtime reads
+  and writes data. `NGB.PostgreSql` implements them for PostgreSQL.
+- **Operational hosts** run independently of the API. Migrator applies schema
+  changes, the Jobs host runs scheduled work and delivers queued messages,
+  and Watchdog monitors service health.
 
 See [Layering and dependencies](docs/architecture/layering-and-dependencies.md)
-for the full context and [Runtime request flow](docs/architecture/runtime-request-flow.md#architecture-flow)
-to follow a document action and a report request through the system.
+for the project boundaries or [Runtime request flow](docs/architecture/runtime-request-flow.md#architecture-flow)
+to follow a document action or report request.
 
 <details>
 <summary>Repository structure</summary>
@@ -221,11 +164,11 @@ to follow a document action and a report request through the system.
 | [performance-tests/](performance-tests/) | Grafana k6 workloads and analysis tools |
 | [docs/](docs/) | VitePress documentation and developer guides |
 
-Property Management, Trade, and Agency Billing reference platform projects
-directly. CRM consumes versioned NuGet packages and builds its standalone web
-image with the published `@ngbplatform/ui` package. The
-[repository map](docs/start-here/repository-structure.md) lists the projects
-and explains their responsibilities.
+The demo applications illustrate two ways to integrate NGB. Property Management,
+Trade, and Agency Billing reference platform projects directly. CRM consumes
+NuGet packages and builds its standalone web image with the published
+`@ngbplatform/ui` package. See the [repository map](docs/start-here/repository-structure.md)
+for the projects and their responsibilities.
 
 </details>
 
@@ -341,9 +284,13 @@ concurrency. The defaults are 2 and 1 respectively.
 
 - [run-full-quality.sh](run-full-quality.sh) combines both coverage runs with
   cross-browser and tooling checks. See the [prerequisites](packaging/PUBLISHING.md#when-to-run-full-quality-locally).
-- [Performance testing](performance-tests/README.md) covers k6 workloads for
-  Property Management and smoke scenarios for Trade and Agency Billing.
-- [FULL Certification](quality/external-consumer/README.md#run-a-new-candidate)
+- [Performance testing](performance-tests/README.md) includes k6 workloads for
+  Property Management and smoke tests for Trade and Agency Billing. The isolated
+  [Communications profiles](performance-tests/docs/performance/communications.md)
+  measure history queries, delivery, and upgrades. Load, stress, and soak tests
+  also exercise concurrent CRM writes. The [observability benchmark](performance-tests/docs/performance/diagnostics.md#observability-overhead)
+  measures the cost of collecting telemetry.
+- [FULL Certification](quality/external-consumer/README.md)
   checks the release packages against independent applications and upgrades.
 - [AI Kit Certification](quality/external-consumer/README.md#ai-kit-certification)
   runs the development scenarios with Claude Code and Codex.
@@ -353,8 +300,10 @@ concurrency. The defaults are 2 and 1 respectively.
 ## Documentation
 
 - [Documentation home](https://docs.ngbplatform.com) and [platform introduction video](https://youtu.be/jeZZZaD8OoM)
+- [Create an application](docs/architecture/external-app-upgrades.md#create-an-application) and [verify it with the CLI](docs/guides/ai-development-kit-verification.md)
 - [Developer workflows](docs/guides/developer-workflows.md) and [platform extension points](docs/guides/platform-extension-points.md)
 - [Public API reference](docs/reference/platform-api-surface.md) and [platform projects](docs/reference/platform-projects.md)
+- [Configure Communications](docs/guides/communications.md#configure-and-deploy) and [trace a request](docs/guides/observability.md#follow-a-request)
 - [Changelog](CHANGELOG.md) and [release instructions](packaging/PUBLISHING.md)
 
 ## Contributing
