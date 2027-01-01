@@ -404,6 +404,49 @@ test('global search finds an existing number and catalog name and opens the exac
   await proof.finish('record-search', 'ngb-admin')
 })
 
+test('first sign-in identifies a newly provisioned user without a profile prompt', async ({ page, browser }) => {
+  const { origin, headers } = await signIn(page)
+  const email = `reviewer-${randomUUID()}@example.test`
+  const created = await page.request.post(`${origin}/api/security/users`, {
+    headers,
+    data: {
+      email,
+      firstName: 'Casey',
+      lastName: 'Morgan',
+      displayName: 'Inspection reviewer',
+      enabled: true,
+      temporaryPassword: process.env.NGB_EXAMPLE_PASSWORD!,
+      requirePasswordUpdate: false,
+      roleIds: [],
+    },
+  })
+  expect(created.ok()).toBe(true)
+  const user = await created.json()
+  expect(user.userId).toBeTruthy()
+  expect(user.authSubject).toBeTruthy()
+
+  const context = await browser.newContext()
+  try {
+    const reviewer = await context.newPage()
+    const [response] = await Promise.all([
+      reviewer.waitForResponse(value => value.url() === `${origin}/api/security/me/access`),
+      signIn(reviewer, email),
+    ])
+    expect(response.status()).toBe(200)
+    expect(await response.json()).toMatchObject({
+      userId: user.userId,
+      authSubject: user.authSubject,
+      isAuthenticated: true,
+      isActive: true,
+      isBootstrapAdmin: false,
+      roles: [],
+      permissions: [],
+    })
+  } finally {
+    await context.close()
+  }
+})
+
 test('global search does not disclose documents to a catalog-only reader', async ({ page, browser }, info) => {
   const data = await seed(page)
   const context = await browser.newContext()

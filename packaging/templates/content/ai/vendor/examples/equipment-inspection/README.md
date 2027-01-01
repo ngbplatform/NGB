@@ -149,6 +149,11 @@ The browser administrator has an active application user record for personal
 Work Center data; the HTTP suite separately verifies unlinked trusted
 administrators and linked application administrators without manual grants.
 
+The [first sign-in test](web/tests/e2e/search-and-dependencies.spec.ts) provisions
+a user through the public API with both given and family names. It signs in
+from a fresh browser context and checks the user ID and Keycloak subject against
+the creation response before verifying the empty permission set.
+
 For an application deployment, provide `ConnectionStrings:DefaultConnection`
 and `KeycloakSettings:Issuer`, register the web client's ID under
 `KeycloakSettings:ClientIds`, and configure that client's redirect URIs. Run

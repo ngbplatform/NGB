@@ -21,6 +21,9 @@ Kit responsibility, not a required addition to the business specification. Follo
    without a platform record, inactive user and disabled feature where applicable.
    Exercise the protected operation for both administrator identities. An active
    bootstrap administrator has `IsBootstrapAdmin = true` and an empty `Permissions` list.
+   For [browser test users](../../references/testing.md#test-identities) created
+   through `POST /api/security/users`, supply nonempty `firstName` and `lastName`.
+   A `displayName` alone can leave sign-in waiting for Keycloak profile completion.
 5. Run `node infrastructure/ngb.mjs test --profile integration` and
    `node infrastructure/ngb.mjs test --profile e2e` against disposable identity/storage.
 

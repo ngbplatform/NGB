@@ -54,6 +54,12 @@ realm and a confidential client with only the required realm user-management rol
 The starter realm permits username editing because the existing admin client uses
 email as username when updating a profile. Keep the client secret outside source.
 
+The profile requirements of the target realm also apply to users provisioned
+through `POST /api/security/users`. In the Equipment Inspection browser tests,
+provide both `firstName` and `lastName` even though the request DTO allows nulls.
+`displayName` is a separate field. See [test identities](testing.md#test-identities)
+for the first sign-in and access checks.
+
 Role and assignment changes update access versions and audit evidence. Read current
 access through `/api/security/me/access`; administrator reads of another user's
 effective access retain the defined resource groups, with empty `Actions` for

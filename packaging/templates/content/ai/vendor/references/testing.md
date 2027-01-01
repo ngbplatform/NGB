@@ -185,6 +185,19 @@ use a custom username, construct `new TestIdentity(additionalUsers: [username])`
 await `identity.StartAsync()`, then start `new InspectionHost(activeIdentity: identity)`.
 Dispose the host before the identity. `TestInfrastructureTests` exercises this setup.
 
+For a new browser identity in the disposable Equipment Inspection realm, use
+`POST /api/security/users` with a unique email, nonempty `firstName` and
+`lastName`, and the role IDs needed by the test. `displayName` does not fill
+either profile field. `requirePasswordUpdate: false` controls the password
+change prompt only. Keep the run-specific password out of logs and reports.
+
+Sign in from a fresh browser context. Match the `userId` and `authSubject`
+returned by `GET /api/security/me/access` to the created user before testing
+their permissions. If that request never arrives, inspect the login page.
+Keycloak can pause at **Update Account Information** until required profile
+fields are filled. The [first sign-in test](../examples/equipment-inspection/web/tests/e2e/search-and-dependencies.spec.ts)
+exercises this flow with a user created without any roles.
+
 ## Communications
 
 Capture MIME in a local fixture and compare the downloaded XLSX with every transmitted copy. Require 100% backend and frontend coverage.

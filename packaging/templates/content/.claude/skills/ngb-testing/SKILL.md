@@ -44,6 +44,9 @@ Reconcile registered documents and roles with named, executed acceptance scenari
    For authenticated integration tests, check where the fixture provisions each
    username before linking roles or creating a client. The Equipment Inspection
    example exposes its seeded accounts in `TestIdentity.Users`.
+   When creating a [browser test identity](../../../ai/vendor/references/testing.md#test-identities)
+   through the user API, include `firstName` and `lastName` for the first Keycloak
+   sign-in. Verify the new subject in a separate browser context.
    Compare JSON responses, including action replays, by value. Object property
    order can change during a round trip through storage.
    C# records use each member's equality rules. For DTOs with nested collections,
