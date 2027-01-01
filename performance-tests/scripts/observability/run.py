@@ -58,8 +58,8 @@ def prerequisites(files):
     tools = dict(node=execute('node', '--version'), k6=execute('k6', 'version'),
                  compose=execute('docker', 'compose', 'version'), sdk=execute('dotnet', '--version'),
                  python=sys.version.split()[0])
-    if tuple(map(int, tools['node'].lstrip('v').split('.')[:2])) < (22, 13):
-        raise RuntimeError('Node.js 22.13+ required.')
+    if tools['node'].strip() != 'v26.13.1':
+        raise RuntimeError('Node.js 26.13.1 required.')
     if not tools['sdk'].startswith('10.'):
         raise RuntimeError('Select the .NET 10 SDK.')
     try:

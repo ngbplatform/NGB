@@ -9,10 +9,11 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation, assertOutsideRepository, verifyFrozenFixture } from '../external-consumer/contracts.mjs'
 import { inventory, seedOverlay, verifyPreview } from './evaluation-oracles/customized-kit-upgrade.mjs'
 import release from '../external-consumer/matrix.json' with { type: 'json' }
+import toolchain from '../external-consumer/toolchain.json' with { type: 'json' }
 
 assert.equal(process.argv.length, 4,
   'Usage: node prepare-upgrade-evaluation.mjs <sealed-candidate> <new-external-directory>')
-assert.match(process.version, /^v24\./)
+assert.equal(process.versions.node, toolchain.node)
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const candidatePath = await realpath(resolve(process.argv[2]))
 const candidate = await loadCandidate(candidatePath)

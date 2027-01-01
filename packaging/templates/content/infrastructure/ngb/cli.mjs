@@ -38,9 +38,10 @@ Inside a generated application:
 
 Create and upgrade restore platform packages from NuGet and npm.
 --output /path/to/MyApp selects a new, nonexistent destination for create.
-Upgrade without --apply only displays the plan. Applying validates in an isolated
-copy and commits dependencies, matching CLI/helper and Kit together after builds pass. Database migration
-is a separate deploy operation and requires a consistent, tested backup.
+Upgrade without --apply only displays the plan. Add --plan-sha256 <reviewed hash>
+to --apply to reject changes since preview. The CLI validates an isolated copy
+and commits dependency, managed Dockerfile, CLI/helper and Kit changes together.
+Database migration is a separate deploy operation and requires a tested backup.
 For targets newer than this CLI, upgrade acquires that exact official CLI outside
 the application and delegates once. It never selects latest or runs install hooks.
 After an interrupted update, inspect recover, then use recover --apply to restore

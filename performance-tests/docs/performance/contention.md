@@ -2,7 +2,7 @@
 
 Run from `performance-tests` on the local PM stack. The runner uses the existing
 `.env.write.local` workload configuration and `../.env.pm` database configuration.
-It requires Docker, k6, Node 22.13+, Python 3 and the .NET 10 SDK. The first build
+It requires Docker, k6, Node 26.13.1, Python 3 and the .NET 10 SDK. The first build
 restores pinned NuGet packages for a small diagnostic helper.
 
 ## Main experiment

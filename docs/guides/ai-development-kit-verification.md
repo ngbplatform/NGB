@@ -12,7 +12,7 @@ When calling the CLI from elsewhere, pass `--app /absolute/path/to/application`.
 
 | Check | Requirements |
 | --- | --- |
-| `validate`, `ai status`, `ai sync` preview | Node.js 24.19 or later in the 24.x line and the application files |
+| `validate`, `ai status`, `ai sync` preview | Node.js 26.13.1 and the application files |
 | `doctor` | Node.js, npm and .NET 10; Docker availability is reported separately |
 | Build and unit tests | .NET 10 SDK, npm dependencies and Chromium for frontend component tests |
 | Integration tests | Build prerequisites and a running local Docker engine |
@@ -21,7 +21,7 @@ When calling the CLI from elsewhere, pass `--app /absolute/path/to/application`.
 
 The CLI installs the declared Chromium version for unit/browser profiles. Package
 restore and browser installation can require network access. The current release
-verification toolchain uses Node 24.19.0, .NET SDK 10.0.401 and k6 1.2.2. Keep the
+verification toolchain uses Node 26.13.1, .NET SDK 10.0.401 and k6 1.2.2. Keep the
 application's SDK and lockfiles aligned with its installed release.
 
 Test profiles provision disposable resources with generated credentials and

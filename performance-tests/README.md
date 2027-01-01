@@ -107,7 +107,7 @@ uses `ngb-property-management-perf/.env.write.local`, and is intentionally exclu
 
 ## Diagnostic Runs and Offline Analysis
 
-Install Node.js 22.13 or newer and the locked dependencies with `npm ci`. On macOS/Linux:
+Install Node.js 26.13.1 and the locked dependencies with `npm ci`. On macOS/Linux:
 
 ```bash
 npm run test:tooling

@@ -55,8 +55,8 @@ export async function doctor(root) {
   try {
     const env = executionEnvironment(home)
     checks.push({ id: 'tools.node', required: true,
-      state: /^v24\./.test(process.version) ? 'passed' : 'failed',
-      message: `Node ${process.version}; supported release toolchain requires Node 24.x.` })
+      state: /^v26\.13\.1$/.test(process.version) ? 'passed' : 'failed',
+      message: `Node ${process.version}; supported release toolchain requires Node 26.13.1.` })
     const dotnet = await runTool('dotnet', ['--version'], { cwd: home, env, timeoutMs: 15000 })
     checks.push({ ...processCheck('tools.dotnet', dotnet),
       state: dotnet.state === 'passed' && !/^10\./.test(dotnet.output.trim()) ? 'failed' : dotnet.state })

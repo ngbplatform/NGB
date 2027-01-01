@@ -221,6 +221,17 @@
       ]
     },
     {
+      "id": "dependency-security",
+      "blocks": "candidate",
+      "command": "node quality/external-consumer/dependency-security.mjs",
+      "assertions": [
+        "npm-runtime-and-development",
+        "target-and-upgraded-lockfiles",
+        "nuget-transitive-audit",
+        "historical-advisories-separated"
+      ]
+    },
+    {
       "id": "npm-compatibility",
       "blocks": "candidate",
       "command": "node ui/scripts/verify-platform-ui-contracts.mjs",

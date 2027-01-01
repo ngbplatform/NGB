@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdir } from 'node:fs/promises'
 import { posix } from 'node:path'
+import { verifyDependencyPolicy } from './dependencies.mjs'
 import { digest, distinctPaths } from './kit-contracts.mjs'
 import { readAsset, safePath } from './kit-files.mjs'
 import { inspectKit, report, sdkVersion } from './kit.mjs'
@@ -168,6 +169,7 @@ export async function validateApplication(root) {
     assert.ok(lockText, 'Frontend lockfile is missing.')
     const lock = JSON.parse(lockText)
     assert.ok(lock.lockfileVersion >= 3)
+    verifyDependencyPolicy(version, lock)
     assert.equal(lock.packages?.['']?.dependencies?.['@ngbplatform/ui'], version)
     const ui = lock.packages?.['node_modules/@ngbplatform/ui']
     assert.equal(ui?.version, version)

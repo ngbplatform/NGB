@@ -44,8 +44,11 @@ export function validateMatrix(matrix) {
   assertExactVersion(matrix.target)
   assert.notEqual(matrix.source, matrix.target)
   assert.deepEqual(Object.keys(matrix.profiles).sort(), [...requiredProfiles].sort())
+  const [major, minor] = matrix.target.split('.').map(Number)
+  const security = major > 3 || major === 3 && minor >= 7 ? ['dependency-security'] : []
   assert.deepEqual(matrix.gates.map(gate => gate.id).sort(),
-    [...requiredGates, ...(matrix.schemaVersion >= 2 ? mcpGates : []), ...(matrix.schemaVersion === 4 ? Object.keys(candidateKitProfiles) : [])]
+    [...requiredGates, ...(matrix.schemaVersion >= 2 ? mcpGates : []),
+      ...(matrix.schemaVersion === 4 ? Object.keys(candidateKitProfiles) : []), ...security]
       .filter(id => matrix.schemaVersion !== 4 || !manualRegressionGates.includes(id)).sort())
   if (matrix.schemaVersion === 4) {
     assert.deepEqual(matrix.scope.manualRegressionOnly, ['platform-backend-tests', 'platform-frontend-tests',

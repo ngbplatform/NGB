@@ -39,6 +39,10 @@ try {
     assert.equal(await readFile(join(application, path), 'utf8'),
       new TextDecoder().decode(archive[`content/${path}`]).replaceAll('NgbApplication', 'ContainerApp'))
   }
+  const gss = execFileSync('docker', [...composeArguments, 'run', '--rm', '--no-deps',
+    '--entrypoint', 'dpkg-query', 'migrator', '-W', '-f=${db:Status-Status}', 'libgssapi-krb5-2'],
+  { cwd: application, encoding: 'utf8' })
+  assert.equal(gss.trim(), 'installed', 'The generated Migrator runtime must provide GSSAPI.')
   const secrets = Object.fromEntries((await readFile(join(application, '.env'), 'utf8')).trim().split('\n').map(line => {
     const separator = line.indexOf('=')
     return [line.slice(0, separator), line.slice(separator + 1)]
@@ -59,7 +63,19 @@ try {
   const infrastructureIds = execFileSync('docker', [...composeArguments, 'ps', '--quiet', ...infrastructure], {
     cwd: application, encoding: 'utf8',
   })
-  run('node', ['infrastructure/ngb.mjs', 'deploy', '--backup-confirmed'], application)
+  const deployment = spawnSync('node', ['infrastructure/ngb.mjs', 'deploy', '--backup-confirmed'], {
+    cwd: application, env: { ...process.env, COMPOSE_PROJECT_NAME: 'ngb-template-compose' },
+    encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+  })
+  if (deployment.error) throw deployment.error
+  process.stdout.write(deployment.stdout)
+  process.stderr.write(deployment.stderr)
+  assert.equal(deployment.status, 0, 'Deployment failed.')
+  const logs = execFileSync('docker', [...composeArguments, 'logs', '--no-color', 'api', 'jobs', 'migrator'],
+    { cwd: application, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+  const output = [deployment.stdout, deployment.stderr, logs].join('\n')
+  assert.ok(!/libgssapi_krb5.*(?:not found|cannot open)|(?:unable to|cannot) load (?:shared )?library .*libgssapi/i.test(output),
+    'A generated host could not load GSSAPI.')
   assert.equal(execFileSync('docker', [...composeArguments, 'ps', '--quiet', ...infrastructure], {
     cwd: application, encoding: 'utf8',
   }), infrastructureIds, 'Deployment must preserve the infrastructure containers and volumes.')
@@ -101,7 +117,7 @@ try {
     schemaVersion: 1, status: 'passed', version: matrix.target,
     templateSha256: createHash('sha256').update(await readFile(template)).digest('hex'),
     assertions: [
-      'public-create-start', 'unchanged-dockerfiles', 'public-deploy', 'container-build', 'failed-migration-blocks-hosts',
+      'public-create-start', 'unchanged-dockerfiles', 'gssapi-runtime', 'public-deploy', 'container-build', 'failed-migration-blocks-hosts',
       'full-stack-readiness', 'browser-login', 'private-discovery-public-issuer', 'single-console-navigation',
       'watchdog-collected-health', 'pgadmin-login', 'seq-login-and-ingestion', 'non-root',
     ],

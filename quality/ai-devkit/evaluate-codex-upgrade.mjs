@@ -14,6 +14,7 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
 import { codexFinalAnswer, createAgentOutputRedactor, redactAgentOutput } from './agent-output.mjs'
 import { codexSkillSetting } from './agent-clients.mjs'
+import toolchain from '../external-consumer/toolchain.json' with { type: 'json' }
 
 assert.ok(process.argv.length === 8 || (process.argv.length === 9 && process.argv[8] === '--preflight-only'),
   'Usage: node evaluate-codex-upgrade.mjs <task> <root|subdirectory> <candidate> <prepared-fixture> <new-output> <codex-binary> [--preflight-only]')
@@ -30,7 +31,7 @@ assertOutsideRepository(repository, fixture)
 assertOutsideRepository(application, output)
 assert.equal(taskId, 'customized-kit-upgrade')
 assert.ok(['root', 'subdirectory'].includes(workingDirectory))
-assert.equal(process.version, 'v24.19.0', 'Use the frozen Node toolchain.')
+assert.equal(process.versions.node, toolchain.node, 'Use the frozen Node toolchain.')
 const matrixBytes = await readFile(join(repository, 'quality/ai-devkit/agent-evaluations.json'))
 const profileBytes = await readFile(new URL('./codex-upgrade-profile.json', import.meta.url))
 const oracleBytes = await readFile(join(repository, `quality/ai-devkit/evaluation-oracles/${taskId}.mjs`))

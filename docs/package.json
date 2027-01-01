@@ -1,6 +1,9 @@
 {
   "name": "ngb-platform-docs",
   "private": true,
+  "engines": {
+    "node": "26.13.1"
+  },
   "version": "3.7.0",
   "scripts": {
     "docs:dev": "vitepress dev . --host",
@@ -16,5 +19,9 @@
   "overrides": {
     "katex": "0.19.1",
     "vite": "6.4.6"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "fsevents@2.3.3": false
   }
 }

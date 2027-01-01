@@ -81,7 +81,7 @@ register effects. It does not introduce fictitious movements solely to allow Pos
 
 ## Start locally
 
-Prerequisites: Docker with Compose v2, Node.js 24.19 or later in the 24.x line,
+Prerequisites: Docker with Compose v2, Node.js 26.13.1,
 and .NET 10 SDK for host development. The generated lockfiles pin dependencies.
 
 ```sh
@@ -326,7 +326,9 @@ run this command from the existing 3.6.0 application's root.
 npm exec --ignore-scripts --package=@ngbplatform/cli@3.7.0 -- ngb upgrade --app . --to 3.7.0
 ```
 
-Review the plan, then run the command with `--apply`. The 3.7.0 migration
+Review the dependency changes, script permissions and Dockerfile updates.
+Run the command with `--apply --plan-sha256 <reviewed-hash>` to verify the
+inputs still match the preview. The 3.7.0 migration
 preserves existing In-App preferences. Follow the
 [Communications guide](https://docs.ngbplatform.com/guides/communications#configure-and-deploy)
 to enable external delivery separately. Installing a template never rewrites an existing app.

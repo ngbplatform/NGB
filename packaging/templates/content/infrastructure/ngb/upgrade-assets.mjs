@@ -62,7 +62,7 @@ export async function initialUpgradeAssets(root, original, dependencies, candida
     : planInitialKitUpgrade({ ...input, baseline: JSON.parse(tooling['infrastructure/ngb/baseline-3-3-0.json']) })
   const sourceFiles = Object.entries(original)
     .filter(([path]) => /\.(?:csproj|props|targets|slnx?)$/.test(path) || path.endsWith('/packages.lock.json')
-      || ['web/package.json', 'web/package-lock.json', 'ngb.config.json', '.gitignore'].includes(path))
+      || ['web/package.json', 'web/package-lock.json', 'web/Dockerfile', 'infrastructure/Dockerfile', 'ngb.config.json', '.gitignore'].includes(path))
     .map(([path, bytes]) => [path, digest(bytes)])
     .sort(([left], [right]) => left.localeCompare(right, 'en'))
   plan.sha256 = digest(JSON.stringify({ kit: plan.sha256, dependencies, sourceFiles }))

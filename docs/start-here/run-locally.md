@@ -14,7 +14,7 @@ For a checkout of the platform repository, choose a local development mode.
 The examples below use **Property Management**. Trade and Agency Billing follow the same pattern
 with their own compose and environment files. For CRM, follow [Start CRM](#start-crm).
 
-Use .NET 10 SDK, Docker Compose v2 with Linux containers, and Node.js 24.19.x for
+Use .NET 10 SDK, Docker Compose v2 with Linux containers, and Node.js 26.13.1 for
 platform package tooling. Bash examples run from the repository root unless stated
 otherwise. On Windows, run package tooling in WSL2; certificate setup also has a
 PowerShell example below.

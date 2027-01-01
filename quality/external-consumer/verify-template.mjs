@@ -70,7 +70,7 @@ assert.throws(() => run('node', ['infrastructure/configure.mjs', 'replacement@ex
 const web = join(application, 'web')
 const npmCache = dependencyCache(root, matrix.target).npm
 run('npm', ['cache', 'add', join(artifacts, 'npm', `ngbplatform-ui-${matrix.target}.tgz`), '--cache', npmCache], web)
-run('npm', ['ci', '--workspaces=false', '--cache', npmCache, '--registry', 'https://registry.npmjs.org'], web)
+run('npm', ['ci', '--workspaces=false', '--strict-allow-scripts', '--cache', npmCache, '--registry', 'https://registry.npmjs.org'], web)
 const packageRoot = join(web, 'node_modules/@ngbplatform/ui')
 const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'))
 const imports = []

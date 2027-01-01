@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { auditedRestore } from '../../quality/external-consumer/audited-restore.mjs'
 import { dependencyCache } from '../../quality/external-consumer/dependency-cache.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -12,6 +13,7 @@ const inventory = JSON.parse(await readFile(new URL('./baselines.json', import.m
 const candidateFeed = resolve(process.argv[2] ?? join(repository, 'artifacts/nuget-release'))
 const root = await mkdtemp(join(tmpdir(), 'ngb-api-compatibility-'))
 const results = []
+const audits = {}
 const runtimes = inventory.packages.filter(item => item.kind === 'runtime')
 const versions = [...new Set(runtimes.flatMap(item => [item.firstStableInMajor, item.previous]).filter(version => version && version !== inventory.target))]
 const xml = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
@@ -37,6 +39,7 @@ ${packages.map(item => `    <PackageReference Include="${item.id}" Version="[${v
     ${candidate ? `<add key="candidate" value="${xml(candidateFeed)}" />` : ''}
     <add key="registry" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
+  <auditSources><clear /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></auditSources>
   <packageSourceMapping><clear />
     ${candidate ? '<packageSource key="candidate"><package pattern="NGB.Platform.*" /></packageSource>' : ''}
     <packageSource key="registry"><package pattern="*" /></packageSource>
@@ -44,7 +47,8 @@ ${packages.map(item => `    <PackageReference Include="${item.id}" Version="[${v
   <fallbackPackageFolders><clear /></fallbackPackageFolders>
 </configuration>\n`)
   const env = { ...process.env, NUGET_PACKAGES: join(directory, 'packages'), NUGET_HTTP_CACHE_PATH: dependencyCache(directory, version).nugetHttp }
-  execFileSync('dotnet', ['restore', 'ReferenceGraph.csproj', '--configfile', 'NuGet.Config', '--verbosity', 'quiet'], { cwd: directory, env, stdio: 'inherit' })
+  audits[version] = auditedRestore(['ReferenceGraph.csproj', '--configfile', 'NuGet.Config', '--verbosity', 'quiet'],
+    directory, env, !candidate)
   const resolved = JSON.parse(execFileSync('dotnet', ['msbuild', 'ReferenceGraph.csproj', '-nologo',
     '-target:ResolveReferences', '-getProperty:TargetFrameworkMoniker', '-getItem:ReferencePath', '-nodeReuse:false'],
   { cwd: directory, env, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }))
@@ -85,5 +89,5 @@ for (const version of versions) {
     console.log(`Compatible: ${item.id} ${version} -> ${inventory.target}`)
   }
 }
-await writeFile(join(candidateFeed, 'api-compatibility.json'), `${JSON.stringify({ schemaVersion: 1, target: inventory.target, results }, null, 2)}\n`)
+await writeFile(join(candidateFeed, 'api-compatibility.json'), `${JSON.stringify({ schemaVersion: 1, target: inventory.target, results, audits }, null, 2)}\n`)
 console.log(`Verified ${results.length} comparisons using isolated public registry baselines.`)

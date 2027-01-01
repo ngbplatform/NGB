@@ -193,7 +193,7 @@ def compose_config(config, project, folder, ports, mode, keys):
                        DOTNET_STARTUP_HOOKS='/benchmark/Probe.dll')
             service['volumes'].append(f'{folder}/probe/out:/benchmark:ro')
     services['receiver'] = {
-        'container_name': project + '-receiver', 'image': 'node:24', 'networks': ['ngb_pm_network'],
+        'container_name': project + '-receiver', 'image': 'node:26.13.1', 'networks': ['ngb_pm_network'],
         'command': ['node', '/bench/receiver.mjs'], 'read_only': True,
         'volumes': [f'{HERE}/receiver.mjs:/bench/receiver.mjs:ro', f'{folder}/control:/control'],
     }

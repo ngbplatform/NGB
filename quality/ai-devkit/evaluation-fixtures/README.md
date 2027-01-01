@@ -67,7 +67,7 @@ scope before new inference. Earlier attempts retain their original protocol and
 outcomes. Diagnostic replay of a saved output can validate the revised runner;
 it cannot turn an earlier failed attempt into a successful v4 evaluation.
 
-The runner uses Node 24 and .NET SDK 10.0.401, an isolated home/package cache and a
+The runner uses Node 26.13.1 and .NET SDK 10.0.401, an isolated home/package cache and a
 fresh source-only copy. It restores the complete application solution against the
 candidate's exact NuGet artifacts, builds every project, then restores/builds/runs
 the independent harness. Cached application assemblies cannot satisfy acceptance.

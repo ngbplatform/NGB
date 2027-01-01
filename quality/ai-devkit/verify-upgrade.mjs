@@ -55,7 +55,7 @@ try {
   assert.equal(preview.applied, false)
   assert.deepEqual(await applicationFiles(root), original, 'Upgrade preview mutated application sources.')
   evidence.checks.push('preview-read-only')
-  const applied = await invoke('apply', [...args, '--apply'])
+  const applied = await invoke('apply', [...args, '--apply', '--plan-sha256', preview.plan.planSha256])
   assert.equal(applied.status, 'passed')
   assert.equal(applied.applied, true)
   const updated = await applicationFiles(root)

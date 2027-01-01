@@ -12,6 +12,7 @@ import { validateConfiguration } from '../../packaging/templates/content/infrast
 import { executionEnvironment, runTool } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
 import { assertConsumerIsolation, assertOutsideRepository } from '../external-consumer/contracts.mjs'
 import { verifyFixtureBuild } from './development-evidence.mjs'
+import toolchain from '../external-consumer/toolchain.json' with { type: 'json' }
 
 assert.equal(process.argv.length, 5,
   'Usage: node prepare-development-fixture.mjs <task> <sealed-candidate> <new-external-directory>')
@@ -26,7 +27,7 @@ assertOutsideRepository(repository, await realpath(dirname(output)))
 const matrixBytes = await readFile(new URL('./agent-evaluations.json', import.meta.url))
 const matrix = JSON.parse(matrixBytes)
 assert.equal(matrix.version, candidate.version)
-assert.equal(process.version, 'v24.19.0', 'Prepare evaluation fixtures with the pinned Node toolchain.')
+assert.equal(process.versions.node, toolchain.node, 'Prepare evaluation fixtures with the pinned Node toolchain.')
 const contractName = task === 'existing-document-change' ? 'document-change' : task
 const contractBytes = await readFile(new URL(`./evaluation-fixtures/${contractName}.contract.json`, import.meta.url))
 const contract = JSON.parse(contractBytes)

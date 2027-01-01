@@ -14,7 +14,7 @@ the current implementation.
 
 ## Inputs and execution
 
-Use Node 24.19.0 and .NET SDK 10.0.401, a local Docker engine and the pinned tools
+Use Node 26.13.1 and .NET SDK 10.0.401, a local Docker engine and the pinned tools
 from [toolchain.json](../external-consumer/toolchain.json). Generate and review
 template assets before packing. Seal a new candidate after any source change,
 including documentation. Keep source and package bytes fixed during acceptance.

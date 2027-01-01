@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:22.17-alpine AS build
+FROM node:26.13.1-alpine AS build
 ARG NGB_PLATFORM_UI_TARBALL
 WORKDIR /workspace/ui/ngb-crm-web
 

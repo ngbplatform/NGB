@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { initializeConfiguration } from '../configuration.mjs'
 import { assertDeployment, exactVersion, localNugetConfig, planUpgrade, registryLockfile, toolVersion, withManagedIgnores } from './contracts.mjs'
+import { verifyDependencyPolicy } from './dependencies.mjs'
 import { readAsset, readBytes } from './kit-files.mjs'
 import { verifyCliArchive } from './archive.mjs'
 import { applyTransaction } from './transaction.mjs'
@@ -193,6 +194,7 @@ async function verifyDependencies(root, version) {
   assert.ok(lockfiles > 0, 'No NuGet lockfiles were generated.')
   const lock = JSON.parse(await readFile(join(root, 'web/package-lock.json'), 'utf8'))
   assert.equal(lock.packages['node_modules/@ngbplatform/ui'].version, version)
+  verifyDependencyPolicy(version, lock)
 }
 
 export async function buildApplication(root, version, candidate, updateLocks, signal, { quiet = false } = {}) {
@@ -220,7 +222,7 @@ export async function buildApplication(root, version, candidate, updateLocks, si
   if (candidate) await execute('npm', ['cache', 'add', join(web, '.ngb-packages/ui.tgz'), '--cache', join(cache, 'npm')], web)
   if (updateLocks) {
     const manifest = await readFile(join(web, 'package.json'), 'utf8')
-    await execute('npm', ['install', '--package-lock-only', '--ignore-scripts', ...npmArgs,
+    await execute('npm', ['install', '--package-lock-only', '--ignore-scripts', '--engine-strict', ...npmArgs,
       ...(candidate ? ['--save-exact', join(web, '.ngb-packages/ui.tgz')] : [])], web)
     await writeFile(join(web, 'package.json'), manifest)
     if (candidate) {
@@ -228,6 +230,7 @@ export async function buildApplication(root, version, candidate, updateLocks, si
       await writeFile(path, registryLockfile(await readFile(path, 'utf8'), version, candidate.integrity))
     }
   }
+  await verifyDependencies(root, version)
   await execute('npm', ['ci', ...npmArgs], web)
   await execute('npm', ['run', 'build'], web)
   await verifyDependencies(root, version)
@@ -311,12 +314,15 @@ export async function upgradeApplication(root, options, settings, signal) {
   let assetChanges = {}
   if (plan.source === '3.3.0' || plan.source === '3.4.0' || plan.source === '3.5.0' || plan.source === '3.6.0') {
     assets = await initialUpgradeAssets(root, original, plan, candidate, signal)
+    if (options['plan-sha256'] !== undefined) {
+      assert.equal(options['plan-sha256'], assets.plan.sha256, 'Upgrade inputs changed. Review a new preview before applying.')
+    }
     assets.plan = await reviewedUpgradePlan(assets.plan, options.resolutions)
     const conflicts = assets.plan.entries.filter(entry => ['conflict', 'deleted'].includes(entry.state))
     const value = report('upgrade', [{ id: 'kit.conflicts', required: true, state: conflicts.length ? 'failed' : 'passed',
       message: `${conflicts.length} unresolved CLI/Kit ownership conflicts.` }], {
       sourceVersion: plan.source, targetVersion: plan.target, plan: planSummary(assets.plan),
-      dependencies: Object.keys(plan.changes), applied: false,
+      dependencies: Object.keys(plan.changes), dependencyActions: plan.dependencyActions, applied: false,
     })
     if (!options.apply || conflicts.length) {
       emitReport(value, options.format)
@@ -325,6 +331,7 @@ export async function upgradeApplication(root, options, settings, signal) {
     }
     assetChanges = materializeInitialKitUpgrade(assets.plan, assets.current)
   } else {
+    assert.equal(options['plan-sha256'], undefined, 'This historical upgrade has no coordinated plan.')
     assert.ok(!options.resolutions, 'Historical dependency-only upgrades do not accept Kit conflict resolutions.')
   }
   if (!quiet) {

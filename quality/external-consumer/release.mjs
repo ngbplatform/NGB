@@ -239,7 +239,11 @@ if (action === 'seal') {
         ['certification/mcp-verticals/verticals.json'])
     }
     for (const profile of Object.keys(matrix.profiles)) {
-      await stage(profile, checked(() => execute('quality/external-consumer/certify.mjs', [profile, root])), [`certification/${profile}.json`])
+      const outputs = [`certification/${profile}.json`]
+      if (hasGate('dependency-security')) {
+        outputs.push(`certification/dependencies/${profile}/package.json`, `certification/dependencies/${profile}/package-lock.json`)
+      }
+      await stage(profile, checked(() => execute('quality/external-consumer/certify.mjs', [profile, root])), outputs)
     }
     if (kit) {
       for (const profile of ['application', 'upgrade']) {
@@ -255,6 +259,16 @@ if (action === 'seal') {
         'certification/cross-browser.json', 'certification/performance.json',
         'certification/certification-quality-stages.json',
       ])
+    }
+    // Advisory data can change while build checkpoints remain valid.
+    if (hasGate('dependency-security')) {
+      await atomicJson(join(root, 'certification/dependency-security.json'), {
+        status: 'running', artifactManifestSha256: sealed.sha256,
+      })
+      await preflight('dependency-security', () => execute('quality/external-consumer/dependency-security.mjs', [root]))
+      const security = await readJson(join(root, 'certification/dependency-security.json'))
+      assert.equal(security.status, 'passed')
+      assert.equal(security.artifactManifestSha256, sealed.sha256)
     }
     const results = {}
     const bind = async (gates, path) => {
@@ -280,6 +294,7 @@ if (action === 'seal') {
     await bind(['external-isolation', 'tooling-quality'], 'certification/tooling.json')
     await bind(['nuget-compatibility'], 'nuget-release/api-compatibility.json')
     await bind(['npm-compatibility'], 'npm/npm-compatibility.json')
+    if (hasGate('dependency-security')) await bind(['dependency-security'], 'certification/dependency-security.json')
     if (hasGate('browser-quality')) await bind(['browser-quality'], 'certification/cross-browser.json')
     await bind(['performance-tooling'], 'certification/performance.json')
     if (kit) {

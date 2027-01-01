@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { parseArgs } from 'node:util'
+import { planDependencies } from './dependencies.mjs'
 
 export const toolVersion = '3.7.0'
 export const migrationGuide = 'https://docs.ngbplatform.com/architecture/external-app-upgrades'
@@ -34,6 +35,7 @@ export function argumentsFor(args) {
       format: { type: 'string' },
       profile: { type: 'string' },
       resolutions: { type: 'string' },
+      'plan-sha256': { type: 'string' },
       resources: { type: 'boolean' },
       'backup-confirmed': { type: 'boolean' },
       help: { type: 'boolean' },
@@ -42,7 +44,7 @@ export function argumentsFor(args) {
   const command = values.help ? 'help' : (positionals[0] ?? 'help')
   const allowed = {
     create: ['local', 'packages', 'output', 'email', 'version', 'start'],
-    upgrade: ['local', 'packages', 'app', 'to', 'apply', 'resolutions', 'format'],
+    upgrade: ['local', 'packages', 'app', 'to', 'apply', 'resolutions', 'format', 'plan-sha256'],
     start: ['app'],
     deploy: ['app', 'backup-confirmed'],
     doctor: ['app', 'format'],
@@ -139,8 +141,9 @@ export function planUpgrade(files, target) {
   assert.equal(manifest.dependencies?.['@ngbplatform/ui'], source, 'Backend and frontend must use the same exact source version.')
   assert.ok(!manifest.workspaces, 'An external application must not depend on an npm workspace.')
   manifest.dependencies['@ngbplatform/ui'] = target
+  const dependencyActions = planDependencies(files, target, manifest, changes, jsonText)
   changes['web/package.json'] = jsonText(manifest, packageText)
-  return { source, target, changes, guide: migrationGuide }
+  return { source, target, changes, dependencyActions, guide: migrationGuide }
 }
 
 export function localNugetConfig(original) {

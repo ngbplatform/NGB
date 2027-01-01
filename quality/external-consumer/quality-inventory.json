@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "measuredJavaScript": [
     "quality/external-consumer/contracts.mjs",
+    "quality/external-consumer/dependency-audit.mjs",
     "quality/external-consumer/release-contracts.mjs",
     "quality/external-consumer/build-release-contracts.mjs",
     "quality/external-consumer/source-files.mjs",
@@ -15,6 +16,7 @@
     "ui/scripts/npm-command.mjs",
     "quality/external-consumer/layering.mjs",
     "packaging/templates/content/infrastructure/ngb/contracts.mjs",
+    "packaging/templates/content/infrastructure/ngb/dependencies.mjs",
     ".github/scripts/release-source.cjs",
     ".github/scripts/container-source.cjs"
   ],
@@ -38,6 +40,8 @@
   "orchestration": {
     "files": [
       "quality/external-consumer/certify.mjs",
+      "quality/external-consumer/dependency-security.mjs",
+      "quality/external-consumer/audited-restore.mjs",
       "quality/external-consumer/release.mjs",
       "quality/external-consumer/build-release.mjs",
       "quality/ai-devkit/run-agent-evaluations.mjs",
@@ -85,6 +89,7 @@
     ],
     "verification": [
       "node --test quality/external-consumer/process-contracts.test.mjs",
+      "node --test quality/external-consumer/dependency-security.test.mjs",
       "node --test quality/external-consumer/build-release-process.test.mjs",
       "node --test quality/external-consumer/full-quality-process.test.mjs",
       "node --test quality/ai-devkit/agent-orchestration.test.mjs quality/ai-devkit/agent-scope.test.mjs quality/ai-devkit/evaluation-state.test.mjs quality/ai-devkit/agent-clients.test.mjs",

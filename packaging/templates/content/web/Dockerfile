@@ -1,4 +1,4 @@
-FROM node:24.19.0 AS build
+FROM node:26.13.1 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY .ngb-packages/ /tmp/ngb-packages/

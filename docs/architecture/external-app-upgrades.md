@@ -13,7 +13,7 @@ for that release.
 
 ### From published packages
 
-Install the .NET 10 SDK, Node.js 24.19 or later in the 24.x line with npm,
+Install the .NET 10 SDK, Node.js 26.13.1 with npm,
 and Docker with Compose v2.
 Start Docker and run these commands in the directory that should contain your
 new application. The install command selects the latest stable template from NuGet.
@@ -170,8 +170,27 @@ From the root of the 3.6.0 application, preview the upgrade with the 3.7.0 CLI.
 npm exec --ignore-scripts --package=@ngbplatform/cli@3.7.0 -- ngb upgrade --app . --to 3.7.0
 ```
 
-Review the preview and resolve conflicts before repeating the command with
-`--apply`. Preserve application source, custom gateway implementations, private
+Use Node.js 26.13.1. Review the dependency actions in the preview. The CLI
+checks the application's own lockfile, including nested packages. It removes
+the old template override for `js-beautify` only when it still matches the
+published template. The plan can approve the build script for an exact
+`esbuild` package when the version, registry URL and integrity match the
+reviewed package. The prebuilt `fsevents` module needs no installation script,
+so the matching package receives an explicit denial. Existing `allowScripts`
+settings take precedence.
+The CLI updates unchanged Dockerfiles for Node.js and the
+GSSAPI runtime. A customized image that needs either change requires manual
+review. Applications without these Dockerfiles keep their deployment layout.
+
+Use `--format json` to obtain `plan.planSha256`. Repeat the command with
+`--apply --plan-sha256 <reviewed-hash>` to reject changes since preview.
+Resolve incompatible pins or custom sources in the application and preview
+again. The CLI resolves affected packages in a temporary copy, checks the
+resulting lockfiles and builds the application before committing the changes.
+Review the diff and run `npm audit --package-lock-only --include=dev` in
+`web` before deployment.
+
+Preserve application source, custom gateway implementations, private
 configuration and Kit customizations. Stop the old API and Jobs before running
 the 3.7.0 Migrator. The new tables start empty and In-App preferences retain
 their original channel value.

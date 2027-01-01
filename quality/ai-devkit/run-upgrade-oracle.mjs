@@ -10,10 +10,11 @@ import { executionEnvironment, runTool } from '../../packaging/templates/content
 import { assertConsumerIsolation, assertOutsideRepository, verifyFrozenFixture } from '../external-consumer/contracts.mjs'
 import { inventory, seedOverlay, verifyPreview, verifyUpgrade } from './evaluation-oracles/customized-kit-upgrade.mjs'
 import release from '../external-consumer/matrix.json' with { type: 'json' }
+import toolchain from '../external-consumer/toolchain.json' with { type: 'json' }
 
 assert.equal(process.argv.length, 7,
   'Usage: node run-upgrade-oracle.mjs <candidate> <application> <trusted-fixture-directory> <new-output> <reviewed-tree-sha256>')
-assert.match(process.version, /^v24\./)
+assert.equal(process.versions.node, toolchain.node)
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const candidate = await loadCandidate(resolve(process.argv[2]))
 assert.equal(candidate.version, release.target)

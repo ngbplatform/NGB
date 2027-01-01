@@ -200,7 +200,7 @@ at the branch tip.
 
 ## Prepare local artifacts
 
-From the repository root on macOS/Linux or in WSL2, with .NET 10 and Node 24.19.x:
+From the repository root on macOS/Linux or in WSL2, with .NET 10 and Node 26.13.1:
 
 ```sh
 npm --prefix ui ci
@@ -326,7 +326,7 @@ compatibility, package-only MCP, tooling checks and four AI Development Kit prof
 Application developers run their own application's tests. Platform contributors can
 run the aggregate before opening a PR to catch failures sooner. Use prepared local
 artifacts from [Prepare local artifacts](#prepare-local-artifacts).
-On Linux, install .NET 10, Node 24.19.x, k6 1.2.2 and the browser dependencies, then:
+On Linux, install .NET 10, Node 26.13.1, k6 1.2.2 and the browser dependencies, then:
 
 ```sh
 npm --prefix ui ci

@@ -1,0 +1,54 @@
+{
+  "target": "3.7.0",
+  "node": "26.13.1",
+  "previousEngines": [">=22.14.0", ">=24.19.0 <25"],
+  "installScripts": [
+    {
+      "name": "esbuild",
+      "allow": true,
+      "version": "0.28.2",
+      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
+    },
+    {
+      "name": "fsevents",
+      "allow": false,
+      "version": "2.3.3",
+      "resolved": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
+      "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="
+    }
+  ],
+  "previousOverrides": {
+    "glob": "14.0.9",
+    "editorconfig": {
+      "minimatch": "11.0.19"
+    }
+  },
+  "npm": [
+    { "name": "vite", "major": 7, "minimum": "7.3.8" },
+    { "name": "ws", "major": 7, "minimum": "7.5.16" },
+    { "name": "ws", "major": 8, "minimum": "8.23.4" },
+    { "name": "postcss-selector-parser", "major": 6, "minimum": "6.1.6" },
+    { "name": "js-beautify", "major": 2, "minimum": "2.1.0" },
+    { "name": "glob", "major": 14, "minimum": "15.0.14" },
+    { "name": "glob", "major": 15, "minimum": "15.0.14" },
+    { "name": "minimatch", "major": 11, "minimum": "11.0.25" },
+    { "name": "@isaacs/nonrecursive-glob-match", "major": 1, "minimum": "1.1.11" }
+  ],
+  "dockerfiles": [
+    {
+      "path": "infrastructure/Dockerfile",
+      "previousSha256": "65848b4383eca337624afd68135e3b72f99a1b1232fcbc7b37cafa27ccdab0d8",
+      "before": "FROM mcr.microsoft.com/dotnet/aspnet:10.0.16",
+      "after": "FROM mcr.microsoft.com/dotnet/aspnet:10.0.16\nRUN apt-get update \\\n    && apt-get install -y --no-install-recommends libgssapi-krb5-2 \\\n    && rm -rf /var/lib/apt/lists/*",
+      "required": "libgssapi-krb5-2"
+    },
+    {
+      "path": "web/Dockerfile",
+      "previousSha256": "e1a6a18e485fc36166e9bf98464befdd27e09704879e7a0b3c2996c3a468a9e0",
+      "before": "FROM node:24.19.0 AS build",
+      "after": "FROM node:26.13.1 AS build",
+      "required": "node:26.13.1"
+    }
+  ]
+}

@@ -63,7 +63,7 @@ published NuGet and npm packages, so you can start without cloning NGB.
 
 ### Quick start
 
-Install the .NET 10 SDK, Node.js 24.19 or later in the 24.x line with npm,
+Install the .NET 10 SDK, Node.js 26.13.1 with npm,
 and Docker with Compose v2.
 Start Docker, then run these commands in the directory where you keep your projects.
 
@@ -207,7 +207,7 @@ conflicts before applying the plan. Test the updated application before deployme
 ### Develop the platform locally
 
 Use this checkout to work on the platform or its four demo applications.
-Install the .NET 10 SDK, Node.js 24.19.x with npm, Docker Compose v2 with Linux
+Install the .NET 10 SDK, Node.js 26.13.1 with npm, Docker Compose v2 with Linux
 containers, and Bash. On Windows, use WSL2 for the shell scripts.
 
 ```sh

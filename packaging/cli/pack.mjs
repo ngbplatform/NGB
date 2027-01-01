@@ -34,7 +34,7 @@ try {
     description: 'NGB application CLI and version-matched AI Development Kit tooling.',
     type: 'module',
     license: 'Apache-2.0',
-    engines: { node: '>=24.19.0 <25' },
+    engines: { node: '26.13.1' },
     bin: { ngb: 'infrastructure/ngb.mjs' },
     files: ['infrastructure', 'LICENSE'],
     repository: { type: 'git', url: 'https://github.com/ngbplatform/NGB.git' },

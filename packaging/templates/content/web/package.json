@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.19.0 <25"
+    "node": "26.13.1"
   },
   "scripts": {
     "dev": "vite",
@@ -36,12 +36,8 @@
     "vitest": "4.1.12",
     "vitest-browser-vue": "2.1.0"
   },
-  "overrides": {
-    "js-beautify": {
-      "glob": "14.0.9",
-      "editorconfig": {
-        "minimatch": "11.0.19"
-      }
-    }
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": false
   }
 }

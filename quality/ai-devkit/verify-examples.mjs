@@ -15,6 +15,7 @@ import { exampleRunner, exampleTestTimeoutMs } from './example-execution.mjs'
 import { browserTestCounts, frontendCoverage, frontendTestCounts, uniqueCoverageReport } from '../../packaging/templates/content/infrastructure/ngb/evidence.mjs'
 import { classifyCoverageExclusion, evaluateCoverage, mergeCoverage, parseCobertura } from '../../packaging/templates/content/infrastructure/ngb/coverage.mjs'
 import { testCounts } from '../../packaging/templates/content/infrastructure/ngb/profiles.mjs'
+import toolchain from '../external-consumer/toolchain.json' with { type: 'json' }
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const { values } = parseArgs({ options: { packages: { type: 'string' }, output: { type: 'string' } } })
@@ -43,7 +44,7 @@ const save = async (path, bytes) => {
 const invoke = exampleRunner({ output, env, signal: abort.signal, candidateSha256: evidence.candidateSha256 })
 try {
   await save('started.json', JSON.stringify(evidence, null, 2) + '\n')
-  assert.match(process.version, /^v24\./)
+  assert.equal(process.versions.node, toolchain.node)
   assert.equal((await invoke('dotnet-version', ['--version'], stage)).trim(), '10.0.401')
   const feed = join(stage, 'feed')
   await mkdir(feed)

@@ -31,7 +31,7 @@ export async function runDiagnostic(options, dependencies = {}) {
     --database-env-file <path>  PostgreSQL env file (default: ../.env.pm)
     --dataset-id <id>           Identity of the restored dataset, when known
     --check                    Read-only preflight; do not launch k6
-  Requires macOS/Linux, Node >=22.13, Docker, k6, PostgreSQL >=17 and installed npm dependencies.
+  Requires macOS/Linux, Node 26.13.1, Docker, k6, PostgreSQL >=17 and installed npm dependencies.
   Results: artifacts/runs/<profile>-<UTC>-<unique-id>/
   Mixed capacity and write-heavy enable writes and fresh posting. Period close stays disabled.`);
     return 0;
@@ -85,6 +85,7 @@ export async function runDiagnostic(options, dependencies = {}) {
 
   try {
     if (process.platform === 'win32') throw new Error('Diagnostic runner requires macOS or Linux; use run-k6.ps1 for ordinary Windows runs.');
+    if (process.versions.node !== '26.13.1') throw new Error('Node.js 26.13.1 required.');
     await executeCommand('k6', ['version']); // Verify availability only; never runs a test.
     const containerMetadata = await inspect(containers);
     await monitor.connect();

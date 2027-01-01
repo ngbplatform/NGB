@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "6d3a575ac2cfe83879f25d291d973172a9991fb96b68a3c84da173f138556793",
+  "payloadSha256": "6adc75a5bb384b3911c25eaee8bd15dcd7f5c386dd62bedc67d723ec78c85000",
   "capabilitySha256": "b69c623fbfe87ede3f7fc1703c4eb21df7781b1d96cf1f9b970f4b4985a6a759",
   "files": [
     {
@@ -1333,12 +1333,12 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package-lock.json",
       "role": "file",
-      "sha256": "0c21203619bf283007f929d1c84ab6e148bba23f46863c4eadc2aead528ce9be"
+      "sha256": "c2faa4c7c1651624bdd725bc6b67c2aa565313224b35b58a0e9aa325167c74db"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package.json",
       "role": "file",
-      "sha256": "c3c626fd0c57575ad8ae6fa4eea08c3ba3ea51f74f2ff125578ad88b1e91a676"
+      "sha256": "71d45f8a6839599b9c23b9e8b9eb5ae46670e980e0d06d9ec4170b1ca966f772"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/playwright.config.ts",
@@ -1808,7 +1808,7 @@
     {
       "path": "ai/vendor/references/frontend.md",
       "role": "file",
-      "sha256": "615a923c89e8e97b84bcc064e255b715760be68236e8be2fdf48e820447e3ddf"
+      "sha256": "999940b34b20be0556763c248560e0aa9c380a47ac58e6849459d7241cde01ca"
     },
     {
       "path": "ai/vendor/references/independent-reference-registers.md",

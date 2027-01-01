@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Use macOS or Linux, Node.js 22.13 or newer, Python 3.10 or newer for offline analysis,
+Use macOS or Linux, Node.js 26.13.1, Python 3.10 or newer for offline analysis,
 Docker, k6, and PostgreSQL 17 or newer. Install the locked project dependencies with
 `npm ci`. The PostgreSQL version requirement comes from `pg_stat_checkpointer`.
 Ordinary Windows workloads remain available through `scripts/run-k6.ps1`; the diagnostic
@@ -169,7 +169,7 @@ review its comparability warnings before accepting any speedup as a code effect.
 Run the standalone benchmark from the repository root on an otherwise idle
 Mac or Linux host. It is independent of FULL Certification and both coverage
 suites. Install the performance workspace dependencies with `npm ci --prefix performance-tests`.
-Use Python 3.10+, Node 22.13+, the .NET 10 SDK, k6, Git, OpenSSL, curl, tar
+Use Python 3.10+, Node 26.13.1, the .NET 10 SDK, k6, Git, OpenSSL, curl, tar
 and local Docker with Compose. Use the repository PM configuration in
 `.env.pm`. Image builds need access to the package registries.
 

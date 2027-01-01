@@ -32,6 +32,10 @@ export function emitReport(value, format) {
   else {
     console.log(`NGB ${value.command}: ${value.status}`)
     for (const check of value.checks) console.log(`  ${check.state}: ${check.id} — ${check.message}`)
+    for (const action of value.dependencyActions ?? []) {
+      const result = action.minimum ? `resolve >=${action.minimum}` : action.to ?? 'remove'
+      console.log(`  ${action.path}: ${action.name} ${JSON.stringify(action.from)} → ${result}`)
+    }
     if (value.plan) {
       console.log(`  Plan: ${value.plan.planSha256}`)
       for (const entry of value.plan.entries) console.log(`  ${entry.state}: ${entry.path}`)

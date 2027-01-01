@@ -173,7 +173,7 @@ test('matrix binds all mandatory gates, stages, exact versions and profiles', as
     incomplete.profiles[id].assertions = incomplete.profiles[id].assertions.filter(value => value !== 'coordinatedCliKitUpgrade')
     assert.throws(() => validateMatrix(incomplete), /Missing coordinated CLI\/Kit upgrade assertion/)
   }
-  assert.equal(matrix.gates.filter(gate => gate.blocks === 'candidate').length, 23)
+  assert.equal(matrix.gates.filter(gate => gate.blocks === 'candidate').length, 24)
   for (const id of ['backend-quality', 'frontend-quality', 'regression-quality', 'browser-quality',
     'mcp-contract', 'mcp-verticals', 'full-backend-coverage', 'full-frontend-coverage', 'full-quality', 'ai-kit-agents']) {
     assert.ok(!matrix.gates.some(gate => gate.id === id))
@@ -189,6 +189,7 @@ test('matrix binds all mandatory gates, stages, exact versions and profiles', as
     value => { value.source = value.target },
     value => { delete value.profiles['clean-starter'] },
     value => { value.gates.pop() },
+    value => { value.gates = value.gates.filter(gate => gate.id !== 'dependency-security') },
     value => { value.gates[0].blocks = 'anything' },
     value => { value.gates[0].blocks = 'promotion' },
     value => { value.gates[0].command = '' },
@@ -207,6 +208,7 @@ test('matrix binds all mandatory gates, stages, exact versions and profiles', as
 
 
 test('historical 3.2 certification retains all original gates and 3.3 cannot drop MCP gates', async () => {
+  validateMatrix(JSON.parse(await readFile(new URL('./history/matrix-3.4.0.json', import.meta.url), 'utf8')))
   const prior = JSON.parse(await readFile(new URL('./history/matrix-3.2.0.json', import.meta.url), 'utf8'))
   validateMatrix(prior)
   assert.equal(prior.gates.length, 21)

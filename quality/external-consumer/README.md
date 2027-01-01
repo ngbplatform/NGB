@@ -5,7 +5,7 @@ Use the [platform publishing runbook](../../packaging/PUBLISHING.md) for operato
 external account configuration and release requirements. Application users
 start with [External applications and upgrades](../../docs/architecture/external-app-upgrades.md).
 The executable matrix is [matrix.json](matrix.json); it contains exact versions,
-five external-consumer profiles, four Kit profiles, 23 candidate gates and two
+five external-consumer profiles, four Kit profiles, 24 pre-publication gates and two
 post-publication gates, infrastructure images and subsystem scope.
 
 The approved [v3.4.0 release requirements](v3.4.0-release-requirements.md) retain
@@ -15,7 +15,7 @@ Readiness requires successful evidence for each mandatory gate of the assessed c
 
 Run from the NGB repository root on macOS/Linux or in WSL2, with Node and local
 Docker Compose available. Packaging also needs .NET 10. Certification uses the
-exact versions in [toolchain.json](toolchain.json): Node 24.19.0 and .NET 10.0.401.
+exact versions in [toolchain.json](toolchain.json): Node 26.13.1 and .NET 10.0.401.
 When a host version differs, the runner downloads official archives, verifies their
 published checksums and installs private copies under `artifacts/certification-tools`.
 It does not replace system tools. Offline k6 tooling checks run in the prepared
@@ -89,7 +89,8 @@ FULL Certification stops at the first failure and runs the following phases:
 3. Template build and NuGet/npm API compatibility checks.
 4. Compose, package-only MCP, independent-application and upgrade scenarios, including the Kit
    reference application and its capability acceptance.
-5. Final evidence completeness, candidate identity and integrity verification.
+5. Dependency Security checks current and upgraded graphs, followed by final
+   evidence completeness and integrity verification.
 
 The internal `--certification --preflight` quality mode writes
 `quality-preflight.json` with hashes of tooling/performance reports for this candidate.
@@ -255,7 +256,8 @@ See the [publishing runbook](../../packaging/PUBLISHING.md) for retry procedures
 | `EEXIST` for the template's `.env`, followed by `[passed] template` | Expected negative test: initialization must refuse to overwrite secrets. |
 | `[failed]` or a nonzero final exit status | The run has not certified the candidate; inspect the failed stage and its diagnostics. |
 | A nonzero Migrator exit in the intentional Compose failure scenario | Expected only if the enclosing Compose gate then passes; it verifies that hosts stay stopped. |
-| `npm audit` vulnerabilities | Separate dependency findings; passing functional gates do not mean a clean security audit. |
+| Rollup ignores `/*#__PURE__*/` on two function declarations in SignalR | The bundler discards the misplaced comments. Retain the upstream diagnostics and check the production build. |
+| `npm audit` vulnerabilities | Check the scope. High and critical findings in target graphs block certification. Historical diagnostics remain visible. |
 | `Template package does not match current sources` | Repack the template before sealing; the error lists stale, missing or extra files. No candidate directory was created. |
 | `Sources differ from the sealed candidate` | Use a new candidate for the changed source; do not edit old evidence. |
 | `Certification inputs or environment changed` | The saved results cannot be reused for the changed tools, Docker images/resources or settings. |
@@ -300,9 +302,27 @@ was withdrawn on 2026-10-23. The starter uses `postcss-selector-parser` 6.1.6
 and Vite 7.3.8, which include fixes for
 [GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf) and
 [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
-The `js-beautify` overrides keep its test dependencies on patched versions of
-`glob` and `minimatch`. The UI workspace and standalone CRM also retain `nopt` 9
-for their Node 22.17 build images.
+The UI workspace, standalone frontend, template and reference application
+use the upstream `js-beautify` dependency graph. Keep the lockfiles aligned
+with the version floors in the CLI dependency policy. Target installs use
+`--strict-allow-scripts`. Review the package and its install script before
+changing any version-specific `allowScripts` entry. The prebuilt macOS
+`fsevents` module uses its packaged binary with the install script denied.
+
+### Dependency Security
+
+The release runner checks the repository's npm lockfiles and the target
+lockfiles saved by all five external profiles. Each run refreshes the npm
+audit, including development dependencies. Profile checkpoints bind the
+manifest and lockfile to their build. The NuGet restore for each target
+and API compatibility graph audits transitive packages. Historical graph
+warnings remain in the compatibility report for investigation.
+
+High and critical findings in a target graph, missing audit data and
+unavailable advisory services block certification. Lower severities remain
+visible in `certification/dependency-security.json`. The release evidence
+binds this report to the package manifest. A failed audit invalidates the
+previous success report, including when builds resume from checkpoints.
 
 Run `npm audit --package-lock-only --include=dev` in the application's `web`
 directory before publication. Existing applications have their own lockfiles.

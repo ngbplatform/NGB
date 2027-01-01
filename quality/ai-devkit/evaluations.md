@@ -6,7 +6,7 @@ and its existing subscription login. A completed process is not a passing result
 review the exact produced tree, run the independent oracle and record its outcome.
 The complete client/task/root-and-subdirectory matrix remains a release requirement.
 
-Use the pinned Node 24.19.0 and .NET SDK 10.0.401 from the certification toolchain.
+Use the pinned Node 26.13.1 and .NET SDK 10.0.401 from the certification toolchain.
 The client versions, model selection, time/usage ceilings and tool restrictions
 are declared in each client/family profile before inference. Do not automatically
 retry a failed task, repair its output or use oracle feedback as a hint. Keep the

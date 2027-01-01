@@ -51,7 +51,7 @@ jobs:
         run: git merge-base --is-ancestor "$NGB_RELEASE_COMMIT" origin/main
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.19.0
+          node-version: 26.13.1
           package-manager-cache: false
       - name: Download evidence from the selected publication
         uses: actions/download-artifact@v8
@@ -94,7 +94,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 24.19.0
+          node-version: 26.13.1
           registry-url: https://registry.npmjs.org
           cache: npm
           cache-dependency-path: ui/ngb-crm-web/package-lock.json

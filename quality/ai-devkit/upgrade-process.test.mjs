@@ -8,7 +8,9 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
-import { applicationFiles } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
+import { applicationFiles, loadCandidate, upgradeApplication } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
+import { planUpgrade } from '../../packaging/templates/content/infrastructure/ngb/contracts.mjs'
+import { initialUpgradeAssets } from '../../packaging/templates/content/infrastructure/ngb/upgrade-assets.mjs'
 import { archive, cliFiles, entry } from './fixtures/cli.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -65,6 +67,22 @@ test('a source-free 3.3 upgrade preview includes dependencies, target CLI/helper
   }
   assert.deepEqual(await applicationFiles(application), before)
   assert.ok(!(await readdir(application)).includes('.ngb'))
+})
+
+test('a reviewed CLI plan rejects a web lockfile edited between preview and apply', async t => {
+  const { application, root } = await fixture(t)
+  const packagesDirectory = join(root, 'candidate')
+  const candidate = await loadCandidate(packagesDirectory)
+  const original = await applicationFiles(application)
+  const texts = Object.fromEntries(Object.entries(original).map(([path, bytes]) => [path, bytes.toString('utf8')]))
+  const preview = await initialUpgradeAssets(application, original, planUpgrade(texts, '3.4.0'), candidate)
+  const lock = join(application, 'web/package-lock.json')
+  await writeFile(lock, await readFile(lock, 'utf8') + '\n')
+  const before = await applicationFiles(application)
+  await assert.rejects(upgradeApplication(application, {
+    to: '3.4.0', packages: packagesDirectory, apply: true, 'plan-sha256': preview.plan.sha256,
+  }, { packagesDirectory }), /Upgrade inputs changed/)
+  assert.deepEqual(await applicationFiles(application), before)
 })
 
 test('reviewed collisions reach isolated validation, whose failure leaves source CLI/SDK/Kit and user work intact', async t => {

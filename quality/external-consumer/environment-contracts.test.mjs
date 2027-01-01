@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { toolchain } from './environment.mjs'
 
@@ -21,5 +21,53 @@ test('host tools, CI and Linux quality image use one version contract', async ()
     for (const [path, dependency] of browsers) {
       assert.equal(dependency.version, toolchain.playwright, `${file}: ${path} differs from the browser image.`)
     }
+  }
+})
+
+test('Node runtime pins agree across active workspaces, workflows, images and the upgrade policy', async () => {
+  const source = path => readFile(new URL('../../' + path, import.meta.url), 'utf8')
+  const template = 'packaging/templates/content'
+  const policy = JSON.parse(await source(template + '/infrastructure/ngb/dependency-policy.json'))
+  assert.equal(policy.node, toolchain.node)
+  assert.equal(policy.target, JSON.parse(await source('quality/external-consumer/matrix.json')).target)
+  for (const path of ['ui', 'ui/ngb-crm-web', 'quality', 'docs', 'performance-tests', template + '/web',
+    'ai-devkit/examples/equipment-inspection/web']) {
+    const manifest = JSON.parse(await source(path + '/package.json'))
+    const lock = JSON.parse(await source(path + '/package-lock.json'))
+    assert.equal(manifest.engines.node, toolchain.node, path)
+    assert.deepEqual(lock.packages[''].engines, manifest.engines, path)
+    assert.equal(manifest.overrides?.['js-beautify'], undefined, path)
+    const esbuild = lock.packages['node_modules/esbuild']
+    if (esbuild) {
+      const events = lock.packages['node_modules/fsevents']
+      assert.deepEqual(manifest.allowScripts, {
+        [`esbuild@${esbuild.version}`]: true,
+        [`fsevents@${events.version}`]: false,
+      }, path)
+    }
+  }
+  for (const workflow of ['container-images', 'docs', 'platform-packages', 'publish-platform-release']) {
+    const yaml = await source(`.github/workflows/${workflow}.yml`)
+    const pins = [...yaml.matchAll(/node-version:\s*(\S+)/g)]
+    assert.ok(pins.length > 0)
+    for (const [, version] of pins) assert.equal(version, toolchain.node, workflow)
+  }
+  const ui = JSON.parse(await source('ui/package.json'))
+  for (const path of [template + '/web', ...ui.workspaces.filter(item => item.endsWith('-web')).map(item => 'ui/' + item)]) {
+    const dockerfile = await source(path + '/Dockerfile')
+    assert.equal(dockerfile.match(/^FROM node:([\d.]+)/m)?.[1], toolchain.node, path)
+  }
+  assert.ok((await source('packaging/cli/pack.mjs')).includes(`node: '${toolchain.node}'`))
+  assert.ok((await source('performance-tests/scripts/observability/stack.py')).includes(`'node:${toolchain.node}'`))
+})
+
+test('generated and application database hosts install GSSAPI in the runtime before dropping privileges', async () => {
+  const repository = new URL('../../', import.meta.url)
+  const paths = (await readdir(repository)).filter(path => /^NGB\..+\.(Api|BackgroundJobs|Migrator)$/.test(path))
+  assert.ok(paths.length > 0)
+  for (const path of ['packaging/templates/content/infrastructure', ...paths]) {
+    const dockerfile = await readFile(new URL(path + '/Dockerfile', repository), 'utf8')
+    const runtime = dockerfile.split(/^FROM /m).find(stage => /^mcr\.microsoft\.com\/dotnet\/(?:aspnet|runtime):/.test(stage))
+    assert.match(runtime, /apt-get install -y --no-install-recommends libgssapi-krb5-2[\s\S]*USER \$APP_UID/, path)
   }
 })

@@ -8,11 +8,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
+import { auditedRestore } from './audited-restore.mjs'
 import { assertLayering } from './layering.mjs'
 import { validateMatrix } from './release-contracts.mjs'
 import { startAfterSuccessfulMigration } from './sequencing.mjs'
 import { assertMigrationHistoryPreserved } from './migration-history.mjs'
 import { assertConsumerIsolation, verifyFrozenFixture } from './contracts.mjs'
+import { verifyDependencyPolicy } from '../../packaging/templates/content/infrastructure/ngb/dependencies.mjs'
 import { withManagedIgnores } from '../../packaging/templates/content/infrastructure/ngb/contracts.mjs'
 import { acquireCli } from '../../packaging/templates/content/infrastructure/ngb/acquisition.mjs'
 import { applicationFiles, loadCandidate } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
@@ -162,6 +164,7 @@ async function candidateConfiguration() {
   await writeFile(join(application, 'NuGet.Config'), `<?xml version="1.0" encoding="utf-8"?>
 <configuration>
   <packageSources><clear /><add key="candidate" value="${feed}" /><add key="registry" value="https://api.nuget.org/v3/index.json" /></packageSources>
+  <auditSources><clear /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></auditSources>
   <packageSourceMapping><clear /><packageSource key="candidate"><package pattern="NGB.Platform.*" /></packageSource><packageSource key="registry"><package pattern="*" /></packageSource></packageSourceMapping>
   <fallbackPackageFolders><clear /></fallbackPackageFolders>
 </configuration>\n`)
@@ -195,16 +198,35 @@ async function build(version) {
   await verifyLayers()
   const cache = join(root, `nuget-${version}`)
   const downloads = dependencyCache(root, version, registryOnly || profile === 'clean-starter')
-  run('dotnet', ['restore', `${project}.slnx`, '--configfile', 'NuGet.Config', '--packages', cache,
+  const audit = auditedRestore([`${project}.slnx`, '--configfile', 'NuGet.Config', '--packages', cache,
     ...(version === sourceVersion || (!extension && !upgrade) ? ['--locked-mode'] : ['--force-evaluate']), '--verbosity', 'minimal'], application,
-    { NUGET_HTTP_CACHE_PATH: downloads.nugetHttp })
+    { ...process.env, NUGET_HTTP_CACHE_PATH: downloads.nugetHttp }, version === sourceVersion)
+  if (version === targetVersion) {
+    evidence.nugetAudit = audit
+    const web = join(application, 'web')
+    const manifest = await readFile(join(web, 'package.json'))
+    const lock = await readFile(join(web, 'package-lock.json'))
+    verifyDependencyPolicy(version, JSON.parse(lock))
+    evidence.webManifestSha256 = createHash('sha256').update(manifest).digest('hex')
+    evidence.webLockSha256 = createHash('sha256').update(lock).digest('hex')
+    if (!registryOnly) {
+      const snapshot = join(artifacts, 'certification/dependencies', profile)
+      await mkdir(snapshot, { recursive: true })
+      await writeFile(join(snapshot, 'package.json'), manifest)
+      await writeFile(join(snapshot, 'package-lock.json'), lock)
+    }
+  } else {
+    evidence.sourceNugetAudit = audit
+  }
   // A local candidate can share its source commit timestamp and DLL size with the previous package.
   // Rebuild the upgraded hosts so the SDK copies every dependency from the target restore.
   const rebuild = upgrade && version === targetVersion ? ['--no-incremental'] : []
   run('dotnet', ['build', `${project}.slnx`, '--no-restore', ...rebuild, '-c', 'Release', '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false', '--verbosity', 'minimal'])
   const npmCache = downloads.npm
   if (version === targetVersion && !registryOnly) run('npm', ['cache', 'add', join(feed, `ngbplatform-ui-${targetVersion}.tgz`), '--cache', npmCache])
-  run('npm', ['ci', '--workspaces=false', '--cache', npmCache, '--registry', 'https://registry.npmjs.org'], join(application, 'web'))
+  console.log(`[npm ${version === targetVersion ? 'target' : 'historical'}] ${profile} ${version}`)
+  run('npm', ['ci', '--workspaces=false', '--cache', npmCache, '--registry', 'https://registry.npmjs.org',
+    ...(version === targetVersion ? ['--strict-allow-scripts'] : [])], join(application, 'web'))
   run('npm', ['run', 'build'], join(application, 'web'))
   for (const name of await readdir(application)) {
     if (!name.startsWith(`${project}.`) || name.endsWith('.slnx')) continue
@@ -317,7 +339,7 @@ async function upgradeApplication() {
   upgradePlan = await invoke('upgrade-preview', args)
   assert.equal(upgradePlan.applied, false)
   assert.deepEqual(await applicationFiles(application), original, 'Upgrade preview changed the application.')
-  const applied = await invoke('upgrade-apply', [...args, '--apply'])
+  const applied = await invoke('upgrade-apply', [...args, '--apply', '--plan-sha256', upgradePlan.plan.planSha256])
   assert.equal(applied.applied, true)
   const updated = await applicationFiles(application)
   const planned = new Set([...upgradePlan.dependencies, ...upgradePlan.plan.entries.map(entry => entry.path),

@@ -17,7 +17,8 @@ async function apiCompatibilityFixture(t) {
   for (const path of ['packaging/nuget', 'quality/external-consumer', 'bin', 'feed']) {
     await mkdir(join(root, path), { recursive: true })
   }
-  for (const path of ['packaging/nuget/verify-api-compatibility.mjs', 'quality/external-consumer/dependency-cache.mjs']) {
+  for (const path of ['packaging/nuget/verify-api-compatibility.mjs', 'quality/external-consumer/dependency-cache.mjs',
+    'quality/external-consumer/dependency-audit.mjs', 'quality/external-consumer/audited-restore.mjs']) {
     await cp(join(repository, path), join(root, path))
   }
   await writeFile(join(root, 'packaging/nuget/baselines.json'), JSON.stringify({
@@ -34,6 +35,10 @@ const mode = process.env.NGB_TEST_MODE
 appendFileSync(process.env.NGB_TEST_CALLS, JSON.stringify(args) + '\\n')
 if (args[0] === 'restore') {
   const version = basename(process.cwd())
+  assert.ok(args.includes('-p:NuGetAudit=true') && args.includes('-p:NuGetAuditMode=all'))
+  if (version === '3.3.0') console.warn('warning NU1903: historical dependency')
+  if (mode === 'unsafe-target') console.warn('warning NU1904: current dependency')
+  if (mode === 'no-audit') console.log('warning NU1900: unavailable')
   const archive = join(process.cwd(), 'packages/ngb.platform.test', version, 'ngb.platform.test.' + version + '.nupkg')
   mkdirSync(dirname(archive), { recursive: true })
   writeFileSync(archive, 'baseline package')
@@ -73,8 +78,20 @@ test('API compatibility passes resolved framework monikers and records actual pa
   const result = run('passed')
   assert.equal(result.status, 0, result.stderr)
   const report = JSON.parse(await readFile(join(root, 'feed/api-compatibility.json'), 'utf8'))
+  assert.deepEqual(report.audits['3.3.0'], { historical: true, diagnostics: ['NU1903: historical dependency'] })
+  assert.deepEqual(report.audits['3.4.0'], { historical: false, diagnostics: [] })
   assert.deepEqual(report.results, [{ package: 'NGB.Platform.Test', baseline: '3.3.0',
     baselineSha256: digest('baseline package'), candidateSha256: digest('candidate package'), status: 'passed' }])
+})
+
+test('API compatibility requires a successful security audit of the current graph', async t => {
+  for (const mode of ['unsafe-target', 'no-audit']) {
+    const { root, run } = await apiCompatibilityFixture(t)
+    const result = run(mode)
+    assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /NuGet dependency audit failed/)
+    await assert.rejects(readFile(join(root, 'feed/api-compatibility.json')), { code: 'ENOENT' })
+  }
 })
 
 test('API compatibility rejects missing references, failed processes and zero-exit diagnostics on either stream', async t => {
@@ -131,7 +148,7 @@ async function releaseFixture(t, { kit = false } = {}) {
     'content/README.md': strToU8('Current instructions\n'),
     'content/.template.config/template.json': strToU8('{"identity":"NGB"}'),
   }
-  for (const name of ['contracts.mjs', 'kit-contracts.mjs', 'kit-files.mjs', 'file-data.mjs', 'transaction.mjs']) {
+  for (const name of ['contracts.mjs', 'dependencies.mjs', 'dependency-policy.json', 'kit-contracts.mjs', 'kit-files.mjs', 'file-data.mjs', 'transaction.mjs']) {
     const path = `content/infrastructure/ngb/${name}`
     entries[path] = await readFile(join(repository, 'packaging/templates', path))
   }
@@ -363,17 +380,21 @@ const reports = {
   'quality/external-consumer/verify-template.mjs': ['template', 'certification/template.json'],
   'packaging/nuget/verify-api-compatibility.mjs': ['nuget-compatibility', 'nuget-release/api-compatibility.json'],
   'ui/scripts/verify-platform-ui-contracts.mjs': ['npm-compatibility', 'npm/npm-compatibility.json'],
+  'quality/external-consumer/dependency-security.mjs': ['dependency-security', 'certification/dependency-security.json'],
   'quality/external-consumer/verify-compose.mjs': ['compose', 'certification/compose.json'],
   'quality/mcp/verify-contract.mjs': ['mcp-contract', 'certification/mcp-contract/contracts.json'],
   'quality/mcp/verify-external.mjs': ['mcp-external', 'certification/mcp-external/inputs.json'],
   'quality/mcp/verify-verticals.mjs': ['mcp-verticals', 'certification/mcp-verticals/verticals.json'],
 }
 if (reports[script]) [name, ...outputs] = reports[script]
+if (name === 'dependency-security') report.artifactManifestSha256 = artifactManifestSha256
 if (kit) assert.ok(!['mcp-contract', 'mcp-verticals'].includes(name), 'MCP platform tests belong to manual regression.')
 if (name === 'compose') report.templateSha256 = manifest.artifacts.find(item => item.path.includes('NGB.Platform.Templates.')).sha256
 if (script === 'quality/external-consumer/certify.mjs') {
   name = args[0]
   outputs = ['certification/' + name + '.json']
+  if (kit) outputs.push('certification/dependencies/' + name + '/package.json',
+    'certification/dependencies/' + name + '/package-lock.json')
   report = { ...report, artifactManifestSha256,
     assertions: Object.fromEntries(matrix.profiles[name].assertions.map(id => [id, true])) }
 }
@@ -456,6 +477,22 @@ test('failed Linux quality preflight blocks compatibility and integrations', asy
   assert.deepEqual(Object.keys(state.stages), ['quality-preflight'])
 })
 
+test('Dependency Security blocks stale results on resume without repeating application builds', async t => {
+  const { candidate, calls, run, readCalls } = await certificationOrderFixture(t)
+  const first = run('none')
+  assert.equal(first.status, 0, first.stderr)
+  await writeFile(calls, '')
+  const failed = run('dependency-security')
+  assert.notEqual(failed.status, 0)
+  assert.deepEqual(await readCalls(), ['host', 'source-fixture', 'ai-kit-artifacts', 'ai-kit-contracts',
+    'environment', 'dependency-security'])
+  assert.notEqual(run('none', 'verify-candidate').status, 0)
+  const retry = run('none')
+  assert.equal(retry.status, 0, retry.stderr)
+  const evidence = JSON.parse(await readFile(join(candidate, 'candidate-evidence.json')))
+  assert.equal(evidence.results['dependency-security'].status, 'passed')
+})
+
 test('FULL Certification completes and verifies without platform regression or AI Kit agent results', async t => {
   const { root, candidate, run, readCalls } = await certificationOrderFixture(t)
   const certified = run('none')
@@ -473,9 +510,9 @@ test('FULL Certification completes and verifies without platform regression or A
     await assert.rejects(readdir(join(candidate, 'certification', path)), { code: 'ENOENT' })
   }
   const evidence = JSON.parse(await readFile(join(candidate, 'candidate-evidence.json'), 'utf8'))
-  assert.equal(Object.keys(evidence.results).length, 23)
+  assert.equal(Object.keys(evidence.results).length, 24)
   assert.ok(!Object.hasOwn(evidence.results, 'ai-kit-agents'))
-  for (const gate of ['mcp-external', 'tooling-quality', 'performance-tooling', 'ai-kit-upgrade']) {
+  for (const gate of ['mcp-external', 'tooling-quality', 'performance-tooling', 'ai-kit-upgrade', 'dependency-security']) {
     assert.equal(evidence.results[gate].status, 'passed')
   }
 
