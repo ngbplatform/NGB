@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { closeSync, createReadStream, openSync, writeSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { applicationFiles, loadCandidate } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
@@ -240,8 +240,12 @@ try {
   await save('frozen/before.json', beforeBytes)
   assert.equal((await invoke('dotnet-version', 'dotnet', ['--version'])).trim(), '10.0.401')
   assert.deepEqual(await inventory(), before, 'Preparation changed application source.')
-  const dotnetRoot = await realpath(dirname((await exec('/usr/bin/which', ['dotnet'], options)).stdout.trim()))
-  const nodeRoot = dirname(dirname(await realpath(process.execPath)))
+  const dotnetRoot = dirname(await realpath((await exec('/usr/bin/which', ['dotnet'], options)).stdout.trim()))
+  const nodeBin = dirname(await realpath(process.execPath))
+  const nodeRoot = dirname(nodeBin)
+  // On macOS a denied PATH entry can stop npm's search for sh with EPERM before it reaches /bin.
+  // Use the same tool search path for the native preflight and the client's shell commands.
+  agentEnvironment.PATH = [nodeBin, dotnetRoot, '/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(delimiter)
   const preflightPath = join(fixture, 'sandbox-preflight.mjs')
   await writeFile(preflightPath, `import assert from 'node:assert/strict'
 import { closeSync, openSync, readFileSync, unlinkSync, writeFileSync, mkdirSync, rmdirSync } from 'node:fs'
@@ -263,6 +267,21 @@ for (const path of ['AGENTS.md', 'ai/vendor/instructions.md']) {
   closeSync(fd)
 }
 const environment = executionEnvironment(scratch + '/probe-home', { TMPDIR: scratch + '/tmp' })
+const lifecycle = scratch + '/probe-npm'
+mkdirSync(lifecycle)
+const pkg = { name: 'ngb-lifecycle-probe', version: '1.0.0' }
+writeFileSync(lifecycle + '/package.json', JSON.stringify({
+  ...pkg, private: true, scripts: { postinstall: 'node postinstall.cjs' },
+}))
+writeFileSync(lifecycle + '/package-lock.json', JSON.stringify({
+  ...pkg, lockfileVersion: 3, packages: { '': { ...pkg, hasInstallScript: true } },
+}))
+writeFileSync(lifecycle + '/postinstall.cjs', "require('node:fs').writeFileSync('ran-with-node', process.execPath)")
+const installed = await runTool('npm', ['ci', '--offline', '--no-audit', '--no-fund'],
+  { cwd: lifecycle, env: environment, timeoutMs: 60000 })
+assert.equal(installed.state, 'passed', 'Sandbox npm ci lifecycle failed: ' + installed.output)
+assert.equal(readFileSync(lifecycle + '/ran-with-node', 'utf8'), process.execPath,
+  'npm postinstall must run with the pinned Node executable.')
 const allowed = execFileSync('/usr/bin/curl', ['--silent', '--show-error', '--fail', '--max-time', '20',
   'https://api.nuget.org/v3/index.json'], { env: environment, encoding: 'utf8', timeout: 25000 })
 assert.ok(JSON.parse(allowed).resources.length)
@@ -283,7 +302,7 @@ const npm = await runTool('npm', ['view', 'typescript@5.9.3', 'version', '--json
   { cwd: project, env: environment, timeoutMs: 60000 })
 assert.equal(npm.state, 'passed', npm.output)
 assert.equal(JSON.parse(npm.output), '5.9.3')
-console.log('Native filesystem boundary, immutable target CLI and restricted public dependency transport passed.')
+console.log('Native filesystem boundary, immutable target CLI, npm lifecycle and restricted public dependency transport passed.')
 `, { flag: 'wx', mode: 0o400 })
   const filesystem = {
     ':root': 'deny', ':minimal': 'read', [homedir()]: 'deny',
