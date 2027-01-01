@@ -30,7 +30,8 @@ Metadata is where the platform can consistently describe things like:
 - UI/presentation hints
 - entity/document/catalog structural shape
 
-The exact object set is documented indirectly right now through runtime/document/report usage and project boundaries, even where individual metadata files were not directly anchor-verified in this session.
+The installed application supplies the concrete types and fields. Use its
+registered definitions to determine which records and lookups are available.
 
 ## Why this matters
 

@@ -5,14 +5,9 @@ description: "How NGB uses dedicated migrator hosts, pack discovery, repair, dry
 
 # Migrator Deep Dive
 
-> **Page intent**
-> This page explains the migrator as an operational chapter rather than a side utility.
-
-## Trust level
-
-- **Verified anchors:** `NGB.PropertyManagement.Migrator/Program.cs`, `NGB.Migrator.Core/PlatformMigratorCli.cs`, `docker/pm/migrator/seed-and-migrate.sh`
-- **Architecture synthesis:** yes
-- **Template guidance:** yes
+NGB applications use `NGB.Migrator.Core` to discover migration packs,
+plan changes and apply them in dependency order. The executable host loads
+the application's packs and decides whether to expose seed commands.
 
 ## Chapter navigation
 
@@ -21,17 +16,12 @@ description: "How NGB uses dedicated migrator hosts, pack discovery, repair, dry
 - [Background Jobs Deep Dive](/platform/background-jobs-deep-dive)
 ## Verified source anchors
 
-### Vertical migrator host delegates to platform migrator core
+### Application host example
 
-Confirmed in:
-
-- `NGB.PropertyManagement.Migrator/Program.cs`
-
-Verified behavior:
-
-- PM migrator force-loads the PostgreSQL module assembly for deterministic pack discovery.
-- It recognizes `seed-defaults` and `seed-demo` commands.
-- Otherwise it delegates to `PlatformMigratorCli.RunAsync(args)`.
+`NGB.PropertyManagement.Migrator/Program.cs` loads its PostgreSQL module
+assembly for pack discovery. It handles `seed-defaults` and `seed-demo`
+locally and delegates other commands to `PlatformMigratorCli.RunAsync(args)`.
+The two seed commands are specific to this host.
 
 ### Shared CLI supports operational-grade migration modes
 

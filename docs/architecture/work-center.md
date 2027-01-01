@@ -1,6 +1,8 @@
 # Work Center
 
-Work Center is a permission-filtered operational hub for attention items, durable tasks, and in-app notifications. It is available as a shell drawer and a full page in Property Management, CRM, Agency Billing, and Trade.
+Work Center brings together attention items, durable tasks and In-App notifications
+for the signed-in user. The shared UI offers a shell drawer and a full page.
+Applications register policies, task definitions and notification preferences.
 
 ## Read model
 
@@ -36,11 +38,21 @@ are history only, so the clients do not render the More or Take action controls 
 - primary action and typed navigation target;
 - correlation and causation IDs.
 
-Task policies implement `IWorkCenterEventPolicy`. Property Management creates an Apply receivable payment task when a posted payment has unapplied credit. CRM creates Qualify lead, Convert qualified lead, and Complete CRM activity tasks from document action events. Policies complete or cancel matching tasks by deduplication key when the business condition is resolved.
+Implement `IWorkCenterEventPolicy` to create a task when a business event
+requires action. Use the same deduplication key to complete or cancel the
+task when the condition is resolved.
 
-Task preferences control task participation only. Candidate users are resolved from the direct assignment or active role membership, filtered by their concrete task preference, and snapshotted in `platform_task_recipients`. If every candidate disables a task type, no task is created. With mixed preferences, one shared role task is created for the enabled recipients only.
+Task preferences control participation. The runtime resolves the assigned
+user or active members of the assigned role, applies their task preferences
+and saves the recipients in `platform_task_recipients`. A role task is shared
+by the users who opted in. If no eligible users remain, the runtime skips
+task creation.
 
-By default task creation is silent. A task definition can link a separate notification definition through `CreationNotificationCode`. Only a newly inserted active task triggers that notification. Its recipient snapshot supplies the candidates, and the notification's own role and channel rules apply. Reopening or reprocessing the same task does not trigger it again.
+By default task creation is silent. A task definition can link a separate
+notification definition through `CreationNotificationCode`. Only a newly
+inserted active task triggers that notification. The notification's role and
+channel rules apply to the saved recipients. Reopening or reprocessing the
+same task does not trigger it again.
 
 ## Notifications and preferences
 
@@ -48,13 +60,9 @@ By default task creation is silent. A task definition can link a separate notifi
 
 Creation first removes recipients who do not hold an applicable active role, then resolves preferences for the remaining users in one query and inserts deliveries in one bulk operation. Mandatory definitions override user preferences. Per-user read and dismiss timestamps do not mutate the shared notification record.
 
-The Preferences page shows definitions applicable to the current user's active roles. A user without `crm.sales_rep`, for example, cannot see or update the CRM task or notification settings. `DefaultEnabled` controls In-App participation. Each external channel has its own default or mandatory mode.
-
-The sample verticals currently register:
-
-- Property Management / `pm-ar-clerk`: task `Apply receivable payment`;
-- CRM / `crm.sales_rep`: tasks `Qualify lead`, `Convert qualified lead`, and `Complete CRM activity`; notifications `Lead qualified` and `Opportunity won`;
-- Agency Billing and Trade: no vertical-specific Work Center notification definitions yet.
+The Preferences page shows definitions applicable to the current user's
+active roles. `DefaultEnabled` controls In-App participation. Each external
+channel has its own default or mandatory mode.
 
 ## Durable outbox
 
@@ -134,9 +142,9 @@ See [Observability & Diagnostics](../architecture/observability.md) for host set
 
 ## Outbound communications
 
-Declare `ExternalChannels` on notification definitions. CRM offers opt-in
-email for **Lead qualified** and **Opportunity won** when the email provider
-is available. Users can choose email independently of In-App delivery.
+Declare `ExternalChannels` on notification definitions. Users can choose
+optional channels independently of In-App delivery. A task can request a
+creation alert by linking a separate notification definition.
 
 The standard UI uses versioned `/api/me/delivery-preferences` when Communications
 is enabled. A custom gateway needs both `getDeliveryPreferences` and
@@ -144,3 +152,13 @@ is enabled. A custom gateway needs both `getDeliveryPreferences` and
 returns false, the UI uses the In-App `/api/me/notification-preferences` contract.
 See [delivery preferences](/reference/communications#delivery-preferences)
 and the [outbound delivery model](/architecture/communications).
+
+## Application examples
+
+| Application | Audience | Policy and delivery choices |
+| --- | --- | --- |
+| Property Management | `pm-ar-clerk` | An unapplied payment creates an **Apply receivable payment** task. |
+| CRM | `crm.sales_rep` | Document events produce **Qualify lead**, **Convert qualified lead** and **Complete CRM activity** tasks. **Lead qualified** and **Opportunity won** offer opt-in email when the provider is available. |
+
+Agency Billing and Trade use the shared Work Center without registering
+application-specific notification definitions.

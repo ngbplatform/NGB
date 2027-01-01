@@ -102,7 +102,7 @@ Back up both PostgreSQL (including audit records) and MinIO. Restoring the datab
 
 ## Configuration
 
-Use environment variables or a secret manager for credentials. Attachments requires storage. Notes and pending upload expiration require no storage configuration. [Outbound communications](#outbound-communications) can use the MinIO connection independently. The examples below show configuration keys.
+Use environment variables or a secret manager for credentials. The Attachments feature requires object storage. Notes and pending upload expiration require no storage configuration. [Outbound communications](#outbound-communications) can use the MinIO connection independently. The examples below show configuration keys.
 
 | Key | Default / requirement |
 | --- | --- |

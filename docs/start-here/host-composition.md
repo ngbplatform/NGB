@@ -10,44 +10,30 @@ description: How an NGB vertical host composes NGB.Api, NGB.Runtime, NGB.Postgre
   <span class="doc-badge doc-badge--inferred">Inferred</span>
 </div>
 
-This page explains how a vertical application composes the reusable platform. It is the practical companion to the host composition execution map.
-
-## Verified anchors
-
-```text
-NGB.PropertyManagement.Api/Program.cs
-NGB.PropertyManagement.BackgroundJobs/Program.cs
-NGB.PropertyManagement.Watchdog/Program.cs
-NGB.PropertyManagement.Migrator/Program.cs
-NGB.Migrator.Core/PlatformMigratorCli.cs
-```
+An NGB application chooses the modules to register in each executable host.
+The API handles requests, Jobs executes background work, Watchdog monitors
+endpoints and Migrator applies schema changes. Platform libraries provide
+the shared services. The application supplies its definitions, policies
+and provider registrations.
 
 ## What host composition means in NGB
 
-NGB keeps the reusable platform in library projects and lets each vertical host compose those projects explicitly.
-
-That gives you three important properties:
-
-- the platform core stays reusable;
-- each vertical decides which modules it brings in;
-- operational hosts such as API, migrator, background jobs, and watchdog stay small and focused.
+Start with the generated application's `Program.cs` files. Keep business
+rules in application services. Register those services in every host that
+executes them. For example, an API that prepares a message and a Jobs host
+that dispatches it need [matching providers](/guides/communications#add-a-channel).
 
 ## The API host pattern
 
-The verified `NGB.PropertyManagement.Api/Program.cs` file shows the canonical pattern:
+For an ASP.NET Core application using PostgreSQL, compose the API in this order.
 
-1. build a standard ASP.NET Core host;
-2. add observability and health checks;
-3. validate the application connection string;
-4. register `AddNgbRuntime().AddNgbRuntimeStartupValidation()`;
-5. register `AddNgbPostgres(connectionString)`;
-6. register vertical modules and runtime/postgres extensions;
-7. add controllers, auth, error handling, and app-specific services;
-8. build the app and map controllers.
+1. Create the host and configure logging, health checks and the connection string.
+2. Register `AddNgbRuntime()`, `AddNgbRuntimeStartupValidation()` and `AddNgbRuntimeAuthorization()`.
+3. Register `AddNgbPostgres(connectionString)` and the application's modules.
+4. Configure authentication, controllers, error handling and optional services.
+5. Build the app and map the endpoints.
 
-That is the most important composition rule in the platform: **hosts compose, libraries execute**.
-
-The API, Background Jobs and Watchdog each call
+To export telemetry, API, Background Jobs and Watchdog can each call
 `builder.Services.AddNgbOpenTelemetry(builder.Configuration, builder.Environment)`
 before adding their host modules. `NGB.Platform.OpenTelemetry` owns the optional
 SDK pipeline. Business modules can emit measurements through `NGB.Tools`
@@ -60,43 +46,35 @@ health probes). Register `AddNgbPostgresExceptionMapping()` and
 
 ## The background jobs host pattern
 
-`NGB.PropertyManagement.BackgroundJobs/Program.cs` shows a second canonical host shape.
-
-It calls `AddNgbBackgroundJobs(PostgresHangfireJobStorageFactory.Create)`, then
-`EnsureInfrastructureAsync(new PostgresDatabaseProvisioner())`. It composes Runtime with explicit
-startup validation, PostgreSQL, `AddNgbPostgresBackgroundJobsAdapter()`, and the vertical modules.
-PostgreSQL HTTP exception mapping and health checks are explicit here too.
-
-That means background processing is not a special side system. It runs on the same platform execution core.
+A PostgreSQL Jobs host calls `AddNgbBackgroundJobs(PostgresHangfireJobStorageFactory.Create)`
+and `EnsureInfrastructureAsync(new PostgresDatabaseProvisioner())`. Register
+Runtime with startup validation, PostgreSQL, `AddNgbPostgresBackgroundJobsAdapter()`
+and the application modules needed by the jobs. Register PostgreSQL HTTP
+exception mapping and health checks explicitly.
 
 ## The watchdog host pattern
 
-`NGB.PropertyManagement.Watchdog/Program.cs` shows the health/operability host.
-
-It is intentionally thin:
-
-- add NGB watchdog hosting;
-- build the app;
-- use watchdog middleware;
-- map watchdog endpoints.
-
-This keeps health UI and service status concerns separate from the main business API.
+Register NGB Watchdog hosting, build the app, enable the middleware and map
+the endpoints. Configure the health URLs for the services in your deployment.
+Watchdog does not need the application's document or reporting modules.
 
 ## The migrator host pattern
 
-`NGB.PropertyManagement.Migrator/Program.cs` shows the migrator host pattern:
+Make application migration assemblies discoverable before delegating to
+[`PlatformMigratorCli`](/reference/migrator-cli). Application-specific seed
+commands belong to the executable host.
 
-- force-load vertical PostgreSQL assembly for deterministic migration-pack discovery;
-- branch into `seed-defaults` or `seed-demo` commands if requested;
-- otherwise delegate to `PlatformMigratorCli`.
+## Example host registrations
 
-That makes the migrator a proper application host, not just a shell script.
+The Property Management sample shows how one application applies these
+patterns. The generated starter has its own host names and registrations.
 
-## Why this pattern matters
-
-Host composition is one of the strongest NGB architectural choices.
-
-It lets the platform stay modular without turning everything into distributed services. The result is a modular monolith with distinct operational entry points.
+| Example file | What to inspect |
+| --- | --- |
+| `NGB.PropertyManagement.Api/Program.cs` | Shared API services, module registration and record communication scenarios |
+| `NGB.PropertyManagement.BackgroundJobs/Program.cs` | Job runner, module services and delivery workers |
+| `NGB.PropertyManagement.Watchdog/Program.cs` | Health UI and endpoints |
+| `NGB.PropertyManagement.Migrator/Program.cs` | Migration assembly discovery and optional `seed-defaults` and `seed-demo` commands |
 
 ## Related pages
 

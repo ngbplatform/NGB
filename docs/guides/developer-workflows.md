@@ -4,36 +4,25 @@ title: Developer Workflows
 
 # Developer Workflows
 
-This section turns the platform documentation into an implementation playbook.
+Extend NGB by defining the business behavior in the application module,
+registering it in the hosts that use it and verifying the result through
+the shared APIs. The workflows below cover documents, accounting, registers
+and reports.
 
-The goal is not to restate the architecture. The goal is to explain how a developer extends NGB in a production-oriented way without breaking the layering model.
+## Shared implementation points
 
-## What is source-anchored in this guide set
+| Area | Where to look |
+| --- | --- |
+| Document operations | `NGB.Runtime/Documents/DocumentService.cs` |
+| Report execution and planning | `NGB.Runtime/Reporting/ReportEngine.cs` and `ReportExecutionPlanner.cs` |
+| PostgreSQL datasets | `NGB.PostgreSql/Reporting/PostgresReportDatasetCatalog.cs` and `IPostgresReportDatasetSource.cs` |
+| SQL generation and execution | `NGB.PostgreSql/Reporting/PostgresReportSqlBuilder.cs` and `PostgresReportDatasetExecutor.cs` |
+| Schema deployment | `NGB.Migrator.Core/PlatformMigratorCli.cs` |
 
-The workflow guidance in this section is grounded in the following verified source anchors from the repository:
-
-- `NGB.PropertyManagement.Api/Program.cs`
-- `NGB.Runtime/Documents/DocumentService.cs`
-- `NGB.Runtime/Reporting/ReportEngine.cs`
-- `NGB.Runtime/Reporting/ReportExecutionPlanner.cs`
-- `NGB.PostgreSql/Reporting/PostgresReportDatasetCatalog.cs`
-- `NGB.PostgreSql/Reporting/IPostgresReportDatasetSource.cs`
-- `NGB.PostgreSql/Reporting/PostgresReportSqlBuilder.cs`
-- `NGB.PostgreSql/Reporting/PostgresReportDatasetExecutor.cs`
-- `NGB.Migrator.Core/PlatformMigratorCli.cs`
-- `docker/pm/migrator/seed-and-migrate.sh`
-
-These files confirm the real execution boundaries used by the platform today.
-
-## What is template guidance in this guide set
-
-Some extension steps necessarily describe a recommended implementation pattern rather than a directly verified file path. This happens when the current session confirmed the runtime and provider entry points, but did not confirm every registration file or every vertical-specific folder in the repository tree.
-
-When a section says **template guidance**, read it as:
-
-- the pattern is consistent with the verified runtime and provider code;
-- the exact file names in your vertical may differ;
-- the layering and responsibilities should stay the same.
+For an application example, compare the Property Management API registrations
+in `NGB.PropertyManagement.Api/Program.cs` with the startup sequence in
+`docker/pm/migrator/seed-and-migrate.sh`. Use your own module names, paths
+and seed commands.
 
 ## Recommended order of work
 

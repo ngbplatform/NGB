@@ -4,7 +4,9 @@ title: Run Locally
 
 # Run Locally
 
-This page gives two supported local-development patterns:
+For an application created with the NGB template, follow the
+[starter setup](/architecture/external-app-upgrades#create-an-application).
+For a checkout of the platform repository, choose a local development mode.
 
 1. **full Docker Compose bootstrap** — fastest way to get a demo running end to end;
 2. **hybrid manual development** — infrastructure in containers, .NET and UI projects started locally for debugging.

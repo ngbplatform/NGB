@@ -1,6 +1,8 @@
 # Communications performance profiles
 
-Run these commands from the repository root on a dedicated development machine with Bash, Git, Docker, .NET 10, Node and Grafana k6 on PATH. See [the pinned toolchain](../../../quality/external-consumer/toolchain.json). The CRM host consumes the local NGB 3.7.0 NuGet packages through [NuGet.config](../../../NuGet.config). Prepare the matching feed according to [the publishing guide](../../../packaging/PUBLISHING.md) before measuring a new candidate.
+These profiles exercise platform delivery, history and upgrades using Property Management and CRM as sample workloads. The `pm:communications:*` commands select the repository fixtures.
+
+Run the commands from the repository root on a dedicated development machine with Bash, Git, Docker, .NET 10, Node and Grafana k6 on PATH. See [the pinned toolchain](../../../quality/external-consumer/toolchain.json). The CRM host restores the platform packages through [NuGet.config](../../../NuGet.config). Prepare a local feed matching the working tree using the [publishing guide](../../../packaging/PUBLISHING.md).
 
 The runner starts disposable Testcontainers, creates its own users and binds the API and SMTP sink to loopback. Leave the normal PM environment files alone. Keep Docker local. The mail fixture accepts synthetic envelopes over STARTTLS and has no external relay. The real SMTP adapter uses the fixture certificate only in the test process.
 

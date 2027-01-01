@@ -4,19 +4,15 @@ title: "Host Composition and DI Map"
 
 # Host Composition and DI Map
 
-This page documents how a vertical API host composes the reusable NGB platform.
+The API host connects platform services, the database provider and application
+modules. Keep business rules in the modules so Jobs and other callers can use
+the same services. See [host composition](/start-here/host-composition) for
+the responsibilities of each process.
 
-## Verified source anchor
+## Example registration order
 
-```text
-NGB.PropertyManagement.Api/Program.cs
-```
-
-## What this file proves
-
-The vertical API host is intentionally a **composition root**, not the place where core business logic lives.
-
-The validated responsibilities in `Program.cs` are:
+`NGB.PropertyManagement.Api/Program.cs` illustrates how to compose a
+PostgreSQL-backed application. Substitute your own module registrations.
 
 - create the ASP.NET Core application builder;
 - add Serilog;

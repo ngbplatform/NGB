@@ -10,41 +10,32 @@ description: Concrete configuration keys, environment variables, and precedence 
   <span class="doc-badge doc-badge--inferred">Operational guidance</span>
 </div>
 
-## Verified anchors
-
-```text
-.env.pm
-docker-compose.pm.yml
-NGB.PropertyManagement.Api/appsettings.Development.json
-NGB.PropertyManagement.BackgroundJobs/appsettings.Development.json
-NGB.PropertyManagement.Watchdog/appsettings.Development.json
-NGB.OpenTelemetry/ObservabilityOptions.cs
-NGB.OpenTelemetry/ObservabilityDefaults.cs
-docker/grafana/provisioning/ngb.yaml
-ui/ngb-property-management-web/.env
-NGB.Migrator.Core/PlatformMigratorCli.cs
-NGB.Migrator.Core/README.md
-```
-
-## Scope of this page
-
-This page documents the concrete configuration keys in the Property Management example. The same
-patterns are used by Trade, Agency Billing, and CRM with vertical-specific prefixes and port values.
+Configure each host with the settings it needs. Platform services read .NET
+configuration keys. The starter and sample applications map their own Compose
+variables to those keys. Ports, realm names, credentials and application job
+schedules belong to the deployment.
 
 ## Configuration shape
 
-In the verified PM example, configuration is split across four surfaces:
+1. Use `appsettings*.json` for structured defaults in the API, Jobs and Watchdog.
+2. Override host keys with environment variables. For example,
+   `FeatureManagement__Communications` maps to `FeatureManagement:Communications`.
+3. With Compose, set substitution values in the application's environment file
+   and map them into each service. A process launched directly from an IDE
+   does not automatically load that file.
+4. Pass public web settings through Vite. Keep secrets in server-side configuration.
 
-1. `appsettings*.json` for host defaults and structured sections.
-2. `docker-compose.pm.yml` for container-time overrides and secrets wiring.
-3. `.env.pm` for local port, image-tag, bootstrap, and secret values consumed by Docker Compose.
-4. UI `.env` files for Vite runtime configuration.
+For the [Migrator CLI](#migrator-cli), explicit flags take precedence over the
+supported environment fallbacks.
 
-For the migrator CLI, command-line flags are primary and selected environment variables are supported as fallbacks.
+## Compose environment variables
 
-## Environment file groups (`.env.pm`)
+The generated starter uses `compose.yaml` and `.env`. Repository examples
+use one Compose file and environment file per application. The following
+table illustrates the groups with `docker-compose.pm.yml` and `.env.pm`
+from Property Management. Use your application's mapping for prefixed keys.
 
-| Group | Example keys | What they control |
+| Group | Example keys| Group | Example keys | What they control |
 |---|---|---|
 | Build and certificates | `BUILD_CONFIGURATION`, `ASPNET_CERT_PASS`, `ASPNET_CERT_PATH` | Container build mode and HTTPS certificate mounting |
 | Host ports | `PM_API_HTTP_PORT`, `PM_API_HTTPS_PORT`, `PM_BACKGROUNDJOBS_HTTPS_PORT`, `PM_WATCHDOG_HTTPS_PORT`, `PM_WEB_HTTP_PORT` | Published local ports for PM hosts |
@@ -64,11 +55,14 @@ For the migrator CLI, command-line flags are primary and selected environment va
 
 ## Observability in API, Background Jobs and Watchdog
 
-Each demo Compose file maps its own `x-observability-environment` into the
-three hosts. For PM, containers send HTTP/protobuf to `http://ngb.pm.grafana:4318`.
-A host launched from the IDE uses `Observability__Otlp__Endpoint=http://127.0.0.1:24318`
-and `Observability__Enabled=true`. A local .NET process does not automatically
-import Compose's `.env.pm`. The Grafana UI listens on port 3002.
+Set `Observability:Enabled` and configure `Observability:Otlp:Endpoint` for
+each exporting host. Use the receiver's internal address from a container and
+its published address from a local process.
+
+For example, Property Management containers send HTTP/protobuf to
+`http://ngb.pm.grafana:4318`. An IDE-launched host can use
+`Observability__Otlp__Endpoint=http://127.0.0.1:24318` and
+`Observability__Enabled=true`. The sample Grafana UI listens on port 3002.
 
 The four demos enable all three signals and detailed HTTP capture. A new
 starter leaves export and detailed capture disabled. See the
@@ -77,24 +71,23 @@ and [ports for each stack](../guides/observability.md#local-receiver).
 
 ## API host
 
-The PM API host uses the following configuration keys in the verified development and Docker Compose setup.
+Use the database and identity settings for the API's own environment. Set
+public links to addresses reachable from the user's browser.
 
-| Key | Source | Meaning |
-|---|---|---|
-| `ConnectionStrings:DefaultConnection` | `appsettings.Development.json`, `docker-compose.pm.yml` | Primary PostgreSQL application connection string |
-| `KeycloakSettings:Issuer` | `appsettings.Development.json`, `docker-compose.pm.yml` | JWT issuer / Keycloak realm URL |
-| `KeycloakSettings:ClientIds[]` | `appsettings.Development.json` | Allowed client identifiers checked by the shared bearer validator against `aud`, `azp` or `client_id` |
-| `KeycloakSettings:RequireHttpsMetadata` | `docker-compose.pm.yml` | Local-development toggle for Keycloak metadata retrieval |
-| `ExternalLinksSettings:HealthUiUrl` | `appsettings.Development.json`, `docker-compose.pm.yml` | External menu link to Watchdog UI |
-| `ExternalLinksSettings:BackgroundJobsUiUrl` | `appsettings.Development.json`, `docker-compose.pm.yml` | External menu link to Hangfire dashboard |
-| `ASPNETCORE_ENVIRONMENT` | `docker-compose.pm.yml` | ASP.NET Core environment name |
-| `ASPNETCORE_URLS` | `docker-compose.pm.yml` | HTTP/HTTPS host binding |
-| `ASPNETCORE_HTTPS_PORTS` | `docker-compose.pm.yml` | Published HTTPS container port |
-| `ASPNETCORE_Kestrel__Certificates__Default__Path` | `docker-compose.pm.yml` | Mounted certificate path |
-| `ASPNETCORE_Kestrel__Certificates__Default__Password` | `docker-compose.pm.yml` | Mounted certificate password |
-| `Serilog__WriteTo__1__Args__serverUrl` | `docker-compose.pm.yml` | Seq ingestion URL |
+| Key | Meaning |
+| --- | --- |
+| `ConnectionStrings:DefaultConnection` | Application database connection |
+| `KeycloakSettings:Issuer` | Expected JWT issuer for the realm |
+| `KeycloakSettings:ClientIds[]` | Client identifiers accepted by the shared bearer validator through `aud`, `azp` or `client_id` |
+| `KeycloakSettings:RequireHttpsMetadata` | HTTPS requirement for identity metadata |
+| `ExternalLinksSettings:HealthUiUrl` | Watchdog UI link |
+| `ExternalLinksSettings:BackgroundJobsUiUrl` | Hangfire dashboard link |
+| `ASPNETCORE_ENVIRONMENT` | ASP.NET Core environment name |
+| `ASPNETCORE_URLS`, `ASPNETCORE_HTTPS_PORTS` | Host addresses and HTTPS ports |
+| `ASPNETCORE_Kestrel__Certificates__Default__Path`, `ASPNETCORE_Kestrel__Certificates__Default__Password` | File and password for the default Kestrel certificate |
+| `Serilog__WriteTo__1__Args__serverUrl` | Seq URL when the second configured sink is Seq |
 
-### PM API development defaults
+### Example API settings for Property Management
 
 | Setting | Example value |
 |---|---|
@@ -116,7 +109,7 @@ The same keys are used by all four API hosts. Environment-variable equivalents u
 | `FeatureManagement:Mcp` | `FEATURE_MCP` | Enable the MCP endpoint and OAuth metadata at API startup; defaults to `false` |
 | `FeatureManagement:AiAssistant` | `FEATURE_AI_ASSISTANT` | Enable the shared assistant panel and API; defaults to `false` and requires MCP |
 | `Mcp:AllowLocalhostHttp` | `MCP_ALLOW_LOCALHOST_HTTP` | Permit HTTP for loopback and reserved `*.localhost` hosts during local development; defaults to `false` |
-| `Ngb:Hosting:PublicApiUrl` | `PM_API_PUBLIC_URL` (optional) | Shared public API base URL; local Compose derives it from `PM_API_HTTPS_PORT` when absent. MCP appends its mapped route |
+| `Ngb:Hosting:PublicApiUrl` | `API_PUBLIC_URL` in the starter | Public API base URL. MCP appends its mapped route. |
 | `Attachments:UploadExpirationEnabled` | `ATTACHMENTS_UPLOAD_EXPIRATION_ENABLED` | Keep pending upload expiration active when Attachments is disabled; defaults to `false` |
 | `Attachments:MinIO:InternalEndpoint` | `MINIO_INTERNAL_ENDPOINT` | S3 endpoint reached by the API for verification and server-side copy |
 | `Attachments:MinIO:PublicEndpoint` | `MINIO_PUBLIC_ENDPOINT` | Browser-reachable S3 endpoint used to sign upload/download URLs |
@@ -125,23 +118,28 @@ The same keys are used by all four API hosts. Environment-variable equivalents u
 | `Attachments:MinIO:SecretKey` | `MINIO_APP_SECRET_KEY` | Application storage secret |
 | `Attachments:MinIO:AllowInsecureHttp` | `MINIO_ALLOW_INSECURE_HTTP` | Local-development HTTP opt-in; defaults to `false` |
 
-The checked-in local `.env` files explicitly enable both features and upload expiration. MinIO credentials are injected through Compose; they are not stored in API `appsettings.Development.json`. An IDE launch needs equivalent environment variables or .NET User Secrets because ASP.NET Core does not read Compose `.env` files automatically.
+In the sample stacks, Compose supplies MinIO credentials and enables
+Attachments, Notes and upload expiration. An IDE launch needs equivalent
+environment variables or .NET User Secrets.
 
-The four local `.env` files also enable MCP and its localhost HTTP option. Trade, Agency Billing and CRM use `TRADE_API_PUBLIC_URL`, `AB_API_PUBLIC_URL` and `CRM_API_PUBLIC_URL` respectively for an optional shared API URL override. Production uses the public HTTPS API URL and leaves localhost HTTP disabled. Use `FeatureManagement:Mcp` exclusively.
+Use the public HTTPS API URL in production and leave localhost HTTP
+disabled. The repository examples allow localhost HTTP for development and
+map the optional URL override from `PM_API_PUBLIC_URL`, `TRADE_API_PUBLIC_URL`,
+`AB_API_PUBLIC_URL` or `CRM_API_PUBLIC_URL`.
 
 MCP uses the existing API JWT bearer scheme (`Mcp:AuthenticationScheme`, default `Bearer`) and its configured issuer/audience/client validation. Clients send the current user's API access token in the `Authorization: Bearer <access_token>` header. No separate Keycloak client or MCP audience mapper is needed for that token. `Mcp:Audience` is obsolete and rejected; remove it. The canonical MCP resource URL describes the endpoint, not an additional token audience. See the [MCP setup guide](/guides/mcp-server#authentication-and-client-connection).
 
 Feature state is fixed at API startup. After changing `.env`, recreate the API container with `docker compose ... up -d`; restarting an existing container does not replace its environment. Reload the browser after updating all replicas. Administrator permissions do not override a disabled feature.
 
-Upload expiration runs inside the API host. It changes database metadata and writes AuditLog events without deleting MinIO objects. Attachments requires storage. Communications can independently use the same MinIO connection with a separate private bucket. The provided full Compose stacks start storage even when both features are disabled.
+Upload expiration runs inside the API host. It changes database metadata and writes AuditLog events without deleting MinIO objects. The Attachments feature requires object storage. Communications can independently use the same MinIO connection with a separate private bucket. The provided full Compose stacks start storage even when both features are disabled.
 
 See [Feature Flags](/architecture/feature-flags) for rollout and registration, and [Attachments & Notes configuration](/architecture/attachments-and-notes#configuration) for all limits, lifetimes, storage requirements and production configuration.
 
 ### AI Assistant
 
-All four checked-in API hosts register Ollama. Provider selection happens in API
-composition; adding another provider's settings alone does not switch it. These
-settings configure the existing Ollama registration:
+Register a provider when composing your API host. Each adapter reads its own
+configuration section. The starter and sample hosts use Ollama. The following
+keys apply to that registration.
 
 | API key | Compose `.env` key | Default / meaning |
 |---|---|---|
@@ -188,21 +186,23 @@ timeouts. See
 
 ## Background Jobs host
 
-The PM background-jobs host has both application infrastructure settings and scheduler settings.
+The Jobs host combines database and authentication settings with the
+[platform scheduler settings](/reference/background-job-catalog#host-level-scheduler-settings).
+The application supplies its own recurring schedules.
 
 | Key | Meaning |
 |---|---|
 | `ConnectionStrings:DefaultConnection` | Application database connection |
 | `KeycloakSettings:Issuer` | Authentication issuer for the host |
 | `KeycloakSettings:ClientIds[]` | Allowed background-jobs client ids |
-| `BackgroundJobs:Enabled` | Master scheduler enable switch |
+| `BackgroundJobs:Enabled` | Enable recurring schedules from the configured catalog |
 | `BackgroundJobs:DefaultTimeZoneId` | Default time zone for job evaluation |
-| `BackgroundJobs:NightlyCron` | Shared nightly maintenance schedule |
+| `BackgroundJobs:NightlyCron` | Fallback cron for eligible jobs without an explicit schedule |
 | `BackgroundJobs:Jobs.<job-id>.Cron` | Per-job cron expression |
 | `BackgroundJobs:Jobs.<job-id>.Enabled` | Per-job enable switch |
 | `BackgroundJobs:Jobs.<job-id>.TimeZoneId` | Per-job time zone override |
 
-### PM development job schedules
+### Example schedules for Property Management
 
 | Job id | Cron | Enabled | Time zone |
 |---|---|---|---|
@@ -212,7 +212,8 @@ The PM background-jobs host has both application infrastructure settings and sch
 
 ## Watchdog host
 
-The PM Watchdog host is configured as a small health aggregation surface.
+Watchdog collects health results from the endpoints configured by the application.
+Use addresses reachable from the Watchdog process.
 
 | Key | Meaning |
 |---|---|
@@ -222,7 +223,7 @@ The PM Watchdog host is configured as a small health aggregation surface.
 | `HealthChecksUI:HealthChecks[].Name` | Display name of a monitored target |
 | `HealthChecksUI:HealthChecks[].Uri` | Health endpoint URI for a monitored target |
 
-### PM development targets
+### Example health targets for Property Management
 
 | Name | URI |
 |---|---|
@@ -232,7 +233,9 @@ The PM Watchdog host is configured as a small health aggregation surface.
 
 ## Web client (`Vite`)
 
-The verified Property Management web app `.env` exposes the following runtime keys:
+Configure public API and identity URLs for the browser. Values shipped to
+the web client are visible to users. The example values below come from
+the Property Management development setup.
 
 | Key | Meaning | Example |
 |---|---|---|
@@ -257,7 +260,7 @@ The shared migrator runner supports both command-line flags and environment-vari
 |---|---|
 | `--connection "<connStr>"` | Primary application connection string |
 | `NGB_CONNECTION_STRING` | Environment-variable fallback for `--connection` |
-| `--schema-lock-mode wait|try|skip` | Schema lock behavior |
+| `--schema-lock-mode` (`wait`, `try` or `skip`) | Schema lock behavior |
 | `NGB_SCHEMA_LOCK_MODE` | Environment-variable fallback for lock mode |
 | `--schema-lock-wait-seconds <N>` | Explicit schema lock wait |
 | `NGB_SCHEMA_LOCK_WAIT_SECONDS` | Environment-variable fallback for lock wait |

@@ -10,13 +10,18 @@ description: Manual local developer runbook for bringing up NGB services without
   <span class="doc-badge doc-badge--template">Template</span>
 </div>
 
-This runbook is the manual companion to `docker-compose.pm.yml`. Use it when you want to run parts of the stack locally from source instead of letting Docker Compose do everything.
+Use this runbook to start infrastructure in containers and debug individual
+NGB hosts from source. Start the database and identity provider first, apply
+migrations, then run the application hosts and web client.
+
+The commands use Property Management as a worked example. For your application,
+substitute its Compose services, host projects, database and web workspace.
 
 The commands below use Bash syntax. For prerequisites, HTTPS certificate export, Windows setup,
 and restoring dependencies for the full solution or CRM, follow
 [Run Locally](/start-here/run-locally).
 
-## Verified anchors
+## Example files
 
 ```text
 README.md

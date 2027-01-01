@@ -133,7 +133,7 @@ workspace. Negative tests prove that incompatible changes fail the checker.
 Find your installed version in the sequence below and apply each step in order.
 The migration sections give the tool and deployment instructions for each step.
 
-**3.1.0 → 3.2.0 → 3.3.0 → 3.4.0 → 3.5.0 → 3.6.0**
+**3.1.0 → 3.2.0 → 3.3.0 → 3.4.0 → 3.5.0 → 3.6.0 → 3.7.0**
 
 Compatibility, certification and support are different promises:
 
@@ -152,18 +152,35 @@ patch in that minor. Major upgrades require an explicit source range and migrati
 guide, including manual changes. No promise covers automatic compatibility of every
 historical application.
 
-The checked-in matrix selects **3.5.0 → 3.6.0**. Most runtime
+The checked-in matrix selects **3.6.0 → 3.7.0**. Most runtime
 packages have 3.0.0 as their major baseline. Attachments, Notes and Attachments.MinIO
 were first published at 3.1.0. MCP and AI Assistant packages start at 3.3.0.
-Existing runtime packages also use 3.5.0 as their previous release.
-`NGB.Platform.OpenTelemetry` starts at 3.6.0 and has no previous release.
+Existing runtime packages also use 3.6.0 as their previous release.
+`NGB.Platform.OpenTelemetry` starts at 3.6.0.
+`NGB.Platform.Communications` and `NGB.Platform.Communications.Smtp` start at 3.7.0.
 `NGB.Platform.Templates` was first published at 3.2.0. Assembly compatibility
 and symbols do not apply to that content package. The package-specific rules
 are recorded in `packaging/nuget/baselines.json`.
 
+## Migrate 3.6.0 to 3.7.0
+
+From the root of the 3.6.0 application, preview the upgrade with the 3.7.0 CLI.
+
+```sh
+npm exec --ignore-scripts --package=@ngbplatform/cli@3.7.0 -- ngb upgrade --app . --to 3.7.0
+```
+
+Review the preview and resolve conflicts before repeating the command with
+`--apply`. Preserve application source, custom gateway implementations, private
+configuration and Kit customizations. Stop the old API and Jobs before running
+the 3.7.0 Migrator. The new tables start empty and In-App preferences retain
+their original channel value.
+Upgrade API and Jobs together. Enable external delivery separately using the
+[Communications guide](/guides/communications#configure-and-deploy).
+
 ## Migrate 3.5.0 to 3.6.0
 
-After publication, use the exact target CLI from the existing application root.
+Run the target CLI from the existing application root.
 Preview the plan, preserve local changes and resolve conflicts before applying it.
 
 In projects that reference `NGB.Platform.PostgreSql` directly, the CLI updates
@@ -220,8 +237,8 @@ The upgrade validates isolated builds before committing a recoverable transactio
 It does not run migrations, start services or introduce the new starter's tests
 into an existing business application. Integrate application-owned `ngb.config.json`
 and test projects explicitly. Run business acceptance and the deployment/backup
-procedure below against the matching target. Candidate release evidence must also
-prove preservation of real persisted data, permissions, history and jobs.
+procedure below against the matching target. Verify that persisted data,
+permissions, history and jobs survive the upgrade.
 
 ### Reference-register storage update
 
@@ -368,19 +385,19 @@ Historical source fixtures and certification results are not relabelled as 3.3.0
 
 Five mandatory profiles run outside the repository, using exact packed artifacts,
 fresh application/package extraction directories, explicit package sources and no
-workspace/source fallback. Download caches may be shared within the same candidate;
-the clean-starter profile and registry smoke also use fresh download caches.
+workspace/source fallback. Profiles using the same package set can share download
+caches. The clean-starter profile and registry smoke use fresh download caches.
 
 | Profile | Evidence |
 | --- | --- |
 | clean-starter | Installed template, real login/role lifecycle/audit, admin contract, worker job, health/logs, migration sequencing; no MinIO |
 | generated-extension | Fresh generated app plus custom catalog, Runtime validator/handler, PostgreSQL provider and app migration |
-| core-upgrade | Frozen published 3.5.0 app upgraded to 3.6.0, maintenance stop, target migration on the same state, preserved data/grants/audit/history, continued custom behavior and queued-job idempotence |
+| core-upgrade | Frozen published 3.6.0 app upgraded to 3.7.0, maintenance stop, target migration on the same state, preserved data/grants/audit/history, continued custom behavior and queued-job idempotence |
 | notes-upgrade | Existing and new Notes, history and authorization; Attachments disabled and no MinIO |
 | attachments-upgrade | Existing/new attachment metadata and objects, matching download SHA-256, authorization and private MinIO |
 
-The source fixture's files and registry provenance are immutable. Candidate patches
-are recorded separately. Infrastructure container/volume identities remain constant
+The source fixture's files and registry provenance are immutable. Changes applied during
+the upgrade are recorded separately. Infrastructure container/volume identities remain constant
 across each upgrade. The original UI flow runs before the version change; recreating
 target state is not an upgrade test.
 
@@ -405,21 +422,19 @@ Documents, relationships, accounting, operational/reference registers, reporting
 projections retain their broader regression suites. The maintainer runs
 platform and application Backend/Frontend tests and full coverage independently.
 FULL Certification neither invokes these suites nor requires their reports.
-These product regressions also remain outside the generic AI Development Kit. The candidate's Compose
-gate builds the generated starter. It does not build the existing vertical Docker images, including CRM;
-those have a separate container-build gate after package publication.
+The Compose check builds the generated starter. Sample application images
+have a separate container-build check after package publication.
 
-`quality/external-consumer/matrix.json` binds 23 candidate gates and two
-post-publication gates to commands and assertions. `quality-inventory.json`
-classifies measured executable helpers, generated code, static content and process
-orchestration. Certification retains helper tests and
-performance-tooling contracts. Four Kit profiles verify artifacts, contracts,
-the independent application and coordinated upgrades. AI Kit Certification
-separately verifies real agent results for the sealed candidate.
-Manual backend/frontend coverage thresholds remain 100%. Certification validates
-its own candidate-bound tooling/performance and consumer reports without claiming
-full platform regression or coverage.
-Process orchestration uses real behavior and failure tests, not synthetic coverage.
+`quality/external-consumer/matrix.json` lists the checks for local packages
+and published registry packages. `quality-inventory.json` classifies executable
+helpers, generated code, static content and orchestration. Four Kit profiles
+verify artifacts, contracts, the independent application and coordinated
+upgrades. AI Kit Certification verifies agent results against the exact
+package set under test.
+
+Manual backend and frontend coverage thresholds remain 100%. Certification
+checks its tooling, performance and consumer reports separately. Orchestration
+tests exercise real execution and failure paths.
 
 ## Certified package identity
 

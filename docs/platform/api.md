@@ -12,12 +12,9 @@ description: "How NGB.Api and vertical API hosts expose the platform through ASP
 
 > File-level companion page: [API source map](/platform/api-source-map)
 
-## Verified anchors
-
-- `NGB.Api/NGB.Api.csproj`
-- `NGB.PropertyManagement.Api/Program.cs`
-
-## What is directly visible
+The `NGB.Api` package provides the shared HTTP surface. Each application
+creates an executable ASP.NET Core host, registers its own modules and
+selects the optional capabilities to expose.
 
 ### Shared API module
 `NGB.Api.csproj` shows the shared API layer depends on:
@@ -27,8 +24,10 @@ description: "How NGB.Api and vertical API hosts expose the platform through ASP
 - JWT authentication, OpenAPI, Swagger, and HTTP resilience packages
 - `NGB.Hosting.AspNetCore` for reusable web-host integration
 
-### Vertical API host composition
-`NGB.PropertyManagement.Api/Program.cs` shows how a vertical host composes the platform:
+### Application host composition
+
+Compose the services required by your deployment. The Property Management
+example in `NGB.PropertyManagement.Api/Program.cs` includes the following.
 
 - shared infrastructure and logging
 - health checks
@@ -43,14 +42,9 @@ Authentication, branding, CORS, health responses, and global error handling are 
 `NGB.Hosting.AspNetCore`. PostgreSQL exception mapping and health checks are owned by
 `NGB.PostgreSql.AspNetCore` and must be registered explicitly by the host.
 
-## Practical interpretation
-
-This strongly suggests the intended model is:
-
-- **shared API package** = reusable API building blocks
-- **vertical API host** = executable composition root
-
-That is the right split for a multi-vertical platform.
+Applications can register [Communications](/guides/communications#configure-and-deploy)
+to expose message preparation, history and delivery preferences. Jobs handles
+the actual dispatch.
 
 ## Why this matters for docs and extension work
 

@@ -101,7 +101,7 @@ See [Attachments & Notes history](/architecture/attachments-and-notes#history-in
 
 As a rule, audit actions should be recorded for changes that matter to the business or to supportability.
 
-Good candidates include:
+Typical audit events include the following changes.
 
 - lifecycle transitions;
 - payload changes;

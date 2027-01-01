@@ -7,7 +7,9 @@ description: "A collaborator-oriented map of the verified NGB operational toolin
 
 ## Purpose
 
-This page complements the dense source map by focusing on **responsibility boundaries** and **collaboration edges** between the verified operational tooling anchors.
+Trace how the application starts the shared Migrator, Jobs, Watchdog and
+API services. The examples use Property Management. Names of seed commands,
+module registrations and deployment scripts belong to that application.
 
 ## Verified anchors used here
 

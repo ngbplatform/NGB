@@ -66,7 +66,9 @@ The fixed platform job catalog includes recurring jobs such as:
 - `refreg.ensure_schema`
 - `accounting.aggregates.drift_check`
 
-An additional optional frequent monitor may be present for stuck accounting operations.
+The stuck operations monitor and the job that posts due journal entry reversals
+are excluded from the nightly fallback by default. Communications maintenance
+has its own schedule. See the [job catalog and schedule rules](/reference/background-job-catalog).
 
 ## Design rules for jobs
 
@@ -158,7 +160,7 @@ Create a background job when work is:
 - expensive enough not to do in the request path;
 - or operational in nature.
 
-Good candidates include:
+Common background jobs perform the following work.
 
 - integrity scans;
 - register finalization;

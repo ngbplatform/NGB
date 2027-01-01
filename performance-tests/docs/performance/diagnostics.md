@@ -173,10 +173,10 @@ Use Python 3.10+, Node 22.13+, the .NET 10 SDK, k6, Git, OpenSSL, curl, tar
 and local Docker with Compose. Use the repository PM configuration in
 `.env.pm`. Image builds need access to the package registries.
 
-The preflight check requires both versions.
-
-- **Baseline version** — the local Git tag `v3.5.0` for mode A.
-- **Target version** — `3.7.0` in the working tree's `Directory.Build.props` for modes B–F.
+Run the preflight check before measuring. Mode A requires the local baseline
+Git tag specified by `BASE` in [stack.py](../../scripts/observability/stack.py).
+Modes B–F build the working tree. The [runner](../../scripts/observability/run.py)
+checks the target in `Directory.Build.props`.
 
 ```sh
 ./run-observability-performance.sh --check

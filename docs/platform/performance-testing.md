@@ -2,12 +2,17 @@
 
 NGB includes a reusable Grafana k6 + TypeScript performance testing workspace under `performance-tests/`.
 
-Performance testing is part of production readiness for NGB because the platform is built around business workflows that can be expensive in real systems: metadata loading, document lifecycle operations, posting, accounting effects, document flow, and report execution.
+Choose the application whose business flow you need to measure. Use its
+scenario package for application data and the shared framework for
+authentication, requests, metrics and thresholds. Start with a smoke test,
+then run the workload that matches your question. Keep write tests isolated
+from production data.
 
 ## Directory Structure
 
 ```text
 performance-tests/
+  communications/
   ngb-performance-tests-framework/
   ngb-property-management-perf/
   ngb-trade-perf/
@@ -19,13 +24,19 @@ The framework package is vertical-neutral. It provides auth, typed environment p
 
 Vertical packages define business flows, document codes, catalog codes, report IDs, fixture strategy, and workload mixes.
 
-## Running PM Smoke Tests
+## Run a smoke test
 
-Start the Property Management environment, then:
+Start the target application and configure the matching scenario package with
+a local API URL, realm and tester account. Run the shared launcher with that
+package's environment file and smoke scenario.
+
+### Property Management example
+
+Run these commands from the repository root with the sample environment up.
 
 ```bash
 cd performance-tests
-npm install
+npm ci
 npm run typecheck
 cp ngb-property-management-perf/.env.example ngb-property-management-perf/.env.local
 ./scripts/run-k6.sh --env-file ngb-property-management-perf/.env.local --test ngb-property-management-perf/src/tests/smoke.ts
@@ -39,9 +50,15 @@ Copy-Item ngb-property-management-perf/.env.example ngb-property-management-perf
 ./scripts/run-k6.ps1 -EnvFile ngb-property-management-perf/.env.local -TestFile ngb-property-management-perf/src/tests/smoke.ts
 ```
 
-## PM Platform Workloads
+## Choose a workload
 
-PM provides:
+Select a profile by the behavior you want to measure. A baseline measures
+normal traffic, a stress test increases demand and a soak test checks sustained
+load. Application packages can also define workflows for individual operations.
+
+### Property Management workload examples
+
+The sample package includes these entry points.
 
 - `src/tests/smoke.ts`
 - `src/tests/baseline.ts`
@@ -89,7 +106,29 @@ Run stress, spike, soak, capacity, breakpoint, and write-enabled scenarios only 
 dedicated non-production environments. They can distort shared demo data and operational
 metrics.
 
-## Write-Heavy Workload
+## Communications performance
+
+The Communications profiles measure history queries, migration under load,
+worker throughput and end-to-end delivery. The repository uses Property
+Management and CRM as test applications. The `pm:communications:*` scripts
+start isolated hosts, disposable containers and a local SMTP server.
+They require Docker, .NET 10, Node, k6 and the matching local NuGet feed.
+The regular sample environments can stay stopped.
+
+From the repository root, run all six profiles in sequence.
+
+```bash
+npm --prefix performance-tests ci
+npm --prefix performance-tests run pm:communications:all
+```
+
+The runner checks history queries, migration under concurrent writes and delivery
+before the load, stress and soak phases. Each profile writes results under
+`performance-tests/artifacts/communications/`. See
+`performance-tests/docs/performance/communications.md` for setup, individual
+commands and recovery checks.
+
+## Write-heavy workload example
 
 `pm:write-heavy` is destructive and intentionally excluded from `pm:all`:
 
@@ -195,7 +234,9 @@ application itself, open the [local Grafana stack](../guides/observability.md#lo
 The demos publish ports for Grafana and OTLP ingestion. Prometheus remote write
 requires a separate reachable endpoint.
 
-Local terminal output is the default. To export a summary:
+Local terminal output is the default. The following export examples use the
+Property Management package. Substitute your application's environment file
+and scenario to measure a different workload.
 
 ```bash
 ./scripts/run-k6.sh \
@@ -245,9 +286,9 @@ See [Observability & Diagnostics](../architecture/observability.md) for host set
 ### Observability overhead
 
 From the repository root, install the performance workspace dependencies
-with `npm ci --prefix performance-tests`. The standalone PM benchmark uses
-the local Git tag `v3.5.0` as the baseline. It builds the target version
-from the working tree, where `Directory.Build.props` must specify `3.6.0`. See
+with `npm ci --prefix performance-tests`. The standalone benchmark uses
+Property Management as its workload. Run `--check` to verify the baseline Git
+tag and the platform version in `Directory.Build.props` before testing. See
 `performance-tests/docs/performance/diagnostics.md` for prerequisites,
 comparison budgets and resume instructions.
 

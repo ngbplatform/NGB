@@ -9,13 +9,9 @@ description: Command-line surface and operating model of NGB.Migrator.Core.
   <span class="doc-badge doc-badge--verified">Verified</span>
 </div>
 
-## Verified anchors
-
-```text
-NGB.Migrator.Core/PlatformMigratorCli.cs
-NGB.PropertyManagement.Migrator/Program.cs
-docker/pm/migrator/seed-and-migrate.sh
-```
+Application migrators delegate migration planning and execution to
+`NGB.Migrator.Core/PlatformMigratorCli.cs`. The host discovers application
+migration packs and can handle additional commands before delegating.
 
 ## What the CLI supports directly
 
@@ -50,7 +46,9 @@ A vertical migrator host may extend the base CLI with commands such as:
 - `seed-defaults`
 - `seed-demo`
 
-That is exactly what the verified Property Management migrator does.
+For example, `NGB.PropertyManagement.Migrator/Program.cs` handles both
+commands. See `docker/pm/migrator/seed-and-migrate.sh` for their use in
+the sample's local startup sequence.
 
 ## Related pages
 

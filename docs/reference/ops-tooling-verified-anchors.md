@@ -7,7 +7,9 @@ description: "Compact evidence index for the verified operational tooling files 
 
 ## Purpose
 
-This page is the compact evidence index for the **ops/tooling chapter**.
+Use `NGB.Migrator.Core`, `NGB.BackgroundJobs` and `NGB.Watchdog` to locate
+the shared implementations. The paths below show how the Property Management
+sample connects those libraries to its deployment.
 
 Use it together with:
 

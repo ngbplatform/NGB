@@ -4,7 +4,9 @@ title: API source map
 
 # API source map
 
-This page explains the role of `NGB.Api` and how to read it through a real host composition root.
+`NGB.Api` supplies reusable controllers and ASP.NET Core integration. The
+application host selects the modules and services those controllers use.
+This walkthrough pairs the library with Property Management as one host example.
 
 ## Confirmed source anchors
 
@@ -33,7 +35,7 @@ That means `NGB.Api` is the shared **HTTP surface layer** on top of runtime/appl
 
 `NGB.PropertyManagement.Api/Program.cs` then shows how a real vertical host composes that reusable API module with the rest of the platform.
 
-## What Program.cs proves about host composition
+## Example host registration
 
 The Property Management API host wires together:
 
@@ -103,4 +105,4 @@ When you create a new vertical API host, keep the same structure.
 
 ## Operational note
 
-The current Property Management host uses a completely allowed CORS policy in the checked source. Treat that as a demo/development posture and environment-gate it before production deployment.
+The sample calls `UseCompletelyAllowedCorsPolicy()` for local development. Configure the allowed origins for your deployment.

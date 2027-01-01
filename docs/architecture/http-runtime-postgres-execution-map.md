@@ -22,13 +22,9 @@ After the module-level source maps, the next useful layer is the **execution map
 
 ### 1. Vertical API host composes platform + PostgreSQL provider
 
-Verified source anchor:
-
-```text
-NGB.PropertyManagement.Api/Program.cs
-```
-
-This file proves that a vertical API host composes the platform in roughly this order:
+The application chooses which modules to expose. A PostgreSQL deployment
+connects the HTTP layer to Runtime and the provider in the host. The following
+registration sequence uses `NGB.PropertyManagement.Api/Program.cs` as an example.
 
 - ASP.NET Core host bootstrap
 - Serilog
@@ -41,7 +37,7 @@ This file proves that a vertical API host composes the platform in roughly this 
 - authentication / authorization
 - mapped controllers
 
-It also proves that the host is intentionally thin: the vertical API host does not reimplement core business mechanics itself; it composes the reusable platform core and the vertical module.
+The host connects these services. Business rules remain in Runtime and the application module.
 
 ### 2. Runtime is the orchestration center
 

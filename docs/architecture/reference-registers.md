@@ -144,7 +144,7 @@ Independent and nonperiodic register semantics are unchanged.
 The internal flag is not a business field, a handler argument or a new public DTO
 member. Use the standard readers for effective state rather than reconstructing it
 from raw history. Existing data and deployment requirements are described in the
-[3.4.0 storage upgrade procedure](external-app-upgrades.md#reference-register-storage-update).
+[reference register storage upgrade procedure](external-app-upgrades.md#reference-register-storage-update).
 
 ## Developer design checklist
 

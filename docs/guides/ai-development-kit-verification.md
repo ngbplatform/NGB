@@ -163,7 +163,7 @@ deploy the application.
 NGB maintainers separately run FULL Certification from the platform repository.
 That process checks package compatibility, template creation, public SDK consumers,
 persisted upgrades and Kit tooling/examples. The separate AI Kit Certification
-checks 24 real Codex/Claude scenarios against the same sealed candidate. Full
+checks Codex and Claude scenarios against the same package set. Full
 platform Backend/Frontend tests and full coverage are run independently by the
 maintainer. GitHub Actions builds and publishes packages without repeating those
 local suites or agent evaluations.

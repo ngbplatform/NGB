@@ -16,7 +16,9 @@ This page documents the **operational tooling layer** around the reusable NGB pl
 - watchdog host composition;
 - how a vertical solution wires runtime + PostgreSQL + operational hosts together.
 
-This is not a full host-by-host code listing. It is a **dense source map** that explains what each verified file contributes to the overall operational bootstrap model.
+The examples follow one application, Property Management, from database
+startup to health checks. The reusable entry points live in the platform
+libraries. Adapt the application paths, seed commands and modules to your host.
 
 ## Verified source anchors
 

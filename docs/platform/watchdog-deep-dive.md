@@ -5,33 +5,24 @@ description: "How NGB uses a dedicated Watchdog host for health and operability 
 
 # Watchdog Deep Dive
 
-> **Page intent**
-> This page explains the watchdog host as the operability surface of an NGB deployment.
-
-## Trust level
-
-- **Verified anchors:** `NGB.PropertyManagement.Watchdog/Program.cs`, `docker-compose.pm.yml`
-- **Architecture synthesis:** yes
-- **Template guidance:** yes
+Watchdog collects health results for the targets configured by the deployment.
+Use the shared hosting extensions to expose the health UI and choose which
+services your application monitors.
 
 ## Chapter navigation
 
 - [Background Jobs Deep Dive](/platform/background-jobs-deep-dive)
 - [Host Composition and DI Map](/architecture/host-composition-and-di-map)
 - [Runtime Request Flow](/architecture/runtime-request-flow)
-## Verified source anchors
+## Host registration
 
-Confirmed in:
+`NGB.Watchdog/Hosting/WatchdogHostingExtensions.cs` provides `AddNgbWatchdog(...)`.
+The application host builds the pipeline, maps the endpoints and configures
+the [health targets](/reference/configuration-reference#watchdog-host).
 
-- `NGB.PropertyManagement.Watchdog/Program.cs`
-- `docker-compose.pm.yml`
-
-Verified behavior:
-
-- vertical watchdog host is created through `AddNgbWatchdog(...)`;
-- app pipeline uses and maps NGB watchdog middleware/endpoints;
-- in docker-compose, the watchdog depends on API, Background Jobs, Web, Keycloak, Seq, and migrator-completed infrastructure;
-- health UI entries are configured for watchdog itself, API, and background jobs.
+For example, `NGB.PropertyManagement.Watchdog/Program.cs` starts the sample
+host. `docker-compose.pm.yml` supplies its service dependencies and local
+addresses. The sample monitors Watchdog, the API and Background Jobs.
 
 ## Architectural role
 

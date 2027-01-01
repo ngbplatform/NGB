@@ -5,6 +5,11 @@ description: "Verified source map for migrator, seeding, background jobs, and wa
 
 # Ops Hosts and Bootstraps Source Map
 
+The shared Migrator, Jobs and Watchdog libraries supply the execution paths.
+Each application selects migration packs, job registrations and monitored
+endpoints. This walkthrough uses the Property Management host projects and
+startup script as examples.
+
 ## Verified anchors covered here
 
 - `NGB.PropertyManagement.Migrator/Program.cs`

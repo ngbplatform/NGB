@@ -5,14 +5,10 @@ description: "How NGB uses dedicated Background Jobs hosts and runtime compositi
 
 # Background Jobs Deep Dive
 
-> **Page intent**
-> This page explains background jobs as a platform host and composition pattern.
-
-## Trust level
-
-- **Verified anchors:** `NGB.PropertyManagement.BackgroundJobs/Program.cs`
-- **Architecture synthesis:** yes
-- **Template guidance:** yes
+A dedicated Jobs host runs scheduled work and background workers. It shares
+Runtime and persistence services with the API. The application chooses the
+jobs, policies and modules to register. See the [catalog](/reference/background-job-catalog)
+for built-in IDs and schedule resolution.
 
 ## Chapter navigation
 
@@ -21,23 +17,20 @@ description: "How NGB uses dedicated Background Jobs hosts and runtime compositi
 - [Migrator Deep Dive](/platform/migrator-deep-dive)
 - [Documentation Map](/reference/documentation-map)
 
-## Verified source anchors
+## Host registration
 
-Confirmed in:
+`NGB.BackgroundJobs/Hosting/BackgroundJobsHostingExtensions.cs` provides
+`AddNgbBackgroundJobs(...)`. The host initializes infrastructure, registers
+Runtime and the database provider, then maps the middleware and endpoints.
 
-- `NGB.PropertyManagement.BackgroundJobs/Program.cs`
-
-Verified behavior:
-
-- the vertical creates a dedicated background jobs web host;
-- host bootstrap comes from `AddNgbBackgroundJobs(...)`;
-- infrastructure is ensured before host composition continues;
-- the host composes `AddNgbRuntime()` and `AddNgbPostgres(...)` plus vertical/runtime/postgres/background-jobs modules;
-- the app uses and maps NGB background jobs middleware/endpoints.
+For a working example, `NGB.PropertyManagement.BackgroundJobs/Program.cs`
+adds its own modules and jobs. Another application can use the same hosting
+extensions with different registrations.
 
 ## What this means architecturally
 
-Background processing in NGB is not just “run Hangfire somewhere”. It is modeled as a dedicated host that composes the same runtime and provider stack as the API host, but with a different execution surface.
+The scheduler invokes registered jobs through the worker host. A job can use
+the same application services and transaction boundaries as an API request.
 
 That is the correct model for:
 

@@ -20,7 +20,7 @@ Aging has stable business meaning and often needs dedicated semantics such as:
 - open-item logic;
 - totals by bucket and customer.
 
-That makes it a strong candidate for a canonical report.
+A canonical report keeps these calculations consistent across runs.
 
 ### What to create
 
@@ -58,7 +58,7 @@ The executor should:
 
 ## Example 2: Composable report — Sales Analysis
 
-Sales analysis is a better candidate for a composable report because users may want to vary:
+Use a composable report when analysts need to adjust the following parts of a sales analysis.
 
 - fields;
 - grouping;

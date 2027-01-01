@@ -7,8 +7,9 @@ description: Enable the shared business assistant with native Ollama or a replac
 
 AI Assistant is the right-hand conversation panel in the shared application shell.
 It finds business records, reads details and runs reports through
-[NGB MCP Server](/guides/mcp-server). PM, Trade, Agency Billing, CRM and the starter
-application use the same implementation. It is disabled by default.
+[NGB MCP Server](/guides/mcp-server). The assistant is disabled by default.
+To enable it, configure MCP and AI Assistant in the API and register a model
+provider that the API can reach.
 
 The developer selects one provider and model in the API composition. Users do not
 enter provider keys or configure connections. There is no conversation database.
@@ -44,7 +45,11 @@ If the native application already manages the server, configure that instance
 instead of starting another listener. Keep the endpoint private. The browser
 never connects directly to Ollama and needs no Ollama CORS configuration.
 
-For Property Management, set these entries in `.env.pm`:
+### Local Compose example
+
+For a local Ollama deployment with Docker Desktop, configure the API to
+reach the model on the host. The starter and sample Compose stacks map the
+following variables from their respective environment files.
 
 ```dotenv
 FEATURE_MCP=true
@@ -56,14 +61,14 @@ AI_OLLAMA_MODEL=qwen3.5:9b
 AI_OLLAMA_CONTEXT_LENGTH=32768
 ```
 
-Rebuild/recreate the API and use the updated UI:
+Recreate the API and use the matching UI. For example, after editing
+`.env.pm` in the Property Management sample, run the following command.
 
 ```sh
 docker compose --env-file .env.pm -f docker-compose.pm.yml up -d --build ngb.pm.api
 ```
 
-The corresponding keys exist in `.env.trade`, `.env.ab` and `.env.crm`. All four
-keep `FEATURE_AI_ASSISTANT=false` in the repository. Docker Desktop reaches the
+Docker Desktop reaches the
 native Mac listener at `host.docker.internal`; an API running directly on the host
 uses `http://localhost:11434`. Other environments must provide an explicit reachable
 endpoint; a container's `localhost` is the container itself.
@@ -84,7 +89,7 @@ the existing HTTPS API profile and trusted development certificate.
 Reload the application after changing flags. Open **AI Assistant** with the **?**
 button in the top bar and ask “What reports can I run?” In PM, you can also ask
 “Find properties in Hoboken.” The model discovers the installed vertical through
-MCP metadata. For CRM or another package consumer, install matching
+MCP metadata. For applications using NuGet and npm, install matching
 [UI and API packages](#update-ui-and-api-together).
 
 ## Request flow and permissions
@@ -325,7 +330,7 @@ payload or proxy body logging for business conversations.
 
 ## Update UI and API together
 
-For CRM and other package consumers, use the same exact platform version for the
+For package-based applications, use the same exact platform version for the
 `NGB.Platform.*` NuGet packages and the `@ngbplatform/ui` npm dependency.
 Regenerate and commit the lockfiles, rebuild the API and web client, then reload
 the browser. See the [CRM startup instructions](/start-here/run-locally#start-crm)

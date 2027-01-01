@@ -15,27 +15,36 @@ feature flag; external MCP clients do not require the assistant to be enabled.
 
 <YouTubeVideo video-id="_qfsOtC5R6c" title="MCP Server + AI Assistant" />
 
-## Quick start: local Property Management
+## Quick start
 
-For the existing PM Compose stack, set these values in `.env.pm`:
+Enable `FeatureManagement:Mcp` in your API host and set the externally
+reachable base URL in `Ngb:Hosting:PublicApiUrl`. Restart the host with the
+updated configuration. Connect a Streamable HTTP client to the mapped route
+(`/mcp` by default) and send the current user's API access token in the
+`Authorization: Bearer <access_token>` header.
+
+Start with `ngb_get_capabilities` using `{}` and `ngb_list_metadata` using
+`{ "limit": 10 }`. Use the returned metadata to discover the application's
+available record types and reports.
+
+### Local Compose example
+
+For local development with a loopback HTTP issuer, the starter and sample
+Compose files map the following switches into API settings.
 
 ```dotenv
 FEATURE_MCP=true
 MCP_ALLOW_LOCALHOST_HTTP=true
 ```
 
-Recreate the API container so it receives the new environment. For a direct
-Rider/dotnet launch, `.env.pm` is not loaded automatically: set
-`FeatureManagement__Mcp=true` in the API process environment and select its HTTPS
-launch profile. The checked-in Development settings already permit localhost HTTP
-for the local Keycloak issuer and set the API base URL to `https://localhost:7071`.
+Recreate the API container after changing the environment. For example,
+the Property Management stack reads `.env.pm` and normally exposes
+`https://localhost:7071/mcp`. Adjust the URL for the configured API port
+and trust the development certificate on the client machine.
 
-Connect a Streamable HTTP MCP client to `https://localhost:7071/mcp` and send the
-existing user's API access token in the `Authorization: Bearer <access_token>` header.
-Use the actual configured port if you changed `PM_API_HTTPS_PORT` or the launch
-profile. Trust the development HTTPS certificate on the machine running the client.
-Start with `ngb_get_capabilities` using `{}` and `ngb_list_metadata` using
-`{ "limit": 10 }`.
+For a direct IDE or .NET launch, set `FeatureManagement__Mcp=true` in the
+API environment. Compose files are not loaded automatically. Use your
+HTTPS launch profile and check the issuer and API URL for that profile.
 
 The detailed [token instructions](#authentication-and-client-connection) and
 [troubleshooting table](#troubleshooting) explain authentication and connection errors.
@@ -531,7 +540,7 @@ restored exclusively from NuGet packages:
 ```sh
 dotnet test NGB.Mcp.Tests/NGB.Mcp.Tests.csproj -m:1 -nr:false
 dotnet test NGB.Mcp.AspNetCore.IntegrationTests/NGB.Mcp.AspNetCore.IntegrationTests.csproj -m:1 -nr:false
-node quality/mcp/verify-external.mjs /absolute/path/to/candidate-feed
+node quality/mcp/verify-external.mjs /absolute/path/to/nuget-feed
 node quality/mcp/verify-verticals.mjs
 ```
 
@@ -542,8 +551,8 @@ real Kestrel host and exercises HTTP, authentication and official SDK clients.
 
 The external verifier creates a fresh project and package cache outside the
 repository, rejects ProjectReference resolution, and records package SHA-256
-hashes and TRX results under `artifacts/mcp/external`. A local feed verification
-does not by itself certify a sealed candidate or a published release.
+hashes and TRX results under `artifacts/mcp/external`. This check covers the packages from the supplied feed. Full certification
+and registry verification run separately.
 
 Compatibility with ChatGPT, Claude, DeepSeek-backed clients, Gemini or Grok
 depends on the client application's Streamable HTTP and OAuth support. The

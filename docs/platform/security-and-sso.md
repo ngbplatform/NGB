@@ -10,22 +10,14 @@ description: Security and SSO overview for NGB local and demo environments.
   <span class="doc-badge doc-badge--inferred">Inferred</span>
 </div>
 
-This page documents the security and SSO shape visible from the verified host/bootstrap files and local environment settings.
+NGB integrates Keycloak with the API and interactive hosts. Each deployment
+configures its own realm, clients, issuer and redirect URLs. Application
+permissions are evaluated separately from sign-in.
 
-## Verified anchors
+## Example local topology
 
-```text
-README.md
-docker-compose.pm.yml
-.env.pm
-NGB.PropertyManagement.Api/Program.cs
-```
-
-## What is directly visible
-
-The local/demo environment uses Keycloak as the identity provider.
-
-The verified compose and environment files show:
+The Property Management example uses `docker-compose.pm.yml`, `.env.pm` and
+`NGB.PropertyManagement.Api/Program.cs` to configure these components.
 
 - one realm for the local demo environment;
 - separate clients for API, web, background jobs, watchdog, and tester;

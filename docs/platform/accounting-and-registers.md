@@ -26,7 +26,7 @@ description: "Accounting, operational registers, and reference registers as spec
 
 ## Working model
 
-NGB treats accounting and registers as **first-class platform engines**, not as random vertical utilities.
+The platform provides separate accounting, operational register and reference register engines. Applications select the effects each business operation produces.
 
 ### Accounting
 The accounting module represents ledger/posting semantics and durable accounting effects.
@@ -49,17 +49,12 @@ That is especially important in platforms where:
 
 must coexist but should not be confused.
 
-## What is verified vs inferred here
+## Where to define effects
 
-Verified:
-- these modules exist as distinct platform projects
-- runtime depends on them
-- definitions depends on them
-- reference registers also depend on metadata
-
-Inferred:
-- the exact internal object model of each engine is not fully anchor-verified in this session
-- the engine-role descriptions here come from the verified module boundaries plus the already verified runtime/document/report orchestration layer and prior full-repo analysis
+Use application definitions to describe the effects a document produces.
+Runtime coordinates their execution through the shared engines. For example,
+a sale can affect the ledger and inventory, while a price update can change
+the effective price in a reference register.
 
 ## Best companion guides
 

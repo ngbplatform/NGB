@@ -9,6 +9,12 @@
 - Follow nearby established code, repository formatter settings and the user's formatting conventions. Preserve readable indentation, blank lines and method structure; do not compress unrelated statements onto one line.
 - Review the final diff for style consistency and keep formatting changes scoped to the work.
 
+# Platform documentation
+
+- Write public guides and reference pages for developers and operators of any NGB application. Explain the platform contract, defaults, and extension points first. Put application-specific registrations, paths, ports, and workflows in clearly labelled examples.
+- Describe released behavior in the present tense. Keep NGB release numbers in migration instructions, where readers need the source and target versions. Use descriptive links to those instructions from other pages.
+- Keep pre-release terminology and internal packaging stages out of user documentation. Preserve exact API names, configuration keys, and commands. Keep release history in the changelog.
+
 # MCP and AI Assistant architecture
 
 - MCP Server is a thin adapter over existing application services, business logic and authorization. Keep its generic implementation independent of Property Management and other verticals.

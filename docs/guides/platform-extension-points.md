@@ -10,9 +10,8 @@ The most important design rule is simple: **extend NGB at the correct layer**.
 
 ## 1. Host composition
 
-**Verified anchor:** `NGB.PropertyManagement.Api/Program.cs`
-
-The API host proves the composition model used by NGB today:
+Implement the feature in its owning module and register that module in
+the host. A typical API using PostgreSQL has the following responsibilities.
 
 - the host configures infrastructure and health checks;
 - the host adds `AddNgbRuntime()`;
@@ -21,7 +20,7 @@ The API host proves the composition model used by NGB today:
 - the host maps controllers and middleware;
 - the host does not contain the business implementation itself.
 
-This means a new feature should usually be *implemented below the host* and *registered from the host*.
+For a working example, see `NGB.PropertyManagement.Api/Program.cs`.
 
 ## 2. Metadata-driven document extension point
 

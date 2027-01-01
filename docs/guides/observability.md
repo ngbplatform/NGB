@@ -1,9 +1,11 @@
 # Getting Started with Observability
 
-The four Compose demos export metrics, traces and structured logs.
-A new starter provisions Grafana and leaves application export off.
-If a demo is already running, open its Grafana link below and
-[find a document action](#find-a-document-action).
+Use Grafana to follow a request through the API, database and background
+workers. Configure the hosts to export metrics, traces and structured logs
+to your receiver, then [find a document action](#find-a-document-action).
+
+The generated starter provisions Grafana with application export disabled.
+The four repository examples enable export for local development.
 
 ## Local receiver
 
@@ -18,7 +20,9 @@ The two OTLP ports accept exports from processes running on the Docker host.
 | CRM | `ngb.crm.grafana` | [3004](http://127.0.0.1:3004) | [5344](http://127.0.0.1:5344) | 44318 | 44317 |
 | Starter | `grafana` | [5190](http://127.0.0.1:5190) | [5183](http://127.0.0.1:5183) | 5191 | 5192 |
 
-From a checkout, start just the PM receiver for development from the IDE.
+Choose the receiver for your application. For example, to debug the
+Property Management hosts in an IDE, start only the sample's receiver
+from the repository root.
 
 ```sh
 docker compose --env-file .env.pm -f docker-compose.pm.yml config --quiet
@@ -291,7 +295,7 @@ files and map the `prometheus`, `tempo` and optional `loki` UIDs to your own sou
 4. For the PM monthly rent job, find `job.execute`, then
    `{ span.operation.code = "pm.rent.generate" }`. A continuation enqueues a
    separate job. Lease reads count page visits, including rereads at chunk
-   boundaries. Compare created, skipped and failed candidates per chunk.
+   boundaries. Compare the counts of created, skipped and failed charges per chunk.
 5. **Database Performance** reports Npgsql client observations. The slow SQL
    panel lists spans over one second. For faster calls, expand the HTTP trace
    and select a PostgreSQL child span. Open **Span attributes → Database → db.query.text**
