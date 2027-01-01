@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "e162448d53838d037b7805521ef650b650d6b2365566bcdbb4684438d6489e98",
+  "payloadSha256": "992a69e3045e302f4ed2b87f2ab55a9ffcb4bc84161be26e6919691d2b6faaba",
   "capabilitySha256": "b69c623fbfe87ede3f7fc1703c4eb21df7781b1d96cf1f9b970f4b4985a6a759",
   "files": [
     {
@@ -33,7 +33,7 @@
     {
       "path": ".agents/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "a4047c9e305ee293bc66437761b4983567b82b91fd4ffa3134be669a85df5563"
+      "sha256": "61efd38a8eac940e08b7d7563029b66f348427fdd35e6a25247c7d23415076a2"
     },
     {
       "path": ".agents/skills/ngb-communications/SKILL.md",
@@ -118,7 +118,7 @@
     {
       "path": ".claude/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "a4047c9e305ee293bc66437761b4983567b82b91fd4ffa3134be669a85df5563"
+      "sha256": "61efd38a8eac940e08b7d7563029b66f348427fdd35e6a25247c7d23415076a2"
     },
     {
       "path": ".claude/skills/ngb-communications/SKILL.md",
@@ -423,7 +423,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogCompositionTests.cs",
       "role": "file",
-      "sha256": "e2921838fb53eddf709789c43f9a70c60a4a9a138e636b3f7823be26e48f8903"
+      "sha256": "3088780bef5ba036fded7d80bb32d748edcef1f16dc24d70deb44fa21f516fe7"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogPartsHierarchyTests.cs",
@@ -1598,7 +1598,7 @@
     {
       "path": "ai/vendor/references/catalogs.md",
       "role": "file",
-      "sha256": "1be782d93657594a5f4f111c445ca92e7d6f856c7600d025934112d15f56826a"
+      "sha256": "6965cd719bf97beee31ee71ac23d3c4fd9377855bc517dc181472a736f74fa38"
     },
     {
       "path": "ai/vendor/references/communications.md",
@@ -1878,7 +1878,7 @@
     {
       "path": "ai/vendor/references/testing.md",
       "role": "file",
-      "sha256": "2599df3d1efcaea81e277d7b3cb887c68861f4b21836e02ee205fb3920000b08"
+      "sha256": "71e55ff7e0fe792e22383ea7b25ec7c54070493683d47b2c29b6105e23217dde"
     },
     {
       "path": "ai/vendor/references/upgrades.md",
@@ -1908,7 +1908,7 @@
     {
       "path": "ai/vendor/skills/ngb-catalogs/SKILL.md",
       "role": "file",
-      "sha256": "7f4cb9780921719144a8b2cc92502e6fe052be5a1c89aea6169020f80bad8770"
+      "sha256": "54d504b5c11cb412703eba5b2cfcdb2638c1283467ecdb942f61e2d39ca6c556"
     },
     {
       "path": "ai/vendor/skills/ngb-communications/SKILL.md",

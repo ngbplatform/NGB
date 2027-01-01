@@ -55,6 +55,36 @@ public sealed class CatalogCompositionTests
     }
 
     [Fact]
+    public async Task Catalog_list_uses_search_and_lookup_uses_q_for_the_same_term()
+    {
+        await using var host = new InspectionHost();
+        await host.StartAsync();
+        await host.ValidateCatalogSchemaAsync();
+        using var admin = await host.CreateClientAsync("administrator");
+        await PostAsync<CatalogItemDto>(admin, Path, Payload(("display", "Unrelated equipment")));
+        const string display = "Bench & Clamp";
+        var term = Uri.EscapeDataString(display);
+        var list = $"{Path}?search={term}&includeTotal=true";
+        var lookup = $"{Path}/lookup?q={term}&limit=10";
+
+        var empty = await admin.GetFromJsonAsync<PageResponseDto<CatalogItemDto>>(list, Json);
+        Assert.Empty(empty!.Items);
+        Assert.Equal(0, empty.Total);
+        Assert.Empty((await admin.GetFromJsonAsync<LookupItemDto[]>(lookup, Json))!);
+
+        var saved = await PostAsync<CatalogItemDto>(admin, Path, Payload(("display", display)));
+        var page = await admin.GetFromJsonAsync<PageResponseDto<CatalogItemDto>>(list, Json);
+        Assert.Equal(saved.Id, Assert.Single(page!.Items).Id);
+        Assert.Equal(1, page.Total);
+        var match = Assert.Single((await admin.GetFromJsonAsync<LookupItemDto[]>(lookup, Json))!);
+        Assert.Equal(saved.Id, match.Id);
+        Assert.Equal(display, match.Label);
+
+        using var unknownFilter = await admin.GetAsync($"{Path}?q={term}&includeTotal=true");
+        Assert.Equal(HttpStatusCode.BadRequest, unknownFilter.StatusCode);
+    }
+
+    [Fact]
     public async Task Lookup_is_bounded_filters_deleted_records_and_requires_type_access()
     {
         await using var host = new InspectionHost();

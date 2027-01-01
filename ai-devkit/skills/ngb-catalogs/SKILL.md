@@ -23,6 +23,9 @@ Start with the installed SDK version, existing definitions and provider registra
    For other hosts, follow [schema validation]({{references}}/persistence.md#typed-schema-validation-and-posted-document-guards).
 3. Specify invalid payloads and authorization outcomes before implementing the
    validator. Use the public application service and shared UI contracts.
+   Use [list search and lookup]({{references}}/catalogs.md#list-search-and-lookup)
+   with `?search=` on the paged list and `/lookup?q=` for suggestions.
+   The list treats `q` as a field filter and rejects unknown fields with HTTP 400.
    For [rejected writes]({{references}}/testing.md#rejected-writes-and-filtered-counts),
    verify saved IDs and values. A search matching only the rejected value
    must remain empty. Count only committed records in concurrent cases.

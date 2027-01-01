@@ -148,6 +148,11 @@ from the refused request must still return zero results. A filter that also
 matches existing data must keep its original matches. Request `includeTotal=true`
 when checking a paged total.
 
+For [catalog list search and lookup](catalogs.md#list-search-and-lookup),
+use `GET /api/catalogs/{type}?search=...&includeTotal=true` for the page
+and `GET /api/catalogs/{type}/lookup?q=...` for suggestions. Check the HTTP
+response before counting matches. A 400 response cannot prove an empty result.
+
 Use a successful write as a positive control for the same filter. The
 [catalog parts tests](../examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogPartsHierarchyTests.cs)
 check that a rejected create leaves the proposed name absent, then find the

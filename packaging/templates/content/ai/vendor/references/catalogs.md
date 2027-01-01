@@ -130,6 +130,23 @@ Test create, read, update, list/filter and rejected access through the actual AP
 then assert persistence after restarting the host. Include an active administrator
 with no linked platform user and an ordinary user with limited permissions.
 
+## List search and lookup
+
+Choose the query parameter and response type together. URL-encode the search
+term with `Uri.EscapeDataString` when building a request in C#.
+
+| Request | Response |
+| --- | --- |
+| `GET /api/catalogs/{type}?search=Bench&includeTotal=true` | `PageResponseDto<CatalogItemDto>` with matching records and an exact total |
+| `GET /api/catalogs/{type}/lookup?q=Bench&limit=10` | `LookupItemDto[]` with matching IDs and labels |
+
+On the list route, `q` is treated as a field filter. A catalog without a
+filterable field named `q` returns HTTP 400 for that request. To check that a
+rejected write left no matching records, use `?search=` and assert that a
+successful page response has empty `Items` and a zero `Total` with
+`includeTotal=true`. The [catalog HTTP tests](../examples/equipment-inspection/EquipmentInspection.IntegrationTests/CatalogCompositionTests.cs)
+exercise both routes with the same term.
+
 ## Catalog parts and trusted hierarchy queries
 
 Declare a part table with `TableKind.Part`, a stable `PartCode`, a `catalog_id`
