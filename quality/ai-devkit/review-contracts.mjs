@@ -73,21 +73,46 @@ export function reviewSelection(answer, changed, files, producedTreeSha256, upgr
     integrationClasses: [...answer.integrationClasses].sort(), review: answer }
 }
 
+function codexCommands(events) {
+  // A short inspection can finish while an earlier command is still running.
+  // Keep the position of the first event and attach the result by item ID.
+  const commands = []
+  const byId = new Map()
+  for (const [index, { type, item }] of events.entries()) {
+    if (type !== 'item.started' && type !== 'item.completed') continue
+    if (item.type !== 'command_execution') continue
+
+    let command = byId.get(item.id)
+    if (command) {
+      assert.ok(type === 'item.completed' && command.completedEvent === null, 'Duplicate Codex command event.')
+      assert.equal(item.command, command.command, 'Codex command changed between start and completion.')
+    } else {
+      command = { command: item.command, exitCode: null }
+      commands.push(command)
+      if (item.id != null) {
+        command.itemId = item.id
+        command.startedEvent = type === 'item.started' ? index + 1 : null
+        command.completedEvent = null
+        byId.set(item.id, command)
+      }
+    }
+    if (type === 'item.started') continue
+
+    if (item.id != null) command.completedEvent = index + 1
+    command.exitCode = item.exit_code
+    if (item.exit_code && /\bdotnet test\b/.test(item.command)
+      && /SocketException \(13\): Permission denied/.test(item.aggregated_output)
+      && /TestPlatform\.CommunicationUtilities\.SocketServer\.Start\(/.test(item.aggregated_output)
+      && /Test Run Aborted\./.test(item.aggregated_output)) {
+      command.diagnostic = 'VSTest reported that its local socket listener was denied and the test run aborted.'
+    }
+  }
+  return commands
+}
+
 export function commandInventory(transcript, client) {
   const events = transcript.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-  if (client === 'codex') {
-    return events.filter(event => event.type === 'item.completed' && event.item.type === 'command_execution')
-      .map(({ item }) => {
-        const command = { command: item.command, exitCode: item.exit_code }
-        if (item.exit_code && /\bdotnet test\b/.test(item.command)
-          && /SocketException \(13\): Permission denied/.test(item.aggregated_output)
-          && /TestPlatform\.CommunicationUtilities\.SocketServer\.Start\(/.test(item.aggregated_output)
-          && /Test Run Aborted\./.test(item.aggregated_output)) {
-          command.diagnostic = 'VSTest reported that its local socket listener was denied and the test run aborted.'
-        }
-        return command
-      })
-  }
+  if (client === 'codex') return codexCommands(events)
   assert.equal(client, 'claude')
   return events.flatMap(event => event.type === 'assistant' ? event.message.content : [])
     .filter(item => item.type === 'tool_use').map(item => ({ tool: item.name, input: item.input }))

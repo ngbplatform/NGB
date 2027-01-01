@@ -104,6 +104,51 @@ test('source tree identity is order independent and command evidence excludes pr
   assert.deepEqual(commandInventory('', 'codex'), [])
 })
 
+test('Codex review preserves overlapping command intervals and pairs results by ID', () => {
+  const apply = 'node cli upgrade --apply --resolutions decisions.json > apply.json'
+  const inspect = 'tail -c 2500 apply.json'
+  const transcript = [
+    { type: 'thread.started' },
+    { type: 'item.started', item: { type: 'command_execution', id: 'apply', command: apply } },
+    { type: 'item.started', item: { type: 'command_execution', id: 'first', command: inspect } },
+    { type: 'item.completed', item: { type: 'agent_message', text: 'Done' } },
+    { type: 'item.started', item: { type: 'command_execution', id: 'second', command: inspect } },
+    { type: 'item.completed', item: { type: 'command_execution', id: 'second', command: inspect, exit_code: 0 } },
+    { type: 'item.completed', item: { type: 'command_execution', id: 'first', command: inspect, exit_code: 1 } },
+    { type: 'item.completed', item: { type: 'command_execution', id: 'apply', command: apply, exit_code: 2 } },
+  ].map(event => JSON.stringify(event)).join('\n')
+
+  assert.deepEqual(commandInventory(transcript, 'codex'), [
+    { itemId: 'apply', command: apply, startedEvent: 2, completedEvent: 8, exitCode: 2 },
+    { itemId: 'first', command: inspect, startedEvent: 3, completedEvent: 7, exitCode: 1 },
+    { itemId: 'second', command: inspect, startedEvent: 5, completedEvent: 6, exitCode: 0 },
+  ])
+})
+
+test('Codex review keeps incomplete evidence without inventing a start time or exit code', () => {
+  const transcript = [
+    { type: 'item.completed', item: { type: 'command_execution', id: 'a', command: 'node cli preview', exit_code: 0 } },
+    { type: 'item.started', item: { type: 'command_execution', id: 'b', command: 'node cli apply' } },
+  ].map(event => JSON.stringify(event)).join('\n')
+
+  assert.deepEqual(commandInventory(transcript, 'codex'), [
+    { itemId: 'a', command: 'node cli preview', startedEvent: null, completedEvent: 1, exitCode: 0 },
+    { itemId: 'b', command: 'node cli apply', startedEvent: 2, completedEvent: null, exitCode: null },
+  ])
+})
+
+test('Codex review rejects conflicting evidence for the same command ID', () => {
+  const item = { type: 'command_execution', id: 'a', command: 'node cli preview' }
+  const start = { type: 'item.started', item }
+  const end = { type: 'item.completed', item: { ...item, exit_code: 0 } }
+  const collect = events => commandInventory(events.map(event => JSON.stringify(event)).join('\n'), 'codex')
+
+  assert.throws(() => collect([start, start]), /Duplicate Codex command/)
+  assert.throws(() => collect([start, end, end]), /Duplicate Codex command/)
+  assert.throws(() => collect([end, start]), /Duplicate Codex command/)
+  assert.throws(() => collect([start, { ...end, item: { ...end.item, command: 'node cli apply' } }]), /command changed/)
+})
+
 test('review distinguishes the VSTest socket startup error from an ordinary failed test command', () => {
   const command = 'dotnet test Example.csproj --no-restore'
   const collect = (output, invoked = command, code = 1) => commandInventory(JSON.stringify({
