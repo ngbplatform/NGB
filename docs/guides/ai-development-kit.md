@@ -13,8 +13,8 @@ version. You own the application code and can run the same CLI checks yourself.
 
 ## Create an application
 
-Install the .NET 10 SDK, Node.js 26.13.1, and Docker
-with Compose v2. Docker runs the local application and its integration tests.
+Install the .NET 10 SDK, a stable Node.js 26.x release, npm 11.20.0 or later,
+and Docker with Compose v2. Docker runs the local application and its integration tests.
 
 The following commands install the latest stable template from NuGet, create an application
 and check its configuration.

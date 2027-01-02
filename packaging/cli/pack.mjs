@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { toolVersion } from '../templates/content/infrastructure/ngb/contracts.mjs'
+import { nodeRange, npmRange } from '../templates/content/infrastructure/ngb/dependencies.mjs'
 import { executionEnvironment, runTool } from '../templates/content/infrastructure/ngb/process.mjs'
 import { prepareTemplate } from '../../ai-devkit/prepare.mjs'
 import { verifyCliArchive } from '../templates/content/infrastructure/ngb/archive.mjs'
@@ -34,7 +35,7 @@ try {
     description: 'NGB application CLI and version-matched AI Development Kit tooling.',
     type: 'module',
     license: 'Apache-2.0',
-    engines: { node: '26.13.1' },
+    engines: { node: nodeRange, npm: npmRange },
     bin: { ngb: 'infrastructure/ngb.mjs' },
     files: ['infrastructure', 'LICENSE'],
     repository: { type: 'git', url: 'https://github.com/ngbplatform/NGB.git' },
@@ -52,6 +53,7 @@ try {
   const archive = await readFile(join(output, receipt.filename))
   assert.equal(receipt.integrity, `sha512-${createHash('sha512').update(archive).digest('base64')}`)
   const verified = verifyCliArchive(archive, toolVersion)
+  assert.deepEqual(JSON.parse(verified.files.get('package/package.json')).engines, { node: nodeRange, npm: npmRange })
   const expectedPaths = ['package/LICENSE', 'package/package.json',
     ...await assetPaths(payload, 'infrastructure').then(paths => paths.map(path => `package/${path}`))]
   assert.deepEqual([...verified.files.keys()].sort(), expectedPaths.sort(), 'CLI packaging omitted or introduced payload files.')

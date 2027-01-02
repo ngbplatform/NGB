@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { argumentsFor, planUpgrade } from '../../packaging/templates/content/infrastructure/ngb/contracts.mjs'
-import { verifyDependencyPolicy } from '../../packaging/templates/content/infrastructure/ngb/dependencies.mjs'
+import {
+  nodeRange, nodeRuntimeCheck, npmRange, npmRuntimeCheck, verifyDependencyPolicy,
+} from '../../packaging/templates/content/infrastructure/ngb/dependencies.mjs'
 import policy from '../../packaging/templates/content/infrastructure/ngb/dependency-policy.json' with { type: 'json' }
 
 const template = new URL('../../packaging/templates/content/', import.meta.url)
@@ -18,6 +20,48 @@ function application(packages, manifest = {}) {
   }
 }
 
+test('application tools accept stable Node 26 releases across the whole major', () => {
+  assert.equal(nodeRange, '>=26 <27')
+  for (const version of ['26.0.0', '26.13.0', '26.13.1', '26.13.2', '26.99.99']) {
+    assert.equal(nodeRuntimeCheck(version).state, 'passed', version)
+  }
+  for (const version of ['24.19.0', '25.99.99', '27.0.0', '28.0.1', '26.0.0-rc.1', '26.14.0-nightly', '26.x', '26.01.1']) {
+    const check = nodeRuntimeCheck(version)
+    assert.equal(check.id, 'tools.node')
+    assert.equal(check.required, true)
+    assert.equal(check.state, 'failed', version)
+    assert.ok(check.message.includes(version))
+    assert.ok(check.message.includes(nodeRange))
+  }
+})
+
+test('npm must support strict script decisions independently of the Node release', () => {
+  assert.equal(npmRange, '>=11.20.0')
+  for (const version of ['11.20.0', '11.20.1', '11.21.0', '12.0.0']) {
+    assert.equal(npmRuntimeCheck(version).state, 'passed', version)
+  }
+  for (const version of ['', '10.99.0', '11.12.1', '11.19.99', '11.20.0-rc.1', '12.x', '11.020.0']) {
+    const check = npmRuntimeCheck(version)
+    assert.equal(check.id, 'tools.npm')
+    assert.equal(check.required, true)
+    assert.equal(check.state, 'failed', version)
+    assert.ok(check.message.includes(npmRange))
+  }
+})
+
+test('upgrade moves template engines to the supported range and preserves custom constraints', () => {
+  for (const node of policy.previousEngines) {
+    const plan = planUpgrade(application({}, { engines: { node, npm: '>=11' } }), policy.target)
+    assert.deepEqual(JSON.parse(plan.changes['web/package.json']).engines, { node: nodeRange, npm: '>=11' })
+    assert.deepEqual(plan.dependencyActions, [{ path: 'web/package.json', name: 'node', from: node, to: nodeRange }])
+  }
+  for (const node of [nodeRange, '26.13.1', '>=26.5 <27', '>=22 <25']) {
+    const plan = planUpgrade(application({}, { engines: { node } }), policy.target)
+    assert.equal(JSON.parse(plan.changes['web/package.json']).engines.node, node)
+    assert.deepEqual(plan.dependencyActions, [])
+  }
+})
+
 test('the accumulated application refreshes only affected resolutions and preserves application identity', async () => {
   const base = new URL('../upgrade-certification/fixtures/3.6.0/web/', import.meta.url)
   const files = application({})
@@ -28,10 +72,10 @@ test('the accumulated application refreshes only affected resolutions and preser
   const plan = planUpgrade(files, policy.target)
   assert.deepEqual(files, before)
   assert.deepEqual(plan.dependencyActions.map(change => change.name).sort(), [
-    'allowScripts.esbuild@0.28.2', 'allowScripts.fsevents@2.3.3', 'node', 'postcss-selector-parser', 'vite', 'ws',
+    'allowScripts.esbuild@0.28.2', 'allowScripts.fsevents@2.3.3', 'node', 'npm', 'postcss-selector-parser', 'vite', 'ws',
   ])
   const manifest = JSON.parse(plan.changes['web/package.json'])
-  assert.equal(manifest.engines.node, policy.node)
+  assert.deepEqual(manifest.engines, { node: nodeRange, npm: npmRange })
   assert.deepEqual(manifest.allowScripts, { 'esbuild@0.28.2': true, 'fsevents@2.3.3': false })
   assert.equal(manifest.version, JSON.parse(files['web/package.json']).version)
   const original = JSON.parse(files['web/package-lock.json'])
@@ -112,4 +156,12 @@ test('install hook approval requires the reviewed bytes and registry and preserv
   assert.equal(planned({ ...script, integrity: 'sha512-other' }), undefined)
   assert.equal(planned({ ...script, version: '0.28.3' }), undefined)
   assert.deepEqual(planned(script, { allowScripts: { [key]: false } }), { [key]: false })
+  for (const allowScripts of [{}, { 'file:local.tgz': true, 'untrusted@1.0.0': false }]) {
+    const scripts = { preinstall: 'node check.cjs', postinstall: 'node generate.cjs', prepare: 'node prepare.cjs' }
+    const files = application({ [path]: script }, { engines: { node: policy.previousEngines[0] }, allowScripts, scripts })
+    const plan = planUpgrade(files, policy.target)
+    const manifest = JSON.parse(plan.changes['web/package.json'])
+    assert.deepEqual(manifest.scripts, scripts)
+    assert.deepEqual(manifest.allowScripts, allowScripts)
+  }
 })

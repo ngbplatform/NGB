@@ -3,6 +3,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { nodeRuntimeCheck, npmCiArgs, npmRuntimeCheck } from './dependencies.mjs'
+import { generatedPaths, inputChanges, inputSnapshot } from './generated-files.mjs'
 import { digest } from './kit-contracts.mjs'
 import { assetPaths, readAsset, safePath } from './kit-files.mjs'
 import { report } from './kit.mjs'
@@ -11,7 +13,7 @@ import { applicationConfiguration, validateApplication } from './validation.mjs'
 import { layerViolations, readTestXml } from './project-data.mjs'
 import { integrationObservations, verifyBusinessObservations } from './business-checks.mjs'
 import { browserTestCounts, frontendCoverage, frontendTestCounts, uniqueCoverageReport } from './evidence.mjs'
-import { applicationFiles, managedPackageFiles } from './application.mjs'
+import { applicationFiles, managedPackageFiles, verifyGeneratedFiles } from './application.mjs'
 import { verifyApplicationUpgrade, verifyCertificationReview, verifyPresentationInventory, verifyRequirementTrace } from './requirement-trace.mjs'
 import { assemblyMetadata, resolvedProject } from './resolved-data.mjs'
 import { classifyCoverageExclusion, evaluateCoverage, mergeCoverage, parseCobertura } from './coverage.mjs'
@@ -48,20 +50,28 @@ export function testCounts(xml) {
   return { total, executed, passed, failed, skipped: total - executed }
 }
 
+export async function checkNpm() {
+  // Probe outside the application without loading its .npmrc or lifecycle hooks.
+  const home = await mkdtemp(join(tmpdir(), 'ngb-npm-check-'))
+  try {
+    const npm = await runTool('npm', ['--version'], { cwd: home, env: executionEnvironment(home), timeoutMs: 15000 })
+    return npmRuntimeCheck(npm.state === 'passed' ? npm.output.trim() : '')
+  } finally {
+    await rm(home, { recursive: true, force: true })
+  }
+}
+
 export async function doctor(root) {
   const validation = await validateApplication(root)
   const checks = [...validation.checks]
   const home = await mkdtemp(join(tmpdir(), 'ngb-doctor-'))
   try {
     const env = executionEnvironment(home)
-    checks.push({ id: 'tools.node', required: true,
-      state: /^v26\.13\.1$/.test(process.version) ? 'passed' : 'failed',
-      message: `Node ${process.version}; supported release toolchain requires Node 26.13.1.` })
+    checks.push(nodeRuntimeCheck(process.versions.node))
     const dotnet = await runTool('dotnet', ['--version'], { cwd: home, env, timeoutMs: 15000 })
     checks.push({ ...processCheck('tools.dotnet', dotnet),
       state: dotnet.state === 'passed' && !/^10\./.test(dotnet.output.trim()) ? 'failed' : dotnet.state })
-    const npm = await runTool('npm', ['--version'], { cwd: home, env, timeoutMs: 15000 })
-    checks.push(processCheck('tools.npm', npm))
+    checks.push(await checkNpm())
     const docker = await runTool('docker', ['version', '--format', '{{.Server.Version}}'], { cwd: home, env, timeoutMs: 15000 })
     checks.push({ ...processCheck('tools.docker', docker), required: false,
       message: 'Docker is required for integration/E2E/certification, not static inspection or unit tests.' })
@@ -76,9 +86,10 @@ export async function executeProfile(root, options) {
   const config = await applicationConfiguration(root)
   const validation = await validateApplication(root)
   const checks = [...validation.checks]
-  const snapshot = async () => Object.fromEntries(Object.entries(await applicationFiles(root))
-    .map(([path, bytes]) => [path, digest(bytes)]).sort(([left], [right]) => left.localeCompare(right, 'en')))
-  const sourceInputs = await snapshot()
+  const outputs = generatedPaths(config.frontend, config.tests.e2e.config)
+  const snapshot = async () => inputSnapshot(await applicationFiles(root), outputs)
+  const { sources: sourceInputs, generated: initialOutputs } = await snapshot()
+  let verifiedOutputs = initialOutputs
   const home = await mkdtemp(join(tmpdir(), 'ngb-execution-'))
   const runId = randomUUID()
   const relativeOutput = `.ngb/reports/${runId}`
@@ -221,9 +232,17 @@ export async function executeProfile(root, options) {
       if (built) await inspectBuild()
       const web = resolve(root, config.frontend.path)
       if (candidate) await run('build.frontend-cache', 'npm', ['cache', 'add', resolve(root, 'web/.ngb-packages/ui.tgz'), '--ignore-scripts'], web)
-      const webRestored = await run('build.frontend-restore', 'npm', ['ci', '--ignore-scripts', '--workspaces=false'], web)
+      const webRestored = await run('build.frontend-restore', 'npm', npmCiArgs, web)
       const webBuilt = webRestored && await run('build.frontend', 'npm', ['run', 'build'], web)
-      if (options.command !== 'validate' && built && webBuilt && checks.some(check => check.id === 'build.contracts' && check.state === 'passed')) {
+      let reproducible = !outputs.length
+      if (webBuilt && outputs.length) {
+        const generated = await verifyGeneratedFiles(root, config.frontend.path, outputs, sourceInputs, env, abort.signal)
+        checks.push(generated)
+        reproducible = generated.state === 'passed'
+        if (reproducible) verifiedOutputs = generated.built
+      }
+      if (options.command !== 'validate' && built && webBuilt && reproducible
+        && checks.some(check => check.id === 'build.contracts' && check.state === 'passed')) {
         const profile = options.profile ?? 'unit'
         const suites = profile === 'all' || options.command === 'certify' ? ['unit', 'integration', 'e2e'] : [profile]
         assert.ok(backendAssemblies.size > 0, 'Build inspection is required before collecting backend coverage.')
@@ -380,6 +399,7 @@ export async function executeProfile(root, options) {
         message: 'Fix failed inspection checks before executing this profile.' })
     }
     const required = ['build.restore', 'build.backend', 'build.contracts', 'build.frontend-restore', 'build.frontend']
+    if (outputs.length) required.push('execution.generated')
     if (options.command !== 'validate') {
       const profile = options.profile ?? 'unit'
       const suites = profile === 'all' || options.command === 'certify' ? ['unit', 'integration', 'e2e'] : [profile]
@@ -404,10 +424,15 @@ export async function executeProfile(root, options) {
       checks.push({ id: 'certification.performance', required: true, state: 'not-run',
         message: 'The disposable environment prerequisite failed; the required starter HTTP workload did not run.' })
     }
-    const unchanged = JSON.stringify(await snapshot()) === JSON.stringify(sourceInputs)
-    checks.push({ id: 'execution.inputs', required: true, state: unchanged ? 'passed' : 'failed',
-      message: unchanged ? 'Application source and dependency inputs remained unchanged during execution.'
-        : 'Application inputs changed during execution; rerun against a consistent source snapshot.' })
+    try {
+      const final = await snapshot()
+      const { changes, message } = inputChanges({ ...sourceInputs, ...verifiedOutputs }, { ...final.sources, ...final.generated })
+      checks.push({ id: 'execution.inputs', required: true, state: message ? 'failed' : 'passed', changes,
+        message: message ? `Application inputs changed during execution. ${message}`
+          : 'Application source and dependency inputs remained unchanged during execution.' })
+    } catch (error) {
+      checks.push({ id: 'execution.inputs', required: true, state: 'failed', message: error.message })
+    }
     const evidence = report(options.command, checks, {
       runId, profile: options.profile ?? 'unit', sdkVersion: validation.sdkVersion,
       kitSha256: validation.kitSha256, dependencySha256: validation.dependencySha256,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { nodeRange, nodeRuntimeCheck, npmRange } from '../../packaging/templates/content/infrastructure/ngb/dependencies.mjs'
 import { toolchain } from './environment.mjs'
 
 test('host tools, CI and Linux quality image use one version contract', async () => {
@@ -24,18 +25,21 @@ test('host tools, CI and Linux quality image use one version contract', async ()
   }
 })
 
-test('Node runtime pins agree across active workspaces, workflows, images and the upgrade policy', async () => {
+test('application engines follow the CLI range while automation and images keep exact Node pins', async () => {
   const source = path => readFile(new URL('../../' + path, import.meta.url), 'utf8')
   const template = 'packaging/templates/content'
   const policy = JSON.parse(await source(template + '/infrastructure/ngb/dependency-policy.json'))
-  assert.equal(policy.node, toolchain.node)
+  assert.equal(nodeRuntimeCheck(toolchain.node).state, 'passed')
+  assert.equal(policy.dockerfiles.find(rule => rule.path === 'web/Dockerfile').required, `node:${toolchain.node}`)
   assert.equal(policy.target, JSON.parse(await source('quality/external-consumer/matrix.json')).target)
-  for (const path of ['ui', 'ui/ngb-crm-web', 'quality', 'docs', 'performance-tests', template + '/web',
-    'ai-devkit/examples/equipment-inspection/web']) {
+  const applications = ['ui', 'ui/ngb-crm-web', template + '/web', 'ai-devkit/examples/equipment-inspection/web']
+  for (const path of [...applications, 'quality', 'docs', 'performance-tests']) {
     const manifest = JSON.parse(await source(path + '/package.json'))
     const lock = JSON.parse(await source(path + '/package-lock.json'))
-    assert.equal(manifest.engines.node, toolchain.node, path)
+    assert.equal(manifest.engines.node, applications.includes(path) ? nodeRange : toolchain.node, path)
+    if (applications.includes(path)) assert.equal(manifest.engines.npm, npmRange, path)
     assert.deepEqual(lock.packages[''].engines, manifest.engines, path)
+    if (path === 'ui') assert.deepEqual(lock.packages['ngb-crm-web'].engines, manifest.engines)
     assert.equal(manifest.overrides?.['js-beautify'], undefined, path)
     const esbuild = lock.packages['node_modules/esbuild']
     if (esbuild) {
@@ -52,12 +56,14 @@ test('Node runtime pins agree across active workspaces, workflows, images and th
     assert.ok(pins.length > 0)
     for (const [, version] of pins) assert.equal(version, toolchain.node, workflow)
   }
+  const build = await source(template + '/web/Dockerfile')
+  assert.match(build, /COPY \. \.[\s\S]*npm ci --strict-allow-scripts --workspaces=false --engine-strict/)
+  assert.doesNotMatch(build, /npm ci[^\n]*--ignore-scripts/)
   const ui = JSON.parse(await source('ui/package.json'))
   for (const path of [template + '/web', ...ui.workspaces.filter(item => item.endsWith('-web')).map(item => 'ui/' + item)]) {
     const dockerfile = await source(path + '/Dockerfile')
     assert.equal(dockerfile.match(/^FROM node:([\d.]+)/m)?.[1], toolchain.node, path)
   }
-  assert.ok((await source('packaging/cli/pack.mjs')).includes(`node: '${toolchain.node}'`))
   assert.ok((await source('performance-tests/scripts/observability/stack.py')).includes(`'node:${toolchain.node}'`))
 })
 

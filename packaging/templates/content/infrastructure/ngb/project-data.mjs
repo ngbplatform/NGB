@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { posix } from 'node:path'
+import { generatedPaths } from './generated-files.mjs'
 import { distinctPaths, objectKeys, portablePath } from './kit-contracts.mjs'
 
 const roles = ['definitions', 'runtime', 'persistence', 'api', 'worker', 'monitor', 'migrator', 'tests', 'tooling']
@@ -15,7 +16,7 @@ export function validateConfiguration(value) {
     assert.match(project.path, /\.csproj$/)
     assert.ok(roles.includes(project.role), `Unknown project role: ${project.role}`)
   }
-  objectKeys(value.frontend, ['path'])
+  objectKeys(value.frontend, ['path'], ['generatedFiles'])
   portablePath(value.frontend.path)
   objectKeys(value.tests, ['unit', 'integration', 'e2e'])
   const declared = new Map(value.projects.map(project => [project.path, project.role]))
@@ -27,6 +28,7 @@ export function validateConfiguration(value) {
   assert.ok(!value.tests.unit.some(path => value.tests.integration.includes(path)), 'Unit and integration suites must be distinct.')
   objectKeys(value.tests.e2e, ['config'])
   portablePath(value.tests.e2e.config)
+  generatedPaths(value.frontend, value.tests.e2e.config)
   return value
 }
 

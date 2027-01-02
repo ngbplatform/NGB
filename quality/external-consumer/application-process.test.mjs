@@ -9,6 +9,9 @@ import test from 'node:test'
 import {
   applicationFiles, commitUpgrade, loadCandidate, managedPackageFiles,
 } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
+import { toolVersion } from '../../packaging/templates/content/infrastructure/ngb/contracts.mjs'
+import { nodeRange, npmRange } from '../../packaging/templates/content/infrastructure/ngb/dependencies.mjs'
+import { archive, entry } from '../ai-devkit/fixtures/cli.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const cli = join(repository, 'ngb.mjs')
@@ -18,6 +21,67 @@ async function temporary(t) {
   t.after(() => rm(path, { recursive: true, force: true }))
   return path
 }
+
+test('unsupported Node versions stop create and both upgrade modes before accessing application or package files', async t => {
+  const root = await temporary(t)
+  const run = (version, args) => {
+    const setup = `Object.defineProperty(process.versions, 'node', { value: ${JSON.stringify(version)} })`
+    return spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(setup), cli, ...args], {
+      cwd: root, encoding: 'utf8', env: { ...process.env, PATH: root },
+    })
+  }
+  for (const version of ['25.9.0', '27.0.0']) {
+    const create = run(version, ['create', 'NewApp', '--packages', 'missing'])
+    assert.equal(create.status, 2, create.stderr)
+    assert.ok(create.stdout.includes(version))
+    assert.ok(create.stdout.includes(nodeRange))
+    for (const flags of [[], ['--apply']]) {
+      const result = run(version, ['upgrade', '--app', 'missing', '--to', toolVersion, '--format', 'json', ...flags])
+      assert.equal(result.status, 2, result.stderr)
+      const report = JSON.parse(result.stdout)
+      assert.equal(report.command, 'upgrade')
+      assert.equal(report.status, 'failed')
+      assert.deepEqual(report.checks.map(check => check.id), ['tools.node'])
+      assert.ok(report.checks[0].message.includes(version))
+      assert.ok(report.checks[0].message.includes(nodeRange))
+    }
+    assert.equal(run(version, ['--help']).status, 0)
+    const doctor = run(version, ['doctor', '--format', 'json'])
+    assert.equal(doctor.status, 2, doctor.stderr)
+    const checks = JSON.parse(doctor.stdout).checks
+    assert.equal(checks.find(check => check.id === 'tools.node').state, 'failed')
+    assert.ok(checks.some(check => check.id === 'tools.npm'))
+    assert.equal(run(version, ['recover', '--format', 'json']).status, 0)
+  }
+  assert.deepEqual(await readdir(root), [])
+})
+
+test('an unsupported npm stops preview, apply and build profiles before reading application files', async t => {
+  const root = await temporary(t)
+  const run = args => spawnSync(process.execPath, [cli, ...args, '--format', 'json'], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, PATH: root },
+  })
+  const upgrade = ['upgrade', '--app', 'missing', '--to', toolVersion]
+  const missing = run(upgrade)
+  assert.equal(missing.status, 2, missing.stderr)
+  assert.equal(JSON.parse(missing.stdout).checks[0].id, 'tools.npm')
+
+  await writeFile(join(root, 'npm'), '#!/bin/sh\necho 11.19.1\n', { mode: 0o700 })
+  for (const args of [upgrade, [...upgrade, '--apply'], ['validate', '--profile', 'build'], ['test'],
+    ['test', '--profile', 'unit'], ['certify', '--profile', 'external-application']]) {
+    const result = run(args)
+    assert.equal(result.status, 2, result.stderr)
+    const { checks } = JSON.parse(result.stdout)
+    assert.deepEqual(checks.map(check => check.id), ['tools.npm'])
+    assert.equal(checks[0].state, 'failed')
+    assert.ok(checks[0].message.includes('11.19.1'))
+    assert.ok(checks[0].message.includes(npmRange))
+  }
+  const doctor = JSON.parse(run(['doctor']).stdout)
+  assert.equal(doctor.checks.find(check => check.id === 'tools.npm').state, 'failed')
+  assert.equal(doctor.checks.find(check => check.id === 'tools.node').state, 'passed')
+  assert.deepEqual(await readdir(root), ['npm'])
+})
 
 test('public command reports usage and refuses invalid requests without creating an application', async t => {
   const root = await temporary(t)
@@ -59,6 +123,191 @@ test('upgrade preview is read-only and failed validation preserves all source an
   assert.match(failed.stderr, /dotnet restore/)
   assert.deepEqual(await applicationFiles(app), before)
   assert.ok(!(await readdir(app)).includes('.ngb'))
+})
+
+async function upgradeBuild(t, outputs = []) {
+  const root = await temporary(t)
+  const bin = join(root, 'bin')
+  const web = join(root, 'web')
+  await mkdir(bin)
+  await mkdir(web)
+  await mkdir(join(root, 'Api'))
+  await writeFile(join(root, 'App.slnx'), '<Solution />')
+  await writeFile(join(root, 'Api/packages.lock.json'), JSON.stringify({ dependencies: {} }))
+  await writeFile(join(bin, 'dotnet'), '#!/bin/sh\nexit 0\n', { mode: 0o700 })
+  const module = new URL('../../packaging/templates/content/infrastructure/ngb/application.mjs', import.meta.url)
+  const script = `import { buildApplication } from '${module.href}'
+    const result = await buildApplication(process.cwd(), '${toolVersion}', null, true, undefined,
+      { quiet: true, outputs: ${JSON.stringify(outputs)} })
+    if (result) console.log(JSON.stringify(result))`
+  const build = () => spawnSync(process.execPath, ['--input-type=module', '--eval', script], {
+    cwd: root, encoding: 'utf8',
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, npm_config_ignore_scripts: 'true' },
+  })
+  return { root, bin, web, build }
+}
+
+test('upgrade refreshes locks without hooks and enforces dependency decisions during installation', async t => {
+  const { bin, web, build } = await upgradeBuild(t)
+  await writeFile(join(web, 'package.json'), JSON.stringify({ engines: { node: nodeRange } }))
+  await writeFile(join(web, 'package-lock.json'), JSON.stringify({
+    packages: { 'node_modules/@ngbplatform/ui': { version: toolVersion } },
+  }))
+  await writeFile(join(bin, 'npm'), '#!/bin/sh\necho "$@" >> calls.txt\n', { mode: 0o700 })
+  const result = build()
+  assert.equal(result.status, 0, result.stderr)
+  const calls = (await readFile(join(web, 'calls.txt'), 'utf8')).trim().split('\n')
+  assert.match(calls[0], /^install --package-lock-only --ignore-scripts\b/)
+  assert.match(calls[0], /--engine-strict\b/)
+  assert.match(calls[1], /^ci --strict-allow-scripts --workspaces=false\b/)
+  assert.doesNotMatch(calls[1], /--ignore-scripts/)
+  assert.equal(calls[2], 'run build')
+})
+
+test('real offline npm runs application hooks once, honors local decisions and rejects unreviewed scripts', async t => {
+  const { web, build } = await upgradeBuild(t)
+  const dependencies = {}
+  const allowScripts = { 'file:approved.tgz': true, 'file:blocked.tgz': false }
+  const events = ['preinstall', 'install', 'postinstall', 'prepare', 'prebuild', 'build']
+  const scripts = Object.fromEntries(events.map(event => [event, 'node lifecycle.cjs']))
+  await writeFile(join(web, '.npmrc'), 'offline=true\naudit=false\nfund=false\n')
+  await writeFile(join(web, 'lifecycle.cjs'),
+    `require('node:fs').appendFileSync('events.txt', process.env.npm_lifecycle_event + '\\n')`)
+  for (const name of ['@ngbplatform/ui', 'approved', 'blocked']) {
+    const file = name.split('/').at(-1) + '.tgz'
+    const manifest = { name, version: toolVersion }
+    if (name !== '@ngbplatform/ui') manifest.scripts = { postinstall: 'node install.cjs' }
+    await writeFile(join(web, file), archive([
+      entry('package/package.json', JSON.stringify(manifest)),
+      entry('package/install.cjs', "require('node:fs').writeFileSync('installed', 'yes')"),
+    ]))
+    dependencies[name] = 'file:' + file
+  }
+  const manifest = { name: 'offline-app', version: '1.0.0', dependencies, scripts, allowScripts }
+  const save = () => writeFile(join(web, 'package.json'), JSON.stringify(manifest))
+  await save()
+  const result = build()
+  assert.equal(result.status, 0, result.stderr)
+  const log = () => readFile(join(web, 'events.txt'), 'utf8')
+  assert.deepEqual((await log()).trim().split('\n'), events)
+  assert.equal(await readFile(join(web, 'node_modules/approved/installed'), 'utf8'), 'yes')
+  const blocked = await readdir(join(web, 'node_modules/blocked'))
+  assert.ok(blocked.includes('install.cjs'))
+  assert.ok(!blocked.includes('installed'))
+  assert.deepEqual(JSON.parse(await readFile(join(web, 'package.json'), 'utf8')), manifest)
+
+  delete allowScripts['file:blocked.tgz']
+  await save()
+  const unreviewed = build()
+  assert.equal(unreviewed.status, 1)
+  assert.match(unreviewed.stderr, /ESTRICTALLOWSCRIPTS/)
+  assert.match(unreviewed.stderr, /blocked@/)
+  assert.deepEqual((await log()).trim().split('\n'), events)
+})
+
+test('offline upgrade reproduces install and build outputs from clean inputs without trusting stale files', async t => {
+  const client = 'web/src/generated/api.ts'
+  const theme = 'web/public/generated/theme.css'
+  const { web, build } = await upgradeBuild(t, [client, theme])
+  await writeFile(join(web, '.npmrc'), 'offline=true\naudit=false\nfund=false\n')
+  await writeFile(join(web, 'ui.tgz'), archive([
+    entry('package/package.json', JSON.stringify({ name: '@ngbplatform/ui', version: toolVersion })),
+  ]))
+  const dependencies = { '@ngbplatform/ui': 'file:ui.tgz' }
+  const scripts = { postinstall: 'node install.cjs', build: 'node build.cjs' }
+  await writeFile(join(web, 'package.json'), JSON.stringify({ name: 'offline-app', version: '1.0.0', dependencies, scripts }))
+  await writeFile(join(web, 'schema.txt'), 'export const version = 1')
+  await writeFile(join(web, 'build.cjs'), `
+const fs = require('node:fs')
+fs.mkdirSync('public/generated', { recursive: true })
+fs.writeFileSync('public/generated/theme.css', 'body {}')
+`)
+  const install = `
+const fs = require('node:fs')
+fs.mkdirSync('src/generated', { recursive: true })
+fs.copyFileSync('schema.txt', 'src/generated/api.ts')
+`
+  await writeFile(join(web, 'install.cjs'), install)
+  const passed = build()
+  assert.equal(passed.status, 0, passed.stderr)
+  const check = JSON.parse(passed.stdout)
+  assert.equal(check.state, 'passed')
+  assert.deepEqual(check.built, check.replayed)
+  assert.deepEqual(Object.keys(check.built).sort(), [theme, client])
+  assert.equal(await readFile(join(web, 'src/generated/api.ts'), 'utf8'), 'export const version = 1')
+
+  await writeFile(join(web, 'install.cjs'), '')
+  const stale = build()
+  assert.equal(stale.status, 1)
+  assert.match(stale.stderr, /Missing generated files: web\/src\/generated\/api\.ts/)
+  await writeFile(join(web, 'install.cjs'), install + "fs.appendFileSync('src/generated/api.ts', process.cwd())")
+  const unstable = build()
+  assert.equal(unstable.status, 1)
+  assert.match(unstable.stderr, /Non-reproducible generated files: web\/src\/generated\/api\.ts/)
+
+  await writeFile(join(web, 'install.cjs'), install + "fs.writeFileSync('src/generated/other.ts', 'unexpected')")
+  const changed = build()
+  assert.equal(changed.status, 1)
+  assert.match(changed.stderr, /added web\/src\/generated\/other\.ts/)
+})
+
+test('upgrade reports divergent generated hashes and never commits an unsuccessful comparison', async t => {
+  const { root, bin, web } = await upgradeBuild(t)
+  const config = JSON.parse(await readFile(join(repository, 'packaging/templates/content/ngb.config.json'), 'utf8'))
+  config.frontend.generatedFiles = ['src/generated/client.ts']
+  await writeFile(join(root, 'ngb.config.json'), JSON.stringify(config))
+  await writeFile(join(root, 'Directory.Build.props'), '<NgbPlatformVersion>3.1.0</NgbPlatformVersion>')
+  await writeFile(join(root, 'Api/Api.csproj'), '<Project><PackageReference Include="NGB.Platform.Core" Version="3.1.0" /></Project>')
+  await writeFile(join(web, 'package.json'), JSON.stringify({ dependencies: { '@ngbplatform/ui': '3.1.0' } }))
+  await writeFile(join(bin, 'npm'), `#!${process.execPath}
+const fs = require('node:fs')
+if (process.argv[2] === '--version') console.log('11.20.0')
+if (process.argv[2] === 'install') {
+  const packages = { 'node_modules/@ngbplatform/ui': { version: '3.2.0' } }
+  fs.writeFileSync('package-lock.json', JSON.stringify({ packages }))
+}
+if (process.argv[2] === 'ci') {
+  fs.mkdirSync('src/generated', { recursive: true })
+  fs.writeFileSync('src/generated/client.ts', process.cwd())
+}
+`, { mode: 0o700 })
+  const before = await applicationFiles(root)
+  const result = spawnSync(process.execPath, [cli, 'upgrade', '--app', root, '--to', '3.2.0', '--apply', '--format', 'json'], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, PATH: bin },
+  })
+  assert.equal(result.status, 2, result.stderr)
+  const report = JSON.parse(result.stdout)
+  assert.equal(report.command, 'upgrade')
+  assert.equal(report.status, 'failed')
+  assert.equal(report.applied, false)
+  const [check] = report.checks
+  const path = 'web/src/generated/client.ts'
+  assert.equal(check.id, 'execution.generated')
+  assert.deepEqual(check.different, [path])
+  assert.notEqual(check.built[path], check.replayed[path])
+  assert.deepEqual(await applicationFiles(root), before)
+  assert.ok(!(await readdir(root)).includes('.ngb'))
+})
+
+test('an install error or a rewritten manifest or lockfile fails the upgrade build', async t => {
+  const { web, build } = await upgradeBuild(t)
+  await writeFile(join(web, '.npmrc'), 'offline=true\naudit=false\nfund=false\n')
+  await writeFile(join(web, 'ui.tgz'), archive([
+    entry('package/package.json', JSON.stringify({ name: '@ngbplatform/ui', version: toolVersion })),
+  ]))
+  const dependencies = { '@ngbplatform/ui': 'file:ui.tgz' }
+  const scripts = { postinstall: 'node install.cjs', build: 'node --version' }
+  await writeFile(join(web, 'package.json'), JSON.stringify({ name: 'offline-app', version: '1.0.0', dependencies, scripts }))
+  await writeFile(join(web, 'install.cjs'), 'process.exit(19)')
+  const failed = build()
+  assert.equal(failed.status, 1)
+  assert.match(failed.stderr, /npm ci failed/)
+  for (const file of ['package.json', 'package-lock.json']) {
+    await writeFile(join(web, 'install.cjs'), `require('node:fs').appendFileSync('${file}', '\\n')`)
+    const result = build()
+    assert.equal(result.status, 1)
+    assert.ok(result.stderr.includes('scripts changed web/' + file), result.stderr)
+  }
 })
 
 test('candidate identities reject corruption, path traversal, duplicates and mismatched integrity', async t => {

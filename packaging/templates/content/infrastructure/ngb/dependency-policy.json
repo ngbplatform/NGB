@@ -1,6 +1,7 @@
 {
   "target": "3.7.0",
-  "node": "26.13.1",
+  "nodeMajor": 26,
+  "minimumNpm": "11.20.0",
   "previousEngines": [">=22.14.0", ">=24.19.0 <25"],
   "installScripts": [
     {
@@ -46,8 +47,8 @@
     {
       "path": "web/Dockerfile",
       "previousSha256": "e1a6a18e485fc36166e9bf98464befdd27e09704879e7a0b3c2996c3a468a9e0",
-      "before": "FROM node:24.19.0 AS build",
-      "after": "FROM node:26.13.1 AS build",
+      "before": "FROM node:24.19.0 AS build\nWORKDIR /app\nCOPY package.json package-lock.json ./\nCOPY .ngb-packages/ /tmp/ngb-packages/\nRUN if [ -f /tmp/ngb-packages/ui.tgz ]; then npm cache add /tmp/ngb-packages/ui.tgz; fi \\\n    && npm ci --workspaces=false\nCOPY . .",
+      "after": "FROM node:26.13.1 AS build\nWORKDIR /app\nCOPY . .\nRUN if [ -f .ngb-packages/ui.tgz ]; then npm cache add .ngb-packages/ui.tgz --ignore-scripts; fi \\\n    && npm ci --strict-allow-scripts --workspaces=false --engine-strict",
       "required": "node:26.13.1"
     }
   ]

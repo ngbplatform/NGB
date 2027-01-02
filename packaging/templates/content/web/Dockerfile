@@ -1,10 +1,8 @@
 FROM node:26.13.1 AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-COPY .ngb-packages/ /tmp/ngb-packages/
-RUN if [ -f /tmp/ngb-packages/ui.tgz ]; then npm cache add /tmp/ngb-packages/ui.tgz; fi \
-    && npm ci --workspaces=false
 COPY . .
+RUN if [ -f .ngb-packages/ui.tgz ]; then npm cache add .ngb-packages/ui.tgz --ignore-scripts; fi \
+    && npm ci --strict-allow-scripts --workspaces=false --engine-strict
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine

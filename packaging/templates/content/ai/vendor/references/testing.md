@@ -21,6 +21,16 @@ Use `.ngb/reports/<run-id>/report.json` and its referenced report hashes. Source
 inputs must remain unchanged during a run. Record actual suite counts and failures;
 passing a build does not prove startup, data migration or business correctness.
 
+For application-owned generators, list exact outputs in `frontend.generatedFiles`
+in `ngb.config.json`, relative to `frontend.path`. Use `src/generated/` for
+TypeScript, JavaScript, Vue and styles or `public/generated/` for CSS and SVG.
+Keep the generator, source schema, tests and configuration as inputs. Without
+declared outputs the CLI performs a single frontend build. With declarations,
+`execution.generated` requires the same hashes after a clean frontend install
+and build without the outputs. Inspect `absent` and `different`. For
+`execution.inputs` failures, inspect `changes.added`, `changes.modified` and
+`changes.removed`. Keep generated source in the coverage inventory.
+
 Child tools receive an isolated environment with explicit runtime paths and
 caches. Standard `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` and lowercase
 equivalents are retained for network transport. Proxy URLs must be bounded origins

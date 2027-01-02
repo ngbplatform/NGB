@@ -11,7 +11,7 @@ import toolchain from '../external-consumer/toolchain.json' with { type: 'json' 
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const modules = 'packaging/templates/content/infrastructure/ngb'
-const measured = ['contracts', 'dependencies', 'kit-contracts', 'kit-plan', 'upgrade-plan', 'project-data', 'resolved-data', 'evidence', 'archive', 'performance', 'resource-data', 'acceptance-outcomes', 'business-checks', 'operation-review']
+const measured = ['contracts', 'dependencies', 'kit-contracts', 'kit-plan', 'upgrade-plan', 'project-data', 'generated-files', 'resolved-data', 'evidence', 'archive', 'performance', 'resource-data', 'acceptance-outcomes', 'business-checks', 'operation-review']
   .map(name => `${modules}/${name}.mjs`)
 const authoringModules = ['ai-devkit/guidance.mjs', 'ai-devkit/capabilities.mjs',
   'quality/ai-devkit/agent-scope.mjs', 'quality/ai-devkit/certification-data.mjs', 'quality/ai-devkit/evaluation-data.mjs',

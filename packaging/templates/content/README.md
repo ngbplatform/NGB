@@ -81,8 +81,10 @@ register effects. It does not introduce fictitious movements solely to allow Pos
 
 ## Start locally
 
-Prerequisites: Docker with Compose v2, Node.js 26.13.1,
-and .NET 10 SDK for host development. The generated lockfiles pin dependencies.
+Use Docker with Compose v2, stable Node.js 26.x, npm 11.20.0 or later and the
+.NET 10 SDK for host development. Run `node infrastructure/ngb.mjs doctor` to
+check Node.js and npm separately. Some Node.js 26.x releases bundle an older
+npm. Docker builds use Node.js 26.13.1.
 
 ```sh
 node infrastructure/configure.mjs administrator@example.com
@@ -155,7 +157,7 @@ frontend packages from npm, then build both projects.
 dotnet restore NgbApplication.slnx --locked-mode --configfile NuGet.Config
 dotnet build NgbApplication.slnx --no-restore -c Release
 cd web
-npm ci --workspaces=false
+npm ci --strict-allow-scripts --workspaces=false
 npm run build
 cd ..
 ```
@@ -207,6 +209,18 @@ Tailwind content discovery and use the public Vite asset plugin. All imports mus
 use documented package entry points; do not copy platform components or reference
 workspace files. `web/public/runtime-config.js` contains public browser configuration,
 never service credentials. Update it for your deployment URLs.
+
+### Generated frontend files
+
+For a frontend generator, declare its exact output paths relative to
+`frontend.path` in `ngb.config.json`. For example, add
+`"generatedFiles": ["src/generated/api/client.ts"]` to the `frontend` object.
+Keep the script and its inputs under source control. Build profiles and upgrade
+apply repeat the frontend install and build in a clean copy without the declared
+files. Review `execution.generated` for missing or inconsistent hashes and
+`execution.inputs` for unexpected writes. Generated source files still require
+coverage. See [generated frontend files](https://docs.ngbplatform.com/guides/ai-development-kit-verification#generated-frontend-files)
+for supported paths and verification steps.
 
 ## Default content capabilities
 
@@ -298,9 +312,20 @@ node infrastructure/ngb.mjs upgrade --to TARGET_VERSION --apply
 The currently registered transition is listed in the guide. The tool requires one
 root solution, `NgbPlatformVersion` in `Directory.Build.props`, a mapped
 `NuGet.Config`, and the `web` frontend. Other layouts require manual migration.
-Preview writes nothing inside the application; verified target CLI acquisition
-uses an external cache. Apply prepares matching SDK/UI, CLI/helper and Kit changes
-in a private temporary copy and validates builds before committing one transaction.
+Check `node --version` and `npm --version` before upgrading. Preview and apply
+require stable Node.js 26.x and npm 11.20.0 or later. Preview leaves the
+application untouched. CLI acquisition and lockfile refresh skip install hooks.
+
+Apply validates the upgrade in a temporary copy before committing one transaction.
+Review your install scripts first. The staged build runs `npm ci --strict-allow-scripts`
+and `npm run build`. Application hooks run with a temporary home. For each
+dependency with an install script, record a reviewed decision in `allowScripts`
+in `web/package.json`. Use `true` to allow or `false` to deny. The CLI preserves
+existing rules. If npm reports `ESTRICTALLOWSCRIPTS`, review the listed packages,
+update the rules and preview again. Avoid external side effects in hooks because
+file recovery cannot reverse them. After upgrading, repeat the frontend install
+in `web` to regenerate local build inputs.
+
 Review application code, tests and configuration as part of the upgrade.
 Originals and recovery receipts are saved in `.ngb/transactions/<id>/`.
 Concurrent edits, mixed versions, conditional platform versions and unsupported

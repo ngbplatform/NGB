@@ -63,7 +63,7 @@ published NuGet and npm packages, so you can start without cloning NGB.
 
 ### Quick start
 
-Install the .NET 10 SDK, Node.js 26.13.1 with npm,
+Install the .NET 10 SDK, a stable Node.js 26.x release, npm 11.20.0 or later,
 and Docker with Compose v2.
 Start Docker, then run these commands in the directory where you keep your projects.
 
@@ -207,8 +207,12 @@ conflicts before applying the plan. Test the updated application before deployme
 ### Develop the platform locally
 
 Use this checkout to work on the platform or its four demo applications.
-Install the .NET 10 SDK, Node.js 26.13.1 with npm, Docker Compose v2 with Linux
-containers, and Bash. On Windows, use WSL2 for the shell scripts.
+Install the .NET 10 SDK, Node.js 26.x, npm 11.20.0 or later, Docker Compose v2
+with Linux containers, and Bash. Check `node --version` and `npm --version`
+separately. Some Node.js 26.x releases include an older npm. On Windows, use
+WSL2 for the shell scripts.
+Platform certification, performance tests, CI and Docker builds use Node.js 26.13.1
+for reproducibility.
 
 ```sh
 git clone https://github.com/ngbplatform/NGB.git
@@ -261,7 +265,7 @@ also use .NET and Docker.
 
 ```sh
 cd ui
-npm ci
+npm ci --strict-allow-scripts
 npx playwright install
 npm run test:all
 cd ..

@@ -51,7 +51,7 @@ The packaged styles and preset supply real computed colors and layout; the
 the built output. Test those served assets, not just a successful plugin import.
 
 Node-side browser tests use type-only imports from `@ngbplatform/ui/contracts`.
-The published UI runtime is TypeScript for the application's Vite build; Node 26.13.1
+The published UI runtime is TypeScript for the application's Vite build. Node.js 26.x
 does not strip TypeScript inside `node_modules`. Do not import its runtime enums
 directly into Playwright's Node process. Raw HTTP responses encode enum names;
 the UI client normalizes them to the numeric DTO representation. Report assertions use an

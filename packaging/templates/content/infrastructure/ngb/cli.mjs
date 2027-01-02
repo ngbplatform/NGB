@@ -1,8 +1,9 @@
 import { resolve } from 'node:path'
 import { argumentsFor, toolVersion } from './contracts.mjs'
+import { nodeRange, nodeRuntimeCheck, npmRange } from './dependencies.mjs'
 import { createApplication, startApplication, upgradeApplication } from './application.mjs'
 import { emitReport, report, runKit } from './kit.mjs'
-import { doctor, executeProfile } from './profiles.mjs'
+import { checkNpm, doctor, executeProfile } from './profiles.mjs'
 import { validateApplication } from './validation.mjs'
 import { delegateUpgrade, needsDelegation, validateDelegation } from './delegation.mjs'
 import { recoverTransaction } from './transaction.mjs'
@@ -36,14 +37,16 @@ Inside a generated application:
   node infrastructure/ngb.mjs test --profile e2e
   node infrastructure/ngb.mjs certify --profile external-application
 
+Use stable Node.js ${nodeRange} and npm ${npmRange} for application development.
 Create and upgrade restore platform packages from NuGet and npm.
 --output /path/to/MyApp selects a new, nonexistent destination for create.
 Upgrade without --apply only displays the plan. Add --plan-sha256 <reviewed hash>
 to --apply to reject changes since preview. The CLI validates an isolated copy
 and commits dependency, managed Dockerfile, CLI/helper and Kit changes together.
 Database migration is a separate deploy operation and requires a tested backup.
-For targets newer than this CLI, upgrade acquires that exact official CLI outside
-the application and delegates once. It never selects latest or runs install hooks.
+For newer targets, upgrade acquires the exact official CLI without running
+install hooks and delegates once. Apply runs the application's install hooks
+and enforces allowScripts for dependencies in the temporary build.
 After an interrupted update, inspect recover, then use recover --apply to restore
 the source files. Recovery preserves conflicting subsequent edits and reports them.
 After an interrupted test, recover --resources inspects the recorded test runs.
@@ -69,6 +72,18 @@ export async function runCli(args, defaults = {}) {
   const onTerminate = () => interrupt(143)
   try {
     const options = argumentsFor(args)
+    const runtime = nodeRuntimeCheck(process.versions.node)
+    if (runtime.state === 'failed' && !['help', 'doctor', 'recover'].includes(options.command)) {
+      emitReport(report(options.command, [runtime]), options.format)
+      return
+    }
+    if (['upgrade', 'test', 'certify'].includes(options.command) || options.profile === 'build') {
+      const npm = await checkNpm()
+      if (npm.state === 'failed') {
+        emitReport(report(options.command, [npm]), options.format)
+        return
+      }
+    }
     await validateDelegation(options)
     const settings = {
       ...defaults,

@@ -13,8 +13,13 @@ for that release.
 
 ### From published packages
 
-Install the .NET 10 SDK, Node.js 26.13.1 with npm,
-and Docker with Compose v2.
+Install the .NET 10 SDK, a stable Node.js 26.x release, npm 11.20.0 or later,
+and Docker with Compose v2. Check `node --version` and `npm --version` separately.
+Some Node.js 26.x releases bundle an older npm. In that case, update npm for
+the active Node.js installation and verify its version in the same shell.
+The CLI checks Node.js before creation. Upgrade preview and apply check both tools
+before reading the application. The current CLI reports both checks in
+`node infrastructure/ngb.mjs doctor`.
 Start Docker and run these commands in the directory that should contain your
 new application. The install command selects the latest stable template from NuGet.
 
@@ -162,22 +167,63 @@ Existing runtime packages also use 3.6.0 as their previous release.
 and symbols do not apply to that content package. The package-specific rules
 are recorded in `packaging/nuget/baselines.json`.
 
+## Install scripts
+
+Review the application's `web/package.json` and the code its scripts invoke
+before applying an upgrade. Preview runs no application hooks. The
+`--ignore-scripts` flag on `npm exec` protects CLI acquisition. The upgrade also
+uses it when populating the package cache and refreshing the lockfile.
+
+During apply, the CLI runs `npm ci --strict-allow-scripts --workspaces=false`
+in the temporary copy of `web`, then `npm run build`. This runs the application's
+own lifecycle scripts, including `preinstall`, `install`, `postinstall` and
+`prepare`. The staged build uses a temporary home and a restricted environment.
+Keep hooks repeatable and avoid relying on developer credentials or external
+side effects. File recovery cannot undo those effects.
+
+For dependency install scripts, review each package, its source, locked version
+and script. In `web/package.json`, use `allowScripts` to explicitly allow
+(`true`) or deny (`false`) each reviewed dependency. Prefer exact package
+versions for registry packages and the matching `file:` specifier for local
+archives. The CLI preserves an existing policy, including an empty one. If npm
+reports `ESTRICTALLOWSCRIPTS`, review the listed packages, record the decisions
+and preview again. A missing decision, a failing hook or a script rewriting the
+manifest or lockfile stops the upgrade before the CLI commits changes.
+
+If hooks generate files, review the
+[frontend output declaration](../guides/ai-development-kit-verification.md#generated-frontend-files)
+in `ngb.config.json`. With declared outputs, apply repeats the frontend install
+and build in a separate copy without those files. Missing or different results
+stop the update. The report records the comparison under `execution.generated`.
+Review scripts for side effects before applying because they run twice.
+
+The CLI discards the temporary build directory. Run
+`npm ci --strict-allow-scripts --workspaces=false` in `web` after upgrading to
+refresh local dependencies and regenerate any files produced during installation.
+For custom Docker builds, copy the files used by install hooks before `npm ci`.
+
 ## Migrate 3.6.0 to 3.7.0
 
+Check for stable Node.js 26.x and npm 11.20.0 or later before upgrading.
 From the root of the 3.6.0 application, preview the upgrade with the 3.7.0 CLI.
 
 ```sh
 npm exec --ignore-scripts --package=@ngbplatform/cli@3.7.0 -- ngb upgrade --app . --to 3.7.0
 ```
 
-Use Node.js 26.13.1. Review the dependency actions in the preview. The CLI
-checks the application's own lockfile, including nested packages. It removes
+Review the dependency actions in the preview. The CLI changes the previous
+template's `engines.node` to `>=26 <27` and adds `engines.npm` with `>=11.20.0`
+when absent. It preserves custom constraints. If one excludes your active tools, review it and
+preview again. The generated Docker build stays pinned to Node.js 26.13.1.
+
+The CLI checks the application's own lockfile, including nested packages. It removes
 the old template override for `js-beautify` only when it still matches the
 published template. The plan can approve the build script for an exact
 `esbuild` package when the version, registry URL and integrity match the
 reviewed package. The prebuilt `fsevents` module needs no installation script,
 so the matching package receives an explicit denial. Existing `allowScripts`
-settings take precedence.
+settings take precedence. Review [install scripts](#install-scripts) before applying.
+
 The CLI updates unchanged Dockerfiles for Node.js and the
 GSSAPI runtime. A customized image that needs either change requires manual
 review. Applications without these Dockerfiles keep their deployment layout.

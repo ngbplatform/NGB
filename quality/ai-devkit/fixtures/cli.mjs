@@ -1,5 +1,16 @@
+import { copyFile, symlink } from 'node:fs/promises'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { digest } from '../../../packaging/templates/content/infrastructure/ngb/kit-contracts.mjs'
+
+export async function installNodeTool(directory, name) {
+  const windows = process.platform === 'win32'
+  const executable = join(directory, windows ? name + '.exe' : name)
+  // Homebrew Node loads libnode relative to its installation directory.
+  if (windows) await copyFile(process.execPath, executable)
+  else await symlink(process.execPath, executable)
+  return executable
+}
 
 export function entry(name, value = '', options = {}) {
   const content = Buffer.from(value)

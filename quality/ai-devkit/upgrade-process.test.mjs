@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { applicationFiles, loadCandidate, upgradeApplication } from '../../packaging/templates/content/infrastructure/ngb/application.mjs'
 import { planUpgrade } from '../../packaging/templates/content/infrastructure/ngb/contracts.mjs'
 import { initialUpgradeAssets } from '../../packaging/templates/content/infrastructure/ngb/upgrade-assets.mjs'
-import { archive, cliFiles, entry } from './fixtures/cli.mjs'
+import { archive, cliFiles, entry, installNodeTool } from './fixtures/cli.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const cli = join(repository, 'ngb.mjs')
@@ -101,9 +101,7 @@ test('reviewed collisions reach isolated validation, whose failure leaves source
   const before = await applicationFiles(application)
   const bin = join(root, 'bin')
   await mkdir(bin)
-  const executable = join(bin, process.platform === 'win32' ? 'dotnet.exe' : 'dotnet')
-  await copyFile(process.execPath, executable)
-  await chmod(executable, 0o700)
+  await installNodeTool(bin, 'dotnet')
   const failed = run(['--apply', '--resolutions', resolutions], { ...process.env,
     PATH: bin + (process.platform === 'win32' ? ';' : ':') + process.env.PATH })
   assert.equal(failed.status, 2, failed.stderr || failed.stdout)

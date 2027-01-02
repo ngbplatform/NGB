@@ -3,6 +3,40 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import policy from './dependency-policy.json' with { type: 'json' }
 
+export const nodeRange = `>=${policy.nodeMajor} <${policy.nodeMajor + 1}`
+export const npmRange = `>=${policy.minimumNpm}`
+export const npmCiArgs = ['ci', '--strict-allow-scripts', '--workspaces=false']
+
+const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+
+export function nodeRuntimeCheck(version) {
+  const stable = stableVersion.exec(version)
+  const supported = stable !== null && Number(stable[1]) === policy.nodeMajor
+  return {
+    id: 'tools.node',
+    required: true,
+    state: supported ? 'passed' : 'failed',
+    message: `Detected Node.js ${version}. NGB requires a stable Node.js release in the range ${nodeRange}.`,
+  }
+}
+
+export function npmRuntimeCheck(version) {
+  const valid = stableVersion.test(version)
+  const minimum = policy.minimumNpm.split('.').map(Number)
+  const parts = version.split('.').map(Number)
+  const difference = parts.findIndex((part, index) => part !== minimum[index])
+  const supported = valid && (difference === -1 || parts[difference] > minimum[difference])
+  return {
+    id: 'tools.npm',
+    required: true,
+    state: supported ? 'passed' : 'failed',
+    message: supported
+      ? `Detected npm ${version} (required ${npmRange}).`
+      : `Detected npm ${valid ? version : 'unavailable or invalid'}. `
+        + `Use stable npm ${npmRange} for install script policies. Check npm --version and retry.`,
+  }
+}
+
 function affectedPackages(lock) {
   const affected = []
   for (const [path, item] of Object.entries(lock.packages)) {
@@ -32,8 +66,12 @@ export function planDependencies(files, target, manifest, changes, serialize) {
   if (target !== policy.target) return actions
   const engine = manifest.engines?.node
   if (policy.previousEngines.includes(engine)) {
-    manifest.engines.node = policy.node
-    actions.push({ path: 'web/package.json', name: 'node', from: engine, to: policy.node })
+    manifest.engines.node = nodeRange
+    actions.push({ path: 'web/package.json', name: 'node', from: engine, to: nodeRange })
+    if (!Object.hasOwn(manifest.engines, 'npm')) {
+      manifest.engines.npm = npmRange
+      actions.push({ path: 'web/package.json', name: 'npm', from: null, to: npmRange })
+    }
   }
   const override = manifest.overrides?.['js-beautify']
   if (isDeepStrictEqual(override, policy.previousOverrides)) {

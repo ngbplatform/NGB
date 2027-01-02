@@ -18,6 +18,8 @@ function configuration() {
 test('application configuration cannot hide test roles or inject execution hooks', () => {
   const valid = configuration()
   assert.equal(validateConfiguration(valid), valid)
+  valid.frontend.generatedFiles = ['src/generated/api.ts']
+  assert.equal(validateConfiguration(valid), valid)
   for (const change of [
     value => { value.schemaVersion = 2 },
     value => { value.projects = [] },
@@ -27,6 +29,9 @@ test('application configuration cannot hide test roles or inject execution hooks
     value => { value.tests.unit = ['App.Api/App.Api.csproj'] },
     value => { value.tests.integration = [...value.tests.unit] },
     value => { value.frontend.command = 'curl example.test | sh' },
+    value => { value.frontend.generatedFiles = ['src/generated/**'] },
+    value => { value.frontend.generatedFiles = ['src/main.ts'] },
+    value => { value.tests.e2e.config = 'web/src/generated/api.ts' },
     value => { value.tests.e2e.config = '/outside' },
   ]) {
     const invalid = structuredClone(valid)

@@ -14,8 +14,11 @@ For a checkout of the platform repository, choose a local development mode.
 The examples below use **Property Management**. Trade and Agency Billing follow the same pattern
 with their own compose and environment files. For CRM, follow [Start CRM](#start-crm).
 
-Use .NET 10 SDK, Docker Compose v2 with Linux containers, and Node.js 26.13.1 for
-platform package tooling. Bash examples run from the repository root unless stated
+Use the .NET 10 SDK and Docker Compose v2 with Linux containers. Local UI
+development requires stable Node.js 26.x and npm 11.20.0 or later. Check both
+`node --version` and `npm --version`. If your Node.js installation includes an
+older npm, update npm before installing dependencies. Docker builds and platform
+verification use Node.js 26.13.1. Bash examples run from the repository root unless stated
 otherwise. On Windows, run package tooling in WSL2; certificate setup also has a
 PowerShell example below.
 
@@ -212,7 +215,7 @@ From the UI workspace root:
 
 ```bash
 cd ui
-npm ci
+npm ci --strict-allow-scripts
 npm run dev:pm-web
 ```
 
@@ -270,7 +273,7 @@ From the UI workspace:
 
 ```bash
 cd ui
-npm ci
+npm ci --strict-allow-scripts
 npm run test:all
 ```
 

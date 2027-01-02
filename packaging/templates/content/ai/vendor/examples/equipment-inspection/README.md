@@ -120,8 +120,9 @@ attachment objects to separate stores. It logs in again, verifies the original
 subject, reopens the posted document and compares the downloaded attachment bytes.
 
 Copy this directory to a temporary directory outside your application before
-building. The installed `ai/vendor/` tree is immutable guidance. Use the exact
-3.7.0 packages from NuGet and npm and a fresh package cache.
+building. The installed `ai/vendor/` tree is immutable guidance. Use stable
+Node.js 26.x, npm 11.20.0 or later, the pinned NuGet and npm packages, and a
+fresh package cache. Review `allowScripts` before installing dependencies.
 
 ```sh
 dotnet restore EquipmentInspection.slnx --configfile NuGet.Config --packages .packages
@@ -129,7 +130,7 @@ dotnet build EquipmentInspection.slnx --no-restore -c Release
 dotnet test EquipmentInspection.Tests/EquipmentInspection.Tests.csproj --no-build -c Release
 dotnet test EquipmentInspection.IntegrationTests/EquipmentInspection.IntegrationTests.csproj --no-build -c Release
 cd web
-npm ci --ignore-scripts
+npm ci --strict-allow-scripts
 npm exec --no -- playwright install chromium
 npm run build
 npm run test -- --run --coverage

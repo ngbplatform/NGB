@@ -12,16 +12,34 @@ When calling the CLI from elsewhere, pass `--app /absolute/path/to/application`.
 
 | Check | Requirements |
 | --- | --- |
-| `validate`, `ai status`, `ai sync` preview | Node.js 26.13.1 and the application files |
-| `doctor` | Node.js, npm and .NET 10; Docker availability is reported separately |
-| Build and unit tests | .NET 10 SDK, npm dependencies and Chromium for frontend component tests |
+| `validate`, `ai status`, `ai sync` preview | Stable Node.js 26.x and the application files |
+| `doctor` | Stable Node.js 26.x, npm 11.20.0 or later and .NET 10. Docker availability is reported separately. |
+| Build and unit tests | The same Node.js and npm versions as `doctor`, the .NET 10 SDK and Chromium for frontend component tests |
 | Integration tests | Build prerequisites and a running local Docker engine |
 | Browser tests | Build prerequisites, Docker Compose and Chromium |
 | Application certification | All test prerequisites and the supported k6 executable |
 
+The CLI checks the active Node.js runtime against `>=26 <27` before creating
+or upgrading an application. Upgrade preview, apply and build profiles also
+check npm independently. Run `doctor` to inspect `tools.node` and `tools.npm`.
+Help and recovery remain available if either check fails.
+
+Build profiles use `npm ci --strict-allow-scripts`. Review the application's own
+install hooks before running a build. Each dependency with an install script
+needs a decision in `web/package.json` under `allowScripts`. A missing decision
+stops the build. See [application upgrades](../architecture/external-app-upgrades.md#install-scripts)
+for the review procedure.
+
+Profiles verify that source and dependency inputs stay unchanged throughout
+the run. Keep temporary hook logs in a cache directory such as
+`web/node_modules/.cache` and build output in `web/dist`. Writing new files
+alongside the sources can fail `execution.inputs` even when the build succeeds.
+[Declare reproducible frontend outputs](#generated-frontend-files) if your
+install or build scripts generate source files.
+
 The CLI installs the declared Chromium version for unit/browser profiles. Package
-restore and browser installation can require network access. The current release
-verification toolchain uses Node 26.13.1, .NET SDK 10.0.401 and k6 1.2.2. Keep the
+restore and browser installation can require network access. Platform certification
+uses Node.js 26.13.1, .NET SDK 10.0.401 and k6 1.2.2. Keep the
 application's SDK and lockfiles aligned with its installed release.
 
 Test profiles provision disposable resources with generated credentials and
@@ -79,6 +97,68 @@ The CLI checks the declared inventory against the application. Missing tests,
 undeclared projects and absent discovery reports fail the applicable checks.
 Keep integration tests independent of deployment data, and include both successful
 operations and expected refusal cases such as invalid payloads and denied access.
+
+## Generated frontend files
+
+If an existing `postinstall`, `prepare` or build script creates an API client,
+list each output in the `frontend` section of `ngb.config.json`. Keep the
+generator, its schema and the npm scripts in the application. The declaration
+only names the outputs. It never supplies a command.
+
+```json
+{
+  "frontend": {
+    "path": "web",
+    "generatedFiles": [
+      "src/generated/api/client.ts",
+      "src/generated/api/models.ts",
+      "public/generated/theme.css"
+    ]
+  }
+}
+```
+
+Paths are relative to `frontend.path`. Use exact portable file names, including
+case and extension. Each entry must identify one of the following file types.
+
+| Directory | Supported files |
+| --- | --- |
+| `src/generated/` | TypeScript, JavaScript, JSX, TSX, Vue, CSS and SCSS |
+| `public/generated/` | CSS and SVG |
+
+Subdirectories are supported. Use letters, digits, underscores and hyphens in
+their names. Directory entries, wildcards, traversal, duplicate paths, tests,
+configuration and dependency manifests cannot be declared. A sibling of a
+declared file remains an input, even in the same directory. Git ignore rules
+do not control verification. Omit `generatedFiles` or use `[]` for applications
+without generated outputs.
+
+Plain `validate` checks the declaration without running the generator. To
+verify the actual results, run this command from the application root.
+
+```sh
+node infrastructure/ngb.mjs validate --profile build --format json
+```
+
+With outputs declared, the build, test and certification profiles perform one
+extra frontend build. The CLI copies the verified inputs into a temporary
+directory, omits the declared files and repeats the locked install and build.
+Each file must exist in both builds and have the same SHA-256 digest. Keep hooks
+repeatable. Create needed directories in the generator and avoid timestamps,
+absolute machine paths and external side effects. An old file left on disk
+cannot satisfy a missing generator.
+
+Inspect the checks in `.ngb/reports/<run-id>/report.json`.
+
+- `execution.generated` records both sets of hashes in `built` and `replayed`.
+  Check `absent` and `different` for missing or inconsistent outputs. If the
+  repeated build fails, inspect the command error.
+- `execution.inputs` lists `changes.added`, `changes.modified` and
+  `changes.removed`. Fix unexpected writes or concurrent edits and rerun.
+  After the build, verified outputs must also stay unchanged through the tests.
+
+Each executable source file remains subject to the existing coverage rules.
+Applications without declared outputs keep a single frontend build.
 
 ## Coverage and load checks
 

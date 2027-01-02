@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { initializeConfiguration } from '../configuration.mjs'
 import { assertDeployment, exactVersion, localNugetConfig, planUpgrade, registryLockfile, toolVersion, withManagedIgnores } from './contracts.mjs'
-import { verifyDependencyPolicy } from './dependencies.mjs'
+import { npmCiArgs, verifyDependencyPolicy } from './dependencies.mjs'
+import { compareGeneration, generatedPaths, inputChanges, inputSnapshot } from './generated-files.mjs'
+import { validateConfiguration } from './project-data.mjs'
 import { readAsset, readBytes } from './kit-files.mjs'
 import { verifyCliArchive } from './archive.mjs'
 import { applyTransaction } from './transaction.mjs'
@@ -197,7 +199,52 @@ async function verifyDependencies(root, version) {
   verifyDependencyPolicy(version, lock)
 }
 
-export async function buildApplication(root, version, candidate, updateLocks, signal, { quiet = false } = {}) {
+class GenerationFailure extends Error {
+  constructor(check) {
+    super(check.message)
+    this.check = check
+  }
+}
+
+export async function verifyGeneratedFiles(root, frontend, paths, sources, env, signal) {
+  try {
+    return await repeatFrontendBuild(root, frontend, paths, sources, env, signal)
+  } catch (error) {
+    signal?.throwIfAborted()
+    return { id: 'execution.generated', required: true, state: 'failed', message: error.message }
+  }
+}
+
+async function repeatFrontendBuild(root, frontend, paths, sources, env, signal) {
+  const files = await applicationFiles(root)
+  const built = inputSnapshot(files, paths)
+  const originalChanges = inputChanges(sources, built.sources)
+  assert.ok(!originalChanges.message, `Frontend inputs changed during the build. ${originalChanges.message}`)
+
+  // Recreate the frontend from the same bytes without any pre-existing generated files.
+  const temporary = await mkdtemp(join(tmpdir(), 'ngb-generation-'))
+  try {
+    const copy = join(temporary, 'application')
+    for (const path of Object.keys(sources)) {
+      signal?.throwIfAborted()
+      await write(join(copy, path), files[path])
+    }
+    const isolated = executionEnvironment(join(temporary, 'home'), { npm_config_cache: env.npm_config_cache })
+    const cwd = join(copy, frontend)
+    for (const args of [npmCiArgs, ['run', 'build']]) {
+      const result = await runTool('npm', args, { cwd, env: isolated, signal, maxBytes: 4 * 1024 * 1024 })
+      assert.equal(result.state, 'passed', `Clean npm ${args[0]} failed (${result.reason ?? result.exitCode}): ${result.output}`)
+    }
+    const replay = inputSnapshot(await applicationFiles(copy), paths)
+    const replayChanges = inputChanges(sources, replay.sources)
+    assert.ok(!replayChanges.message, `Clean build changed application inputs. ${replayChanges.message}`)
+    return compareGeneration(paths, built.generated, replay.generated)
+  } finally {
+    await rm(temporary, { recursive: true, force: true })
+  }
+}
+
+export async function buildApplication(root, version, candidate, updateLocks, signal, { quiet = false, outputs = [] } = {}) {
   const cache = join(root, '.ngb/cache')
   const env = executionEnvironment(cache)
   const execute = async (tool, args, cwd) => {
@@ -218,11 +265,11 @@ export async function buildApplication(root, version, candidate, updateLocks, si
   }
 
   const web = join(root, 'web')
-  const npmArgs = ['--workspaces=false', '--cache', join(cache, 'npm')]
-  if (candidate) await execute('npm', ['cache', 'add', join(web, '.ngb-packages/ui.tgz'), '--cache', join(cache, 'npm')], web)
+  const cacheArgs = ['--cache', join(cache, 'npm')]
+  if (candidate) await execute('npm', ['cache', 'add', join(web, '.ngb-packages/ui.tgz'), '--ignore-scripts', ...cacheArgs], web)
   if (updateLocks) {
     const manifest = await readFile(join(web, 'package.json'), 'utf8')
-    await execute('npm', ['install', '--package-lock-only', '--ignore-scripts', '--engine-strict', ...npmArgs,
+    await execute('npm', ['install', '--package-lock-only', '--ignore-scripts', '--engine-strict', '--workspaces=false', ...cacheArgs,
       ...(candidate ? ['--save-exact', join(web, '.ngb-packages/ui.tgz')] : [])], web)
     await writeFile(join(web, 'package.json'), manifest)
     if (candidate) {
@@ -231,9 +278,22 @@ export async function buildApplication(root, version, candidate, updateLocks, si
     }
   }
   await verifyDependencies(root, version)
-  await execute('npm', ['ci', ...npmArgs], web)
+  // Only the reviewed manifest and the resolved lockfile belong in the upgrade transaction.
+  const manifestPath = join(web, 'package.json')
+  const lockPath = join(web, 'package-lock.json')
+  const manifestHash = hash(await readFile(manifestPath))
+  const lockHash = hash(await readFile(lockPath))
+  const inputs = outputs.length ? inputSnapshot(await applicationFiles(root), outputs) : null
+  await execute('npm', [...npmCiArgs, ...cacheArgs], web)
   await execute('npm', ['run', 'build'], web)
+  assert.equal(hash(await readFile(manifestPath)), manifestHash, 'Install or build scripts changed web/package.json.')
+  assert.equal(hash(await readFile(lockPath)), lockHash, 'Install or build scripts changed web/package-lock.json.')
   await verifyDependencies(root, version)
+  if (inputs) {
+    const generated = await verifyGeneratedFiles(root, 'web', outputs, inputs.sources, env, signal)
+    if (generated.state !== 'passed') throw new GenerationFailure(generated)
+    return generated
+  }
 }
 
 export async function createApplication(options, settings) {
@@ -273,11 +333,10 @@ export async function createApplication(options, settings) {
 }
 
 async function assertUnchanged(root, original) {
-  const current = await applicationFiles(root)
-  assert.deepEqual(Object.keys(current).sort(), Object.keys(original).sort(), 'Application files changed during validation; retry the upgrade.')
-  for (const [path, bytes] of Object.entries(original)) {
-    assert.equal(hash(current[path]), hash(bytes), `Application changed during validation: ${path}`)
-  }
+  const before = inputSnapshot(original, [])
+  const after = inputSnapshot(await applicationFiles(root), [])
+  const { message } = inputChanges(before.sources, after.sources)
+  assert.ok(!message, `Application files changed during validation. ${message}`)
 }
 
 export async function commitUpgrade(root, original, changes, plan, replace = null, managedSnapshot = {}, { quiet = false } = {}) {
@@ -303,6 +362,13 @@ export async function upgradeApplication(root, options, settings, signal) {
   const quiet = options.format === 'json'
   const texts = Object.fromEntries(Object.entries(original).map(([path, bytes]) => [path, bytes.toString('utf8')]))
   const plan = planUpgrade(texts, options.to)
+  const config = texts['ngb.config.json'] && JSON.parse(texts['ngb.config.json'])
+  let outputs = []
+  if (config?.frontend?.generatedFiles !== undefined) {
+    validateConfiguration(config)
+    assert.equal(config.frontend.path, 'web', 'Automated upgrades require the web frontend.')
+    outputs = generatedPaths(config.frontend, config.tests.e2e.config)
+  }
   const managedBefore = await managedPackageFiles(root)
   const managedSnapshot = {}
   for (const path of [...Object.keys(managedBefore), '.ngb/packages.json']) {
@@ -360,7 +426,7 @@ export async function upgradeApplication(root, options, settings, signal) {
     for (const path of Object.keys(managedBefore)) {
       if (!Object.hasOwn(managed, path)) managed[path] = null
     }
-    await buildApplication(stage, plan.target, candidate, true, signal, { quiet })
+    const generated = await buildApplication(stage, plan.target, candidate, true, signal, { quiet, outputs })
     const verified = await applicationFiles(stage)
     const changes = { ...managed }
     for (const [path, bytes] of Object.entries(verified)) {
@@ -381,10 +447,16 @@ export async function upgradeApplication(root, options, settings, signal) {
     if (quiet || assets) {
       const customized = assets?.plan.entries.filter(entry => entry.result !== entry.incoming).length ?? 0
       emitReport(report('upgrade', [{ id: 'upgrade.build', required: true, state: 'passed', message: 'Isolated backend, frontend and supplied helper builds passed.' },
+        ...(generated ? [generated] : []),
         { id: 'kit.customizations', required: true, state: customized ? 'not-run' : 'passed',
           message: customized ? `${customized} preserved guidance customizations need application review.` : 'No customized incoming contracts.' }],
       { sourceVersion: plan.source, targetVersion: plan.target, applied: true, receipt }), options.format)
     }
+  } catch (error) {
+    if (!(error instanceof GenerationFailure)) throw error
+    emitReport(report('upgrade', [error.check], {
+      sourceVersion: plan.source, targetVersion: plan.target, applied: false,
+    }), options.format)
   } finally {
     await rm(stage, { recursive: true, force: true })
   }

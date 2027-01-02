@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -26,11 +27,65 @@ test('static inspection verifies the declared starter without executing scripts 
   const manifest = JSON.parse(await readFile(join(root, 'web/package.json'), 'utf8'))
   manifest.scripts.build = 'node -e "throw new Error(\'Must not execute during inspection\')"'
   await writeFile(join(root, 'web/package.json'), JSON.stringify(manifest))
+  const config = join(root, 'ngb.config.json')
+  const declaration = JSON.parse(await readFile(config, 'utf8'))
+  declaration.frontend.generatedFiles = ['src/generated/api.ts']
+  await writeFile(config, JSON.stringify(declaration))
   const before = await applicationFiles(root)
   const result = await validateApplication(root)
   assert.equal(result.status, 'passed', JSON.stringify(result.checks))
   assert.deepEqual(await applicationFiles(root), before)
   assert.ok(result.kitSha256 && result.dependencySha256 && result.sourcesSha256)
+})
+
+test('build reports bind verified outputs and diagnose undeclared changes without hiding a failed prerequisite', async t => {
+  const root = await fixture(t)
+  const bin = join(root, 'bin')
+  const file = 'src/generated/client.ts'
+  const config = JSON.parse(await readFile(join(root, 'ngb.config.json'), 'utf8'))
+  config.frontend.generatedFiles = [file]
+  await writeFile(join(root, 'ngb.config.json'), JSON.stringify(config))
+  await mkdir(bin)
+  await writeFile(join(bin, 'dotnet'), '#!/bin/sh\nexit 19\n', { mode: 0o700 })
+  const run = async body => {
+    await writeFile(join(bin, 'npm'), `#!${process.execPath}
+const fs = require('node:fs')
+if (process.argv[2] === '--version') console.log('11.20.0')
+if (process.argv[2] === 'ci') {
+  fs.mkdirSync('src/generated', { recursive: true })
+  fs.writeFileSync('${file}', 'export const version = 1')
+  ${body}
+}
+`, { mode: 0o700 })
+    const result = spawnSync(process.execPath, ['infrastructure/ngb.mjs', 'validate', '--profile', 'build', '--format', 'json'], {
+      cwd: root, encoding: 'utf8', env: { ...process.env, PATH: bin },
+    })
+    assert.equal(result.status, 2, result.stderr)
+    const report = JSON.parse(result.stdout)
+    const checks = Object.fromEntries(report.checks.map(check => [check.id, check]))
+    assert.equal(checks['build.restore'].state, 'failed')
+    return { report, checks }
+  }
+
+  const { report, checks } = await run('')
+  const generated = checks['execution.generated']
+  assert.equal(generated.state, 'passed', generated.message)
+  assert.ok(generated.built['web/' + file])
+  assert.deepEqual(generated.built, generated.replayed)
+  assert.equal(checks['execution.inputs'].state, 'passed')
+  assert.ok(!Object.hasOwn(report.sourceInputs, 'web/' + file))
+  assert.ok(report.sourceInputs['ngb.config.json'])
+
+  const changed = await run(`
+  fs.writeFileSync('src/generated/sibling.ts', 'unexpected')
+  fs.appendFileSync('package.json', '\\n')
+  fs.unlinkSync('playwright.config.ts')`)
+  assert.equal(changed.checks['execution.generated'].state, 'failed')
+  const integrity = changed.checks['execution.inputs']
+  assert.equal(integrity.state, 'failed')
+  assert.deepEqual(integrity.changes, {
+    added: ['web/src/generated/sibling.ts'], modified: ['web/package.json'], removed: ['web/playwright.config.ts'],
+  })
 })
 
 test('inspection rejects hidden projects, symlinks, unapproved package overrides and mixed versions', async t => {

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { chmod, copyFile, mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { executionEnvironment, redactOutput, runTool, toolInvocation } from '../../packaging/templates/content/infrastructure/ngb/process.mjs'
+import { installNodeTool } from './fixtures/cli.mjs'
 
 test('execution inherits tool locations but excludes credentials and deployment configuration', () => {
   const env = executionEnvironment('/temporary/home', {}, {
@@ -82,9 +83,7 @@ test('process arguments stay separate and Windows npm runs through Node without 
 test('subprocesses report exit, missing tooling, timeout, cancellation and bounded output', async t => {
   const root = await mkdtemp(join(tmpdir(), 'ngb-process-contract-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const executable = join(root, process.platform === 'win32' ? 'dotnet.exe' : 'dotnet')
-  await copyFile(process.execPath, executable)
-  await chmod(executable, 0o700)
+  const executable = await installNodeTool(root, 'dotnet')
   const env = executionEnvironment(root, { PATH: root, TEST_TOKEN: 'sensitive-value' })
   const invoke = (body, options = {}, args = []) => runTool('dotnet', ['--eval', body, '--', ...args], { cwd: root, env, ...options })
   const result = await invoke('process.stdout.write(JSON.stringify(process.argv)); process.stdout.write(process.env.TEST_TOKEN)',

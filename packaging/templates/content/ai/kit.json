@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "6adc75a5bb384b3911c25eaee8bd15dcd7f5c386dd62bedc67d723ec78c85000",
+  "payloadSha256": "8b32453cf3230a80232a29dc5ae0b8dcf91e36fba3619d3a3879badbfc754382",
   "capabilitySha256": "b69c623fbfe87ede3f7fc1703c4eb21df7781b1d96cf1f9b970f4b4985a6a759",
   "files": [
     {
@@ -1318,7 +1318,7 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/README.md",
       "role": "file",
-      "sha256": "284e26c0e0a4fa04252097848ce7afe701eb7c4271f36a929a49581d4f36abb7"
+      "sha256": "8e6a471f5ec6d238bc2d40174762266d299c6cd8f055f3f005e7d8fbe189c08c"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/TemporalFixtures/work-calendar.sql",
@@ -1333,12 +1333,12 @@
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package-lock.json",
       "role": "file",
-      "sha256": "c2faa4c7c1651624bdd725bc6b67c2aa565313224b35b58a0e9aa325167c74db"
+      "sha256": "9b7d86bb740b0142447230532b707b2330dfbbf76ae53b036aa9857810d0f99a"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/package.json",
       "role": "file",
-      "sha256": "71d45f8a6839599b9c23b9e8b9eb5ae46670e980e0d06d9ec4170b1ca966f772"
+      "sha256": "5049f4df2b88598dacbb975c59f17caa4dcbacc5bff2d3b4aefc4ebc989a8330"
     },
     {
       "path": "ai/vendor/examples/equipment-inspection/web/playwright.config.ts",
@@ -1808,7 +1808,7 @@
     {
       "path": "ai/vendor/references/frontend.md",
       "role": "file",
-      "sha256": "999940b34b20be0556763c248560e0aa9c380a47ac58e6849459d7241cde01ca"
+      "sha256": "2f0e8ea7603fd8f11505953ecb846cc79483841d82a0dfd549daacbdb1187b85"
     },
     {
       "path": "ai/vendor/references/independent-reference-registers.md",
@@ -1878,7 +1878,7 @@
     {
       "path": "ai/vendor/references/testing.md",
       "role": "file",
-      "sha256": "d3689682ecd8785a22e0d1aace3c6e3e959276106162bdee0e2751f2d2eab7ee"
+      "sha256": "ad06b59dbd3fe6b5971fbdd6283c69a1ccd5fe3071b0d7581552291a533cb0ac"
     },
     {
       "path": "ai/vendor/references/upgrades.md",
