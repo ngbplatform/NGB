@@ -105,10 +105,13 @@ public sealed class CrmReporting_Data_EndToEnd_P0Tests(CrmSeededReportingFixture
             new PageRequestDto(Offset: 0, Limit: 10, Search: null),
             CancellationToken.None);
 
-        quotes.Items.Should().Contain(x =>
-            !string.IsNullOrWhiteSpace(x.Display)
-            && x.Display.StartsWith("Quote Q-2026-", StringComparison.Ordinal)
-            && x.Display.Contains('/', StringComparison.Ordinal));
+        quotes.Items.Should().NotBeEmpty();
+        foreach (var quote in quotes.Items)
+        {
+            var date = quote.Payload.Fields!["document_date_utc"].GetDateTime();
+            quote.Number.Should().MatchRegex(@"^Q-\d{4}-\d{6}$");
+            quote.Display.Should().Be(FormattableString.Invariant($"Quote {quote.Number} {date:M/d/yyyy}"));
+        }
 
         foreach (var reportCode in new[]
                  {

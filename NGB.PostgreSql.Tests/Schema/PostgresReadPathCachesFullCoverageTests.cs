@@ -356,6 +356,36 @@ public sealed class PostgresReadPathCachesFullCoverageTests
     }
 
     [Fact]
+    public async Task Reference_metadata_cache_concurrent_call_reuses_result_created_while_waiting()
+    {
+        var time = new AdjustableTimeProvider(new DateTimeOffset(2026, 8, 29, 12, 0, 0, TimeSpan.Zero));
+        var cache = new ReferenceRegisterMetadataCache(time);
+        var registerId = Guid.NewGuid();
+        var expected = ReferenceContext(registerId, hasRecords: true);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource<ReferenceRegisterMetadataContext>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+
+        Task<ReferenceRegisterMetadataContext> Load(CancellationToken _)
+        {
+            Interlocked.Increment(ref calls);
+            started.TrySetResult();
+            return release.Task;
+        }
+
+        var first = cache.GetOrCreateAsync(registerId, Load, default);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var second = cache.GetOrCreateAsync(registerId, Load, default);
+        second.IsCompleted.Should().BeFalse();
+        release.SetResult(expected);
+
+        (await first).Should().BeSameAs(expected);
+        (await second).Should().BeSameAs(expected);
+        calls.Should().Be(1);
+        cache.LoadGateCount.Should().Be(0);
+    }
+
+    [Fact]
     public async Task Read_path_caches_bound_cardinality_and_evict_old_entries()
     {
         var time = new AdjustableTimeProvider(new DateTimeOffset(2026, 8, 29, 12, 0, 0, TimeSpan.Zero));

@@ -26,6 +26,7 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
 
         var period = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var documentId = Guid.CreateVersion7();
+        var logWindow = PostingLogTestWindow.Capture();
 
         await SeedMinimalCoaAsync(host);
 
@@ -47,8 +48,8 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
         revenue.DebitAmount.Should().Be(100m);
         revenue.CreditAmount.Should().Be(100m);
 
-        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Post)).Should().HaveCount(1);
-        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Unpost)).Should().HaveCount(1);
+        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Post, logWindow)).Should().HaveCount(1);
+        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Unpost, logWindow)).Should().HaveCount(1);
     }
 
     [Fact]
@@ -59,6 +60,7 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
 
         var period = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var documentId = Guid.CreateVersion7();
+        var logWindow = PostingLogTestWindow.Capture();
 
         await SeedMinimalCoaAsync(host);
         await PostOnceAsync(host, documentId, period, amount: 100m);
@@ -79,8 +81,8 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
         revenue.DebitAmount.Should().Be(100m);
         revenue.CreditAmount.Should().Be(300m);
 
-        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Post)).Should().HaveCount(1);
-        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Repost)).Should().HaveCount(1);
+        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Post, logWindow)).Should().HaveCount(1);
+        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Repost, logWindow)).Should().HaveCount(1);
     }
 
     [Fact]
@@ -91,6 +93,7 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
 
         var period = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var documentId = Guid.CreateVersion7();
+        var logWindow = PostingLogTestWindow.Capture();
 
         await SeedMinimalCoaAsync(host);
         await PostOnceAsync(host, documentId, period, amount: 100m);
@@ -112,9 +115,9 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
         var revenue = turnovers.Single(x => x.AccountCode == "90.1");
         (revenue.CreditAmount - revenue.DebitAmount).Should().Be(200m);
 
-        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Post)).Should().HaveCount(1);
-        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Unpost)).Should().HaveCount(1);
-        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Repost)).Should().HaveCount(1);
+        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Post, logWindow)).Should().HaveCount(1);
+        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Unpost, logWindow)).Should().HaveCount(1);
+        (await ReadPostingLogsAsync(host, documentId, PostingOperation.Repost, logWindow)).Should().HaveCount(1);
     }
 
     private static async Task SeedMinimalCoaAsync(IHost host)
@@ -215,7 +218,8 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
     private static async Task<IReadOnlyList<PostingStateRecord>> ReadPostingLogsAsync(
         IHost host,
         Guid documentId,
-        PostingOperation operation)
+        PostingOperation operation,
+        PostingLogTestWindow logWindow)
     {
         await using var scope = host.Services.CreateAsyncScope();
         var sp = scope.ServiceProvider;
@@ -224,8 +228,8 @@ public sealed class PostingLifecycleIdempotencySuiteTests(PostgresTestFixture fi
 
         var page = await reader.GetPageAsync(new PostingStatePageRequest
         {
-            FromUtc = new DateTime(2025, 12, 31, 0, 0, 0, DateTimeKind.Utc),
-            ToUtc = new DateTime(2026, 12, 31, 23, 59, 59, DateTimeKind.Utc),
+            FromUtc = logWindow.FromUtc,
+            ToUtc = logWindow.ToUtc,
             DocumentId = documentId,
             Operation = operation,
             Status = PostingStateStatus.Completed,

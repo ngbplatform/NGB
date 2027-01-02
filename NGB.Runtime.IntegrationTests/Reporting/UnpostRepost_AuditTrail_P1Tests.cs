@@ -29,6 +29,7 @@ public sealed class UnpostRepost_AuditTrail_P1Tests(PostgresTestFixture fixture)
         await SeedMinimalCoAAsync(host);
 
         var doc = Guid.CreateVersion7();
+        var logWindow = PostingLogTestWindow.Capture();
 
         await PostAsync(host, doc, amount: 100m);
 
@@ -42,7 +43,7 @@ public sealed class UnpostRepost_AuditTrail_P1Tests(PostgresTestFixture fixture)
         lines.Count(l => l.IsStorno).Should().Be(1);
 
         // Assert: Posting log has Post + Unpost
-        var log = await ReadPostingLogAsync(host, doc);
+        var log = await ReadPostingLogAsync(host, doc, logWindow);
 
         log.Should().ContainSingle(x => x.Operation == PostingOperation.Post);
         log.Should().ContainSingle(x => x.Operation == PostingOperation.Unpost);
@@ -56,6 +57,7 @@ public sealed class UnpostRepost_AuditTrail_P1Tests(PostgresTestFixture fixture)
         await SeedMinimalCoAAsync(host);
 
         var doc = Guid.CreateVersion7();
+        var logWindow = PostingLogTestWindow.Capture();
 
         await PostAsync(host, doc, amount: 100m);
 
@@ -72,7 +74,7 @@ public sealed class UnpostRepost_AuditTrail_P1Tests(PostgresTestFixture fixture)
         lines.Single(l => !l.IsStorno && l.Amount == 250m).Should().NotBeNull();
 
         // Posting log has Post + Repost
-        var log = await ReadPostingLogAsync(host, doc);
+        var log = await ReadPostingLogAsync(host, doc, logWindow);
         log.Should().ContainSingle(x => x.Operation == PostingOperation.Post);
         log.Should().ContainSingle(x => x.Operation == PostingOperation.Repost);
     }
@@ -192,20 +194,20 @@ public sealed class UnpostRepost_AuditTrail_P1Tests(PostgresTestFixture fixture)
         return all;
     }
 
-        private static async Task<IReadOnlyList<PostingStateRecord>> ReadPostingLogAsync(IHost host, Guid documentId)
+    private static async Task<IReadOnlyList<PostingStateRecord>> ReadPostingLogAsync(
+        IHost host,
+        Guid documentId,
+        PostingLogTestWindow logWindow)
     {
         await using var scope = host.Services.CreateAsyncScope();
         var sp = scope.ServiceProvider;
 
         var reader = sp.GetRequiredService<IPostingStateReader>();
 
-        var fromUtc = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var toUtc = new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-
         var page = await reader.GetPageAsync(new PostingStatePageRequest
         {
-            FromUtc = fromUtc,
-            ToUtc = toUtc,
+            FromUtc = logWindow.FromUtc,
+            ToUtc = logWindow.ToUtc,
             DocumentId = documentId,
             PageSize = 50
         }, CancellationToken.None);
