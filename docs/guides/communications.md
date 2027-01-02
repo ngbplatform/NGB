@@ -102,7 +102,7 @@ Test restore in an isolated environment with outbound access disabled.
 
 ## Diagnose a queue
 
-Look at the **NGB Communications** dashboard when OTLP export is enabled.
+Look at the **Communications** dashboard when OTLP export is enabled.
 Use maximum depth across replicas sharing a database. Compare oldest ready
 age with the local rate limit and deferred retries. Jobs samples the queue
 every 30 seconds. Recent **Failed** and **Unknown** outcomes degrade health

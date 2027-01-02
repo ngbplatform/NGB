@@ -12,7 +12,7 @@
     "package": "NGB.Platform.Templates",
     "version": "3.7.0"
   },
-  "payloadSha256": "8b32453cf3230a80232a29dc5ae0b8dcf91e36fba3619d3a3879badbfc754382",
+  "payloadSha256": "8b164208207386d5328975a8ec2d73419283390468af1cd8d21d94f25f608904",
   "capabilitySha256": "b69c623fbfe87ede3f7fc1703c4eb21df7781b1d96cf1f9b970f4b4985a6a759",
   "files": [
     {
@@ -1603,7 +1603,7 @@
     {
       "path": "ai/vendor/references/communications.md",
       "role": "file",
-      "sha256": "9aefb60b94adfa46a22df36c4b53314ff47012d9c6bc95c9bdffa82e6d621ebd"
+      "sha256": "c95fdb8f8bc66649c7137131dae0a1211e00caa957f4d298edeedb6197ecfbaa"
     },
     {
       "path": "ai/vendor/references/content.md",
@@ -1833,7 +1833,7 @@
     {
       "path": "ai/vendor/references/observability.md",
       "role": "file",
-      "sha256": "891294600c0ddf19b786874671f1c3bdb4d64e737ca5e3b9983818a953afe4de"
+      "sha256": "810bf3b94dfca681a534bdad450d2c4d8810260843beb14deb0cf6e3fd171914"
     },
     {
       "path": "ai/vendor/references/partial-adjustment.mjs",

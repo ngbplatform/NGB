@@ -118,7 +118,7 @@ own deadline. Health checks never substitute a previous snapshot for a failed re
 
 ## Communications
 
-The [NGB Communications dashboard](/guides/communications#diagnose-a-queue)
+The [Communications dashboard](/guides/communications#diagnose-a-queue)
 shows both database and worker measurements. Use the maximum queue depth
 per channel and state across workers sharing a database. Adding those samples
 would count the same deliveries more than once. Inspect provider state on

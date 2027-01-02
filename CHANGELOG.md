@@ -14,7 +14,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 - `NGB.Platform.Communications` and `NGB.Platform.Communications.Smtp` for outbound delivery.
 - Opt-in outbound communications with business previews, private XLSX snapshots, individual delivery status and authorized resend.
 - Independent Work Center delivery preferences, optional task notifications, job alerts and a TLS-only SMTP adapter. SMS, Push and Messenger use application-provided adapters.
-- A Communications Delivery health check and the NGB Communications dashboard. See the [operations guide](docs/guides/communications.md).
+- A Communications Delivery health check and the Communications dashboard. See the [operations guide](docs/guides/communications.md).
 
 ### Changed
 

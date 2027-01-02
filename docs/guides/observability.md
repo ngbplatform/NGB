@@ -136,7 +136,7 @@ Under **Dashboards → NGB Platform**, start with the question you need to answe
 | Database Performance | SQL spans, PostgreSQL connections, transactions and advisory locks |
 | Accounting & Registers | Accounting, journal and register operations |
 | Background Jobs & Work Center | Job duration, queue age, lock contention, delivery attempts and shared snapshots |
-| [NGB Communications](/guides/communications#diagnose-a-queue) | Delivery queue, oldest ready delivery, provider state, outcomes, dispatch and pipeline latency, enqueue requests and maintenance |
+| [Communications](/guides/communications#diagnose-a-queue) | Delivery queue, oldest ready delivery, provider state, outcomes, dispatch and pipeline latency, enqueue requests and maintenance |
 | Reporting & Output | Report admission, execution, rendering and output |
 
 ## Find a document action

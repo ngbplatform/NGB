@@ -87,7 +87,7 @@ terminal Unknown. Authentication rejection pauses delivery until operator
 reconfiguration and worker restart. Changing the provider or sender leaves
 pending work blocked until that identity is restored. Queue entries have no
 expiry and no cancellation action. Retention affects terminal history only.
-Monitor Communications Delivery and the NGB Communications dashboard, then
+Monitor Communications Delivery and the Communications dashboard, then
 exercise a local TLS fixture, rollback, concurrent duplicates, stale claims,
 storage failure and access revocation. Verify MIME and XLSX content directly.
 Record 100% backend and frontend coverage for application code in the acceptance report.

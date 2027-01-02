@@ -38,5 +38,5 @@ When Loki export is enabled, follow Related logs in Tempo. Logs and audit remain
 
 ## Communications
 
-Check Communications Delivery, provider state, blocked work and Unknown outcomes on the NGB Communications dashboard.
+Check Communications Delivery, provider state, blocked work and Unknown outcomes on the Communications dashboard.
 See [outbound communications](communications.md).
