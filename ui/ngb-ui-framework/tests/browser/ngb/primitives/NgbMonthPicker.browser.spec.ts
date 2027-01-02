@@ -1,10 +1,9 @@
 import { page } from 'vitest/browser'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-vue'
 import { defineComponent, h, ref } from 'vue'
 
 import NgbMonthPicker from '../../../../src/ngb/primitives/NgbMonthPicker.vue'
-import { currentMonthValue } from '../../../../src/ngb/utils/dateValues'
 
 const MonthPickerHarness = defineComponent({
   props: {
@@ -35,16 +34,29 @@ const MonthPickerHarness = defineComponent({
   },
 })
 
-test('picks a month, clears the value, and restores the current month', async () => {
+test('picks a month, clears the value, and restores the current month', async ({ onTestFinished }) => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
+  vi.setSystemTime(new Date(2026, 0, 15, 12))
+
   await page.viewport(1280, 900)
 
   const view = await render(MonthPickerHarness)
 
   await view.getByRole('button', { name: /March 2026/i }).click()
+  const january = view.getByRole('button', { name: 'Jan', exact: true })
+  await expect.element(january).toHaveClass('ring-1')
+  await expect.element(view.getByRole('button', { name: 'Mar', exact: true })).not.toHaveClass('ring-1')
+
   await view.getByRole('button', { name: 'Previous year' }).click()
   await expect.element(view.getByText('2025', { exact: true })).toBeVisible()
+  await expect.element(january).not.toHaveClass('ring-1')
   await view.getByRole('button', { name: 'Next year' }).click()
   await expect.element(view.getByText('2026', { exact: true })).toBeVisible()
+  await expect.element(january).toHaveClass('ring-1')
+
   await view.getByRole('button', { name: 'Apr' }).click()
   await expect.element(view.getByTestId('month-state')).toHaveTextContent('state:2026-04')
 
@@ -54,7 +66,7 @@ test('picks a month, clears the value, and restores the current month', async ()
 
   await view.getByRole('button', { name: /Select month/i }).click()
   await view.getByRole('button', { name: 'This month' }).click()
-  await expect.element(view.getByTestId('month-state')).toHaveTextContent(`state:${currentMonthValue()}`)
+  await expect.element(view.getByTestId('month-state')).toHaveTextContent('state:2026-01')
 })
 
 test('disables the trigger when disabled', async () => {
